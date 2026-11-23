@@ -41,7 +41,7 @@ export const NUTRIENTES: ArbolNutrientes = {
         nombre: 'Carbohidratos',
         unidad: 'g',
         descripcion:
-          'Incluye carbohidratos digeribles (4 kcal/g) y fibras que promueven la salud digestiva.',
+          'Incluye carbohidratos digeribles (4 kcal/g) y fibras que promueven la salud digestiva. Aunque bioquímicamente no son estrictamente esenciales porque el cuerpo puede sintetizar glucosa, tienen recomendación dietética oficial.',
       },
       {
         nombre: 'Grasas totales',
@@ -151,6 +151,12 @@ export const NUTRIENTES: ArbolNutrientes = {
           descripcion:
             'Ácido aminosulfónico condicionalmente esencial; participa en la conjugación de ácidos biliares, osmorregulación, función retiniana y cardíaca. Es especialmente relevante en lactantes y situaciones de estrés metabólico.',
         },
+        {
+          nombre: 'Serina',
+          unidad: 'mg',
+          descripcion:
+            'Aminoácido clasificado tradicionalmente como no esencial, pero considerado condicionalmente esencial en etapas de alta demanda o neurodesarrollo; interviene en la síntesis de esfingolípidos, neurotransmisores y metabolismo celular.',
+        },
       ],
     },
 
@@ -159,13 +165,13 @@ export const NUTRIENTES: ArbolNutrientes = {
         nombre: 'Fibra insoluble',
         unidad: 'g',
         descripcion:
-          'Carbohidrato insoluble que no aporta energía; mejora el tránsito intestinal y previene estreñimiento.',
+          'Carbohidrato insoluble que no aporta energía; mejora el tránsito intestinal y previene estreñimiento. Aunque no es un nutriente esencial bioquímico clásico, cuenta con ingesta recomendada oficial.',
       },
       {
         nombre: 'Fibra soluble',
         unidad: 'g',
         descripcion:
-          'Carbohidrato soluble no digerible; ayuda a regular colesterol y glucosa en sangre. Aporta energía limitada (~2 kcal/g).',
+          'Carbohidrato soluble no digerible; ayuda a regular colesterol y glucosa en sangre. Aporta energía limitada (~2 kcal/g) y cuenta con ingesta recomendada oficial pese a no ser un nutriente esencial clásico.',
       },
     ],
 
@@ -283,7 +289,7 @@ export const NUTRIENTES: ArbolNutrientes = {
         nombre: 'Colina',
         unidad: 'mg',
         descripcion:
-          'Importante para el cerebro, memoria y metabolismo de grasas. Su deficiencia afecta desarrollo fetal.',
+          'Nutriente esencial similar a las vitaminas del grupo B (no es una vitamina en sentido estricto, aunque suele agruparse con ellas). Importante para el cerebro, memoria y metabolismo de grasas; su deficiencia afecta el desarrollo fetal.',
       },
     ],
 
@@ -293,6 +299,12 @@ export const NUTRIENTES: ArbolNutrientes = {
         unidad: 'mg',
         descripcion:
           'Compuesto derivado de lisina y metionina condicionalmente esencial; transporta ácidos grasos de cadena larga hacia la mitocondria para producir energía. Puede resultar limitante en prematuros, hemodiálisis o ciertos trastornos metabólicos.',
+      },
+      {
+        nombre: 'Mioinositol',
+        unidad: 'mg',
+        descripcion:
+          'Compuesto similar a las vitaminas condicionalmente esencial (especialmente en recién nacidos prematuros y etapas de crecimiento rápido); participa en la señalización celular, membranas y respuesta a la insulina.',
       },
     ],
 
@@ -373,11 +385,6 @@ export const NUTRIENTES: ArbolNutrientes = {
           nombre: 'Molibdeno (Mo)',
           unidad: 'µg',
           descripcion: 'Cofactor enzimático que participa en el metabolismo de aminoácidos.',
-        },
-        {
-          nombre: 'Flúor (F)',
-          unidad: 'mg',
-          descripcion: 'Fortalece dientes y huesos; previene caries y mantiene estructura ósea.',
         },
       ],
     },
