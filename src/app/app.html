@@ -44,12 +44,14 @@
           type="button"
           class="icon-button"
           id="openSidebar"
-          aria-label="Abrir o cerrar menú"
+          [attr.aria-label]="drawer.leftOpen() ? 'Cerrar menú izquierdo' : 'Abrir menú izquierdo'"
           aria-expanded="false"
           aria-controls="sidebar"
           (click)="drawer.toggleLeft()"
         >
-          <span class="material-symbols-outlined icon">menu</span>
+          <span class="material-symbols-outlined icon">
+            {{ drawer.leftOpen() ? 'left_panel_close' : 'left_panel_open' }}
+          </span>
         </button>
         <h1>Calculadora Nutricional</h1>
         <button
@@ -57,12 +59,14 @@
           type="button"
           class="icon-button"
           id="openRightSidebar"
-          aria-label="Abrir o cerrar menú derecho"
+          [attr.aria-label]="drawer.rightOpen() ? 'Cerrar menú derecho' : 'Abrir menú derecho'"
           aria-expanded="false"
           aria-controls="rightSidebar"
           (click)="drawer.toggleRight()"
         >
-          <span class="material-symbols-outlined icon">tune</span>
+          <span class="material-symbols-outlined icon">
+            {{ drawer.rightOpen() ? 'right_panel_close' : 'right_panel_open' }}
+          </span>
         </button>
       </div>
     </header>

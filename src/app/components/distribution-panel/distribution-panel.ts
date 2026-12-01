@@ -1,13 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { COMIDAS, DISTRIBUCION_VDR_BASE } from '../../data/nutrients.data';
-import { EditableInput } from '../../directives/editable-input';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-distribution-panel',
-  imports: [EditableInput],
   template: `
     <div id="panel2" [class.abierto]="ui.activePanel() === 'panel2'">
       <div class="barra">
@@ -23,45 +30,76 @@ import { UiOverlay } from '../../services/ui-overlay';
           <span class="material-symbols-outlined icon">save</span>
         </button>
       </div>
-      <div id="tabla-distribucion-vdr">
+      <div id="tabla-distribucion-vdr" #tablaDist class="full-page-body">
         @if (ui.activePanel() === 'panel2') {
-          <section style="margin:0.5rem;">
+          <section class="seccion-card meal-accent-multi">
+            <div class="seccion-card-header">
+              <span class="seccion-card-title seccion-card-title-with-icon">
+                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                  pie_chart
+                </span>
+                <span>Porcentaje por comida</span>
+              </span>
+              <span
+                class="seccion-card-count"
+                [style.color]="totalActual() === 100 ? 'var(--green)' : 'var(--red)'"
+              >
+                {{ totalActual() === 100 ? 'Total: 100%' : totalActual() + '% de 100%' }}
+              </span>
+            </div>
+
             <table>
               <thead>
                 <tr>
-                  <th>Comidas / Total</th>
+                  <th>Comida</th>
                   <th>Cantidad</th>
                   <th>Unidad</th>
                   <th>VDR%</th>
                 </tr>
               </thead>
               <tbody>
-                @for (c of filas; track c) {
+                @for (c of comidas; track c) {
                   <tr>
                     <td>{{ c }}</td>
-                    <td>0.00</td>
-                    <td>g</td>
-                    <td style="color:var(--green);">
-                      @if (c === 'Total') {
-                        {{ valorDe(c) }}%
-                      } @else {
-                        <span
-                          contenteditable="true"
-                          appEditableInput
-                          [soloEnteros]="true"
-                          [maxDigitos]="2"
-                          inputmode="decimal"
-                          data-max-digitos="2"
+                    <td>—</td>
+                    <td>—</td>
+                    <td (click)="enfocarCelda($event)">
+                      <span class="dist-input-wrap">
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          maxlength="3"
                           [attr.data-comida]="c"
-                          style="display:inline-block;"
+                          [attr.aria-label]="'Porcentaje de ' + c"
+                          class="tabla-num-input tabla-num-input-inline"
+                          placeholder="0"
+                          [value]="inputInicial()[c]"
                           (input)="onValorInput($event, c)"
-                        >{{ valorDe(c) }}</span>%
-                      }
+                          (keydown)="onInputKeydown($event)"
+                        />
+                        <span>%</span>
+                      </span>
                     </td>
                   </tr>
                 }
+                <tr>
+                  <td style="font-weight:700;color:var(--title-color);">Total</td>
+                  <td style="font-weight:700;color:var(--title-color);">—</td>
+                  <td style="font-weight:700;color:var(--title-color);">—</td>
+                  <td
+                    style="font-weight:700;"
+                    [style.color]="totalActual() === 100 ? 'var(--green)' : 'var(--red)'"
+                  >
+                    {{ totalActual() }}%
+                  </td>
+                </tr>
               </tbody>
             </table>
+
+            <button type="button" class="btn-secundario" (click)="restablecerEquitativo()">
+              <span class="material-symbols-outlined" aria-hidden="true">balance</span>
+              <span>Restablecer 25% en cada comida</span>
+            </button>
           </section>
         }
       </div>
@@ -72,21 +110,95 @@ export class DistributionPanel {
   readonly ui = inject(UiOverlay);
   private readonly store = inject(NutritionStore);
 
-  readonly filas = [...COMIDAS, 'Total'];
+  private readonly tablaDistRef = viewChild<ElementRef<HTMLDivElement>>('tablaDist');
 
-  readonly valores = computed<Record<string, number>>(() => {
-    return this.store.distribucionTemp() || this.store.distribucionVDR() || DISTRIBUCION_VDR_BASE;
+  readonly comidas = COMIDAS;
+  readonly draft = signal<Record<string, number>>({ ...DISTRIBUCION_VDR_BASE });
+  readonly inputInicial = signal<Record<string, string>>({
+    Desayuno: '25',
+    Almuerzo: '25',
+    Merienda: '25',
+    Cena: '25',
   });
 
-  valorDe(comida: string): number {
-    return this.valores()[comida] || 0;
+  readonly totalActual = computed(() => {
+    const d = this.draft();
+    return COMIDAS.reduce((acc, c) => acc + (Number(d[c]) || 0), 0);
+  });
+
+  constructor() {
+    effect(() => {
+      if (this.ui.activePanel() === 'panel2') {
+        const base = this.store.distribucionVDR() || DISTRIBUCION_VDR_BASE;
+        const inicial: Record<string, number> = {};
+        const textos: Record<string, string> = {};
+        COMIDAS.forEach((c) => {
+          const val = Number(base[c]) || 0;
+          inicial[c] = val;
+          textos[c] = val > 0 ? String(val) : '';
+        });
+        inicial['Total'] = 100;
+        this.draft.set(inicial);
+        this.inputInicial.set(textos);
+      }
+    });
   }
 
   onValorInput(event: Event, comida: string): void {
-    const target = event.target as HTMLElement;
-    let val = parseFloat(target.textContent || '');
-    if (isNaN(val)) val = 0;
-    this.store.setDistribucionTemp(comida, val);
+    const inputEl = event.target as HTMLInputElement;
+    const limpio = inputEl.value.replace(/[^0-9]/g, '').slice(0, 3);
+    let num = limpio ? parseInt(limpio, 10) : 0;
+    if (num > 100) num = 100;
+    const textoFinal = limpio === '' ? '' : String(num);
+    if (inputEl.value !== textoFinal) {
+      inputEl.value = textoFinal;
+    }
+
+    const siguiente = { ...this.draft(), [comida]: num };
+    siguiente['Total'] = COMIDAS.reduce((acc, c) => acc + (Number(siguiente[c]) || 0), 0);
+    this.draft.set(siguiente);
+    this.store.setDistribucionTemp(comida, num);
+  }
+
+  onInputKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' && event.key !== 'Tab') return;
+    const cont = this.tablaDistRef()?.nativeElement;
+    if (!cont) return;
+    event.preventDefault();
+    const inputs = Array.from(cont.querySelectorAll<HTMLInputElement>('input.tabla-num-input'));
+    const idx = inputs.indexOf(event.target as HTMLInputElement);
+    const next = event.shiftKey ? inputs[idx - 1] : inputs[idx + 1];
+    if (next) {
+      next.focus();
+      next.select();
+    }
+  }
+
+  enfocarCelda(event: MouseEvent): void {
+    const td = event.currentTarget as HTMLElement;
+    const inputEl = td.querySelector<HTMLInputElement>('input');
+    if (inputEl && event.target !== inputEl) {
+      inputEl.focus();
+    }
+  }
+
+  restablecerEquitativo(): void {
+    const equitativo: Record<string, number> = { ...DISTRIBUCION_VDR_BASE };
+    this.draft.set(equitativo);
+    this.inputInicial.set({
+      Desayuno: '25',
+      Almuerzo: '25',
+      Merienda: '25',
+      Cena: '25',
+    });
+    COMIDAS.forEach((c) => this.store.setDistribucionTemp(c, 25));
+
+    const cont = this.tablaDistRef()?.nativeElement;
+    if (cont) {
+      cont.querySelectorAll<HTMLInputElement>('input[data-comida]').forEach((el) => {
+        el.value = '25';
+      });
+    }
   }
 
   cerrar(): void {
@@ -95,25 +207,38 @@ export class DistributionPanel {
   }
 
   guardar(): void {
+    const total = this.totalActual();
+    if (total !== 100) {
+      this.ui.mostrarAviso(
+        `El total de las cuatro comidas sí o sí debe dar 100% (actualmente suma ${total}%).`,
+        {
+          titulo: 'Total incompleto',
+          textoBoton: 'Entendido',
+          tipo: 'alerta',
+        },
+      );
+      return;
+    }
+
     setTimeout(() => {
       this.ui.mostrarConfirmacion(
-        '¿Quieres guardar los VDR%?',
+        '¿Querés guardar esta distribución de VDR% por comida?',
         () => {
-          const distTemp = this.store.distribucionTemp();
-          if (distTemp) {
-            this.store.actualizarDistribucion(distTemp);
-          } else {
-            this.store.actualizarDistribucion(this.store.distribucionVDR());
-          }
+          const finalDist: Record<string, number> = { ...this.draft(), Total: 100 };
+          this.store.actualizarDistribucion(finalDist);
 
           this.ui.closePanel('panel2');
-          this.ui.mostrarToast('VDR% guardados correctamente.');
+          this.ui.mostrarToast('Distribución VDR% guardada correctamente.', 2000, 'exito');
           this.store.enfocarPrimerPeso();
         },
         () => {
-          this.ui.mostrarToast('Operación cancelada');
+          this.ui.mostrarToast('Operación cancelada.', 1600, 'info');
         },
-        { textoAceptar: 'Aceptar' },
+        {
+          titulo: 'Guardar distribución VDR%',
+          tipo: 'guardar',
+          textoAceptar: 'Guardar',
+        },
       );
     }, 200);
   }

@@ -14,64 +14,129 @@ interface FilaNutriente {
   descripcion?: string;
 }
 
-interface TablaCategoria {
-  categoria: string;
+interface SubTabla {
+  titulo?: string;
   filas: FilaNutriente[];
 }
+
+interface TablaCategoria {
+  categoria: string;
+  icono: string;
+  resumen?: string;
+  subtablas: SubTabla[];
+}
+
+const CATEGORIA_ICONO: Record<string, string> = {
+  'Peso Total': 'scale',
+  Macronutrientes: 'pie_chart',
+  Micronutrientes: 'science',
+};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-nutrient-table',
   template: `
     @for (tabla of tablas(); track tabla.categoria) {
-      <table style="margin-bottom:.5rem;">
-        <thead>
-          <tr>
-            <th>Nutriente</th>
-            <th>Cantidad</th>
-            <th>Unidad</th>
-            <th>VDR%</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td colspan="4" class="tabla-categoria">
-              {{ tabla.categoria }}
-            </td>
-          </tr>
-          @for (fila of tabla.filas; track $index) {
-            @if (fila.tipo === 'subtitulo') {
-              <tr>
-                <td colspan="4" class="tabla-subcategoria">
-                  {{ fila.subtitulo }}
-                </td>
-              </tr>
-            } @else {
-              <tr>
-                <td class="nombre-nutriente">
-                  <button
-                    type="button"
-                    (click)="toggleDescripcion(fila.nombre!)"
-                  >
-                    {{ fila.nombre }}
-                  </button>
-                </td>
-                <td>{{ fila.valor }}</td>
-                <td>{{ fila.unidad }}</td>
-                <td [style.color]="fila.color">{{ fila.porcTxt }}</td>
-              </tr>
-              <tr
-                class="descripcion-nutriente"
-                [class.hidden]="!descripcionesVisibles()[fila.nombre!]"
-              >
-                <td colspan="4" style="font-size:.8rem;color:var(--title-color);font-weight:500;background:var(--surface);">
-                  {{ fila.descripcion || 'Sin descripción disponible.' }}
-                </td>
-              </tr>
+      <section [class]="'seccion-card ' + accentClass()">
+        <button
+          type="button"
+          class="seccion-card-header seccion-card-header-toggle"
+          [class.is-collapsed]="cardsColapsadas()[tabla.categoria]"
+          [attr.aria-expanded]="!cardsColapsadas()[tabla.categoria]"
+          (click)="toggleCard(tabla.categoria)"
+        >
+          <span class="seccion-card-title seccion-card-title-with-icon">
+            <span
+              class="material-symbols-outlined seccion-meal-icon"
+              [class.google-gradient]="comida() === 'total'"
+              aria-hidden="true"
+            >
+              {{ tabla.icono }}
+            </span>
+            <span>{{ tabla.categoria }}</span>
+          </span>
+          <span class="seccion-card-header-right">
+            @if (tabla.resumen) {
+              <span class="seccion-card-count">{{ tabla.resumen }}</span>
             }
+            <span class="material-symbols-outlined seccion-chevron" aria-hidden="true">
+              {{ cardsColapsadas()[tabla.categoria] ? 'expand_more' : 'expand_less' }}
+            </span>
+          </span>
+        </button>
+
+        <div [class.hidden]="cardsColapsadas()[tabla.categoria]">
+          @for (sub of tabla.subtablas; track sub.titulo || $index) {
+            <table>
+              <thead>
+                <tr>
+                  <th>Nutriente</th>
+                  <th>Cantidad</th>
+                  <th>Unidad</th>
+                  <th>VDR%</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (sub.titulo) {
+                  <tr>
+                    <td colspan="4" class="tabla-categoria">
+                      <button
+                        type="button"
+                        class="tabla-categoria-btn"
+                        [attr.aria-expanded]="!subColapsadas()[tabla.categoria + ':' + sub.titulo]"
+                        (click)="toggleSubtabla(tabla.categoria + ':' + sub.titulo)"
+                      >
+                        <span>{{ sub.titulo }}</span>
+                        <span class="material-symbols-outlined tabla-sub-chevron" aria-hidden="true">
+                          {{
+                            subColapsadas()[tabla.categoria + ':' + sub.titulo]
+                              ? 'expand_more'
+                              : 'expand_less'
+                          }}
+                        </span>
+                      </button>
+                    </td>
+                  </tr>
+                }
+                @for (fila of sub.filas; track $index) {
+                  @if (fila.tipo === 'subtitulo') {
+                    <tr [class.hidden]="sub.titulo && subColapsadas()[tabla.categoria + ':' + sub.titulo]">
+                      <td colspan="4" class="tabla-subcategoria">
+                        {{ fila.subtitulo }}
+                      </td>
+                    </tr>
+                  } @else {
+                    <tr [class.hidden]="sub.titulo && subColapsadas()[tabla.categoria + ':' + sub.titulo]">
+                      <td class="nombre-nutriente">
+                        <button type="button" (click)="toggleDescripcion(fila.nombre!)">
+                          {{ fila.nombre }}
+                        </button>
+                      </td>
+                      <td>{{ fila.valor }}</td>
+                      <td>{{ fila.unidad }}</td>
+                      <td [style.color]="fila.color">{{ fila.porcTxt }}</td>
+                    </tr>
+                    <tr
+                      class="descripcion-nutriente"
+                      [class.hidden]="
+                        !descripcionesVisibles()[fila.nombre!] ||
+                        (sub.titulo && subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                      "
+                    >
+                      <td
+                        colspan="4"
+                        style="font-size:.8rem;color:var(--title-color);font-weight:500;background:var(--surface);"
+                      >
+                        {{ fila.descripcion || 'Sin descripción disponible.' }}
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
           }
-        </tbody>
-      </table>
+        </div>
+      </section>
     }
   `,
 })
@@ -81,8 +146,11 @@ export class NutrientTable {
   readonly distribucionVdr = input.required<Record<string, number>>();
   readonly comida = input.required<string>();
   readonly mostrarTodos = input<boolean>(false);
+  readonly accentClass = input<string>('meal-accent-blue');
 
   readonly descripcionesVisibles = signal<Record<string, boolean>>({});
+  readonly cardsColapsadas = signal<Record<string, boolean>>({});
+  readonly subColapsadas = signal<Record<string, boolean>>({});
 
   readonly tablas = computed<TablaCategoria[]>(() => {
     const totales = this.totales();
@@ -93,7 +161,11 @@ export class NutrientTable {
     const mostrarTodos = this.mostrarTodos();
     const resultado: TablaCategoria[] = [];
 
-    const construirFilas = (nodo: unknown): FilaNutriente[] => {
+    const aguaTotal = Number(totales['Agua']) || 0;
+    const solidosTotal = Number(totales['Sólidos totales']) || 0;
+    const hayPesoTotal = aguaTotal > 0 || solidosTotal > 0;
+
+    const construirFilas = (nodo: unknown, forzarMostrar: boolean): FilaNutriente[] => {
       const filas: FilaNutriente[] = [];
 
       if (Array.isArray(nodo)) {
@@ -108,13 +180,13 @@ export class NutrientTable {
             val = rawVal.toFixed(2);
           }
 
-          if (mostrarTodos || parseFloat(val) !== 0) {
+          if (mostrarTodos || forzarMostrar || parseFloat(val) !== 0) {
             const base = vdr[n.nombre] || 0;
-            let porcTxt = '-';
-            let color = 'var(--text)';
+            let porcTxt = '—';
+            let color = 'var(--text-secondary)';
 
-            if (n.nombre !== 'pH (alimento)' && n.nombre !== 'pH estimado en estómago') {
-              const porc = base ? ((parseFloat(val) / base) * 100).toFixed(1) : '0.0';
+            if (base > 0 && n.nombre !== 'pH (alimento)' && n.nombre !== 'pH estimado en estómago') {
+              const porc = ((parseFloat(val) / base) * 100).toFixed(1);
               const p = parseFloat(porc);
               porcTxt = porc + '%';
 
@@ -139,7 +211,7 @@ export class NutrientTable {
         });
       } else if (nodo && typeof nodo === 'object') {
         for (const [sub, subn] of Object.entries(nodo as Record<string, unknown>)) {
-          const subFilas = construirFilas(subn);
+          const subFilas = construirFilas(subn, forzarMostrar);
           if (subFilas.length > 0) {
             filas.push({ tipo: 'subtitulo', subtitulo: sub });
             filas.push(...subFilas);
@@ -152,9 +224,48 @@ export class NutrientTable {
 
     for (const [cat, cont] of Object.entries(NUTRIENTES)) {
       if (esTotal && cat.toLowerCase().includes('fisicoquímicas')) continue;
-      const filas = construirFilas(cont);
-      if (filas.length > 0) {
-        resultado.push({ categoria: cat, filas });
+      const forzarPeso = cat === 'Peso Total' && hayPesoTotal;
+
+      const subtablas: SubTabla[] = [];
+      if (cont && typeof cont === 'object' && !Array.isArray(cont)) {
+        for (const [subCat, subCont] of Object.entries(cont as Record<string, unknown>)) {
+          const filas = construirFilas(subCont, false);
+          if (filas.length > 0) {
+            subtablas.push({ titulo: subCat, filas });
+          }
+        }
+      } else {
+        const filas = construirFilas(cont, forzarPeso);
+        if (filas.length > 0) {
+          subtablas.push({ filas });
+        }
+      }
+
+      if (subtablas.length > 0) {
+        let resumen: string | undefined;
+        if (cat === 'Peso Total') {
+          const pesoTotal = Math.round((aguaTotal + solidosTotal) * 100) / 100;
+          resumen = `${Number(pesoTotal.toFixed(2))} g`;
+        } else if (cat === 'Macronutrientes') {
+          const kcal = Number(totales['Energía']) || 0;
+          if (kcal > 0) {
+            resumen = `${Math.round(kcal).toLocaleString('en-US')} kcal`;
+          }
+        } else if (cat === 'Micronutrientes') {
+          const activos = subtablas
+            .flatMap((s) => s.filas)
+            .filter((f) => f.tipo === 'nutriente' && parseFloat(f.valor || '0') > 0).length;
+          if (activos > 0) {
+            resumen = activos === 1 ? '1 nutriente' : `${activos} nutrientes`;
+          }
+        }
+
+        resultado.push({
+          categoria: cat,
+          icono: CATEGORIA_ICONO[cat] || 'table_chart',
+          resumen,
+          subtablas,
+        });
       }
     }
 
@@ -165,6 +276,20 @@ export class NutrientTable {
     this.descripcionesVisibles.update((map) => ({
       ...map,
       [nombre]: !map[nombre],
+    }));
+  }
+
+  toggleCard(categoria: string): void {
+    this.cardsColapsadas.update((map) => ({
+      ...map,
+      [categoria]: !map[categoria],
+    }));
+  }
+
+  toggleSubtabla(key: string): void {
+    this.subColapsadas.update((map) => ({
+      ...map,
+      [key]: !map[key],
     }));
   }
 }

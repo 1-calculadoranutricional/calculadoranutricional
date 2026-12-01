@@ -7,22 +7,22 @@ import { UiOverlay } from '../../services/ui-overlay';
   selector: 'app-settings-modal',
   template: `
     @if (ui.activePanel() === 'settings') {
-      <div
-        id="settings"
-        style="position:fixed; inset:0; background:var(--bg); color:var(--text); z-index:1600; overflow:auto;"
-      >
+      <div id="settings" class="full-page-overlay" style="z-index:1600;">
         <div class="barra">
           <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
           <h3>Ajustes</h3>
         </div>
 
-        <div style="max-width:560px; margin:1.25rem auto; padding:0 16px; display:flex; flex-direction:column; gap:12px;">
-          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px;">
-            <div style="font-size:12px; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">
-              Valores Diarios (VDR%)
+        <div class="full-page-body">
+          <section class="seccion-card meal-accent-multi">
+            <div class="seccion-card-header">
+              <span class="seccion-card-title seccion-card-title-with-icon">
+                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">tune</span>
+                <span>Valores Diarios (VDR%)</span>
+              </span>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; flex-direction:column; gap:4px;">
               <button type="button" class="menu-item" (click)="abrirVdr()">
                 <span class="material-symbols-outlined">tune</span>
                 <span>Personalizar VDR%</span>
@@ -32,14 +32,17 @@ import { UiOverlay } from '../../services/ui-overlay';
                 <span>Distribución VDR% por comida</span>
               </button>
             </div>
-          </div>
+          </section>
 
-          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px;">
-            <div style="font-size:12px; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">
-              Acciones de datos
+          <section class="seccion-card meal-accent-multi">
+            <div class="seccion-card-header">
+              <span class="seccion-card-title seccion-card-title-with-icon">
+                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">settings</span>
+                <span>Acciones de datos</span>
+              </span>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; flex-direction:column; gap:4px;">
               <button type="button" class="menu-item" (click)="confirmarRestaurarMetas()">
                 <span class="material-symbols-outlined">restart_alt</span>
                 <span>Restaurar metas VDR% por defecto</span>
@@ -49,7 +52,7 @@ import { UiOverlay } from '../../services/ui-overlay';
                 <span>Vaciar todas las comidas</span>
               </button>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     }
@@ -73,23 +76,31 @@ export class SettingsModal {
 
   confirmarRestaurarMetas(): void {
     this.ui.mostrarConfirmacion(
-      '¿Restaurar los VDR% y la distribución por defecto?',
+      '¿Querés restaurar los VDR% y la distribución por defecto?',
       () => {
         this.store.restaurarMetas();
       },
       undefined,
-      { textoAceptar: 'Restaurar' },
+      {
+        titulo: 'Restaurar metas',
+        tipo: 'restaurar',
+        textoAceptar: 'Restaurar',
+      },
     );
   }
 
   confirmarVaciarComidas(): void {
     this.ui.mostrarConfirmacion(
-      '¿Vaciar todos los alimentos cargados en las 4 comidas?',
+      '¿Querés eliminar todos los alimentos cargados en las 4 comidas?',
       () => {
         this.store.vaciarComidas();
       },
       undefined,
-      { textoAceptar: 'Vaciar', colorTexto: 'var(--red)' },
+      {
+        titulo: 'Vaciar comidas',
+        tipo: 'eliminar',
+        textoAceptar: 'Vaciar',
+      },
     );
   }
 }

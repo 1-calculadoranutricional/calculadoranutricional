@@ -1,5 +1,5 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { DestroyRef, inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { DestroyRef, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { UiOverlay } from './ui-overlay';
 
 export interface DrawerElements {
@@ -22,6 +22,7 @@ interface DrawerFrame {
   innerTranslateX: number;
   innerWidth: number;
   menuWidth: number;
+  rightValueShiftX: number;
   overlayProgress: number;
   phase: 'slide' | 'resize';
 }
@@ -47,6 +48,9 @@ export class DrawerController {
   private els: DrawerElements | null = null;
   private initialized = false;
 
+  readonly leftOpen = signal(false);
+  readonly rightOpen = signal(false);
+
   private menuState = 0;
   private rightMenuState = 0;
   private isDragging = false;
@@ -63,11 +67,16 @@ export class DrawerController {
   private direction: 'undecided' | 'horizontal' | 'vertical' = 'undecided';
   private lastFrame: DrawerFrame | null = null;
   private restTimer: ReturnType<typeof setTimeout> | null = null;
+  private dragRafId: number | null = null;
+  private pendingDeltaX = 0;
+  private cachedViewportWidth = 0;
+  private cachedRightSummaryValues: HTMLElement[] | null = null;
 
   private lastOverlayOpacity = '';
   private lastOverlayVisibility = '';
   private lastSidebarPointerEvents = '';
   private lastRightSidebarPointerEvents = '';
+  private lastRightValueShift = '';
   private lastTransitionMode: 'none' | 'animate' | null = null;
 
   private readonly onOverlayClick = () => {
@@ -123,11 +132,14 @@ export class DrawerController {
     }
 
     this.clearRestTimer();
+    this.cancelDragRaf();
     const touch = event.touches[0];
     this.tracking = true;
     this.startX = touch.clientX;
     this.startY = touch.clientY;
     this.currentX = touch.clientX;
+    this.pendingDeltaX = 0;
+    this.cachedViewportWidth = window.innerWidth;
     this.dragStartDisplacementX = null;
     this.direction = 'undecided';
 
@@ -162,7 +174,7 @@ export class DrawerController {
         const frozen = this.computeDragFrame(
           this.startState,
           0,
-          window.innerWidth,
+          this.cachedViewportWidth,
           visualX,
           midSide,
         );
@@ -209,16 +221,37 @@ export class DrawerController {
       event.preventDefault();
     }
 
-    const side = this.activeDragSide || 'left';
     this.currentX = touch.clientX;
-    const frame = this.computeDragFrame(
-      this.startState,
-      deltaX,
-      window.innerWidth,
-      this.dragStartDisplacementX,
-      side,
-    );
-    this.applyFrame(side, frame, true, false, false);
+    this.pendingDeltaX = deltaX;
+
+    if (typeof requestAnimationFrame === 'function') {
+      if (this.dragRafId === null) {
+        this.dragRafId = requestAnimationFrame(() => {
+          this.dragRafId = null;
+          if (!this.tracking || !this.isDragging || this.activeDragSide === null) return;
+          const viewportWidth = this.cachedViewportWidth || window.innerWidth;
+          const frame = this.computeDragFrame(
+            this.startState,
+            this.pendingDeltaX,
+            viewportWidth,
+            this.dragStartDisplacementX,
+            this.activeDragSide,
+          );
+          this.applyFrame(this.activeDragSide, frame, true, false, false);
+        });
+      }
+    } else {
+      const side = this.activeDragSide || 'left';
+      const viewportWidth = this.cachedViewportWidth || window.innerWidth;
+      const frame = this.computeDragFrame(
+        this.startState,
+        deltaX,
+        viewportWidth,
+        this.dragStartDisplacementX,
+        side,
+      );
+      this.applyFrame(side, frame, true, false, false);
+    }
   };
 
   private readonly onTouchEnd = () => {
@@ -228,16 +261,24 @@ export class DrawerController {
 
   private readonly onViewportChange = () => {
     if (!this.els) return;
+    this.cachedViewportWidth = window.innerWidth;
     if (!this.isMobileViewport()) {
       this.resetTouchTracking();
       this.applyDesktopMode();
       return;
     }
     if (!this.isDragging) {
+      this.cancelDragRaf();
       const side: DrawerSide = this.rightMenuState !== 0 ? 'right' : 'left';
       const state = side === 'right' ? this.rightMenuState : this.menuState;
       this.syncAccessibilityAndScroll();
-      this.applyFrame(side, this.computeStateFrame(state, window.innerWidth, side), false, false, true);
+      this.applyFrame(
+        side,
+        this.computeStateFrame(state, this.cachedViewportWidth, side),
+        false,
+        false,
+        true,
+      );
     }
   };
 
@@ -290,6 +331,7 @@ export class DrawerController {
   private cleanup(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     this.clearRestTimer();
+    this.cancelDragRaf();
     if (this.els) {
       this.els.overlay.removeEventListener('click', this.onOverlayClick);
       this.els.envoltorio.removeEventListener('transitionend', this.onWrapperTransitionEnd);
@@ -301,6 +343,9 @@ export class DrawerController {
     window.removeEventListener('resize', this.onViewportChange);
     window.removeEventListener('orientationchange', this.onViewportChange);
     this.setScrollLock(false);
+    this.leftOpen.set(false);
+    this.rightOpen.set(false);
+    this.cachedRightSummaryValues = null;
     this.initialized = false;
     this.els = null;
   }
@@ -347,12 +392,17 @@ export class DrawerController {
     const innerWidth = Math.max(effectivePartial, displacementMagnitude);
 
     if (side === 'right') {
+      const rightValueShiftX =
+        phase === 'resize'
+          ? displacementMagnitude - fullWidth
+          : effectivePartial - fullWidth;
       return {
         displacementX: displacementMagnitude === 0 ? 0 : -displacementMagnitude,
         menuTranslateX: fullWidth - displacementMagnitude,
         innerTranslateX: 0,
-        innerWidth,
+        innerWidth: fullWidth,
         menuWidth: fullWidth,
+        rightValueShiftX,
         overlayProgress,
         phase,
       };
@@ -364,12 +414,17 @@ export class DrawerController {
       innerTranslateX: fullWidth - innerWidth,
       innerWidth,
       menuWidth: fullWidth,
+      rightValueShiftX: 0,
       overlayProgress,
       phase,
     };
   }
 
-  private computeStateFrame(state: number, viewportWidth: number, side: DrawerSide): DrawerFrame {
+  private computeStateFrame(
+    state: number,
+    viewportWidth: number,
+    side: DrawerSide,
+  ): DrawerFrame {
     const effectivePartial = this.getEffectivePartialWidth(viewportWidth);
     const fullWidth = Math.max(effectivePartial, viewportWidth);
 
@@ -491,6 +546,13 @@ export class DrawerController {
     return false;
   }
 
+  private cancelDragRaf(): void {
+    if (this.dragRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.dragRafId);
+    }
+    this.dragRafId = null;
+  }
+
   private clearRestTimer(): void {
     if (this.restTimer !== null) {
       clearTimeout(this.restTimer);
@@ -504,7 +566,29 @@ export class DrawerController {
     if (!transform || transform === 'none') {
       return 0;
     }
-    return new DOMMatrixReadOnly(transform).m41;
+    if (typeof DOMMatrixReadOnly !== 'undefined') {
+      return new DOMMatrixReadOnly(transform).m41;
+    }
+    const translateMatch = /translateX\(([-\d.]+)px\)/.exec(transform);
+    if (translateMatch) {
+      return Number(translateMatch[1]) || 0;
+    }
+    const matrixMatch = /matrix\(([^)]+)\)/.exec(transform);
+    if (matrixMatch) {
+      const parts = matrixMatch[1].split(',');
+      return Number(parts[4]) || 0;
+    }
+    return 0;
+  }
+
+  private getRightSummaryValues(): HTMLElement[] {
+    if (!this.els) return [];
+    if (!this.cachedRightSummaryValues || this.cachedRightSummaryValues.length === 0) {
+      this.cachedRightSummaryValues = Array.from(
+        this.els.rightSidebar.querySelectorAll<HTMLElement>('.right-summary-row strong'),
+      );
+    }
+    return this.cachedRightSummaryValues;
   }
 
   private clearStyleCaches(): void {
@@ -512,6 +596,7 @@ export class DrawerController {
     this.lastOverlayVisibility = '';
     this.lastSidebarPointerEvents = '';
     this.lastRightSidebarPointerEvents = '';
+    this.lastRightValueShift = '';
     this.lastTransitionMode = null;
   }
 
@@ -548,6 +633,19 @@ export class DrawerController {
     if (sidebarInner) sidebarInner.style.transition = 'none';
     if (sidebarShadow) sidebarShadow.style.transition = 'none';
     rightSidebar.style.transition = 'none';
+    if (this.rightMenuState === 0) {
+      rightSidebar.style.width = '';
+      rightSidebar.style.transform = 'translateX(100%)';
+    }
+    for (const valEl of this.getRightSummaryValues()) {
+      valEl.style.transition = 'none';
+      if (this.rightMenuState === 0) {
+        valEl.style.transform = '';
+      }
+    }
+    if (this.rightMenuState === 0) {
+      this.lastRightValueShift = '';
+    }
     if (rightSidebarInner) rightSidebarInner.style.transition = 'none';
     if (rightSidebarShadow) rightSidebarShadow.style.transition = 'none';
     overlay.style.transition = 'none';
@@ -597,8 +695,13 @@ export class DrawerController {
     sidebar.removeAttribute('inert');
 
     rightSidebar.style.transform = '';
+    rightSidebar.style.width = '';
     rightSidebar.style.transition = '';
     rightSidebar.style.pointerEvents = '';
+    for (const valEl of this.getRightSummaryValues()) {
+      valEl.style.transform = '';
+      valEl.style.transition = '';
+    }
     if (rightSidebarInner) {
       rightSidebarInner.style.transform = '';
       rightSidebarInner.style.width = '';
@@ -627,6 +730,8 @@ export class DrawerController {
 
     openBtn.setAttribute('aria-expanded', 'false');
     openRightBtn.setAttribute('aria-expanded', 'false');
+    this.leftOpen.set(false);
+    this.rightOpen.set(false);
     this.setScrollLock(false);
   }
 
@@ -668,6 +773,9 @@ export class DrawerController {
         if (sidebarInner) sidebarInner.style.transition = 'none';
         if (sidebarShadow) sidebarShadow.style.transition = 'none';
         rightSidebar.style.transition = 'none';
+        for (const valEl of this.getRightSummaryValues()) {
+          valEl.style.transition = 'none';
+        }
         if (rightSidebarInner) rightSidebarInner.style.transition = 'none';
         if (rightSidebarShadow) rightSidebarShadow.style.transition = 'none';
         overlay.style.transition = 'none';
@@ -684,8 +792,11 @@ export class DrawerController {
           sidebarShadow.style.transition = `transform ${TRANSITION}, opacity ${TRANSITION}`;
         }
         rightSidebar.style.transition = `transform ${TRANSITION}`;
+        for (const valEl of this.getRightSummaryValues()) {
+          valEl.style.transition = `transform ${TRANSITION}`;
+        }
         if (rightSidebarInner) {
-          rightSidebarInner.style.transition = `transform ${TRANSITION}, width ${TRANSITION}`;
+          rightSidebarInner.style.transition = 'none';
         }
         if (rightSidebarShadow) {
           rightSidebarShadow.style.transition = `transform ${TRANSITION}, opacity ${TRANSITION}`;
@@ -722,8 +833,15 @@ export class DrawerController {
       }
 
       rightSidebar.style.transform = 'translateX(100%)';
+      rightSidebar.style.width = '';
+      if (this.lastRightValueShift !== '') {
+        this.lastRightValueShift = '';
+        for (const valEl of this.getRightSummaryValues()) {
+          valEl.style.transform = '';
+        }
+      }
       if (rightSidebarInner) {
-        rightSidebarInner.style.transform = 'translateX(0px)';
+        rightSidebarInner.style.transform = '';
         rightSidebarInner.style.width = '';
       }
       if (rightSidebarShadow) {
@@ -736,9 +854,16 @@ export class DrawerController {
       }
     } else {
       rightSidebar.style.transform = `translateX(${frame.menuTranslateX}px)`;
+      const nextShift = `translateX(${frame.rightValueShiftX}px)`;
+      if (nextShift !== this.lastRightValueShift) {
+        this.lastRightValueShift = nextShift;
+        for (const valEl of this.getRightSummaryValues()) {
+          valEl.style.transform = nextShift;
+        }
+      }
       if (rightSidebarInner) {
-        rightSidebarInner.style.transform = `translateX(${frame.innerTranslateX}px)`;
-        rightSidebarInner.style.width = `${frame.innerWidth}px`;
+        rightSidebarInner.style.transform = '';
+        rightSidebarInner.style.width = '';
       }
       if (rightSidebarShadow) {
         rightSidebarShadow.style.transform = `translateX(${frame.displacementX}px)`;
@@ -800,6 +925,8 @@ export class DrawerController {
       rightSidebar.removeAttribute('inert');
     }
     openRightBtn.setAttribute('aria-expanded', String(this.rightMenuState !== 0));
+    this.leftOpen.set(this.menuState !== 0);
+    this.rightOpen.set(this.rightMenuState !== 0);
   }
 
   private setMenuState(side: DrawerSide, nextState: number): void {
@@ -808,7 +935,9 @@ export class DrawerController {
       return;
     }
     this.clearRestTimer();
+    this.cancelDragRaf();
     const wasOpen = side === 'right' ? this.rightMenuState !== 0 : this.menuState !== 0;
+    const viewportWidth = window.innerWidth;
     const wasMoved =
       wasOpen ||
       (this.lastFrame && Math.abs(this.lastFrame.displacementX) > 0) ||
@@ -830,7 +959,7 @@ export class DrawerController {
     }
     this.syncAccessibilityAndScroll();
 
-    const frame = this.computeStateFrame(nextState, window.innerWidth, side);
+    const frame = this.computeStateFrame(nextState, viewportWidth, side);
     this.applyFrame(side, frame, false, animateBackToZero, false);
 
     if (animateBackToZero) {
@@ -862,23 +991,27 @@ export class DrawerController {
   }
 
   private resetTouchTracking(): void {
+    this.cancelDragRaf();
     this.tracking = false;
     this.activeDragSide = null;
     this.startX = 0;
     this.startY = 0;
     this.currentX = 0;
+    this.pendingDeltaX = 0;
     this.dragStartDisplacementX = null;
     this.direction = 'undecided';
   }
 
   private finishActiveDrag(): void {
+    this.cancelDragRaf();
     if (this.direction === 'horizontal' && this.isDragging && this.activeDragSide !== null) {
       const side = this.activeDragSide;
       const deltaX = this.currentX - this.startX;
+      const viewportWidth = this.cachedViewportWidth || window.innerWidth;
       const frame = this.computeDragFrame(
         this.startState,
         deltaX,
-        window.innerWidth,
+        viewportWidth,
         this.dragStartDisplacementX,
         side,
       );
@@ -887,7 +1020,7 @@ export class DrawerController {
         displacementX: frame.displacementX,
         deltaX,
         currentX: this.currentX,
-        viewportWidth: window.innerWidth,
+        viewportWidth,
         side,
       });
       this.setMenuState(side, nextState);

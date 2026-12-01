@@ -72,7 +72,7 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
           </button>
         </div>
 
-        <section id="seccion0-total" class="seccion-card meal-accent-multi" [class.hidden]="!graficoVisible()">
+        <section id="seccion0-total" class="seccion-card seccion-card-grafico meal-accent-multi" [class.hidden]="!graficoVisible()">
           <div class="seccion-card-header">
             <span class="seccion-card-title seccion-card-title-with-icon">
               <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">fact_check</span>
@@ -89,13 +89,13 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
 
         <section
           id="seccion1-total"
-          class="contenedor0 seccion-card meal-accent-multi"
+          class="contenedor0 seccion-tablas-grupo"
           [class.hidden]="!tablaVisible()"
         >
-          <div class="seccion-card-header">
+          <div class="tabla-grupo-header">
             <span class="seccion-card-title seccion-card-title-with-icon">
-              <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">fact_check</span>
-              <span>Tabla Nutricional</span>
+              <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">table_chart</span>
+              <span id="titulo-tabla-total">Tablas Nutricionales</span>
             </span>
           </div>
           <div id="tabla-total">
@@ -105,6 +105,7 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
               [distribucionVdr]="distribucionVdr()"
               comida="total"
               [mostrarTodos]="false"
+              accentClass="meal-accent-multi"
             />
           </div>
           <button type="button" class="btn-compartir" (click)="compartirResultados()">

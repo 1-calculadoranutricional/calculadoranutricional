@@ -78,6 +78,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
 
           <div class="fila-comida">
             <div class="contenedor-buscador">
+              <span class="material-symbols-outlined buscador-icon" aria-hidden="true">search</span>
               <div
                 #buscarEl
                 [id]="'buscar-' + comida()"
@@ -88,9 +89,17 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 class="input-buscador"
                 data-max-digitos="20"
                 placeholder="Buscar alimento"
+                (focus)="onBuscarFocus()"
+                (click)="onBuscarFocus()"
+                (keydown.arrowDown)="onBuscarFocus()"
                 (input)="onBuscarInput()"
               ></div>
-              <ul #sugerenciasEl [id]="'sugerencias-' + comida()" class="sugerencias-lista">
+              <ul
+                #sugerenciasEl
+                [id]="'sugerencias-' + comida()"
+                class="sugerencias-lista"
+                (scroll)="onSugerenciasScroll()"
+              >
                 @for (a of sugerencias(); track a.nombre) {
                   <li>
                     <button type="button" (click)="onSugerenciaClick(a, $event)">{{ a.nombre }}</button>
@@ -108,7 +117,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 [soloEnteros]="true"
                 inputmode="decimal"
                 class="input-peso"
-                placeholder="Peso"
+                placeholder="100"
               ></div>
             </div>
           </div>
@@ -153,54 +162,56 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               </div>
             }
           </div>
+          @if (items().length > 0) {
+            <div class="vista-toggle-bar">
+              <button
+                type="button"
+                [id]="'btn-grafico-' + comida()"
+                [class.vista-btn-activo]="graficoVisible()"
+                [class.vista-btn-inactivo]="!graficoVisible()"
+                [attr.aria-pressed]="graficoVisible()"
+                [attr.aria-label]="graficoVisible() ? 'Ocultar gráfico' : 'Mostrar gráfico'"
+                [title]="graficoVisible() ? 'Ocultar gráfico' : 'Mostrar gráfico'"
+                (click)="toggleGrafico()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">donut_large</span>
+                <span class="btn-label">Gráfico</span>
+              </button>
+              <button
+                type="button"
+                [id]="'btn-seccion-' + comida()"
+                [class.vista-btn-inactivo]="!graficoVisible() && !tablaVisible()"
+                [attr.aria-label]="!graficoVisible() && !tablaVisible() ? 'Mostrar gráfico y tablas' : 'Ocultar gráfico y tablas'"
+                [title]="!graficoVisible() && !tablaVisible() ? 'Mostrar gráfico y tablas' : 'Ocultar gráfico y tablas'"
+                (click)="toggleSeccion()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  {{ !graficoVisible() && !tablaVisible() ? 'visibility' : 'visibility_off' }}
+                </span>
+                <span class="btn-label">Todo</span>
+              </button>
+              <button
+                type="button"
+                [id]="'btn-tabla-' + comida()"
+                [class.vista-btn-activo]="tablaVisible()"
+                [class.vista-btn-inactivo]="!tablaVisible()"
+                [attr.aria-pressed]="tablaVisible()"
+                [attr.aria-label]="tablaVisible() ? 'Ocultar tablas' : 'Mostrar tablas'"
+                [title]="tablaVisible() ? 'Ocultar tablas' : 'Mostrar tablas'"
+                (click)="toggleTabla()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">table_chart</span>
+                <span class="btn-label">Tablas</span>
+              </button>
+            </div>
+          }
         </section>
 
         <div class="contenedor0" [class.hidden]="items().length === 0">
-          <div class="vista-toggle-bar">
-            <button
-              type="button"
-              [id]="'btn-grafico-' + comida()"
-              [class.vista-btn-activo]="graficoVisible()"
-              [class.vista-btn-inactivo]="!graficoVisible()"
-              [attr.aria-pressed]="graficoVisible()"
-              [attr.aria-label]="graficoVisible() ? 'Ocultar gráfico' : 'Mostrar gráfico'"
-              [title]="graficoVisible() ? 'Ocultar gráfico' : 'Mostrar gráfico'"
-              (click)="toggleGrafico()"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">donut_large</span>
-              <span class="btn-label">Gráfico</span>
-            </button>
-            <button
-              type="button"
-              [id]="'btn-seccion-' + comida()"
-              [class.vista-btn-inactivo]="!graficoVisible() && !tablaVisible()"
-              [attr.aria-label]="!graficoVisible() && !tablaVisible() ? 'Mostrar gráfico y tablas' : 'Ocultar gráfico y tablas'"
-              [title]="!graficoVisible() && !tablaVisible() ? 'Mostrar gráfico y tablas' : 'Ocultar gráfico y tablas'"
-              (click)="toggleSeccion()"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">
-                {{ !graficoVisible() && !tablaVisible() ? 'visibility' : 'visibility_off' }}
-              </span>
-              <span class="btn-label">Todo</span>
-            </button>
-            <button
-              type="button"
-              [id]="'btn-tabla-' + comida()"
-              [class.vista-btn-activo]="tablaVisible()"
-              [class.vista-btn-inactivo]="!tablaVisible()"
-              [attr.aria-pressed]="tablaVisible()"
-              [attr.aria-label]="tablaVisible() ? 'Ocultar tablas' : 'Mostrar tablas'"
-              [title]="tablaVisible() ? 'Ocultar tablas' : 'Mostrar tablas'"
-              (click)="toggleTabla()"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">table_chart</span>
-              <span class="btn-label">Tablas</span>
-            </button>
-          </div>
 
           <section
             [id]="'seccion0-' + comida()"
-            [class]="'seccion-card ' + cargaAccentClass()"
+            [class]="'seccion-card seccion-card-grafico ' + cargaAccentClass()"
             [class.hidden]="!graficoVisible()"
           >
             <div class="seccion-card-header">
@@ -219,22 +230,34 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
 
           <section
             [id]="'seccion1-' + comida()"
-            [class]="'seccion-card ' + cargaAccentClass()"
+            class="seccion-tablas-grupo"
             [class.hidden]="!tablaVisible()"
           >
-            <div class="seccion-card-header">
+            <div [class]="'tabla-grupo-header ' + cargaAccentClass()">
               <span class="seccion-card-title seccion-card-title-with-icon">
                 <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">{{ iconoComida() }}</span>
                 <span [id]="'titulo-tabla-' + comida()" [class.hidden]="modoManual()">
-                  Tabla Nutricional
+                  Tablas Nutricionales
                 </span>
                 <span [id]="'titulo-editor-' + comida()" [class.hidden]="!modoManual()">
                   Editor Manual
                 </span>
               </span>
+              @if (modoManual()) {
+                <button
+                  type="button"
+                  [id]="'btn-volver-tabla-' + comida()"
+                  class="tabla-editor-volver"
+                  aria-label="Volver a tablas nutricionales"
+                  (click)="cerrarModoManual()"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                  <span>Tablas</span>
+                </button>
+              }
             </div>
-            <div class="tabla-actions-bar" [class.modo-manual]="modoManual()">
-              @if (!modoManual()) {
+            @if (!modoManual()) {
+              <div class="tabla-actions-bar">
                 <button
                   type="button"
                   [id]="'btn-nutrientes-' + comida()"
@@ -248,22 +271,19 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                   <span class="material-symbols-outlined" aria-hidden="true">checklist</span>
                   <span class="btn-label">Todos</span>
                 </button>
-              }
-              <button
-                type="button"
-                [id]="'btn-aplicar-' + comida()"
-                [class.vista-btn-activo]="modoManual()"
-                [attr.aria-pressed]="modoManual()"
-                [attr.aria-label]="modoManual() ? 'Aplicar nutrientes' : 'Agregar nutrientes'"
-                [title]="modoManual() ? 'Aplicar nutrientes' : 'Agregar nutrientes'"
-                (click)="toggleAlternar()"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">
-                  {{ modoManual() ? 'check' : 'edit_note' }}
-                </span>
-                <span class="btn-label">{{ modoManual() ? 'Aplicar' : 'Agregar' }}</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  [id]="'btn-aplicar-' + comida()"
+                  class="vista-btn-inactivo"
+                  aria-label="Agregar nutrientes"
+                  title="Agregar nutrientes"
+                  (click)="abrirModoManual()"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                  <span class="btn-label">Agregar</span>
+                </button>
+              </div>
+            }
             <div [id]="'tabla-' + comida()" [class.hidden]="modoManual()">
               <app-nutrient-table
                 [totales]="totales()"
@@ -271,6 +291,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 [distribucionVdr]="distribucionVdr()"
                 [comida]="comida()"
                 [mostrarTodos]="mostrarTodos()"
+                [accentClass]="cargaAccentClass()"
               />
             </div>
             <div [id]="'editor-' + comida()" [class.hidden]="!modoManual()">
@@ -280,6 +301,9 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 [totales]="totales()"
                 [vdr]="vdr()"
                 [distribucionVdr]="distribucionVdr()"
+                [accentClass]="cargaAccentClass()"
+                [activo]="modoManual()"
+                (aplicarSolicitado)="aplicarDesdeEditor()"
               />
             </div>
             <button type="button" class="btn-compartir" (click)="compartirResultados()">
@@ -307,7 +331,11 @@ export class MealPage {
 
   readonly categorias = CATEGORIAS;
   readonly categoriaSeleccionada = signal<string>('');
-  readonly sugerencias = signal<Alimento[]>([]);
+  private readonly poolSugerencias = signal<Alimento[]>([]);
+  private readonly limiteSugerencias = signal<number>(10);
+  readonly sugerencias = computed<Alimento[]>(() =>
+    this.poolSugerencias().slice(0, this.limiteSugerencias()),
+  );
 
   readonly graficoVisible = signal<boolean>(true);
   readonly tablaVisible = signal<boolean>(true);
@@ -389,19 +417,62 @@ export class MealPage {
   onCategoriaChange(event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.categoriaSeleccionada.set(val);
-    if (this.sugerencias().length > 0 || (this.buscarRef()?.nativeElement.textContent || '').trim()) {
+    if (this.poolSugerencias().length > 0 || (this.buscarRef()?.nativeElement.textContent || '').trim()) {
       this.onBuscarInput();
+    }
+  }
+
+  onBuscarFocus(): void {
+    const buscar = this.buscarRef()?.nativeElement;
+    if (!buscar) return;
+    if ((buscar.textContent || '').trim() === '' && this.poolSugerencias().length === 0) {
+      this.actualizarPoolAleatorio();
     }
   }
 
   onBuscarInput(): void {
     const buscar = this.buscarRef()?.nativeElement;
     if (!buscar) return;
-    const val = (buscar.textContent || '').toLowerCase();
+    const val = (buscar.textContent || '').trim().toLowerCase();
     const cat = this.categoriaSeleccionada();
-    this.sugerencias.set(
-      ALIMENTOS.filter((a) => a.nombre.toLowerCase().includes(val) && (!cat || a.categoria === cat)),
+
+    if (val === '') {
+      this.actualizarPoolAleatorio();
+      return;
+    }
+
+    const filtrados = ALIMENTOS.filter(
+      (a) => a.nombre.toLowerCase().includes(val) && (!cat || a.categoria === cat),
     );
+    this.poolSugerencias.set(filtrados);
+    this.limiteSugerencias.set(10);
+    const lista = this.sugerenciasRef()?.nativeElement;
+    if (lista) lista.scrollTop = 0;
+  }
+
+  onSugerenciasScroll(): void {
+    const lista = this.sugerenciasRef()?.nativeElement;
+    if (!lista) return;
+    if (
+      lista.scrollTop + lista.clientHeight >= lista.scrollHeight - 24 &&
+      this.limiteSugerencias() < this.poolSugerencias().length
+    ) {
+      this.limiteSugerencias.update((n) => n + 10);
+    }
+  }
+
+  private actualizarPoolAleatorio(): void {
+    const cat = this.categoriaSeleccionada();
+    const base = ALIMENTOS.filter((a) => !cat || a.categoria === cat);
+    const mezclados = [...base];
+    for (let i = mezclados.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [mezclados[i], mezclados[j]] = [mezclados[j], mezclados[i]];
+    }
+    this.poolSugerencias.set(mezclados);
+    this.limiteSugerencias.set(10);
+    const lista = this.sugerenciasRef()?.nativeElement;
+    if (lista) lista.scrollTop = 0;
   }
 
   onSugerenciaClick(alimento: Alimento, event: MouseEvent): void {
@@ -421,7 +492,8 @@ export class MealPage {
       buscar.contains(target) || sugerencias.contains(target) || peso.contains(target);
     if (!clickedInside) {
       buscar.textContent = '';
-      this.sugerencias.set([]);
+      this.poolSugerencias.set([]);
+      this.limiteSugerencias.set(10);
       peso.textContent = '';
     }
   }
@@ -431,7 +503,8 @@ export class MealPage {
     const pesoEl = this.pesoRef()?.nativeElement;
     if (!buscar || !pesoEl) return;
 
-    const peso = parseFloat(pesoEl.textContent || '');
+    const pesoTexto = (pesoEl.textContent || '').trim();
+    const peso = pesoTexto === '' ? 100 : parseFloat(pesoTexto);
     const res = this.store.agregarAlimento(this.comida(), alimento, peso);
 
     if (!res.ok) {
@@ -443,7 +516,8 @@ export class MealPage {
 
     buscar.textContent = '';
     pesoEl.textContent = '';
-    this.sugerencias.set([]);
+    this.poolSugerencias.set([]);
+    this.limiteSugerencias.set(10);
   }
 
   eliminarItem(index: number): void {
@@ -468,14 +542,20 @@ export class MealPage {
     this.store.toggleMostrarTodosNutrientes(this.comida());
   }
 
-  toggleAlternar(): void {
-    if (this.modoManual()) {
-      this.manualEditorRef()?.aplicarManual();
-      this.modoManual.set(false);
-    } else {
-      this.manualEditorRef()?.resetear();
-      this.modoManual.set(true);
-    }
+  abrirModoManual(): void {
+    this.manualEditorRef()?.resetear();
+    this.modoManual.set(true);
+  }
+
+  cerrarModoManual(): void {
+    this.manualEditorRef()?.resetear();
+    this.modoManual.set(false);
+  }
+
+  aplicarDesdeEditor(): void {
+    if (!this.modoManual()) return;
+    this.manualEditorRef()?.aplicarManual();
+    this.modoManual.set(false);
   }
 
   compartirResultados(): void {

@@ -12,6 +12,8 @@ import { UiOverlay } from './ui-overlay';
 
 const STORAGE_KEY = 'calculadora_nutricional_state_v2';
 const LEGACY_STORAGE_KEY = 'calculadora_nutricional_state_v1';
+const MAX_PESO_ALIMENTO_G = 1000000;
+const MAX_NUTRIENTE_TOTAL = 9999999;
 
 interface PersistedState {
   vdr: Record<string, number>;
@@ -92,13 +94,16 @@ export class NutritionStore {
       if (raw) {
         const parsed = JSON.parse(raw) as PersistedState;
         if (parsed && parsed.datosComidas) {
-          if (parsed.vdr) this.vdr.set({ ...VDR_BASE, ...parsed.vdr });
+          if (parsed.vdr) this.vdr.set({ ...VDR_BASE, ...this.sanitizarMapaNumerico(parsed.vdr, false) });
           if (parsed.distribucionVDR) {
-            this.distribucionVDR.set({ ...DISTRIBUCION_VDR_BASE, ...parsed.distribucionVDR });
+            this.distribucionVDR.set({
+              ...DISTRIBUCION_VDR_BASE,
+              ...this.sanitizarMapaNumerico(parsed.distribucionVDR, true),
+            });
           }
           const nextComidas: Record<string, ComidaItem[]> = {};
           COMIDAS.forEach((c) => {
-            nextComidas[c] = parsed.datosComidas[c] || [];
+            nextComidas[c] = Array.isArray(parsed.datosComidas[c]) ? parsed.datosComidas[c] : [];
           });
           this.datosComidas.set(nextComidas);
           return;
@@ -110,19 +115,37 @@ export class NutritionStore {
         const legacy = JSON.parse(legacyRaw) as LegacyPersistedState;
         const activo = legacy.usuarioActivo || 'Calculadora Nutricional';
         const userObj = legacy.usuariosMap?.[activo] || legacy.usuariosMap?.['Calculadora Nutricional'];
-        if (userObj?.vdr) this.vdr.set({ ...VDR_BASE, ...userObj.vdr });
+        if (userObj?.vdr) this.vdr.set({ ...VDR_BASE, ...this.sanitizarMapaNumerico(userObj.vdr, false) });
         if (userObj?.distribucionVDR) {
-          this.distribucionVDR.set({ ...DISTRIBUCION_VDR_BASE, ...userObj.distribucionVDR });
+          this.distribucionVDR.set({
+            ...DISTRIBUCION_VDR_BASE,
+            ...this.sanitizarMapaNumerico(userObj.distribucionVDR, true),
+          });
         }
         const nextComidas: Record<string, ComidaItem[]> = {};
         COMIDAS.forEach((c) => {
-          nextComidas[c] = legacy.datosComidas?.[`${activo}-${c}`] || [];
+          nextComidas[c] = Array.isArray(legacy.datosComidas?.[`${activo}-${c}`])
+            ? legacy.datosComidas[`${activo}-${c}`]
+            : [];
         });
         this.datosComidas.set(nextComidas);
       }
     } catch {
       // fallback a valores por defecto
     }
+  }
+
+  private sanitizarMapaNumerico(
+    mapa: Record<string, number>,
+    permitirCero: boolean,
+  ): Record<string, number> {
+    const limpio: Record<string, number> = {};
+    for (const [k, v] of Object.entries(mapa || {})) {
+      if (typeof v === 'number' && Number.isFinite(v) && (permitirCero ? v >= 0 && v <= 100 : v > 0)) {
+        limpio[k] = v;
+      }
+    }
+    return limpio;
   }
 
   private guardarEnStorage(): void {
@@ -157,17 +180,46 @@ export class NutritionStore {
     peso: number,
   ): { ok: boolean; focusPeso?: boolean } {
     if (!peso || isNaN(peso) || peso <= 0) {
-      this.ui.mostrarToast('Peso inválido. Ingresa un valor mayor a 0.');
+      this.ui.mostrarToast('Peso inválido. Ingresá un valor mayor a 0.', 2000, 'error');
+      return { ok: false, focusPeso: true };
+    }
+
+    if (peso > MAX_PESO_ALIMENTO_G) {
+      this.ui.mostrarToast(
+        'El peso máximo por alimento es de 1.000.000 g (1 tonelada).',
+        2400,
+        'error',
+      );
       return { ok: false, focusPeso: true };
     }
 
     const totalesActuales = this.calcularComida(comida);
+    const totalesDia = this.totalesTotalActivo();
+
     for (const [nutriente, valor] of Object.entries(alimento.composicion || {})) {
-      const nuevoValor = ((totalesActuales[nutriente] as number) || 0) + valor * (peso / 100);
-      if (nuevoValor > 9999999) {
+      const incremento = valor * (peso / 100);
+      const nuevoValorComida = ((totalesActuales[nutriente] as number) || 0) + incremento;
+      const nuevoValorDia = ((totalesDia[nutriente] as number) || 0) + incremento;
+      if (nuevoValorComida > MAX_NUTRIENTE_TOTAL || nuevoValorDia > MAX_NUTRIENTE_TOTAL) {
         this.ui.mostrarToast(
           `No se puede agregar "${alimento.nombre}" porque "${nutriente}" superaría el límite de 7 dígitos enteros.`,
-          2500,
+          2600,
+          'error',
+        );
+        return { ok: false };
+      }
+    }
+
+    if (!alimento.esManual && alimento.composicion?.['Sólidos totales'] == null) {
+      const aguaItem = ((alimento.composicion?.['Agua'] || 0) * peso) / 100;
+      const solidosItem = Math.max(0, peso - aguaItem);
+      const nuevoSolidosComida = ((totalesActuales['Sólidos totales'] as number) || 0) + solidosItem;
+      const nuevoSolidosDia = ((totalesDia['Sólidos totales'] as number) || 0) + solidosItem;
+      if (nuevoSolidosComida > MAX_NUTRIENTE_TOTAL || nuevoSolidosDia > MAX_NUTRIENTE_TOTAL) {
+        this.ui.mostrarToast(
+          `No se puede agregar "${alimento.nombre}" porque "Sólidos totales" superaría el límite de 7 dígitos enteros.`,
+          2600,
+          'error',
         );
         return { ok: false };
       }
@@ -190,8 +242,13 @@ export class NutritionStore {
     cantidadConvertida: number,
   ): boolean {
     const totalesActuales = this.calcularComida(comida);
+    const totalesDia = this.totalesTotalActivo();
     const actualEnBase = (totalesActuales[nombre] as number) || 0;
-    if (actualEnBase + cantidadConvertida > 9999999) {
+    const actualEnDia = (totalesDia[nombre] as number) || 0;
+    if (
+      actualEnBase + cantidadConvertida > MAX_NUTRIENTE_TOTAL ||
+      actualEnDia + cantidadConvertida > MAX_NUTRIENTE_TOTAL
+    ) {
       return false;
     }
 
@@ -290,7 +347,7 @@ export class NutritionStore {
     });
     this.datosComidas.set(next);
     this.guardarEnStorage();
-    this.ui.mostrarToast('Comidas vaciadas');
+    this.ui.mostrarToast('Comidas vaciadas correctamente.', 2000, 'exito');
   }
 
   restaurarMetas(): void {
@@ -298,7 +355,7 @@ export class NutritionStore {
     this.distribucionVDR.set({ ...DISTRIBUCION_VDR_BASE });
     this.distribucionTemp.set(undefined);
     this.guardarEnStorage();
-    this.ui.mostrarToast('Metas VDR% restauradas a los valores base');
+    this.ui.mostrarToast('Metas VDR% restauradas a los valores iniciales.', 2000, 'exito');
   }
 
   enfocarPrimerPeso(): void {
@@ -362,10 +419,15 @@ export class NutritionStore {
 
     const mensajeToast =
       comida === 'total'
-        ? 'Total copiado correctamente.'
-        : `${comida.charAt(0).toUpperCase() + comida.slice(1)} copiado correctamente.`;
+        ? 'Resumen total copiado al portapapeles.'
+        : `${comida.charAt(0).toUpperCase() + comida.slice(1)} copiado al portapapeles.`;
 
-    this.ui.mostrarToast(mensajeToast);
+    this.ui.mostrarToast(
+      mensajeToast,
+      2200,
+      'copiado',
+      'Listo para pegar y compartir donde quieras.',
+    );
     return texto;
   }
 }

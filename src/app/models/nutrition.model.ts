@@ -28,7 +28,13 @@ export type PanelId = 'panel' | 'panel2' | 'settings';
 
 export type TotalViewMode = 'summary' | 'stats' | 'progress';
 
+export type ConfirmTipo = 'guardar' | 'eliminar' | 'restaurar' | 'alerta' | 'info';
+export type ToastTipo = 'exito' | 'error' | 'info' | 'copiado';
+
 export interface ConfirmOpcionesBoton {
+  titulo?: string;
+  tipo?: ConfirmTipo;
+  soloAviso?: boolean;
   textoAceptar?: string;
   colorAceptar?: string;
   colorTexto?: string;
@@ -37,6 +43,9 @@ export interface ConfirmOpcionesBoton {
 export interface ConfirmacionState {
   visible: boolean;
   mostrar: boolean;
+  titulo: string;
+  tipo: ConfirmTipo;
+  soloAviso: boolean;
   mensaje: string;
   textoAceptar: string;
   colorAceptar: string;

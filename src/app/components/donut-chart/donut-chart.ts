@@ -184,7 +184,14 @@ export class DonutChart {
     if (!ctx) return;
 
     const p = calcularPorcentajesMacrosVDR(totales, vdr);
-    const datos = [p.energia, p.proteinas, p.grasas, p.carbohidratos];
+    const tieneVdr =
+      (vdr['Energía'] || 0) > 0 ||
+      (vdr['Proteínas'] || 0) > 0 ||
+      (vdr['Grasas totales'] || 0) > 0 ||
+      (vdr['Carbohidratos'] || 0) > 0;
+    const datos = tieneVdr
+      ? [p.energia, p.proteinas, p.grasas, p.carbohidratos]
+      : [25, 25, 25, 25];
     const colors = this.getChartColors();
     const borderColor = this.getBorderColor();
     this.ultimosTotales = totales;
@@ -216,10 +223,15 @@ export class DonutChart {
               callbacks: {
                 label: (tooltipCtx) => {
                   const label = tooltipCtx.label || '';
-                  const pctVdr = Number(tooltipCtx.parsed) || 0;
+                  const vdrActual = this.ultimoVdr || VDR_BASE;
                   const raw = Number(this.ultimosTotales[label]) || 0;
                   const unit = label === 'Energía' ? 'kcal' : 'g';
                   const rawStr = Number.isInteger(raw) ? String(raw) : raw.toFixed(1);
+                  const base = Number(vdrActual[label]) || 0;
+                  if (base <= 0) {
+                    return ` ${label}: ${rawStr} ${unit} (VDR: —)`;
+                  }
+                  const pctVdr = Number(tooltipCtx.parsed) || 0;
                   return ` ${label}: ${pctVdr.toFixed(1)}% VDR (${rawStr} ${unit})`;
                 },
               },

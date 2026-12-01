@@ -21,6 +21,12 @@ export const NUTRIENTES: ArbolNutrientes = {
       descripcion:
         'Componente principal del alimento; esencial para funciones celulares, transporte de nutrientes y regulación de la temperatura corporal. No aporta energía (0 kcal/g).',
     },
+    {
+      nombre: 'Sólidos totales',
+      unidad: 'g',
+      descripcion:
+        'Materia seca total del alimento (peso total menos el contenido de agua); agrupa proteínas, carbohidratos, fibra, grasas, vitaminas y minerales.',
+    },
   ],
 
   Macronutrientes: {
@@ -160,21 +166,6 @@ export const NUTRIENTES: ArbolNutrientes = {
       ],
     },
 
-    'Componentes de carbohidratos': [
-      {
-        nombre: 'Fibra insoluble',
-        unidad: 'g',
-        descripcion:
-          'Carbohidrato insoluble que no aporta energía; mejora el tránsito intestinal y previene estreñimiento. Aunque no es un nutriente esencial bioquímico clásico, cuenta con ingesta recomendada oficial.',
-      },
-      {
-        nombre: 'Fibra soluble',
-        unidad: 'g',
-        descripcion:
-          'Carbohidrato soluble no digerible; ayuda a regular colesterol y glucosa en sangre. Aporta energía limitada (~2 kcal/g) y cuenta con ingesta recomendada oficial pese a no ser un nutriente esencial clásico.',
-      },
-    ],
-
     'Componentes de grasas': [
       {
         nombre: 'Omega 3 (ácido alfa-linolénico)',
@@ -203,6 +194,15 @@ export const NUTRIENTES: ArbolNutrientes = {
         unidad: 'g',
         descripcion:
           'Omega-3 esencial para el desarrollo cerebral, la visión y la salud cardiovascular.',
+      },
+    ],
+
+    'Componentes de carbohidratos': [
+      {
+        nombre: 'Fibra total',
+        unidad: 'g',
+        descripcion:
+          'Suma de fibra soluble e insoluble no digerible de origen vegetal. Favorece el tránsito intestinal, la microbiota, la saciedad y la regulación de glucosa y colesterol. Aporta energía limitada (~2 kcal/g por fermentación colónica) y cuenta con ingesta recomendada oficial.',
       },
     ],
   },
@@ -293,21 +293,6 @@ export const NUTRIENTES: ArbolNutrientes = {
       },
     ],
 
-    'Nutrientes condicionalmente esenciales': [
-      {
-        nombre: 'L-Carnitina',
-        unidad: 'mg',
-        descripcion:
-          'Compuesto derivado de lisina y metionina condicionalmente esencial; transporta ácidos grasos de cadena larga hacia la mitocondria para producir energía. Puede resultar limitante en prematuros, hemodiálisis o ciertos trastornos metabólicos.',
-      },
-      {
-        nombre: 'Mioinositol',
-        unidad: 'mg',
-        descripcion:
-          'Compuesto similar a las vitaminas condicionalmente esencial (especialmente en recién nacidos prematuros y etapas de crecimiento rápido); participa en la señalización celular, membranas y respuesta a la insulina.',
-      },
-    ],
-
     Minerales: {
       Macrominerales: [
         {
@@ -388,6 +373,21 @@ export const NUTRIENTES: ArbolNutrientes = {
         },
       ],
     },
+
+    'Nutrientes condicionalmente esenciales': [
+      {
+        nombre: 'L-Carnitina',
+        unidad: 'mg',
+        descripcion:
+          'Compuesto derivado de lisina y metionina condicionalmente esencial; transporta ácidos grasos de cadena larga hacia la mitocondria para producir energía. Puede resultar limitante en prematuros, hemodiálisis o ciertos trastornos metabólicos.',
+      },
+      {
+        nombre: 'Mioinositol',
+        unidad: 'mg',
+        descripcion:
+          'Compuesto similar a las vitaminas condicionalmente esencial (especialmente en recién nacidos prematuros y etapas de crecimiento rápido); participa en la señalización celular, membranas y respuesta a la insulina.',
+      },
+    ],
   },
 };
 

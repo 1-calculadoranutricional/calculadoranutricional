@@ -1,54 +1,44 @@
-import { isPlatformBrowser } from '@angular/common';
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  inject,
-  PLATFORM_ID,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { UiOverlay } from '../../services/ui-overlay';
+
+const ICONOS_TOAST: Record<string, string> = {
+  exito: 'check_circle',
+  copiado: 'content_copy',
+  error: 'error',
+  info: 'info',
+};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-toast',
   template: `
-    <div #toastEl id="toast" [class.mostrar]="ui.toastVisible()">
-      <div class="toast-contenido" [innerHTML]="mensajeSeguro()"></div>
+    <div id="toast" [class.mostrar]="ui.toastVisible()" role="status" aria-live="polite">
+      <button
+        type="button"
+        [class]="'toast-contenido toast-tipo-' + ui.toastTipo()"
+        aria-label="Cerrar notificación"
+        (click)="ui.cerrarToastActual()"
+      >
+        <span class="material-symbols-outlined toast-icono" aria-hidden="true">
+          {{ iconoActual() }}
+        </span>
+        <span class="toast-cuerpo">
+          <span class="toast-mensaje" [innerHTML]="mensajeSeguro()"></span>
+          @if (ui.toastSubtitulo()) {
+            <span class="toast-subtitulo">{{ ui.toastSubtitulo() }}</span>
+          }
+        </span>
+        <span class="material-symbols-outlined toast-cerrar" aria-hidden="true">close</span>
+      </button>
     </div>
   `,
 })
 export class Toast {
   readonly ui = inject(UiOverlay);
   private readonly sanitizer = inject(DomSanitizer);
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly destroyRef = inject(DestroyRef);
 
-  private readonly toastRef = viewChild<ElementRef<HTMLDivElement>>('toastEl');
-
-  private readonly clickHandler = (event: MouseEvent) => {
-    const el = this.toastRef()?.nativeElement;
-    if (el && event.target === el) {
-      this.ui.cerrarToastActual();
-    }
-  };
-
-  constructor() {
-    afterNextRender(() => {
-      if (!isPlatformBrowser(this.platformId)) return;
-      const el = this.toastRef()?.nativeElement;
-      el?.addEventListener('click', this.clickHandler);
-    });
-
-    this.destroyRef.onDestroy(() => {
-      if (!isPlatformBrowser(this.platformId)) return;
-      const el = this.toastRef()?.nativeElement;
-      el?.removeEventListener('click', this.clickHandler);
-    });
-  }
+  readonly iconoActual = computed(() => ICONOS_TOAST[this.ui.toastTipo()] || 'info');
 
   mensajeSeguro(): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(this.ui.toastMensaje());

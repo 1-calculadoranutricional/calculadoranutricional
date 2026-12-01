@@ -3,13 +3,17 @@ import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import {
   ConfirmacionState,
   ConfirmOpcionesBoton,
+  ConfirmTipo,
   PanelId,
+  ToastTipo,
   TotalViewMode,
 } from '../models/nutrition.model';
 
 interface ToastItem {
   mensaje: string;
   duracion: number;
+  tipo: ToastTipo;
+  subtitulo: string;
 }
 
 @Injectable({
@@ -26,10 +30,15 @@ export class UiOverlay {
 
   readonly toastVisible = signal(false);
   readonly toastMensaje = signal('');
+  readonly toastSubtitulo = signal('');
+  readonly toastTipo = signal<ToastTipo>('info');
 
   readonly confirmacion = signal<ConfirmacionState>({
     visible: false,
     mostrar: false,
+    titulo: 'Confirmar acción',
+    tipo: 'info',
+    soloAviso: false,
     mensaje: '',
     textoAceptar: 'Eliminar',
     colorAceptar: '',
@@ -104,9 +113,37 @@ export class UiOverlay {
     }
   }
 
-  mostrarToast(mensaje: string, duracion = 1000): void {
-    this.toastQueue.push({ mensaje, duracion });
+  mostrarToast(
+    mensaje: string,
+    duracion = 1800,
+    tipo?: ToastTipo,
+    subtitulo = '',
+  ): void {
+    const tipoResuelto = tipo ?? this.inferirToastTipo(mensaje);
+    this.toastQueue.push({ mensaje, duracion, tipo: tipoResuelto, subtitulo });
     this.procesarToast();
+  }
+
+  private inferirToastTipo(mensaje: string): ToastTipo {
+    const lower = mensaje.toLowerCase();
+    if (lower.includes('copiado')) return 'copiado';
+    if (
+      lower.includes('inválid') ||
+      lower.includes('superaría') ||
+      lower.includes('debe ser 100') ||
+      lower.includes('debe dar 100') ||
+      lower.includes('error')
+    ) {
+      return 'error';
+    }
+    if (
+      lower.includes('guardad') ||
+      lower.includes('vaciadas') ||
+      lower.includes('restaurad')
+    ) {
+      return 'exito';
+    }
+    return 'info';
   }
 
   cerrarToastActual(): void {
@@ -116,9 +153,6 @@ export class UiOverlay {
       this.toastTimeoutId = null;
     }
     this.toastVisible.set(false);
-    if (isPlatformBrowser(this.platformId)) {
-      this.doc.body.style.overflow = '';
-    }
     this.toastActivo = false;
     setTimeout(() => this.procesarToast(), 200);
   }
@@ -128,15 +162,26 @@ export class UiOverlay {
 
     const item = this.toastQueue.shift()!;
     this.toastMensaje.set(item.mensaje);
+    this.toastSubtitulo.set(item.subtitulo);
+    this.toastTipo.set(item.tipo);
     this.toastVisible.set(true);
-    if (isPlatformBrowser(this.platformId)) {
-      this.doc.body.style.overflow = 'hidden';
-    }
     this.toastActivo = true;
 
     this.toastTimeoutId = setTimeout(() => {
       this.cerrarToastActual();
     }, item.duracion);
+  }
+
+  mostrarAviso(
+    mensaje: string,
+    opciones: { titulo?: string; textoBoton?: string; tipo?: ConfirmTipo } = {},
+  ): void {
+    this.mostrarConfirmacion(mensaje, undefined, undefined, {
+      titulo: opciones.titulo ?? 'Atención',
+      tipo: opciones.tipo ?? 'alerta',
+      textoAceptar: opciones.textoBoton ?? 'Entendido',
+      soloAviso: true,
+    });
   }
 
   mostrarConfirmacion(
@@ -153,6 +198,9 @@ export class UiOverlay {
     this.confirmacion.set({
       visible: true,
       mostrar: false,
+      titulo: opcionesBoton.titulo ?? 'Confirmar acción',
+      tipo: opcionesBoton.tipo ?? 'info',
+      soloAviso: !!opcionesBoton.soloAviso,
       mensaje,
       textoAceptar: opcionesBoton.textoAceptar ?? 'Aceptar',
       colorAceptar: opcionesBoton.colorAceptar ?? '',

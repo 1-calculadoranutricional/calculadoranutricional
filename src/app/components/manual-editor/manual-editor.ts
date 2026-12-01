@@ -3,10 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
+  output,
   PLATFORM_ID,
+  signal,
   viewChild,
 } from '@angular/core';
 import { NUTRIENTES, NUTRIENTES_PLANOS } from '../../data/nutrients.data';
@@ -24,83 +28,285 @@ interface FilaEditor {
   unidadActual?: string;
   porc?: string;
   color?: string;
+  sinVdr?: boolean;
+  esCalculada?: boolean;
+  valorCalculado?: string;
+  valorCalculadoNum?: number;
+  visibleFiltro: boolean;
+}
+
+interface SubTablaEditor {
+  titulo?: string;
+  filas: FilaEditor[];
+  visibleFiltro: boolean;
 }
 
 interface TablaEditor {
   categoria: string;
-  filas: FilaEditor[];
+  icono: string;
+  subtablas: SubTablaEditor[];
+  visibleFiltro: boolean;
 }
+
+const CATEGORIA_ICONO: Record<string, string> = {
+  'Peso Total': 'scale',
+  Macronutrientes: 'pie_chart',
+  Micronutrientes: 'science',
+};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-manual-editor',
   imports: [EditableInput],
   template: `
-    <div #editorRoot>
-      @for (tabla of tablas(); track tabla.categoria) {
-        <table style="margin-bottom:.5rem;">
-          <thead>
-            <tr>
-              <th>Nutriente</th>
-              <th>Cantidad</th>
-              <th>Unidad</th>
-              <th>VDR%</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colspan="4" class="tabla-categoria">
-                {{ tabla.categoria }}
-              </td>
-            </tr>
-            @for (fila of tabla.filas; track $index) {
-              @if (fila.tipo === 'subtitulo') {
-                <tr>
-                  <td colspan="4" class="tabla-subcategoria">
-                    {{ fila.subtitulo }}
-                  </td>
-                </tr>
-              } @else if (fila.nutriente; as n) {
-                <tr>
-                  <td>{{ n.nombre }}</td>
-                  <td (click)="enfocarCelda($event)">
-                    <div
-                      contenteditable="true"
-                      inputmode="decimal"
-                      appEditableInput
-                      [permitirDecimales]="true"
-                      [attr.data-nutriente]="n.nombre"
-                      class="w-full"
-                      placeholder="0.00"
-                      (input)="onCeldaInput($event, n)"
-                    ></div>
-                  </td>
-                  <td>
-                    <select
-                      class="select-editor"
-                      tabindex="-1"
-                      [attr.data-unidad]="n.nombre"
-                      (change)="onUnidadChange($event, n)"
-                    >
-                      @for (u of fila.unidades || []; track u) {
-                        <option
-                          [value]="u"
-                          [selected]="u === fila.unidadActual"
-                          [attr.data-unidad-original]="n.unidad"
+    <div #editorRoot class="editor-manual-root">
+      <div class="editor-search-wrap">
+        <span class="material-symbols-outlined editor-search-icon" aria-hidden="true">search</span>
+        <input
+          #filtroInputEl
+          type="search"
+          class="editor-search-input"
+          [id]="'buscar-manual-' + comida()"
+          [value]="filtroTexto()"
+          placeholder="Buscar nutriente"
+          aria-label="Buscar nutriente"
+          autocomplete="off"
+          (input)="onFiltroInput($event)"
+          (keydown.escape)="limpiarFiltro(true)"
+        />
+        @if (filtroTexto()) {
+          <button
+            type="button"
+            class="editor-search-clear"
+            aria-label="Limpiar búsqueda"
+            title="Limpiar búsqueda"
+            (click)="limpiarFiltro(true)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        }
+      </div>
+
+      @if (tieneFiltroActivo() && !hayCoincidencias()) {
+        <div class="editor-search-empty">
+          <p>No se encontraron nutrientes para «{{ filtroTexto().trim() }}».</p>
+          <button type="button" class="btn-secundario" (click)="limpiarFiltro(true)">
+            Mostrar todos
+          </button>
+        </div>
+      }
+
+      <div
+        #editorTablaWrap
+        (focusin)="onTablaFocusIn($event)"
+        (focusout)="onTablaFocusOut()"
+      >
+        @for (tabla of tablas(); track tabla.categoria) {
+          <section
+            [class]="'seccion-card ' + accentClass()"
+            [class.hidden]="!tabla.visibleFiltro"
+          >
+            <button
+              type="button"
+              class="seccion-card-header seccion-card-header-toggle"
+              [class.is-collapsed]="!tieneFiltroActivo() && cardsColapsadas()[tabla.categoria]"
+              [attr.aria-expanded]="tieneFiltroActivo() || !cardsColapsadas()[tabla.categoria]"
+              (click)="toggleCard(tabla.categoria)"
+            >
+              <span class="seccion-card-title seccion-card-title-with-icon">
+                <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
+                  {{ tabla.icono }}
+                </span>
+                <span>{{ tabla.categoria }}</span>
+              </span>
+              <span class="material-symbols-outlined seccion-chevron" aria-hidden="true">
+                {{
+                  !tieneFiltroActivo() && cardsColapsadas()[tabla.categoria]
+                    ? 'expand_more'
+                    : 'expand_less'
+                }}
+              </span>
+            </button>
+
+            <div [class.hidden]="!tieneFiltroActivo() && cardsColapsadas()[tabla.categoria]">
+              @for (sub of tabla.subtablas; track sub.titulo || $index) {
+                <table [class.hidden]="!sub.visibleFiltro">
+                  <thead>
+                    <tr>
+                      <th>Nutriente</th>
+                      <th>Cantidad</th>
+                      <th>Unidad</th>
+                      <th>VDR%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @if (sub.titulo) {
+                      <tr>
+                        <td colspan="4" class="tabla-categoria">
+                          <button
+                            type="button"
+                            class="tabla-categoria-btn"
+                            [attr.aria-expanded]="
+                              tieneFiltroActivo() ||
+                              !subColapsadas()[tabla.categoria + ':' + sub.titulo]
+                            "
+                            (click)="toggleSubtabla(tabla.categoria + ':' + sub.titulo)"
+                          >
+                            <span>{{ sub.titulo }}</span>
+                            <span class="material-symbols-outlined tabla-sub-chevron" aria-hidden="true">
+                              {{
+                                !tieneFiltroActivo() &&
+                                subColapsadas()[tabla.categoria + ':' + sub.titulo]
+                                  ? 'expand_more'
+                                  : 'expand_less'
+                              }}
+                            </span>
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                    @for (fila of sub.filas; track $index) {
+                      @if (fila.tipo === 'subtitulo') {
+                        <tr
+                          [class.hidden]="
+                            !fila.visibleFiltro ||
+                            (!tieneFiltroActivo() &&
+                              sub.titulo &&
+                              subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                          "
                         >
-                          {{ u }}
-                        </option>
+                          <td colspan="4" class="tabla-subcategoria">
+                            {{ fila.subtitulo }}
+                          </td>
+                        </tr>
+                      } @else if (fila.nutriente; as n) {
+                        <tr
+                          [class.hidden]="
+                            !fila.visibleFiltro ||
+                            (!tieneFiltroActivo() &&
+                              sub.titulo &&
+                              subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                          "
+                        >
+                          <td>{{ n.nombre }}</td>
+                          <td (click)="enfocarCelda($event)">
+                            @if (fila.esCalculada) {
+                              <div
+                                class="w-full editor-celda-calculada"
+                                [class.editor-celda-calculada-activa]="(fila.valorCalculadoNum || 0) > 0"
+                                [attr.data-nutriente-calculado]="n.nombre"
+                                [attr.aria-label]="n.nombre + ' calculada automáticamente'"
+                                [title]="
+                                  n.nombre === 'Energía'
+                                    ? 'Se calcula automáticamente a partir de proteínas, carbohidratos y grasas'
+                                    : 'Se calcula automáticamente a partir de los nutrientes sólidos ingresados'
+                                "
+                              >
+                                {{ fila.valorCalculado }}
+                              </div>
+                            } @else {
+                              <div
+                                contenteditable="true"
+                                inputmode="decimal"
+                                appEditableInput
+                                [permitirDecimales]="true"
+                                [attr.data-nutriente]="n.nombre"
+                                class="w-full"
+                                placeholder="0.00"
+                                (input)="onCeldaInput($event, n)"
+                              ></div>
+                            }
+                          </td>
+                          <td>
+                            <select
+                              class="select-editor"
+                              tabindex="-1"
+                              [attr.data-unidad]="n.nombre"
+                              (change)="onUnidadChange($event, n)"
+                            >
+                              @for (u of fila.unidades || []; track u) {
+                                <option
+                                  [value]="u"
+                                  [selected]="u === fila.unidadActual"
+                                  [attr.data-unidad-original]="n.unidad"
+                                >
+                                  {{ u }}
+                                </option>
+                              }
+                            </select>
+                          </td>
+                          <td [id]="'vdr-' + comida() + '-' + n.nombre" [style.color]="fila.color">
+                            {{ fila.sinVdr ? '—' : fila.porc + '%' }}
+                          </td>
+                        </tr>
                       }
-                    </select>
-                  </td>
-                  <td [id]="'vdr-' + comida() + '-' + n.nombre" [style.color]="fila.color">
-                    {{ fila.porc }}%
-                  </td>
-                </tr>
+                    }
+                  </tbody>
+                </table>
               }
+            </div>
+          </section>
+        }
+      </div>
+
+      @if (activo()) {
+        <div
+          class="editor-floating-dock"
+          [class]="accentClass()"
+          [class.is-visible]="mostrarDock()"
+          [attr.aria-hidden]="!mostrarDock()"
+          [style.transform]="dockTransform()"
+          role="region"
+          aria-label="Acciones rápidas del editor manual"
+        >
+          <div class="editor-dock-info">
+            <div class="editor-dock-title">
+              @if (resumenPendiente().cantidadNutrientes > 0) {
+                {{
+                  resumenPendiente().cantidadNutrientes === 1
+                    ? '1 nutriente listo'
+                    : resumenPendiente().cantidadNutrientes + ' nutrientes listos'
+                }}
+              } @else if (nutrienteEnfocado()) {
+                {{ nutrienteEnfocado() }}
+              } @else {
+                Editor manual
+              }
+            </div>
+            <div class="editor-dock-subtitle">
+              @if (resumenPendiente().cantidadNutrientes > 0) {
+                {{ resumenPendiente().subtitulo }}
+              } @else {
+                Ingresá una cantidad para agregar
+              }
+            </div>
+          </div>
+
+          <div class="editor-dock-actions">
+            @if (resumenPendiente().cantidadNutrientes > 0) {
+              <button
+                type="button"
+                class="editor-dock-btn-clear"
+                aria-label="Limpiar valores cargados"
+                title="Limpiar valores"
+                (mousedown)="$event.preventDefault()"
+                (click)="limpiarValores()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+              </button>
             }
-          </tbody>
-        </table>
+            <button
+              type="button"
+              class="editor-dock-btn-apply"
+              [disabled]="resumenPendiente().cantidadNutrientes === 0"
+              (mousedown)="$event.preventDefault()"
+              (click)="solicitarAplicar()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Aplicar</span>
+            </button>
+          </div>
+        </div>
       }
     </div>
   `,
@@ -109,13 +315,108 @@ export class ManualEditor {
   private readonly store = inject(NutritionStore);
   private readonly ui = inject(UiOverlay);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly comida = input.required<string>();
   readonly totales = input.required<Record<string, number | null>>();
   readonly vdr = input.required<Record<string, number>>();
   readonly distribucionVdr = input.required<Record<string, number>>();
+  readonly accentClass = input<string>('meal-accent-blue');
+  readonly activo = input<boolean>(false);
+
+  readonly aplicarSolicitado = output<void>();
 
   private readonly editorRootRef = viewChild<ElementRef<HTMLDivElement>>('editorRoot');
+  private readonly editorTablaWrapRef = viewChild<ElementRef<HTMLDivElement>>('editorTablaWrap');
+  private readonly filtroInputRef = viewChild<ElementRef<HTMLInputElement>>('filtroInputEl');
+
+  readonly cardsColapsadas = signal<Record<string, boolean>>({});
+  readonly subColapsadas = signal<Record<string, boolean>>({});
+  readonly filtroTexto = signal<string>('');
+  readonly editorEnfocado = signal<boolean>(false);
+  readonly nutrienteEnfocado = signal<string>('');
+  readonly keyboardOffset = signal<number>(0);
+
+  private blurTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private readonly onViewportResize = () => {
+    this.actualizarKeyboardOffset();
+  };
+
+  constructor() {
+    if (isPlatformBrowser(this.platformId) && window.visualViewport) {
+      window.visualViewport.addEventListener('resize', this.onViewportResize);
+      window.visualViewport.addEventListener('scroll', this.onViewportResize);
+      this.destroyRef.onDestroy(() => {
+        window.visualViewport?.removeEventListener('resize', this.onViewportResize);
+        window.visualViewport?.removeEventListener('scroll', this.onViewportResize);
+      });
+    }
+
+    this.destroyRef.onDestroy(() => {
+      if (this.blurTimer !== null) {
+        clearTimeout(this.blurTimer);
+        this.blurTimer = null;
+      }
+    });
+
+    effect(() => {
+      if (!this.activo()) {
+        if (this.blurTimer !== null) {
+          clearTimeout(this.blurTimer);
+          this.blurTimer = null;
+        }
+        this.editorEnfocado.set(false);
+        this.nutrienteEnfocado.set('');
+        this.keyboardOffset.set(0);
+      }
+    });
+  }
+
+  readonly terminoFiltro = computed(() => this.normalizarTexto(this.filtroTexto()));
+  readonly tieneFiltroActivo = computed(() => this.terminoFiltro().length > 0);
+
+  readonly energiaCalculadaKcal = computed(() => this.calcularEnergiaManualKcal(this.comida()));
+  readonly solidosCalculadosG = computed(() => this.calcularSolidosManualG(this.comida()));
+
+  readonly resumenPendiente = computed(() => {
+    const key = this.comida();
+    const manualMap = this.store.datosManuales()[key] || {};
+    const unidadesMap = this.store.datosManualesUnidades()[key] || {};
+    const activos = Object.entries(manualMap).filter(([, val]) => (val || 0) > 0);
+    const cantidadNutrientes = activos.length;
+
+    const energia = parseFloat(this.energiaCalculadaKcal().toFixed(1));
+    const solidos = parseFloat(this.solidosCalculadosG().toFixed(1));
+    const partes: string[] = [];
+    if (energia > 0) partes.push(`+${energia} kcal`);
+    if (solidos > 0) partes.push(`+${solidos} g sólidos`);
+    if (partes.length === 0 && cantidadNutrientes === 1) {
+      const [nombre, valor] = activos[0];
+      const unidad =
+        unidadesMap[nombre] || NUTRIENTES_PLANOS.find((item) => item.nombre === nombre)?.unidad || '';
+      partes.push(`${nombre}: ${valor} ${unidad}`.trim());
+    } else if (partes.length === 0 && cantidadNutrientes > 1) {
+      partes.push(`Listo para agregar a ${key}`);
+    }
+
+    return {
+      cantidadNutrientes,
+      subtitulo: partes.join(' · '),
+    };
+  });
+
+  readonly mostrarDock = computed(
+    () =>
+      this.activo() &&
+      (this.editorEnfocado() || this.resumenPendiente().cantidadNutrientes > 0),
+  );
+
+  readonly dockTransform = computed(() =>
+    this.mostrarDock()
+      ? `translate3d(0, -${this.keyboardOffset()}px, 0)`
+      : 'translate3d(0, calc(100% + 24px), 0)',
+  );
 
   readonly tablas = computed<TablaEditor[]>(() => {
     const key = this.comida();
@@ -125,22 +426,41 @@ export class ManualEditor {
     const comidaReal = this.comida();
     const manualMap = this.store.datosManuales()[key] || {};
     const unidadesMap = this.store.datosManualesUnidades()[key] || {};
+    const energiaKcal = this.energiaCalculadaKcal();
+    const solidosG = this.solidosCalculadosG();
+    const termino = this.terminoFiltro();
 
     const construirFilas = (nodo: unknown): FilaEditor[] => {
       const filas: FilaEditor[] = [];
 
       if (Array.isArray(nodo)) {
         (nodo as NutrienteInfo[]).forEach((n) => {
-          const valManual = manualMap[n.nombre] || 0;
+          const esEnergia = n.nombre === 'Energía';
+          const esSolidos = n.nombre === 'Sólidos totales';
+          const esCalculada = esEnergia || esSolidos;
           const uA = unidadesMap[n.nombre] || n.unidad;
-          const total = convertir(valManual, uA, n.unidad) + ((calculo[n.nombre] as number) || 0);
+          const valEnBase = esEnergia
+            ? energiaKcal
+            : esSolidos
+              ? solidosG
+              : convertir(manualMap[n.nombre] || 0, uA, n.unidad);
+          const total = valEnBase + ((calculo[n.nombre] as number) || 0);
+
+          const valEnUnidadActual = esCalculada ? convertir(valEnBase, n.unidad, uA) : 0;
+          const valorCalculadoNum = esCalculada ? parseFloat(valEnUnidadActual.toFixed(2)) : 0;
+          const valorCalculado = esCalculada
+            ? valorCalculadoNum > 0
+              ? valorCalculadoNum.toString()
+              : '0.00'
+            : undefined;
 
           const base = vdr[n.nombre] || 0;
-          const porc = base ? ((total / base) * 100).toFixed(1) : '0.0';
+          const sinVdr = base <= 0;
+          const porc = sinVdr ? '0.0' : ((total / base) * 100).toFixed(1);
           const pNum = parseFloat(porc);
 
           const obj = dist[comidaReal] ?? 25;
-          const col = colorPorcentajeVDR(pNum, obj, false);
+          const col = sinVdr ? 'var(--text-secondary)' : colorPorcentajeVDR(pNum, obj, false);
 
           const tipoOrig = tipoUnidad(n.unidad);
           let unidades: string[] = [];
@@ -159,12 +479,23 @@ export class ManualEditor {
             unidadActual: uA,
             porc,
             color: col,
+            sinVdr,
+            esCalculada,
+            valorCalculado,
+            valorCalculadoNum,
+            visibleFiltro: !termino || this.normalizarTexto(n.nombre).includes(termino),
           });
         });
       } else if (nodo && typeof nodo === 'object') {
         for (const [sub, subn] of Object.entries(nodo as Record<string, unknown>)) {
-          filas.push({ tipo: 'subtitulo', subtitulo: sub });
-          filas.push(...construirFilas(subn));
+          const subFilas = construirFilas(subn);
+          const subCoincide = subFilas.some((f) => f.tipo === 'nutriente' && f.visibleFiltro);
+          filas.push({
+            tipo: 'subtitulo',
+            subtitulo: sub,
+            visibleFiltro: !termino || subCoincide,
+          });
+          filas.push(...subFilas);
         }
       }
 
@@ -173,10 +504,220 @@ export class ManualEditor {
 
     const res: TablaEditor[] = [];
     for (const [cat, contn] of Object.entries(NUTRIENTES)) {
-      res.push({ categoria: cat, filas: construirFilas(contn) });
+      const subtablas: SubTablaEditor[] = [];
+      if (contn && typeof contn === 'object' && !Array.isArray(contn)) {
+        for (const [subCat, subCont] of Object.entries(contn as Record<string, unknown>)) {
+          const filas = construirFilas(subCont);
+          if (filas.length > 0) {
+            const visibleFiltro =
+              !termino || filas.some((f) => f.tipo === 'nutriente' && f.visibleFiltro);
+            subtablas.push({ titulo: subCat, filas, visibleFiltro });
+          }
+        }
+      } else {
+        const filas = construirFilas(contn);
+        if (filas.length > 0) {
+          const visibleFiltro =
+            !termino || filas.some((f) => f.tipo === 'nutriente' && f.visibleFiltro);
+          subtablas.push({ filas, visibleFiltro });
+        }
+      }
+
+      if (subtablas.length > 0) {
+        res.push({
+          categoria: cat,
+          icono: CATEGORIA_ICONO[cat] || 'edit_note',
+          subtablas,
+          visibleFiltro: !termino || subtablas.some((sub) => sub.visibleFiltro),
+        });
+      }
     }
     return res;
   });
+
+  readonly hayCoincidencias = computed(() =>
+    this.tablas().some((tabla) => tabla.visibleFiltro),
+  );
+
+  private normalizarTexto(texto: string): string {
+    return texto
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  private actualizarKeyboardOffset(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const vv = window.visualViewport;
+    if (!vv) {
+      this.keyboardOffset.set(0);
+      return;
+    }
+    const offset = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+    this.keyboardOffset.set(offset > 60 ? Math.round(offset) : 0);
+  }
+
+  onFiltroInput(event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    this.filtroTexto.set(val);
+  }
+
+  limpiarFiltro(enfocar = false): void {
+    this.filtroTexto.set('');
+    if (enfocar) {
+      this.filtroInputRef()?.nativeElement.focus();
+    }
+  }
+
+  onTablaFocusIn(event: FocusEvent): void {
+    if (this.blurTimer !== null) {
+      clearTimeout(this.blurTimer);
+      this.blurTimer = null;
+    }
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+    const fila = target.closest('tr');
+    const celda = fila?.querySelector<HTMLElement>('[contenteditable][data-nutriente]');
+    if (!celda) return;
+    this.editorEnfocado.set(true);
+    this.nutrienteEnfocado.set(celda.dataset['nutriente'] || '');
+    this.actualizarKeyboardOffset();
+  }
+
+  onTablaFocusOut(): void {
+    if (this.blurTimer !== null) {
+      clearTimeout(this.blurTimer);
+    }
+    this.blurTimer = setTimeout(() => {
+      this.blurTimer = null;
+      if (!isPlatformBrowser(this.platformId)) return;
+      const wrap = this.editorTablaWrapRef()?.nativeElement;
+      const active = document.activeElement;
+      if (wrap && active && wrap.contains(active)) {
+        return;
+      }
+      this.editorEnfocado.set(false);
+      this.nutrienteEnfocado.set('');
+      this.keyboardOffset.set(0);
+    }, 120);
+  }
+
+  solicitarAplicar(): void {
+    if (this.resumenPendiente().cantidadNutrientes === 0) return;
+    this.aplicarSolicitado.emit();
+  }
+
+  toggleCard(categoria: string): void {
+    if (this.tieneFiltroActivo()) return;
+    this.cardsColapsadas.update((map) => ({
+      ...map,
+      [categoria]: !map[categoria],
+    }));
+  }
+
+  toggleSubtabla(key: string): void {
+    if (this.tieneFiltroActivo()) return;
+    this.subColapsadas.update((map) => ({
+      ...map,
+      [key]: !map[key],
+    }));
+  }
+
+  private calcularEnergiaManualKcal(
+    comidaKey: string,
+    overrides?: Record<string, number>,
+  ): number {
+    const manualMap = this.store.datosManuales()[comidaKey] || {};
+    const unidadesMap = this.store.datosManualesUnidades()[comidaKey] || {};
+
+    const valorEnGramos = (nombre: string): number => {
+      const val = overrides && nombre in overrides ? overrides[nombre] : manualMap[nombre] || 0;
+      if (!val) return 0;
+      const unidad = unidadesMap[nombre] || 'g';
+      return convertir(val, unidad, 'g');
+    };
+
+    const protG = valorEnGramos('Proteínas');
+    const carbG = valorEnGramos('Carbohidratos');
+    const grasG = valorEnGramos('Grasas totales');
+
+    return protG * 4 + carbG * 4 + grasG * 9;
+  }
+
+  private sumarGrupoEnGramos(
+    nodo: unknown,
+    manualMap: Record<string, number>,
+    unidadesMap: Record<string, string>,
+    overrides?: Record<string, number>,
+  ): number {
+    if (Array.isArray(nodo)) {
+      let suma = 0;
+      for (const n of nodo as NutrienteInfo[]) {
+        const val = overrides && n.nombre in overrides ? overrides[n.nombre] : manualMap[n.nombre] || 0;
+        if (!val) continue;
+        const unidad = unidadesMap[n.nombre] || n.unidad;
+        if (tipoUnidad(unidad) === 'masa') {
+          suma += convertir(val, unidad, 'g');
+        }
+      }
+      return suma;
+    }
+    if (nodo && typeof nodo === 'object') {
+      let suma = 0;
+      for (const sub of Object.values(nodo as Record<string, unknown>)) {
+        suma += this.sumarGrupoEnGramos(sub, manualMap, unidadesMap, overrides);
+      }
+      return suma;
+    }
+    return 0;
+  }
+
+  private calcularSolidosManualG(
+    comidaKey: string,
+    overrides?: Record<string, number>,
+  ): number {
+    const manualMap = this.store.datosManuales()[comidaKey] || {};
+    const unidadesMap = this.store.datosManualesUnidades()[comidaKey] || {};
+
+    const valorEnGramos = (nombre: string): number => {
+      const val = overrides && nombre in overrides ? overrides[nombre] : manualMap[nombre] || 0;
+      if (!val) return 0;
+      const unidad = unidadesMap[nombre] || 'g';
+      return convertir(val, unidad, 'g');
+    };
+
+    const macros = NUTRIENTES['Macronutrientes'] as Record<string, unknown> | undefined;
+    const protG = valorEnGramos('Proteínas');
+    const carbG = valorEnGramos('Carbohidratos');
+    const grasG = valorEnGramos('Grasas totales');
+    const aminoacidosG = this.sumarGrupoEnGramos(
+      macros?.['Componentes de proteínas'],
+      manualMap,
+      unidadesMap,
+      overrides,
+    );
+    const compGrasasG = this.sumarGrupoEnGramos(
+      macros?.['Componentes de grasas'],
+      manualMap,
+      unidadesMap,
+      overrides,
+    );
+    const fibraG = valorEnGramos('Fibra total');
+    const microG = this.sumarGrupoEnGramos(
+      NUTRIENTES['Micronutrientes'],
+      manualMap,
+      unidadesMap,
+      overrides,
+    );
+
+    return (
+      Math.max(protG, aminoacidosG) +
+      Math.max(carbG, fibraG) +
+      Math.max(grasG, compGrasasG) +
+      microG
+    );
+  }
 
   private formatNumber(v: number): string {
     if (isNaN(v)) return '';
@@ -222,24 +763,51 @@ export class ManualEditor {
       }
     }
 
+    const key = this.comida();
     const valorNuevo = parseFloat(texto) || 0;
-    const totales = this.store.calcularComida(this.comida());
-    const totalActual = (totales[n.nombre] as number) || 0;
+    const totales = this.store.calcularComida(key);
+    const totalesDia = this.store.totalesTotalActivo();
+    const maxActual = Math.max(
+      (totales[n.nombre] as number) || 0,
+      (totalesDia[n.nombre] as number) || 0,
+    );
+    const unidadActual = this.store.datosManualesUnidades()[key]?.[n.nombre] || n.unidad;
+    const valorNuevoEnBase = convertir(valorNuevo, unidadActual, n.unidad);
+    const esMacroEnergia =
+      n.nombre === 'Proteínas' || n.nombre === 'Carbohidratos' || n.nombre === 'Grasas totales';
+    const energiaActualMax = Math.max(
+      (totales['Energía'] as number) || 0,
+      (totalesDia['Energía'] as number) || 0,
+    );
+    const superaEnergia =
+      esMacroEnergia &&
+      energiaActualMax + this.calcularEnergiaManualKcal(key, { [n.nombre]: valorNuevo }) > 9999999;
+    const solidosActualMax = Math.max(
+      (totales['Sólidos totales'] as number) || 0,
+      (totalesDia['Sólidos totales'] as number) || 0,
+    );
+    const superaSolidos =
+      n.nombre !== 'Agua' &&
+      solidosActualMax + this.calcularSolidosManualG(key, { [n.nombre]: valorNuevo }) > 9999999;
 
-    if (totalActual + valorNuevo > 9999999) {
+    if (maxActual + valorNuevoEnBase > 9999999 || superaEnergia || superaSolidos) {
       target.blur();
       setTimeout(() => {
         this.ui.mostrarToast(
-          `No se puede agregar más "${n.nombre}", superaría el límite de 7 dígitos enteros.`,
+          superaEnergia
+            ? `No se puede agregar más "${n.nombre}", la Energía superaría el límite de 7 dígitos enteros.`
+            : superaSolidos
+              ? `No se puede agregar más "${n.nombre}", Sólidos totales superaría el límite de 7 dígitos enteros.`
+              : `No se puede agregar más "${n.nombre}", superaría el límite de 7 dígitos enteros.`,
           2500,
         );
       }, 200);
       target.textContent = '';
-      this.store.setDatoManual(this.comida(), n.nombre, 0);
+      this.store.setDatoManual(key, n.nombre, 0);
       return;
     }
 
-    this.store.setDatoManual(this.comida(), n.nombre, valorNuevo);
+    this.store.setDatoManual(key, n.nombre, valorNuevo);
   }
 
   onUnidadChange(e: Event, n: NutrienteInfo): void {
@@ -247,13 +815,40 @@ export class ManualEditor {
     const nuevaUnidad = selectEl.value;
     const key = this.comida();
     const unidadActual = this.store.datosManualesUnidades()[key]?.[n.nombre] || n.unidad;
+    const totales = this.store.calcularComida(key);
+    const totalesDia = this.store.totalesTotalActivo();
+    const maxActual = Math.max(
+      (totales[n.nombre] as number) || 0,
+      (totalesDia[n.nombre] as number) || 0,
+    );
+
+    if (n.nombre === 'Energía' || n.nombre === 'Sólidos totales') {
+      const baseCalculada =
+        n.nombre === 'Energía' ? this.energiaCalculadaKcal() : this.solidosCalculadosG();
+      const calculadoConvertido = convertir(baseCalculada, n.unidad, nuevaUnidad);
+      const maxActualConvertido = convertir(maxActual, n.unidad, nuevaUnidad);
+      if (calculadoConvertido > 9999999 || maxActualConvertido + calculadoConvertido > 9999999) {
+        if (isPlatformBrowser(this.platformId) && document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+        setTimeout(() => {
+          this.ui.mostrarToast(
+            `No se puede convertir "${n.nombre}", superaría el límite de 7 dígitos enteros.`,
+            2500,
+          );
+        }, 200);
+        selectEl.value = unidadActual;
+        return;
+      }
+      this.store.setUnidadManual(key, n.nombre, nuevaUnidad);
+      return;
+    }
+
     const valActual = this.store.datosManuales()[key]?.[n.nombre] || 0;
     const valorConvertido = convertir(valActual, unidadActual, nuevaUnidad);
+    const valorEnBase = convertir(valorConvertido, nuevaUnidad, n.unidad);
 
-    const totales = this.store.calcularComida(this.comida());
-    const totalActual = (totales[n.nombre] as number) || 0;
-
-    if (totalActual + valorConvertido > 9999999) {
+    if (valorConvertido > 9999999 || maxActual + valorEnBase > 9999999) {
       if (isPlatformBrowser(this.platformId) && document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
       }
@@ -277,7 +872,7 @@ export class ManualEditor {
     this.store.setUnidadManual(key, n.nombre, nuevaUnidad);
   }
 
-  resetear(): void {
+  limpiarValores(): void {
     const key = this.comida();
     this.store.limpiarManual(key);
     const root = this.editorRootRef()?.nativeElement;
@@ -293,6 +888,14 @@ export class ManualEditor {
     });
   }
 
+  resetear(): void {
+    this.filtroTexto.set('');
+    this.editorEnfocado.set(false);
+    this.nutrienteEnfocado.set('');
+    this.keyboardOffset.set(0);
+    this.limpiarValores();
+  }
+
   aplicarManual(): boolean {
     const root = this.editorRootRef()?.nativeElement;
     if (!root) return false;
@@ -302,6 +905,9 @@ export class ManualEditor {
       root.querySelectorAll<HTMLElement>('[contenteditable][data-nutriente]'),
     );
     let huboCambios = false;
+    let energiaAplicarKcal = 0;
+    const agregadosPorNutriente: Record<string, number> = {};
+    const unidadesAgregados: Record<string, string> = {};
 
     for (const celda of celdas) {
       const nombre = celda.dataset['nutriente'];
@@ -330,7 +936,19 @@ export class ManualEditor {
 
       if (!agregado) {
         celda.textContent = '';
+        this.store.setDatoManual(key, nombre, 0);
         continue;
+      }
+
+      agregadosPorNutriente[nombre] = cantidadIngresada;
+      unidadesAgregados[nombre] = unidadIngresada;
+
+      if (nombre === 'Proteínas') {
+        energiaAplicarKcal += cantidadConvertida * 4;
+      } else if (nombre === 'Carbohidratos') {
+        energiaAplicarKcal += cantidadConvertida * 4;
+      } else if (nombre === 'Grasas totales') {
+        energiaAplicarKcal += cantidadConvertida * 9;
       }
 
       huboCambios = true;
@@ -344,6 +962,104 @@ export class ManualEditor {
         this.store.setUnidadManual(key, nombre, unidadOriginal);
       }
     }
+
+    const selEnergia = root.querySelector<HTMLSelectElement>('select[data-unidad="Energía"]');
+    const unidadBaseEnergia = NUTRIENTES_PLANOS.find((n) => n.nombre === 'Energía')?.unidad || 'kcal';
+    const unidadEnergia =
+      selEnergia?.value || this.store.datosManualesUnidades()[key]?.['Energía'] || unidadBaseEnergia;
+
+    if (energiaAplicarKcal > 0) {
+      const energiaConvertida = Math.round(energiaAplicarKcal * 1e6) / 1e6;
+      const energiaDisplay = parseFloat(
+        convertir(energiaConvertida, unidadBaseEnergia, unidadEnergia).toFixed(2),
+      );
+      const energiaAgregada = this.store.agregarItemManual(
+        this.comida(),
+        'Energía',
+        energiaDisplay,
+        unidadEnergia,
+        energiaConvertida,
+      );
+      if (energiaAgregada) {
+        huboCambios = true;
+      }
+    }
+
+    if (selEnergia) {
+      const opcionOriginal = selEnergia.querySelector<HTMLOptionElement>('option[data-unidad-original]');
+      const unidadOriginal = opcionOriginal?.dataset['unidadOriginal'] || unidadBaseEnergia;
+      selEnergia.value = unidadOriginal;
+      this.store.setUnidadManual(key, 'Energía', unidadOriginal);
+    }
+
+    const selSolidos = root.querySelector<HTMLSelectElement>('select[data-unidad="Sólidos totales"]');
+    const unidadBaseSolidos =
+      NUTRIENTES_PLANOS.find((n) => n.nombre === 'Sólidos totales')?.unidad || 'g';
+    const unidadSolidos =
+      selSolidos?.value ||
+      this.store.datosManualesUnidades()[key]?.['Sólidos totales'] ||
+      unidadBaseSolidos;
+
+    if (huboCambios) {
+      const valorEnG = (nombre: string): number => {
+        const v = agregadosPorNutriente[nombre];
+        if (!v) return 0;
+        return convertir(v, unidadesAgregados[nombre] || 'g', 'g');
+      };
+      const macros = NUTRIENTES['Macronutrientes'] as Record<string, unknown> | undefined;
+      const solidosAplicarG =
+        Math.max(
+          valorEnG('Proteínas'),
+          this.sumarGrupoEnGramos(
+            macros?.['Componentes de proteínas'],
+            agregadosPorNutriente,
+            unidadesAgregados,
+          ),
+        ) +
+        Math.max(valorEnG('Carbohidratos'), valorEnG('Fibra total')) +
+        Math.max(
+          valorEnG('Grasas totales'),
+          this.sumarGrupoEnGramos(
+            macros?.['Componentes de grasas'],
+            agregadosPorNutriente,
+            unidadesAgregados,
+          ),
+        ) +
+        this.sumarGrupoEnGramos(
+          NUTRIENTES['Micronutrientes'],
+          agregadosPorNutriente,
+          unidadesAgregados,
+        );
+
+      const solidosConvertidos = Math.round(solidosAplicarG * 1e6) / 1e6;
+      const solidosDisplay = parseFloat(
+        convertir(solidosConvertidos, unidadBaseSolidos, unidadSolidos).toFixed(2),
+      );
+      if (solidosDisplay > 0) {
+        const solidosAgregado = this.store.agregarItemManual(
+          this.comida(),
+          'Sólidos totales',
+          solidosDisplay,
+          unidadSolidos,
+          solidosConvertidos,
+        );
+        if (solidosAgregado) {
+          huboCambios = true;
+        }
+      }
+    }
+
+    if (selSolidos) {
+      const opcionOriginal = selSolidos.querySelector<HTMLOptionElement>('option[data-unidad-original]');
+      const unidadOriginal = opcionOriginal?.dataset['unidadOriginal'] || unidadBaseSolidos;
+      selSolidos.value = unidadOriginal;
+      this.store.setUnidadManual(key, 'Sólidos totales', unidadOriginal);
+    }
+
+    this.filtroTexto.set('');
+    this.editorEnfocado.set(false);
+    this.nutrienteEnfocado.set('');
+    this.keyboardOffset.set(0);
 
     return huboCambios;
   }

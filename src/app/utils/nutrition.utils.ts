@@ -90,7 +90,19 @@ export function calcularTotalesComida(
     for (const [nombre, valor] of Object.entries(alimento.composicion || {})) {
       totales[nombre] = ((totales[nombre] as number) || 0) + (valor * peso) / 100;
     }
+
+    if (!alimento.esManual && alimento.composicion?.['Sólidos totales'] == null) {
+      const aguaItem = ((alimento.composicion?.['Agua'] || 0) * peso) / 100;
+      const solidosItem = Math.max(0, peso - aguaItem);
+      totales['Sólidos totales'] = ((totales['Sólidos totales'] as number) || 0) + solidosItem;
+    }
   });
+
+  for (const [k, v] of Object.entries(totales)) {
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      totales[k] = Math.round(v * 1e6) / 1e6;
+    }
+  }
 
   if (!esTotal) {
     const { pH, pHEst } = calcularPHComida(items);
