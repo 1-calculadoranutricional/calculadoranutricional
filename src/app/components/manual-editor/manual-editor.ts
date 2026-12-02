@@ -13,15 +13,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NUTRIENTES, NUTRIENTES_PLANOS } from '../../data/nutrients.data';
+import { normalizarTextoBusqueda } from '../../data/foods.data';
+import { NUTRIENTES } from '../../data/nutrients.data';
 import { EditableInput } from '../../directives/editable-input';
 import { NutrienteInfo } from '../../models/nutrition.model';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
 import {
-  CONVERSIONES,
   convertir,
   evaluarMetaOLimite,
+  NUTRIENTE_METADATOS_MAP,
   tipoUnidad,
 } from '../../utils/nutrition.utils';
 
@@ -68,8 +69,9 @@ const CATEGORIA_ICONO: Record<string, string> = {
   imports: [EditableInput],
   template: `
     <div #editorRoot class="editor-manual-root">
-      <div class="editor-search-wrap">
+      <search class="editor-search-wrap">
         <span class="material-symbols-outlined editor-search-icon" aria-hidden="true">search</span>
+        <label class="visually-hidden" [attr.for]="'buscar-manual-' + comida()">Buscar nutriente</label>
         <input
           #filtroInputEl
           type="search"
@@ -77,7 +79,6 @@ const CATEGORIA_ICONO: Record<string, string> = {
           [id]="'buscar-manual-' + comida()"
           [value]="filtroTexto()"
           placeholder="Buscar nutriente"
-          aria-label="Buscar nutriente"
           autocomplete="off"
           (input)="onFiltroInput($event)"
           (keydown.escape)="limpiarFiltro(true)"
@@ -93,7 +94,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
             <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         }
-      </div>
+      </search>
 
       @if (tieneFiltroActivo() && !hayCoincidencias()) {
         <div class="editor-search-empty">
@@ -136,15 +137,21 @@ const CATEGORIA_ICONO: Record<string, string> = {
               </span>
             </button>
 
-            <div [class.hidden]="!tieneFiltroActivo() && cardsColapsadas()[tabla.categoria]">
+            <div
+              [attr.hidden]="!tieneFiltroActivo() && cardsColapsadas()[tabla.categoria] ? 'until-found' : null"
+              (beforematch)="expandirCard(tabla.categoria)"
+            >
               @for (sub of tabla.subtablas; track sub.titulo || $index) {
                 <table [class.hidden]="!sub.visibleFiltro">
+                  <caption class="visually-hidden">
+                    {{ sub.titulo ? tabla.categoria + ' — ' + sub.titulo : tabla.categoria }}
+                  </caption>
                   <thead>
                     <tr>
-                      <th>Nutriente</th>
-                      <th>Cantidad</th>
-                      <th>Unidad</th>
-                      <th>{{ sub.esLimite ? 'Límite%' : 'VDR%' }}</th>
+                      <th scope="col">Nutriente</th>
+                      <th scope="col">Cantidad</th>
+                      <th scope="col">Unidad</th>
+                      <th scope="col">{{ sub.esLimite ? 'Límite%' : 'VDR%' }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -173,14 +180,17 @@ const CATEGORIA_ICONO: Record<string, string> = {
                         </td>
                       </tr>
                     }
-                    @for (fila of sub.filas; track $index) {
+                    @for (
+                      fila of sub.filas;
+                      track fila.tipo === 'subtitulo' ? 's:' + fila.subtitulo : 'n:' + fila.nutriente!.nombre
+                    ) {
                       @if (fila.tipo === 'subtitulo') {
                         <tr
                           [class.hidden]="
                             !fila.visibleFiltro ||
                             (!tieneFiltroActivo() &&
-                              sub.titulo &&
-                              subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                              !!sub.titulo &&
+                              !!subColapsadas()[tabla.categoria + ':' + sub.titulo])
                           "
                         >
                           <td colspan="4" class="tabla-subcategoria">
@@ -192,8 +202,8 @@ const CATEGORIA_ICONO: Record<string, string> = {
                           [class.hidden]="
                             !fila.visibleFiltro ||
                             (!tieneFiltroActivo() &&
-                              sub.titulo &&
-                              subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                              !!sub.titulo &&
+                              !!subColapsadas()[tabla.categoria + ':' + sub.titulo])
                           "
                         >
                           <td>{{ n.nombre }}</td>
@@ -213,22 +223,24 @@ const CATEGORIA_ICONO: Record<string, string> = {
                                 {{ fila.valorCalculado }}
                               </div>
                             } @else {
-                              <div
-                                contenteditable="true"
+                              <input
+                                type="text"
                                 inputmode="decimal"
                                 appEditableInput
                                 [permitirDecimales]="true"
                                 [attr.data-nutriente]="n.nombre"
-                                class="w-full"
+                                [attr.aria-label]="n.nombre + ' en ' + (fila.unidadActual || n.unidad)"
+                                class="tabla-num-input"
                                 placeholder="0.00"
+                                autocomplete="off"
                                 (input)="onCeldaInput($event, n)"
-                              ></div>
+                              />
                             }
                           </td>
                           <td>
                             <select
                               class="select-editor"
-                              tabindex="-1"
+                              [attr.aria-label]="'Unidad de ' + n.nombre"
                               [attr.data-unidad]="n.nombre"
                               (change)="onUnidadChange($event, n)"
                             >
@@ -353,8 +365,8 @@ export class ManualEditor {
 
   constructor() {
     if (isPlatformBrowser(this.platformId) && window.visualViewport) {
-      window.visualViewport.addEventListener('resize', this.onViewportResize);
-      window.visualViewport.addEventListener('scroll', this.onViewportResize);
+      window.visualViewport.addEventListener('resize', this.onViewportResize, { passive: true });
+      window.visualViewport.addEventListener('scroll', this.onViewportResize, { passive: true });
       this.destroyRef.onDestroy(() => {
         window.visualViewport?.removeEventListener('resize', this.onViewportResize);
         window.visualViewport?.removeEventListener('scroll', this.onViewportResize);
@@ -381,7 +393,7 @@ export class ManualEditor {
     });
   }
 
-  readonly terminoFiltro = computed(() => this.normalizarTexto(this.filtroTexto()));
+  readonly terminoFiltro = computed(() => normalizarTextoBusqueda(this.filtroTexto()));
   readonly tieneFiltroActivo = computed(() => this.terminoFiltro().length > 0);
 
   readonly energiaCalculadaKcal = computed(() => this.calcularEnergiaManualKcal(this.comida()));
@@ -401,8 +413,7 @@ export class ManualEditor {
     if (solidos > 0) partes.push(`+${solidos} g sólidos`);
     if (partes.length === 0 && cantidadNutrientes === 1) {
       const [nombre, valor] = activos[0];
-      const unidad =
-        unidadesMap[nombre] || NUTRIENTES_PLANOS.find((item) => item.nombre === nombre)?.unidad || '';
+      const unidad = unidadesMap[nombre] || NUTRIENTE_METADATOS_MAP[nombre]?.unidadBase || '';
       partes.push(`${nombre}: ${valor} ${unidad}`.trim());
     } else if (partes.length === 0 && cantidadNutrientes > 1) {
       partes.push(`Listo para agregar a ${key}`);
@@ -469,15 +480,8 @@ export class ManualEditor {
           const porc = evalRes.porcTxt.endsWith('%') ? evalRes.porcTxt.slice(0, -1) : '0.0';
           const col = evalRes.color;
 
-          const tipoOrig = tipoUnidad(n.unidad);
-          let unidades: string[] = [];
-          if (tipoOrig) {
-            unidades = Object.keys(CONVERSIONES[tipoOrig]);
-            if ((tipoOrig === 'masa' || tipoOrig === 'volumen') && n.nombre === 'Agua') {
-              const tipoExtra = tipoOrig === 'masa' ? 'volumen' : 'masa';
-              unidades = [...new Set([...unidades, ...Object.keys(CONVERSIONES[tipoExtra])])];
-            }
-          }
+          const meta = NUTRIENTE_METADATOS_MAP[n.nombre];
+          const unidades = meta?.unidadesEditor ?? [];
 
           filas.push({
             tipo: 'nutriente',
@@ -491,7 +495,9 @@ export class ManualEditor {
             esCalculada,
             valorCalculado,
             valorCalculadoNum,
-            visibleFiltro: !termino || this.normalizarTexto(n.nombre).includes(termino),
+            visibleFiltro:
+              !termino ||
+              (meta ? meta.normNombre : normalizarTextoBusqueda(n.nombre)).includes(termino),
           });
         });
       } else if (nodo && typeof nodo === 'object') {
@@ -566,16 +572,9 @@ export class ManualEditor {
     this.tablas().some((tabla) => tabla.visibleFiltro),
   );
 
-  private normalizarTexto(texto: string): string {
-    return texto
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .trim();
-  }
-
   private actualizarKeyboardOffset(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    // Skip viewport measurements when the manual editor is hidden.
+    if (!this.activo() || !isPlatformBrowser(this.platformId)) return;
     const vv = window.visualViewport;
     if (!vv) {
       this.keyboardOffset.set(0);
@@ -605,7 +604,7 @@ export class ManualEditor {
     const target = event.target as HTMLElement | null;
     if (!target) return;
     const fila = target.closest('tr');
-    const celda = fila?.querySelector<HTMLElement>('[contenteditable][data-nutriente]');
+    const celda = fila?.querySelector<HTMLInputElement>('input[data-nutriente]');
     if (!celda) return;
     this.editorEnfocado.set(true);
     this.nutrienteEnfocado.set(celda.dataset['nutriente'] || '');
@@ -640,6 +639,13 @@ export class ManualEditor {
     this.cardsColapsadas.update((map) => ({
       ...map,
       [categoria]: !map[categoria],
+    }));
+  }
+
+  expandirCard(categoria: string): void {
+    this.cardsColapsadas.update((map) => ({
+      ...map,
+      [categoria]: false,
     }));
   }
 
@@ -759,15 +765,15 @@ export class ManualEditor {
 
   enfocarCelda(event: MouseEvent): void {
     const td = event.currentTarget as HTMLElement;
-    const editable = td.querySelector<HTMLElement>('[contenteditable="true"]');
-    if (editable && event.target !== editable) {
-      editable.focus();
+    const inputEl = td.querySelector<HTMLInputElement>('input');
+    if (inputEl && event.target !== inputEl) {
+      inputEl.focus();
     }
   }
 
   onCeldaInput(e: Event, n: NutrienteInfo): void {
-    const target = e.target as HTMLElement;
-    let texto = target.textContent || '';
+    const target = e.target as HTMLInputElement;
+    let texto = target.value || '';
     texto = texto.replace(/[^0-9.,]/g, '').replace(',', '.');
     const partes = texto.split('.');
     if (partes.length > 2) texto = partes[0] + '.' + partes.slice(1).join('');
@@ -780,20 +786,8 @@ export class ManualEditor {
       texto = dec ? `${ent}.${dec}` : ent;
     }
 
-    if (isPlatformBrowser(this.platformId)) {
-      const selRange = window.getSelection();
-      const pos =
-        selRange && selRange.rangeCount > 0 ? selRange.getRangeAt(0).startOffset : texto.length;
-
-      target.textContent = texto;
-
-      if (selRange) {
-        const newRange = document.createRange();
-        newRange.setStart(target.firstChild || target, Math.min(pos, texto.length));
-        newRange.collapse(true);
-        selRange.removeAllRanges();
-        selRange.addRange(newRange);
-      }
+    if (target.value !== texto) {
+      target.value = texto;
     }
 
     const key = this.comida();
@@ -838,7 +832,7 @@ export class ManualEditor {
           2500,
         );
       }, 200);
-      target.textContent = '';
+      target.value = '';
       this.store.setDatoManual(key, n.nombre, 0);
       return;
     }
@@ -899,9 +893,9 @@ export class ManualEditor {
     }
 
     const fila = selectEl.closest('tr');
-    const cel = fila?.querySelector<HTMLElement>('[contenteditable]');
+    const cel = fila?.querySelector<HTMLInputElement>('input[data-nutriente]');
     if (cel) {
-      cel.textContent = valorConvertido ? this.formatNumber(valorConvertido) : '';
+      cel.value = valorConvertido ? this.formatNumber(valorConvertido) : '';
     }
 
     this.store.setDatoManual(key, n.nombre, valorConvertido);
@@ -914,8 +908,8 @@ export class ManualEditor {
     const root = this.editorRootRef()?.nativeElement;
     if (!root) return;
 
-    root.querySelectorAll<HTMLElement>('[contenteditable][data-nutriente]').forEach((cel) => {
-      cel.textContent = '';
+    root.querySelectorAll<HTMLInputElement>('input[data-nutriente]').forEach((cel) => {
+      cel.value = '';
     });
     root.querySelectorAll<HTMLSelectElement>('select[data-unidad]').forEach((sel) => {
       const optOrig = sel.querySelector<HTMLOptionElement>('option[data-unidad-original]');
@@ -938,7 +932,7 @@ export class ManualEditor {
 
     const key = this.comida();
     const celdas = Array.from(
-      root.querySelectorAll<HTMLElement>('[contenteditable][data-nutriente]'),
+      root.querySelectorAll<HTMLInputElement>('input[data-nutriente]'),
     );
     let huboCambios = false;
     let energiaAplicarKcal = 0;
@@ -949,13 +943,13 @@ export class ManualEditor {
       const nombre = celda.dataset['nutriente'];
       if (!nombre) continue;
 
-      const valorCrudo = (celda.textContent || '').trim().replace(',', '.');
+      const valorCrudo = (celda.value || '').trim().replace(',', '.');
       const cantidadIngresada = parseFloat(valorCrudo);
       if (!isFinite(cantidadIngresada) || cantidadIngresada === 0) continue;
 
       const fila = celda.closest('tr');
       const sel = fila?.querySelector<HTMLSelectElement>(`select[data-unidad="${nombre}"]`);
-      const unidadBase = NUTRIENTES_PLANOS.find((n) => n.nombre === nombre)?.unidad;
+      const unidadBase = NUTRIENTE_METADATOS_MAP[nombre]?.unidadBase;
       const unidadIngresada =
         sel?.value || this.store.datosManualesUnidades()[key]?.[nombre] || unidadBase;
 
@@ -971,7 +965,7 @@ export class ManualEditor {
       );
 
       if (!agregado) {
-        celda.textContent = '';
+        celda.value = '';
         this.store.setDatoManual(key, nombre, 0);
         continue;
       }
@@ -990,7 +984,7 @@ export class ManualEditor {
       }
 
       huboCambios = true;
-      celda.textContent = '';
+      celda.value = '';
       this.store.setDatoManual(key, nombre, 0);
 
       if (sel) {
@@ -1002,7 +996,7 @@ export class ManualEditor {
     }
 
     const selEnergia = root.querySelector<HTMLSelectElement>('select[data-unidad="Energía"]');
-    const unidadBaseEnergia = NUTRIENTES_PLANOS.find((n) => n.nombre === 'Energía')?.unidad || 'kcal';
+    const unidadBaseEnergia = NUTRIENTE_METADATOS_MAP['Energía']?.unidadBase || 'kcal';
     const unidadEnergia =
       selEnergia?.value || this.store.datosManualesUnidades()[key]?.['Energía'] || unidadBaseEnergia;
 
@@ -1031,8 +1025,7 @@ export class ManualEditor {
     }
 
     const selSolidos = root.querySelector<HTMLSelectElement>('select[data-unidad="Sólidos totales"]');
-    const unidadBaseSolidos =
-      NUTRIENTES_PLANOS.find((n) => n.nombre === 'Sólidos totales')?.unidad || 'g';
+    const unidadBaseSolidos = NUTRIENTE_METADATOS_MAP['Sólidos totales']?.unidadBase || 'g';
     const unidadSolidos =
       selSolidos?.value ||
       this.store.datosManualesUnidades()[key]?.['Sólidos totales'] ||

@@ -267,11 +267,16 @@ function aplanar(obj: Record<string, unknown>, niveles: string[] = []): void {
 aplanar(NUTRIENTES);
 
 export function resolverNombreNutriente(clave: string): string {
-  return NUTRIENTES_POR_ID[clave]?.nombre ?? clave;
+  // Security: prevent Object.prototype keys (e.g. "constructor", "toString") from resolving as nutrients.
+  return Object.hasOwn(NUTRIENTES_POR_ID, clave) ? NUTRIENTES_POR_ID[clave].nombre : clave;
 }
 
 export function esNutrienteLimite(clave: string): boolean {
-  const info = NUTRIENTES_POR_NOMBRE[clave] ?? NUTRIENTES_POR_ID[clave];
+  const info = Object.hasOwn(NUTRIENTES_POR_NOMBRE, clave)
+    ? NUTRIENTES_POR_NOMBRE[clave]
+    : Object.hasOwn(NUTRIENTES_POR_ID, clave)
+      ? NUTRIENTES_POR_ID[clave]
+      : undefined;
   return Boolean(info?.esLimite);
 }
 

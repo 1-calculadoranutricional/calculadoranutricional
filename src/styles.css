@@ -33,6 +33,7 @@
   --subcat-bg: #f6f8fa;
   --cell-focus-bg: var(--cell-bg);
   --cell-focus-shadow: none;
+  --dock-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
   --app-gradient: linear-gradient(90deg, var(--blue), var(--red), var(--yellow), var(--green));
   --app-icon-gradient: linear-gradient(135deg, var(--blue) 15%, var(--red) 40%, var(--yellow) 65%, var(--green) 88%);
 }
@@ -58,6 +59,31 @@
     --th-bg: #3a3a3a;
     --cat-bg: #303030;
     --subcat-bg: #262626;
+    --dock-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --blue: light-dark(#4285f4, #8ab4f8);
+    --red: light-dark(#ea4335, #f28b82);
+    --yellow: light-dark(#fbbc04, #fdd663);
+    --green: light-dark(#34a853, #81c995);
+    --bg: light-dark(#ffffff, #1f1f1f);
+    --menu-bg: light-dark(#ffffff, #1f1f1f);
+    --menu-border: light-dark(#d9dde2, #383838);
+    --surface: light-dark(#f5f6f8, #2c2c2c);
+    --surface-alt: light-dark(#eceff3, #363636);
+    --card-bg: light-dark(#ffffff, #2c2c2c);
+    --text: light-dark(#5f6368, #e0e0e0);
+    --title-color: light-dark(#545961, #ffffff);
+    --app-title-color: light-dark(#000000, #ffffff);
+    --text-secondary: light-dark(#70757d, #a8a8a8);
+    --border: light-dark(#dadfe6, #474747);
+    --hover-bg: light-dark(#f1f3f4, #383838);
+    --th-bg: light-dark(#e5e9ef, #3a3a3a);
+    --cat-bg: light-dark(#eef1f5, #303030);
+    --subcat-bg: light-dark(#f6f8fa, #262626);
   }
 }
 
@@ -76,13 +102,12 @@ html {
   overflow-x: clip;
   touch-action: pan-y;
   scrollbar-width: none;
-  -ms-overflow-style: none;
   margin: 0;
   padding: 0;
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   padding: 0;
   width: 100%;
@@ -93,21 +118,27 @@ body {
   overflow-x: clip;
   touch-action: pan-y;
   scrollbar-width: none;
-  -ms-overflow-style: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-[contenteditable="true"] {
-  user-select: text !important;
-  -webkit-user-select: text !important;
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--blue);
+  outline-offset: 2px;
 }
 
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 .sidebar::-webkit-scrollbar,
 .right-sidebar::-webkit-scrollbar,
-*::-webkit-scrollbar {
+.sin-scrollbar::-webkit-scrollbar,
+.sugerencias-lista::-webkit-scrollbar {
   width: 0px;
   height: 0px;
   display: none;
@@ -125,12 +156,6 @@ body.drawer-scroll-locked {
   touch-action: none;
 }
 
-body.panel-abierto,
-html.panel-abierto {
-  overflow: hidden;
-  height: 100%;
-}
-
 button {
   cursor: pointer;
 }
@@ -139,12 +164,24 @@ button {
   display: none !important;
 }
 
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
 /* =====================================
    3. APP STRUCTURE (SIDEBAR / OVERLAY / CONTENT)
    ================================== */
 .app-container {
   display: flex;
-  min-height: 100vh;
+  min-height: 100svh;
 }
 
 .main-content {
@@ -162,7 +199,7 @@ button {
   top: 0;
   left: 0;
   height: 100%;
-  width: 100vw;
+  width: 100dvw;
   background: var(--menu-bg);
   border-right: 1px solid var(--menu-border);
   z-index: 1400;
@@ -171,7 +208,6 @@ button {
   overscroll-behavior: contain;
   touch-action: pan-y;
   scrollbar-width: none;
-  -ms-overflow-style: none;
   will-change: transform;
   backface-visibility: hidden;
   contain: layout style paint;
@@ -184,7 +220,7 @@ button {
   top: 0;
   right: 0;
   height: 100%;
-  width: 100vw;
+  width: 100dvw;
   background: var(--menu-bg);
   border-left: 1px solid var(--menu-border);
   z-index: 1400;
@@ -193,7 +229,6 @@ button {
   overscroll-behavior: contain;
   touch-action: pan-y;
   scrollbar-width: none;
-  -ms-overflow-style: none;
   will-change: transform;
   backface-visibility: hidden;
   contain: layout style paint;
@@ -252,8 +287,8 @@ button {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100dvw;
+  height: 100dvh;
   background: rgba(0, 0, 0, 0.5);
   z-index: 1350;
   opacity: 0;
@@ -346,16 +381,24 @@ button {
 
 @media (prefers-color-scheme: dark) {
   .sidebar .menu-item:hover,
-  .sidebar .menu-item:focus,
   .sidebar .menu-item:focus-visible,
   .sidebar .menu-item.active,
   .right-sidebar .menu-item:hover,
-  .right-sidebar .menu-item:focus,
   .right-sidebar .menu-item:focus-visible,
   .right-sidebar .menu-item.active {
     background: var(--card-bg);
-    outline: none;
   }
+}
+
+.menu-item-danger,
+.menu-item-danger .material-symbols-outlined {
+  color: var(--red);
+}
+
+.settings-actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .menu-item .material-symbols-outlined {
@@ -459,13 +502,7 @@ app-total-section {
   border-radius: 12px;
   cursor: pointer;
   color: var(--text-secondary);
-  outline: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-.icon-button:focus,
-.icon-button:focus-visible {
-  outline: none;
 }
 
 .icon {
@@ -491,7 +528,6 @@ app-total-section {
 @media (prefers-color-scheme: dark) {
   .icon-button,
   .icon-button:hover,
-  .icon-button:focus,
   .icon-button:focus-visible,
   .icon-button:active {
     background: transparent;
@@ -501,12 +537,10 @@ app-total-section {
     padding: 3px;
     border-radius: 30%;
     color: var(--text-secondary);
-    outline: none;
   }
 
   .icon,
   .icon-button:hover .icon,
-  .icon-button:focus .icon,
   .icon-button:focus-visible .icon,
   .icon-button:active .icon {
     width: 31px;
@@ -894,6 +928,22 @@ app-total-section {
   z-index: 1550;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.full-page-overlay-modal {
+  z-index: 1600;
+}
+
+.total-empty-hint {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0 0 0.75rem 0;
+}
+
+.meal-search-group {
+  display: contents;
 }
 
 .full-page-body {
@@ -926,6 +976,14 @@ app-total-section {
   border-radius: 14px;
   padding: 12px 14px;
   margin-bottom: 0.75rem;
+}
+
+/* Defer off-screen layout/paint for lower 70-nutrient category cards in tables, VDR, and custom food panels */
+.contenedor0 .seccion-card:nth-of-type(n+3),
+#tabla-vdr .seccion-card:nth-of-type(n+3),
+#custom-food .custom-food-body > .seccion-card:nth-of-type(n+5) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 360px;
 }
 
 .seccion-card:last-child {
@@ -1279,6 +1337,7 @@ table tr.descripcion-nutriente td {
   z-index: 10;
 }
 
+.barra h2.barra-titulo,
 .barra h3 {
   position: absolute;
   left: 50%;
@@ -1344,15 +1403,12 @@ button.cerrar,
   }
 
   button.cerrar:hover,
-  button.cerrar:focus,
   button.cerrar:focus-visible,
   button.cerrar:active,
   .barra button.cerrar:hover,
-  .barra button.cerrar:focus,
   .barra button.cerrar:focus-visible,
   .barra button.cerrar:active {
     background: var(--card-bg);
-    outline: none;
   }
 }
 
@@ -1368,7 +1424,6 @@ button.cerrar,
   justify-content: center;
   color: var(--text-secondary);
   cursor: pointer;
-  outline: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1381,7 +1436,6 @@ button.cerrar,
 @media (prefers-color-scheme: dark) {
   .barra button.btn-guardar-icono,
   .barra button.btn-guardar-icono:hover,
-  .barra button.btn-guardar-icono:focus,
   .barra button.btn-guardar-icono:focus-visible,
   .barra button.btn-guardar-icono:active {
     background: transparent;
@@ -1391,12 +1445,10 @@ button.cerrar,
     padding: 3px;
     border-radius: 30%;
     color: var(--text-secondary);
-    outline: none;
   }
 
   .barra button.btn-guardar-icono .material-symbols-outlined,
   .barra button.btn-guardar-icono:hover .material-symbols-outlined,
-  .barra button.btn-guardar-icono:focus .material-symbols-outlined,
   .barra button.btn-guardar-icono:focus-visible .material-symbols-outlined,
   .barra button.btn-guardar-icono:active .material-symbols-outlined {
     width: 31px;
@@ -1430,6 +1482,7 @@ button.transparente {
   color: var(--text);
   z-index: 1600;
   overflow: auto;
+  overscroll-behavior: contain;
   display: none;
 }
 
@@ -1546,9 +1599,19 @@ button.transparente {
   cursor: not-allowed;
 }
 
-select:focus,
-.select-unidad:focus {
-  outline: none;
+.select-categorias:focus-visible,
+.input-buscador:focus-visible,
+.input-peso:focus-visible,
+.editor-search-input:focus-visible,
+.custom-food-input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.tabla-num-input:focus-visible,
+.select-editor:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
 }
 
 .fila-comida {
@@ -1560,26 +1623,9 @@ select:focus,
   flex-wrap: nowrap;
 }
 
-[contenteditable][placeholder]:empty:before {
-  content: attr(placeholder);
-  color: var(--text-secondary);
-  opacity: 1;
-  pointer-events: none;
-  display: inline-block;
-  font-size: 0.8rem;
-}
-
 .placeholder-activo {
   color: var(--text-secondary) !important;
   font-weight: normal;
-}
-
-[contenteditable]:focus {
-  outline: none;
-}
-
-[contenteditable]:focus:empty::before {
-  content: "";
 }
 
 .editor-celda-calculada {
@@ -1617,6 +1663,7 @@ select:focus,
 .input-buscador {
   box-sizing: border-box;
   padding: 6px 12px 6px 32px;
+  font-family: inherit;
   font-size: 0.8rem;
   line-height: 1.5;
   height: auto;
@@ -1626,6 +1673,17 @@ select:focus,
   color: var(--title-color);
   width: 100%;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-buscador::placeholder,
+.input-peso::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.input-buscador::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .input-buscador:focus,
@@ -1656,6 +1714,7 @@ select:focus,
   text-align: center;
   box-sizing: border-box;
   padding: 6px;
+  font-family: inherit;
   font-size: 0.8rem;
   line-height: 1.5;
   height: auto;
@@ -1676,7 +1735,6 @@ select:focus,
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
-  -ms-overflow-style: none;
   background: transparent !important;
   border: none;
   border-radius: 0;
@@ -1943,25 +2001,35 @@ select:focus,
 }
 
 /* =====================================
-   7. MODALES Y TOASTS (ADAPTADOS A TEMA)
+   7. MODALES Y TOASTS (ADAPTADOS A TEMA Y TOP LAYER)
    ================================== */
-#alerta-modal {
+dialog#alerta-modal {
   position: fixed;
-  inset: 0;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.45);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  margin: auto;
+  padding: 0;
+  border: none;
+  max-width: min(340px, calc(100dvw - 32px));
+  width: 100%;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+  overscroll-behavior: contain;
   z-index: 2000;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.16s ease;
+  transition:
+    opacity 0.16s ease,
+    overlay 0.16s allow-discrete,
+    display 0.16s allow-discrete;
 }
 
-#alerta-modal.mostrar {
+dialog#alerta-modal[open],
+dialog#alerta-modal.mostrar {
   opacity: 1;
-  pointer-events: auto;
+}
+
+dialog#alerta-modal::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  overscroll-behavior: contain;
 }
 
 .alerta-contenido {
@@ -1970,7 +2038,6 @@ select:focus,
   border: 1px solid var(--border);
   padding: 18px 18px 12px 18px;
   border-radius: 14px;
-  max-width: 340px;
   width: 100%;
   box-sizing: border-box;
   text-align: left;
@@ -1979,8 +2046,19 @@ select:focus,
   transition: transform 0.16s ease;
 }
 
-#alerta-modal.mostrar .alerta-contenido {
+dialog#alerta-modal[open] .alerta-contenido,
+dialog#alerta-modal.mostrar .alerta-contenido {
   transform: translateY(0);
+}
+
+@starting-style {
+  dialog#alerta-modal[open] {
+    opacity: 0;
+  }
+
+  dialog#alerta-modal[open] .alerta-contenido {
+    transform: translateY(6px);
+  }
 }
 
 .alerta-header {
@@ -2040,7 +2118,6 @@ select:focus,
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  outline: none;
   transition: background-color 0.15s ease;
 }
 
@@ -2062,12 +2139,23 @@ select:focus,
   color: var(--red);
 }
 
+.toast-region {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2050;
+}
+
 #toast {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 20px;
+  inset: auto 0 20px 0;
+  margin: 0 auto;
+  border: none;
+  background: transparent;
   padding: 0 16px;
+  width: 100%;
+  max-width: 392px;
+  overflow: visible;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -2075,9 +2163,14 @@ select:focus,
   opacity: 0;
   pointer-events: none;
   transform: translateY(10px);
-  transition: opacity 0.16s ease, transform 0.16s ease;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease,
+    overlay 0.16s allow-discrete,
+    display 0.16s allow-discrete;
 }
 
+#toast:popover-open,
 #toast.mostrar {
   opacity: 1;
   transform: translateY(0);
@@ -2098,9 +2191,9 @@ select:focus,
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   font-family: inherit;
   text-align: left;
-  cursor: pointer;
 }
 
+#toast:popover-open .toast-contenido,
 #toast.mostrar .toast-contenido {
   pointer-events: auto;
 }
@@ -2153,8 +2246,12 @@ select:focus,
 
 .toast-cerrar {
   font-size: 16px;
-  width: 22px;
-  height: 22px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2162,16 +2259,16 @@ select:focus,
   flex-shrink: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  #alerta-modal,
-  .alerta-contenido,
-  #toast {
-    transition: none;
-  }
+.toast-cerrar:hover {
+  background: var(--hover-bg);
+  color: var(--title-color);
 }
 
-.descripcion-nutriente.hidden {
-  display: none;
+table tr.descripcion-nutriente td.descripcion-nutriente-cell {
+  font-size: 0.8rem;
+  color: var(--title-color);
+  font-weight: 500;
+  background: var(--surface);
 }
 
 table td.nombre-nutriente {
@@ -2193,6 +2290,11 @@ table td.nombre-nutriente {
   text-overflow: ellipsis;
 }
 
+.nombre-nutriente button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
 table td.nombre-nutriente button:hover {
   background-color: transparent;
   text-decoration: underline;
@@ -2204,11 +2306,11 @@ table td.nombre-nutriente:hover {
 
 .sin-scrollbar {
   scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
-.sin-scrollbar::-webkit-scrollbar {
-  display: none;
+.lista-comida-scroll.has-scroll {
+  max-height: calc(30px * 6);
+  overflow-y: auto;
 }
 
 .lista-comida-scroll table th,
@@ -2228,19 +2330,20 @@ td:has(.btn-eliminar-item) {
   justify-content: center;
   font-weight: bold;
   border: none;
+  border-radius: 8px;
   background: none;
   color: var(--red);
   font-size: 1.05rem;
   line-height: 1;
   margin: 0;
-  padding: 0 4px;
-  height: 1rem;
+  padding: 2px 6px;
+  min-width: 24px;
+  min-height: 24px;
   vertical-align: middle;
 }
 
 .input-editor {
   color: var(--title-color);
-  outline: none;
 }
 
 table td.tabla-categoria:has(> .tabla-categoria-btn) {
@@ -2297,7 +2400,6 @@ table td.tabla-categoria button.tabla-categoria-btn:hover {
   pointer-events: none;
 }
 
-table td:has(> div[contenteditable="true"]),
 table td:has(> .select-editor),
 table td:has(> .tabla-num-input),
 table td:has(> .dist-input-wrap) {
@@ -2306,19 +2408,6 @@ table td:has(> .dist-input-wrap) {
 
 table td:has(> .select-editor) {
   height: 1px;
-}
-
-table td > div[contenteditable="true"] {
-  display: block;
-  width: 100%;
-  padding: 4px 2px;
-  box-sizing: border-box;
-  border-radius: 12px;
-  color: var(--title-color);
-  outline: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .tabla-num-input {
@@ -2337,7 +2426,6 @@ table td > div[contenteditable="true"] {
   line-height: 1.35;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  outline: none;
 }
 
 .tabla-num-input::placeholder {
@@ -2363,7 +2451,11 @@ table td > div[contenteditable="true"] {
   text-align: right;
 }
 
-table td:has([contenteditable="true"]):focus-within,
+.dist-total-row td {
+  font-weight: 700;
+  color: var(--title-color);
+}
+
 table td:has(> .select-editor):focus-within,
 table td:has(> .tabla-num-input):focus-within,
 table td:has(> .dist-input-wrap):focus-within {
@@ -2412,6 +2504,17 @@ table td:has(> .dist-input-wrap):focus-within {
   border-top: 1px solid var(--border);
   font-size: 12px;
   color: var(--text-secondary);
+}
+
+.right-summary-title {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.right-summary-total {
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 6px;
 }
 
 .right-summary-row {
@@ -2466,7 +2569,6 @@ table td:has(> .dist-input-wrap):focus-within {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  outline: none;
   user-select: text !important;
   -webkit-user-select: text !important;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
@@ -2481,7 +2583,6 @@ table td:has(> .dist-input-wrap):focus-within {
 .editor-search-input:focus {
   border-color: var(--focus-border);
   box-shadow: var(--focus-ring);
-  outline: none;
 }
 
 .editor-search-input::-webkit-search-cancel-button {
@@ -2553,7 +2654,7 @@ table td:has(> .dist-input-wrap):focus-within {
   border-radius: 12px;
   background: var(--card-bg);
   border: 1px solid var(--border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--dock-shadow);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -2579,12 +2680,6 @@ table td:has(> .dist-input-wrap):focus-within {
 
 .editor-floating-dock.meal-accent-green {
   --meal-accent: var(--green);
-}
-
-@media (prefers-color-scheme: dark) {
-  .editor-floating-dock {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
-  }
 }
 
 .editor-dock-info {
@@ -2739,7 +2834,6 @@ table td:has(> .dist-input-wrap):focus-within {
   background: var(--card-control-bg);
   border: 1.5px solid var(--border);
   border-radius: 12px;
-  outline: none;
   user-select: text !important;
   -webkit-user-select: text !important;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -2784,6 +2878,11 @@ table td:has(> .dist-input-wrap):focus-within {
   font-size: 0.75rem;
   line-height: 1.4;
   color: var(--text-secondary);
+}
+
+.custom-food-hint-compact {
+  margin-top: 0;
+  margin-bottom: 0.6rem;
 }
 
 .custom-food-error {
@@ -3045,5 +3144,69 @@ table.custom-food-table td:nth-child(3) {
   border-color: var(--blue);
   background: var(--active-btn-bg);
   color: var(--title-color);
+}
+
+@media (pointer: coarse) {
+  .menu-item,
+  .vdr-preset-btn,
+  .btn-secundario,
+  .contenedor0 button.btn-compartir,
+  .editor-floating-dock button.editor-dock-btn-clear,
+  .editor-floating-dock button.editor-dock-btn-apply,
+  .alerta-acciones button,
+  .custom-food-icon-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  button.cerrar,
+  .icon-button,
+  .barra button.btn-guardar-icono,
+  .toast-cerrar {
+    position: relative;
+  }
+
+  button.cerrar::after,
+  .icon-button::after,
+  .barra button.btn-guardar-icono::after,
+  .toast-cerrar::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+
+  .btn-eliminar-item {
+    min-width: 32px;
+    min-height: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prog-bar,
+  .menu-item,
+  .seccion-card button.seccion-card-header-toggle,
+  .contenedor0 .seccion-card button.seccion-card-header-toggle,
+  .contenedor-select .select-icon-left,
+  .contenedor-select .select-icon-right,
+  .select-categorias,
+  .input-buscador,
+  .input-peso,
+  .sugerencias-lista button,
+  .contenedor0 button,
+  .vista-toggle-bar button,
+  .contenedor0 .tabla-actions-bar button,
+  .donut-corners-row button.donut-legend-item,
+  dialog#alerta-modal,
+  .alerta-contenido,
+  .alerta-acciones button,
+  #toast,
+  .btn-secundario,
+  .editor-search-input,
+  .editor-floating-dock,
+  .editor-floating-dock button.editor-dock-btn-apply,
+  .custom-food-input,
+  .vdr-preset-btn {
+    transition: none;
+  }
 }
 

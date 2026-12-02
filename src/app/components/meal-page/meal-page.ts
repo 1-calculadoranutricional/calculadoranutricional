@@ -1,6 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
-  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -20,7 +19,7 @@ import {
   VDR_BASE,
 } from '../../data/nutrients.data';
 import { EditableInput } from '../../directives/editable-input';
-import { Alimento, CategoriaGrupo } from '../../models/nutrition.model';
+import { Alimento, CategoriaGrupo, ComidaItem } from '../../models/nutrition.model';
 import { FoodsCatalog } from '../../services/foods-catalog';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
@@ -28,7 +27,10 @@ import { DonutChart } from '../donut-chart/donut-chart';
 import { ManualEditor } from '../manual-editor/manual-editor';
 import { NutrientTable } from '../nutrient-table/nutrient-table';
 
+const ES_COLLATOR = new Intl.Collator('es', { sensitivity: 'base' });
+
 interface ItemDisplay {
+  ref: ComidaItem;
   nombre: string;
   cantidad: string | number;
   unidad: string;
@@ -49,10 +51,18 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
     '(document:click)': 'onDocumentClick($event)',
   },
   template: `
-    <div id="meal-page" class="full-page-overlay">
+    <div
+      id="meal-page"
+      class="full-page-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-meal-page"
+      tabindex="-1"
+      [inert]="ui.activePanel() !== null"
+    >
       <div class="barra">
         <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
-        <h3>{{ comida() }}</h3>
+        <h2 id="titulo-meal-page" class="barra-titulo">{{ comida() }}</h2>
       </div>
 
       <div class="full-page-body" [id]="'comida-' + comida()">
@@ -66,6 +76,8 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               {{ itemsDisplay().length === 1 ? '1 cargado' : itemsDisplay().length + ' cargados' }}
             </span>
           </div>
+
+          <search class="meal-search-group">
 
           <div class="contenedor-select" [class.select-activo]="categoriaSeleccionada() !== ''">
             <span class="material-symbols-outlined select-icon-left" aria-hidden="true">category</span>
@@ -106,21 +118,27 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
           <div class="fila-comida">
             <div class="contenedor-buscador">
               <span class="material-symbols-outlined buscador-icon" aria-hidden="true">search</span>
-              <div
+              <label class="visually-hidden" [attr.for]="'buscar-' + comida()">Buscar alimento</label>
+              <input
                 #buscarEl
                 [id]="'buscar-' + comida()"
-                contenteditable="true"
+                type="search"
+                role="combobox"
+                aria-autocomplete="list"
+                [attr.aria-expanded]="buscadorActivo()"
+                [attr.aria-controls]="'sugerencias-' + comida()"
                 appEditableInput
                 [esBuscador]="true"
                 [maxDigitos]="20"
                 class="input-buscador"
                 data-max-digitos="20"
                 placeholder="Buscar alimento"
+                autocomplete="off"
                 (focus)="onBuscarFocus()"
                 (click)="onBuscarFocus()"
                 (keydown.arrowDown)="onBuscarFocus()"
                 (input)="onBuscarInput()"
-              ></div>
+              />
               <ul
                 #sugerenciasEl
                 [id]="'sugerencias-' + comida()"
@@ -147,39 +165,41 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               </ul>
             </div>
             <div class="contenedor-peso">
-              <span class="etiqueta-peso">g</span>
-              <div
+              <span class="etiqueta-peso" aria-hidden="true">g</span>
+              <label class="visually-hidden" [attr.for]="'peso-' + comida()">Peso en gramos</label>
+              <input
                 #pesoEl
                 [id]="'peso-' + comida()"
-                contenteditable="true"
+                type="text"
+                inputmode="decimal"
                 appEditableInput
                 [soloEnteros]="true"
-                inputmode="decimal"
                 class="input-peso"
                 placeholder="100"
-              ></div>
+                autocomplete="off"
+              />
             </div>
           </div>
+          </search>
 
           <div [id]="'lista-' + comida()">
             @if (itemsDisplay().length > 0) {
               <div
-                #listaScrollEl
                 class="sin-scrollbar lista-comida-scroll"
-                [style.maxHeight]="itemsDisplay().length > 5 ? (listaMaxHeight() ?? '180px') : null"
-                [style.overflowY]="itemsDisplay().length > 5 ? 'auto' : null"
+                [class.has-scroll]="itemsDisplay().length > 5"
               >
                 <table>
+                  <caption class="visually-hidden">Alimentos agregados en {{ comida() }}</caption>
                   <thead>
                     <tr>
-                      <th>Alimento / Nutriente</th>
-                      <th>Cantidad</th>
-                      <th>Unidad</th>
-                      <th>Acción</th>
+                      <th scope="col">Alimento / Nutriente</th>
+                      <th scope="col">Cantidad</th>
+                      <th scope="col">Unidad</th>
+                      <th scope="col">Acción</th>
                     </tr>
                   </thead>
                   <tbody>
-                    @for (item of itemsDisplay(); track $index) {
+                    @for (item of itemsDisplay(); track item.ref) {
                       <tr>
                         <td>{{ item.nombre }}</td>
                         <td>{{ item.cantidad }}</td>
@@ -188,10 +208,10 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                           <button
                             type="button"
                             class="btn-eliminar btn-eliminar-item"
-                            aria-label="Eliminar"
+                            [attr.aria-label]="'Eliminar ' + item.nombre"
                             (click)="eliminarItem($index)"
                           >
-                            ×
+                            <span aria-hidden="true">×</span>
                           </button>
                         </td>
                       </tr>
@@ -357,16 +377,15 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
 })
 export class MealPage {
   private readonly store = inject(NutritionStore);
-  private readonly ui = inject(UiOverlay);
+  readonly ui = inject(UiOverlay);
   readonly foodsCatalog = inject(FoodsCatalog);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly comida = input.required<string>();
 
-  private readonly buscarRef = viewChild<ElementRef<HTMLDivElement>>('buscarEl');
+  private readonly buscarRef = viewChild<ElementRef<HTMLInputElement>>('buscarEl');
   private readonly sugerenciasRef = viewChild<ElementRef<HTMLUListElement>>('sugerenciasEl');
-  private readonly pesoRef = viewChild<ElementRef<HTMLDivElement>>('pesoEl');
-  private readonly listaScrollRef = viewChild<ElementRef<HTMLDivElement>>('listaScrollEl');
+  private readonly pesoRef = viewChild<ElementRef<HTMLInputElement>>('pesoEl');
   private readonly manualEditorRef = viewChild<ManualEditor>('manualEditor');
 
   readonly gruposCategorias = computed<CategoriaGrupo[]>(() => {
@@ -385,12 +404,10 @@ export class MealPage {
         subs.add(a.subcategoria);
       }
     }
-    return [...mapa.entries()]
-      .sort(([a], [b]) => a.localeCompare(b, 'es', { sensitivity: 'base' }))
-      .map(([categoria, subs]) => ({
-        categoria,
-        subcategorias: [...subs].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })),
-      }));
+    return Array.from(mapa.entries(), ([categoria, subs]) => ({
+      categoria,
+      subcategorias: Array.from(subs).sort((a, b) => ES_COLLATOR.compare(a, b)),
+    })).sort((a, b) => ES_COLLATOR.compare(a.categoria, b.categoria));
   });
   readonly categorias = computed<string[]>(() =>
     this.gruposCategorias().map((g) => g.categoria),
@@ -412,7 +429,6 @@ export class MealPage {
   readonly graficoVisible = signal<boolean>(true);
   readonly tablaVisible = signal<boolean>(true);
   readonly modoManual = signal<boolean>(false);
-  readonly listaMaxHeight = signal<string | null>(null);
 
   readonly cargaAccentClass = computed(() => {
     const meta = MEAL_ACCENT[this.comida()];
@@ -434,32 +450,13 @@ export class MealPage {
       untracked(() => {
         if (this.buscadorActivo() && this.poolSugerencias().length === 0) {
           const buscar = this.buscarRef()?.nativeElement;
-          if (buscar && (buscar.textContent || '').trim() !== '') {
+          if (buscar && buscar.value.trim() !== '') {
             this.onBuscarInput();
           } else {
             this.actualizarPoolAleatorio();
           }
         }
       });
-    });
-
-    afterRenderEffect(() => {
-      const count = this.itemsDisplay().length;
-      const container = this.listaScrollRef()?.nativeElement;
-      if (!isPlatformBrowser(this.platformId) || count <= 5 || !container) {
-        if (this.listaMaxHeight() !== null) {
-          this.listaMaxHeight.set(null);
-        }
-        return;
-      }
-      const rows = container.querySelectorAll<HTMLTableRowElement>('tbody tr');
-      const fifthRow = rows.item(4);
-      if (fifthRow) {
-        const exactHeight = `${fifthRow.offsetTop + fifthRow.offsetHeight}px`;
-        if (this.listaMaxHeight() !== exactHeight) {
-          this.listaMaxHeight.set(exactHeight);
-        }
-      }
     });
   }
 
@@ -468,15 +465,17 @@ export class MealPage {
   });
 
   readonly itemsDisplay = computed<ItemDisplay[]>(() => {
-    return this.items().map(({ alimento, peso }) => {
+    return this.items().map((entry) => {
+      const { alimento, peso } = entry;
       if (alimento?.esManual && alimento.displayManual) {
         const partes = alimento.displayManual.trim().split(' ');
         const unidad = partes.pop() || '';
         const cantidad = partes.pop() || '';
         const nombre = partes.join(' ');
-        return { nombre, cantidad, unidad };
+        return { ref: entry, nombre, cantidad, unidad };
       }
       return {
+        ref: entry,
         nombre: alimento.nombre,
         cantidad: peso,
         unidad: alimento.unidad || 'g',
@@ -517,7 +516,7 @@ export class MealPage {
     if (
       this.buscadorActivo() ||
       this.poolSugerencias().length > 0 ||
-      (this.buscarRef()?.nativeElement.textContent || '').trim()
+      (this.buscarRef()?.nativeElement.value || '').trim()
     ) {
       this.onBuscarInput();
     }
@@ -529,7 +528,7 @@ export class MealPage {
     if (
       this.buscadorActivo() ||
       this.poolSugerencias().length > 0 ||
-      (this.buscarRef()?.nativeElement.textContent || '').trim()
+      (this.buscarRef()?.nativeElement.value || '').trim()
     ) {
       this.onBuscarInput();
     }
@@ -542,7 +541,7 @@ export class MealPage {
     if (!this.foodsCatalog.cargado() && !this.foodsCatalog.cargando()) {
       void this.foodsCatalog.cargarAlimentos();
     }
-    if ((buscar.textContent || '').trim() === '' && this.poolSugerencias().length === 0) {
+    if (buscar.value.trim() === '' && this.poolSugerencias().length === 0) {
       this.actualizarPoolAleatorio();
     }
   }
@@ -551,7 +550,7 @@ export class MealPage {
     const buscar = this.buscarRef()?.nativeElement;
     if (!buscar) return;
     this.buscadorActivo.set(true);
-    const val = normalizarTextoBusqueda(buscar.textContent || '');
+    const val = normalizarTextoBusqueda(buscar.value || '');
     const cat = this.categoriaSeleccionada();
     const sub = this.subcategoriaSeleccionada();
 
@@ -560,28 +559,40 @@ export class MealPage {
       return;
     }
 
-    const coinciden = this.foodsCatalog
-      .alimentos()
-      .filter(
-        (a) =>
-          this.coincideCategoria(a, cat, sub) && normalizarTextoBusqueda(a.nombre).includes(val),
-      );
+    // Use precomputed searchIndex + ES_COLLATOR so comparator runs without NFD/split allocations.
+    const idx = this.foodsCatalog.searchIndex();
+    const rankMap = new Map<Alimento, number>();
+    const coinciden: Alimento[] = [];
 
-    const calcularRango = (nombreNorm: string): number => {
-      if (nombreNorm.startsWith(val)) return 0;
-      if (nombreNorm.split(/\s+/).some((palabra) => palabra.startsWith(val))) return 1;
-      return 2;
-    };
+    for (const a of this.foodsCatalog.alimentos()) {
+      if (!this.coincideCategoria(a, cat, sub)) continue;
+      const meta = idx.get(a);
+      const nombreNorm = meta ? meta.norm : normalizarTextoBusqueda(a.nombre);
+      if (!nombreNorm.includes(val)) continue;
 
-    const filtrados = [...coinciden].sort((a, b) => {
-      const normA = normalizarTextoBusqueda(a.nombre);
-      const normB = normalizarTextoBusqueda(b.nombre);
-      const rangoDiff = calcularRango(normA) - calcularRango(normB);
+      let rank = 2;
+      if (nombreNorm.startsWith(val)) {
+        rank = 0;
+      } else {
+        const words = meta ? meta.words : nombreNorm.split(/\s+/);
+        for (const palabra of words) {
+          if (palabra.startsWith(val)) {
+            rank = 1;
+            break;
+          }
+        }
+      }
+      rankMap.set(a, rank);
+      coinciden.push(a);
+    }
+
+    coinciden.sort((a, b) => {
+      const rangoDiff = (rankMap.get(a) ?? 2) - (rankMap.get(b) ?? 2);
       if (rangoDiff !== 0) return rangoDiff;
-      return a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
+      return ES_COLLATOR.compare(a.nombre, b.nombre);
     });
 
-    this.poolSugerencias.set(filtrados);
+    this.poolSugerencias.set(coinciden);
     this.limiteSugerencias.set(10);
     const lista = this.sugerenciasRef()?.nativeElement;
     if (lista) lista.scrollTop = 0;
@@ -641,11 +652,11 @@ export class MealPage {
     const clickedInside =
       buscar.contains(target) || sugerencias.contains(target) || peso.contains(target);
     if (!clickedInside) {
-      buscar.textContent = '';
+      buscar.value = '';
       this.buscadorActivo.set(false);
       this.poolSugerencias.set([]);
       this.limiteSugerencias.set(10);
-      peso.textContent = '';
+      peso.value = '';
     }
   }
 
@@ -654,7 +665,7 @@ export class MealPage {
     const pesoEl = this.pesoRef()?.nativeElement;
     if (!buscar || !pesoEl) return;
 
-    const pesoTexto = (pesoEl.textContent || '').trim();
+    const pesoTexto = pesoEl.value.trim();
     const peso = pesoTexto === '' ? 100 : parseFloat(pesoTexto);
     const res = this.store.agregarAlimento(this.comida(), alimento, peso);
 
@@ -665,8 +676,8 @@ export class MealPage {
       return;
     }
 
-    buscar.textContent = '';
-    pesoEl.textContent = '';
+    buscar.value = '';
+    pesoEl.value = '';
     this.buscadorActivo.set(false);
     this.poolSugerencias.set([]);
     this.limiteSugerencias.set(10);

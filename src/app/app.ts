@@ -27,6 +27,9 @@ import { UiOverlay } from './services/ui-overlay';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
+  host: {
+    '(document:keydown.escape)': 'ui.closeTopOverlay()',
+  },
   imports: [
     LeftSidebar,
     RightSidebar,

@@ -25,12 +25,13 @@ const MEAL_META: Record<string, { colorClass: string; icon: string }> = {
     tabindex: '0',
     '(click)': 'abrirPagina()',
     '(keydown.enter)': 'abrirPagina()',
-    '(keydown.space)': '$event.preventDefault(); abrirPagina()',
+    '(keydown.space)': '$event.preventDefault()',
+    '(keyup.space)': 'abrirPagina()',
   },
   template: `
     <div class="icon-row">
       <div class="card-icon">
-        <span class="material-symbols-outlined">{{ iconoComida() }}</span>
+        <span class="material-symbols-outlined" aria-hidden="true">{{ iconoComida() }}</span>
       </div>
       <span class="percentage" [style.color]="porcentajeColor()">{{ porcentajeVdrDisplay() }}%</span>
     </div>

@@ -1,7 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import foodsJson from '../../../public/assets/data/foods.json';
-import { construirAlimentoPersonalizado, parseFoodsJson } from '../data/foods.data';
+import {
+  construirAlimentoPersonalizado,
+  normalizarAlimento,
+  parseFoodsJson,
+} from '../data/foods.data';
+import { resolverNombreNutriente } from '../data/nutrients.data';
 import { FoodsCatalog } from './foods-catalog';
+import { NutritionStore } from './nutrition-store';
 
 describe('Custom foods & FoodsCatalog persistence', () => {
   beforeEach(() => {
@@ -203,5 +209,61 @@ describe('Custom foods & FoodsCatalog persistence', () => {
     const deleted = reloadedCatalog.eliminarAlimentoPersonalizado(addRes.alimento.id!);
     expect(deleted).toBe(true);
     expect(reloadedCatalog.alimentosPersonalizados().length).toBe(0);
+  });
+
+  it('hardens deserialization against malformed localStorage items, prototype keys, and excessive name lengths', () => {
+    expect(resolverNombreNutriente('constructor')).toBe('constructor');
+    expect(resolverNombreNutriente('toString')).toBe('toString');
+
+    const tooLong = construirAlimentoPersonalizado({
+      nombre: 'A'.repeat(121),
+      categoria: 'Cereales',
+      composicionPorPorcion: { Energía: 100 },
+    });
+    expect(tooLong.ok).toBe(false);
+
+    const parsedProto = JSON.parse(
+      '{"nombre":"Alimento Seguro","composicion":{"__proto__":99,"constructor":50,"Energía":120}}',
+    ) as unknown;
+    const normalized = normalizarAlimento(parsedProto, 0);
+    expect(Object.prototype.hasOwnProperty.call(normalized.composicion, '__proto__')).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(normalized.composicion, 'constructor')).toBe(false);
+    expect(normalized.composicion['Energía']).toBe(120);
+
+    localStorage.setItem(
+      'calculadora_nutricional_state_v2',
+      JSON.stringify({
+        vdr: { __proto__: 999, constructor: 50, Energía: 2100 },
+        distribucionVDR: { __proto__: 100, Desayuno: 25, Almuerzo: 25, Merienda: 25, Cena: 25 },
+        datosComidas: {
+          Desayuno: [
+            null,
+            { peso: -10, alimento: { nombre: 'Negativo', composicion: { Energía: 100 } } },
+            { peso: '100', alimento: { nombre: 'StringPeso', composicion: { Energía: 100 } } },
+            {
+              peso: 150,
+              alimento: JSON.parse(
+                '{"nombre":"Avena Segura","composicion":{"__proto__":40,"prototype":20,"Energía":380}}',
+              ),
+            },
+          ],
+          Almuerzo: 'invalid-array',
+        },
+      }),
+    );
+
+    TestBed.configureTestingModule({});
+    const store = TestBed.inject(NutritionStore);
+    expect(store.vdr()['Energía']).toBe(2100);
+    expect(Object.prototype.hasOwnProperty.call(store.vdr(), '__proto__')).toBe(false);
+    expect(store.datosComidas()['Almuerzo']).toEqual([]);
+    const desayuno = store.datosComidas()['Desayuno'];
+    expect(desayuno.length).toBe(1);
+    expect(desayuno[0].alimento.nombre).toBe('Avena Segura');
+    expect(desayuno[0].peso).toBe(150);
+    expect(Object.prototype.hasOwnProperty.call(desayuno[0].alimento.composicion, '__proto__')).toBe(
+      false,
+    );
+    expect(desayuno[0].alimento.composicion['Energía']).toBe(380);
   });
 });

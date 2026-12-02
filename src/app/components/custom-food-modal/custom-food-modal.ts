@@ -21,7 +21,7 @@ import {
 import { Alimento, NutrienteInfo } from '../../models/nutrition.model';
 import { FoodsCatalog } from '../../services/foods-catalog';
 import { UiOverlay } from '../../services/ui-overlay';
-import { CONVERSIONES, convertir, tipoUnidad } from '../../utils/nutrition.utils';
+import { convertir, NUTRIENTE_METADATOS_MAP } from '../../utils/nutrition.utils';
 
 interface FilaCustomFood {
   tipo: 'subtitulo' | 'nutriente';
@@ -81,10 +81,19 @@ function formatearNumeroInput(valor: number): string {
   selector: 'app-custom-food-modal',
   template: `
     @if (ui.activePanel() === 'custom-food') {
-      <div id="custom-food" class="full-page-overlay" style="z-index:1600;">
+      <div
+        id="custom-food"
+        class="full-page-overlay full-page-overlay-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-custom-food"
+        tabindex="-1"
+      >
         <div class="barra">
           <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
-          <h3>{{ editandoId() ? 'Editar alimento' : 'Crear alimento' }}</h3>
+          <h2 id="titulo-custom-food" class="barra-titulo">
+            {{ editandoId() ? 'Editar alimento' : 'Crear alimento' }}
+          </h2>
           <button
             type="button"
             class="icon-button btn-guardar-icono"
@@ -92,7 +101,7 @@ function formatearNumeroInput(valor: number): string {
             title="Guardar alimento"
             (click)="guardarAlimento()"
           >
-            <span class="material-symbols-outlined icon">save</span>
+            <span class="material-symbols-outlined icon" aria-hidden="true">save</span>
           </button>
         </div>
 
@@ -131,7 +140,10 @@ function formatearNumeroInput(valor: number): string {
                 </span>
               </button>
 
-              @if (!listaGuardadosColapsada()) {
+              <div
+                [attr.hidden]="listaGuardadosColapsada() ? 'until-found' : null"
+                (beforematch)="listaGuardadosColapsada.set(false)"
+              >
                 <div class="custom-food-saved-list">
                   @for (item of foodsCatalog.alimentosPersonalizados(); track item.id || item.nombre) {
                     <div
@@ -169,7 +181,7 @@ function formatearNumeroInput(valor: number): string {
                     </div>
                   }
                 </div>
-              }
+              </div>
             </section>
           }
 
@@ -319,8 +331,9 @@ function formatearNumeroInput(valor: number): string {
             }
           </section>
 
-          <div class="editor-search-wrap">
+          <search class="editor-search-wrap">
             <span class="material-symbols-outlined editor-search-icon" aria-hidden="true">search</span>
+            <label class="visually-hidden" for="buscar-nutriente-custom-food">Buscar nutriente</label>
             <input
               #filtroInputEl
               id="buscar-nutriente-custom-food"
@@ -328,7 +341,6 @@ function formatearNumeroInput(valor: number): string {
               class="editor-search-input"
               [value]="filtroTexto()"
               placeholder="Buscar nutriente"
-              aria-label="Buscar nutriente"
               autocomplete="off"
               (input)="onFiltroInput($event)"
               (keydown.escape)="limpiarFiltro(true)"
@@ -344,7 +356,7 @@ function formatearNumeroInput(valor: number): string {
                 <span class="material-symbols-outlined" aria-hidden="true">close</span>
               </button>
             }
-          </div>
+          </search>
 
           @if (tieneFiltroActivo() && !hayCoincidencias()) {
             <div class="editor-search-empty">
@@ -382,14 +394,20 @@ function formatearNumeroInput(valor: number): string {
                 </span>
               </button>
 
-              <div [class.hidden]="!tieneFiltroActivo() && cardsColapsadas()[tabla.categoria]">
+              <div
+                [attr.hidden]="!tieneFiltroActivo() && cardsColapsadas()[tabla.categoria] ? 'until-found' : null"
+                (beforematch)="expandirCard(tabla.categoria)"
+              >
                 @for (sub of tabla.subtablas; track sub.titulo || $index) {
                   <table class="custom-food-table" [class.hidden]="!sub.visibleFiltro">
+                    <caption class="visually-hidden">
+                      {{ sub.titulo ? tabla.categoria + ' — ' + sub.titulo : tabla.categoria }}
+                    </caption>
                     <thead>
                       <tr>
-                        <th>Nutriente</th>
-                        <th>Cantidad</th>
-                        <th>Unidad</th>
+                        <th scope="col">Nutriente</th>
+                        <th scope="col">Cantidad</th>
+                        <th scope="col">Unidad</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -418,14 +436,17 @@ function formatearNumeroInput(valor: number): string {
                           </td>
                         </tr>
                       }
-                      @for (fila of sub.filas; track $index) {
+                      @for (
+                        fila of sub.filas;
+                        track fila.tipo === 'subtitulo' ? 's:' + fila.subtitulo : 'n:' + fila.nutriente!.nombre
+                      ) {
                         @if (fila.tipo === 'subtitulo') {
                           <tr
                             [class.hidden]="
                               !fila.visibleFiltro ||
                               (!tieneFiltroActivo() &&
-                                sub.titulo &&
-                                subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                                !!sub.titulo &&
+                                !!subColapsadas()[tabla.categoria + ':' + sub.titulo])
                             "
                           >
                             <td colspan="3" class="tabla-subcategoria">
@@ -437,8 +458,8 @@ function formatearNumeroInput(valor: number): string {
                             [class.hidden]="
                               !fila.visibleFiltro ||
                               (!tieneFiltroActivo() &&
-                                sub.titulo &&
-                                subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                                !!sub.titulo &&
+                                !!subColapsadas()[tabla.categoria + ':' + sub.titulo])
                             "
                           >
                             <td>{{ n.nombre }}</td>
@@ -596,8 +617,8 @@ export class CustomFoodModal {
 
   constructor() {
     if (isPlatformBrowser(this.platformId) && window.visualViewport) {
-      window.visualViewport.addEventListener('resize', this.onViewportResize);
-      window.visualViewport.addEventListener('scroll', this.onViewportResize);
+      window.visualViewport.addEventListener('resize', this.onViewportResize, { passive: true });
+      window.visualViewport.addEventListener('scroll', this.onViewportResize, { passive: true });
       this.destroyRef.onDestroy(() => {
         window.visualViewport?.removeEventListener('resize', this.onViewportResize);
         window.visualViewport?.removeEventListener('scroll', this.onViewportResize);
@@ -715,15 +736,8 @@ export class CustomFoodModal {
 
       if (Array.isArray(nodo)) {
         (nodo as NutrienteInfo[]).forEach((n) => {
-          const tipoOrig = tipoUnidad(n.unidad);
-          let listaUnidades: string[] = [n.unidad];
-          if (tipoOrig) {
-            listaUnidades = Object.keys(CONVERSIONES[tipoOrig]);
-            if ((tipoOrig === 'masa' || tipoOrig === 'volumen') && n.nombre === 'Agua') {
-              const tipoExtra = tipoOrig === 'masa' ? 'volumen' : 'masa';
-              listaUnidades = [...new Set([...listaUnidades, ...Object.keys(CONVERSIONES[tipoExtra])])];
-            }
-          }
+          const meta = NUTRIENTE_METADATOS_MAP[n.nombre];
+          const listaUnidades = meta?.unidadesCustomFood ?? [n.unidad];
 
           const unidadActual = unidades[n.nombre] || n.unidad;
           const esCalculada = n.nombre === 'Sólidos totales';
@@ -740,7 +754,9 @@ export class CustomFoodModal {
             esCalculada,
             valorCalculado,
             placeholderEnergia: n.nombre === 'Energía' ? energiaPlaceholder : undefined,
-            visibleFiltro: !termino || normalizarTextoBusqueda(n.nombre).includes(termino),
+            visibleFiltro:
+              !termino ||
+              (meta ? meta.normNombre : normalizarTextoBusqueda(n.nombre)).includes(termino),
           });
         });
       } else if (nodo && typeof nodo === 'object') {
@@ -824,7 +840,8 @@ export class CustomFoodModal {
   );
 
   private actualizarKeyboardOffset(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    // Skip viewport measurements unless custom-food modal is open.
+    if (this.ui.activePanel() !== 'custom-food' || !isPlatformBrowser(this.platformId)) return;
     const vv = window.visualViewport;
     if (!vv) {
       this.keyboardOffset.set(0);
@@ -893,6 +910,13 @@ export class CustomFoodModal {
     this.cardsColapsadas.update((map) => ({
       ...map,
       [categoria]: !map[categoria],
+    }));
+  }
+
+  expandirCard(categoria: string): void {
+    this.cardsColapsadas.update((map) => ({
+      ...map,
+      [categoria]: false,
     }));
   }
 

@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   ElementRef,
@@ -11,9 +12,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import Chart from 'chart.js/auto';
+import { ArcElement, Chart, DoughnutController, Tooltip } from 'chart.js';
 import { VDR_BASE } from '../../data/nutrients.data';
 import { calcularPorcentajesMacrosVDR } from '../../utils/nutrition.utils';
+
+// Tree-shaking: registra solo doughnut, arcos y tooltip en vez de todo chart.js/auto
+Chart.register(DoughnutController, ArcElement, Tooltip);
 
 const CHART_LABELS = ['Energía', 'Proteínas', 'Grasas totales', 'Carbohidratos'];
 const FALLBACK_COLORS_LIGHT = ['#4285f4', '#ea4335', '#34a853', '#fbbc04'];
@@ -56,7 +60,12 @@ const BOTTOM_CORNER_ITEMS: LegendItem[] = [
         }
       </div>
       <div #container class="donut-canvas-wrap">
-        <canvas #canvasEl [id]="'grafico-' + chartKey()"></canvas>
+        <canvas
+          #canvasEl
+          [id]="'grafico-' + chartKey()"
+          role="img"
+          [attr.aria-label]="chartAriaLabel()"
+        ></canvas>
       </div>
       <div class="donut-corners-row" role="group" aria-label="Identificadores inferiores del gráfico">
         @for (item of bottomCorners; track item.index) {
@@ -94,12 +103,22 @@ export class DonutChart {
   private contextListenerAttached = false;
   private contextLostTimer: ReturnType<typeof setTimeout> | null = null;
   private colorSchemeMedia: MediaQueryList | null = null;
+  private cachedSchemeKey: string | null = null;
+  private cachedColors: string[] | null = null;
+  private cachedBorderColor: string | null = null;
 
   readonly topCorners = TOP_CORNER_ITEMS;
   readonly bottomCorners = BOTTOM_CORNER_ITEMS;
   readonly hiddenSlices = signal<Record<number, boolean>>({});
+  readonly chartAriaLabel = computed(() => {
+    const p = calcularPorcentajesMacrosVDR(this.totales(), this.vdr() || VDR_BASE);
+    return `Gráfico nutricional de ${this.chartKey()}: Energía ${p.energia.toFixed(1)}% VDR, Proteínas ${p.proteinas.toFixed(1)}% VDR, Carbohidratos ${p.carbohidratos.toFixed(1)}% VDR, Grasas totales ${p.grasas.toFixed(1)}% VDR.`;
+  });
 
   private readonly onColorSchemeChange = () => {
+    this.cachedSchemeKey = null;
+    this.cachedColors = null;
+    this.cachedBorderColor = null;
     if (!this.chart) return;
     const dataset = this.chart.data.datasets[0];
     if (dataset) {
@@ -150,19 +169,66 @@ export class DonutChart {
     });
   }
 
-  private getBorderColor(): string {
-    if (isPlatformBrowser(this.platformId)) {
-      const cardBg = getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim();
-      if (cardBg) return cardBg;
+  private resolveCssColor(cssVar: string, fallback: string, schemeKey: 'light' | 'dark'): string {
+    const styles = getComputedStyle(document.documentElement);
+    const raw = styles.getPropertyValue(cssVar).trim();
+    if (!raw) return fallback;
+    if (!raw.includes('light-dark(') && !raw.includes('var(')) {
+      return raw;
     }
-    return this.colorSchemeMedia?.matches ? '#2c2c2c' : '#ffffff';
+
+    const host = document.body || document.documentElement;
+    if (host) {
+      const probe = document.createElement('span');
+      probe.style.position = 'fixed';
+      probe.style.visibility = 'hidden';
+      probe.style.pointerEvents = 'none';
+      probe.style.color = `var(${cssVar})`;
+      host.appendChild(probe);
+      try {
+        const computed = getComputedStyle(probe).color.trim();
+        if (computed && !computed.includes('light-dark(') && !computed.includes('var(')) {
+          return computed;
+        }
+      } finally {
+        probe.remove();
+      }
+    }
+
+    const match = raw.match(/^light-dark\(\s*([^,]+)\s*,\s*([^)]+)\s*\)$/i);
+    if (match) {
+      return (schemeKey === 'dark' ? match[2] : match[1]).trim() || fallback;
+    }
+    return fallback;
+  }
+
+  private ensureThemeColorsCached(): void {
+    const schemeKey: 'light' | 'dark' = this.colorSchemeMedia?.matches ? 'dark' : 'light';
+    if (this.cachedSchemeKey === schemeKey && this.cachedColors && this.cachedBorderColor) {
+      return;
+    }
+    this.cachedSchemeKey = schemeKey;
+    const fallbacks = schemeKey === 'dark' ? FALLBACK_COLORS_DARK : FALLBACK_COLORS_LIGHT;
+    const borderFallback = schemeKey === 'dark' ? '#2c2c2c' : '#ffffff';
+    if (!isPlatformBrowser(this.platformId)) {
+      this.cachedColors = fallbacks;
+      this.cachedBorderColor = borderFallback;
+      return;
+    }
+    this.cachedColors = CHART_COLOR_VARS.map((v, i) =>
+      this.resolveCssColor(v, fallbacks[i], schemeKey),
+    );
+    this.cachedBorderColor = this.resolveCssColor('--card-bg', borderFallback, schemeKey);
+  }
+
+  private getBorderColor(): string {
+    this.ensureThemeColorsCached();
+    return this.cachedBorderColor!;
   }
 
   private getChartColors(): string[] {
-    const fallbacks = this.colorSchemeMedia?.matches ? FALLBACK_COLORS_DARK : FALLBACK_COLORS_LIGHT;
-    if (!isPlatformBrowser(this.platformId)) return fallbacks;
-    const styles = getComputedStyle(document.documentElement);
-    return CHART_COLOR_VARS.map((v, i) => styles.getPropertyValue(v).trim() || fallbacks[i]);
+    this.ensureThemeColorsCached();
+    return this.cachedColors!;
   }
 
   private renderGrafico(
@@ -216,9 +282,6 @@ export class DonutChart {
           rotation: -90,
           animation: { duration: 0 },
           plugins: {
-            legend: {
-              display: false,
-            },
             tooltip: {
               callbacks: {
                 label: (tooltipCtx) => {

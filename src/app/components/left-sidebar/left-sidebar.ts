@@ -11,19 +11,19 @@ import { UiOverlay } from '../../services/ui-overlay';
       <div class="menu-section">
         <div class="menu-section-title">Comidas</div>
         <button type="button" class="menu-item" (click)="irAComida('Desayuno')">
-          <span class="material-symbols-outlined">bakery_dining</span>
+          <span class="material-symbols-outlined" aria-hidden="true">bakery_dining</span>
           <span>Desayuno</span>
         </button>
         <button type="button" class="menu-item" (click)="irAComida('Almuerzo')">
-          <span class="material-symbols-outlined">restaurant</span>
+          <span class="material-symbols-outlined" aria-hidden="true">restaurant</span>
           <span>Almuerzo</span>
         </button>
         <button type="button" class="menu-item" (click)="irAComida('Merienda')">
-          <span class="material-symbols-outlined">coffee</span>
+          <span class="material-symbols-outlined" aria-hidden="true">coffee</span>
           <span>Merienda</span>
         </button>
         <button type="button" class="menu-item" (click)="irAComida('Cena')">
-          <span class="material-symbols-outlined">dark_mode</span>
+          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
           <span>Cena</span>
         </button>
       </div>
@@ -32,7 +32,7 @@ import { UiOverlay } from '../../services/ui-overlay';
         <div class="menu-section">
           <div class="menu-section-title">Análisis</div>
           <button type="button" class="menu-item" (click)="irATotal()">
-            <span class="material-symbols-outlined">fact_check</span>
+            <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
             <span>Resumen total</span>
           </button>
         </div>
@@ -41,11 +41,11 @@ import { UiOverlay } from '../../services/ui-overlay';
       <div class="menu-section">
         <div class="menu-section-title">Configuración</div>
         <button type="button" class="menu-item" (click)="abrirObjetivos()">
-          <span class="material-symbols-outlined">flag</span>
+          <span class="material-symbols-outlined" aria-hidden="true">flag</span>
           <span>Objetivos</span>
         </button>
         <button type="button" class="menu-item" (click)="abrirAjustes()">
-          <span class="material-symbols-outlined">settings</span>
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
           <span>Ajustes</span>
         </button>
       </div>

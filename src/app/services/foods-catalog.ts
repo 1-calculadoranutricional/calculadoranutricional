@@ -16,6 +16,11 @@ export type CustomFoodActionResult =
   | { ok: true; alimento: Alimento }
   | { ok: false; error: string };
 
+export interface FoodSearchMeta {
+  norm: string;
+  words: string[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -28,6 +33,19 @@ export class FoodsCatalog {
     ...this.alimentosPersonalizados(),
     ...this.baseAlimentos(),
   ]);
+  // Precompute normalized lowercase names and word tokens once per catalog update
+  // so interactive search avoids repeating NFD normalization and regex splits per keystroke.
+  readonly searchIndex = computed<Map<Alimento, FoodSearchMeta>>(() => {
+    const mapa = new Map<Alimento, FoodSearchMeta>();
+    for (const a of this.alimentos()) {
+      const norm = normalizarTextoBusqueda(a.nombre);
+      mapa.set(a, {
+        norm,
+        words: norm ? norm.split(/\s+/) : [],
+      });
+    }
+    return mapa;
+  });
   readonly cargando = signal<boolean>(false);
   readonly error = signal<string | null>(null);
   readonly cargado = signal<boolean>(false);
@@ -96,8 +114,9 @@ export class FoodsCatalog {
     }
 
     const nombreNormalizado = normalizarTextoBusqueda(construido.alimento.nombre);
+    const idx = this.searchIndex();
     const duplicado = this.alimentos().some(
-      (item) => normalizarTextoBusqueda(item.nombre) === nombreNormalizado,
+      (item) => (idx.get(item)?.norm ?? normalizarTextoBusqueda(item.nombre)) === nombreNormalizado,
     );
     if (duplicado) {
       return {
@@ -130,8 +149,11 @@ export class FoodsCatalog {
     }
 
     const nombreNormalizado = normalizarTextoBusqueda(construido.alimento.nombre);
+    const idx = this.searchIndex();
     const duplicado = this.alimentos().some(
-      (item) => item.id !== id && normalizarTextoBusqueda(item.nombre) === nombreNormalizado,
+      (item) =>
+        item.id !== id &&
+        (idx.get(item)?.norm ?? normalizarTextoBusqueda(item.nombre)) === nombreNormalizado,
     );
     if (duplicado) {
       return {

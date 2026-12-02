@@ -1,4 +1,4 @@
-<div class="app-container">
+<div class="app-container" [inert]="ui.hasOpenOverlay()">
   <aside
     #sidebarEl
     class="sidebar"
@@ -49,7 +49,7 @@
           aria-controls="sidebar"
           (click)="drawer.toggleLeft()"
         >
-          <span class="material-symbols-outlined icon">
+          <span class="material-symbols-outlined icon" aria-hidden="true">
             {{ drawer.leftOpen() ? 'left_panel_close' : 'left_panel_open' }}
           </span>
         </button>
@@ -64,7 +64,7 @@
           aria-controls="rightSidebar"
           (click)="drawer.toggleRight()"
         >
-          <span class="material-symbols-outlined icon">
+          <span class="material-symbols-outlined icon" aria-hidden="true">
             {{ drawer.rightOpen() ? 'right_panel_close' : 'right_panel_open' }}
           </span>
         </button>
@@ -79,7 +79,7 @@
   </div>
 
   <button #fabEl type="button" class="fab" aria-label="Añadir">
-    <span class="material-symbols-outlined">add</span>
+    <span class="material-symbols-outlined" aria-hidden="true">add</span>
   </button>
 </div>
 

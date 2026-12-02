@@ -18,12 +18,13 @@ import {
     tabindex: '0',
     '(click)': 'abrirPagina()',
     '(keydown.enter)': 'abrirPagina()',
-    '(keydown.space)': '$event.preventDefault(); abrirPagina()',
+    '(keydown.space)': '$event.preventDefault()',
+    '(keyup.space)': 'abrirPagina()',
   },
   template: `
     <div class="icon-row">
       <div class="card-icon">
-        <span class="material-symbols-outlined google-gradient">fact_check</span>
+        <span class="material-symbols-outlined google-gradient" aria-hidden="true">fact_check</span>
       </div>
       <span class="percentage" [style.color]="porcentajeColor()">{{ porcentajeVdrDisplay() }}%</span>
     </div>

@@ -1,4 +1,4 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +10,6 @@ import {
   PLATFORM_ID,
   viewChild,
 } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { UiOverlay } from '../../services/ui-overlay';
 
 const ICONOS_TIPO: Record<string, string> = {
@@ -24,29 +23,25 @@ const ICONOS_TIPO: Record<string, string> = {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-alert-modal',
-  host: {
-    '(document:keydown.escape)': 'onEscape()',
-  },
   template: `
-    <div
+    <dialog
       #modalEl
       id="alerta-modal"
-      role="dialog"
-      aria-modal="true"
+      closedby="any"
       aria-labelledby="alerta-titulo"
       aria-describedby="alerta-texto"
-      [class.hidden]="!ui.confirmacion().visible"
       [class.mostrar]="ui.confirmacion().mostrar"
+      (cancel)="onDialogCancel($event)"
     >
       <div [class]="'alerta-contenido alerta-tipo-' + ui.confirmacion().tipo">
         <div class="alerta-header">
           <span class="material-symbols-outlined alerta-icono" aria-hidden="true">
             {{ iconoActual() }}
           </span>
-          <h4 id="alerta-titulo" class="alerta-titulo">{{ ui.confirmacion().titulo }}</h4>
+          <h1 id="alerta-titulo" class="alerta-titulo">{{ ui.confirmacion().titulo }}</h1>
         </div>
 
-        <p id="alerta-texto" class="alerta-texto" [innerHTML]="mensajeSeguro()"></p>
+        <p id="alerta-texto" class="alerta-texto">{{ ui.confirmacion().mensaje }}</p>
 
         <div class="alerta-acciones" [class.una-accion]="ui.confirmacion().soloAviso">
           @if (!ui.confirmacion().soloAviso) {
@@ -70,65 +65,100 @@ const ICONOS_TIPO: Record<string, string> = {
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   `,
 })
 export class AlertModal {
   readonly ui = inject(UiOverlay);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly doc = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly modalRef = viewChild<ElementRef<HTMLDivElement>>('modalEl');
+  private readonly modalRef = viewChild<ElementRef<HTMLDialogElement>>('modalEl');
 
   readonly iconoActual = computed(() => ICONOS_TIPO[this.ui.confirmacion().tipo] || 'info');
 
-  private touchHandler = (e: TouchEvent) => e.preventDefault();
-  private clickHandler = (e: MouseEvent) => {
-    const modal = this.modalRef()?.nativeElement;
-    if (modal && e.target === modal) {
+  private pressedOutside = false;
+  private listenersAttached = false;
+
+  private readonly outsideBounds = (e: PointerEvent, dialog: HTMLDialogElement): boolean => {
+    const r = dialog.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return false;
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+
+  private readonly onPointerDown = (e: PointerEvent) => {
+    const dialog = this.modalRef()?.nativeElement;
+    if (!dialog) return;
+    this.pressedOutside = this.outsideBounds(e, dialog);
+  };
+
+  private readonly onPointerUp = (e: PointerEvent) => {
+    const dialog = this.modalRef()?.nativeElement;
+    if (!dialog) return;
+    if (this.pressedOutside && this.outsideBounds(e, dialog)) {
       this.ui.cancelarConfirmacion(true);
     }
+    this.pressedOutside = false;
   };
-  private touchAttached = false;
 
   constructor() {
     effect(() => {
       const visible = this.ui.confirmacion().visible;
       if (!isPlatformBrowser(this.platformId)) return;
-      const modal = this.modalRef()?.nativeElement;
-      if (!modal) return;
+      const dialog = this.modalRef()?.nativeElement;
+      if (!dialog) return;
 
-      if (visible && !this.touchAttached) {
-        modal.addEventListener('touchmove', this.touchHandler, { passive: false });
-        modal.addEventListener('click', this.clickHandler);
-        this.touchAttached = true;
-      } else if (!visible && this.touchAttached) {
-        modal.removeEventListener('touchmove', this.touchHandler);
-        modal.removeEventListener('click', this.clickHandler);
-        this.touchAttached = false;
+      if (visible) {
+        if (!dialog.open) {
+          if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+          } else {
+            dialog.setAttribute('open', '');
+          }
+          const targetSelector = this.ui.confirmacion().soloAviso
+            ? '#alerta-aceptar'
+            : '#alerta-cancelar';
+          const focusTarget = dialog.querySelector<HTMLButtonElement>(targetSelector);
+          focusTarget?.focus({ preventScroll: true });
+        }
+        if (!('closedBy' in HTMLDialogElement.prototype) && !this.listenersAttached) {
+          dialog.addEventListener('pointerdown', this.onPointerDown);
+          dialog.addEventListener('pointerup', this.onPointerUp);
+          this.listenersAttached = true;
+        }
+      } else {
+        if (dialog.open) {
+          if (typeof dialog.close === 'function') {
+            dialog.close();
+          } else {
+            dialog.removeAttribute('open');
+          }
+        }
+        if (this.listenersAttached) {
+          dialog.removeEventListener('pointerdown', this.onPointerDown);
+          dialog.removeEventListener('pointerup', this.onPointerUp);
+          this.listenersAttached = false;
+        }
       }
     });
 
     this.destroyRef.onDestroy(() => {
-      if (this.touchAttached && isPlatformBrowser(this.platformId)) {
-        const modal = this.modalRef()?.nativeElement;
-        modal?.removeEventListener('touchmove', this.touchHandler);
-        modal?.removeEventListener('click', this.clickHandler);
-        this.doc.body.style.overflow = '';
-        this.doc.documentElement.style.overflow = '';
+      if (!isPlatformBrowser(this.platformId)) return;
+      const dialog = this.modalRef()?.nativeElement;
+      if (dialog && this.listenersAttached) {
+        dialog.removeEventListener('pointerdown', this.onPointerDown);
+        dialog.removeEventListener('pointerup', this.onPointerUp);
+      }
+      if (dialog?.open && typeof dialog.close === 'function') {
+        dialog.close();
       }
     });
   }
 
-  onEscape(): void {
+  onDialogCancel(event: Event): void {
+    event.preventDefault();
     if (this.ui.confirmacion().visible) {
       this.ui.cancelarConfirmacion(true);
     }
-  }
-
-  mensajeSeguro(): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(this.ui.confirmacion().mensaje);
   }
 }

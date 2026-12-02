@@ -1,3 +1,4 @@
+import { normalizarTextoBusqueda } from '../data/foods.data';
 import { COLORES_VDR, NUTRIENTES_PLANOS, resolverNombreNutriente } from '../data/nutrients.data';
 import { ComidaItem } from '../models/nutrition.model';
 
@@ -8,11 +9,44 @@ export const CONVERSIONES: Record<string, Record<string, number>> = {
 };
 
 export function tipoUnidad(u: string): 'energia' | 'masa' | 'volumen' | null {
-  if (['kcal', 'kJ'].includes(u)) return 'energia';
-  if (['g', 'mg', 'µg'].includes(u)) return 'masa';
-  if (['L', 'ml'].includes(u)) return 'volumen';
+  if (u === 'kcal' || u === 'kJ') return 'energia';
+  if (u === 'g' || u === 'mg' || u === 'µg') return 'masa';
+  if (u === 'L' || u === 'ml') return 'volumen';
   return null;
 }
+
+export interface NutrienteMetadatos {
+  normNombre: string;
+  unidadBase: string;
+  unidadesEditor: string[];
+  unidadesCustomFood: string[];
+}
+
+// Precompute normalized names and conversion unit lists once at module load
+// instead of repeating NFD normalization and Set/Object.keys allocations per render.
+export const NUTRIENTE_METADATOS_MAP: Record<string, NutrienteMetadatos> = (() => {
+  const mapa: Record<string, NutrienteMetadatos> = {};
+  for (const n of NUTRIENTES_PLANOS) {
+    const tipoOrig = tipoUnidad(n.unidad);
+    let unidadesEditor: string[] = [];
+    if (tipoOrig) {
+      unidadesEditor = Object.keys(CONVERSIONES[tipoOrig]);
+      if ((tipoOrig === 'masa' || tipoOrig === 'volumen') && n.nombre === 'Agua') {
+        const tipoExtra = tipoOrig === 'masa' ? 'volumen' : 'masa';
+        unidadesEditor = [...new Set([...unidadesEditor, ...Object.keys(CONVERSIONES[tipoExtra])])];
+      }
+    }
+    mapa[n.nombre] = {
+      normNombre: normalizarTextoBusqueda(n.nombre),
+      unidadBase: n.unidad,
+      unidadesEditor,
+      unidadesCustomFood: unidadesEditor.length > 0 ? unidadesEditor : [n.unidad],
+    };
+  }
+  return mapa;
+})();
+
+const NUTRIENT_NAMES = NUTRIENTES_PLANOS.map((n) => n.nombre);
 
 const DENSIDADES: Record<string, number> = {
   Agua: 1,
@@ -59,9 +93,12 @@ export function calcularPHComida(alimentosComida: ComidaItem[]): {
   let pesoConPH = 0;
   let pesoConHEst = 0;
 
-  (alimentosComida || []).forEach(({ alimento, peso }) => {
-    const pHAlimento = alimento?.composicion?.['pH (alimento)'];
-    const pHEst = alimento?.composicion?.['pH estimado en estómago'];
+  const lista = alimentosComida || [];
+  for (const { alimento, peso } of lista) {
+    const comp = alimento?.composicion;
+    if (!comp) continue;
+    const pHAlimento = comp['pH (alimento)'];
+    const pHEst = comp['pH estimado en estómago'];
 
     if (Number.isFinite(pHAlimento)) {
       sumaH += Math.pow(10, -pHAlimento) * peso;
@@ -71,7 +108,7 @@ export function calcularPHComida(alimentosComida: ComidaItem[]): {
       sumaHEst += Math.pow(10, -pHEst) * peso;
       pesoConHEst += peso;
     }
-  });
+  }
 
   const pH = pesoConPH > 0 && sumaH > 0 ? -Math.log10(sumaH / pesoConPH) : null;
   const pHEst = pesoConHEst > 0 && sumaHEst > 0 ? -Math.log10(sumaHEst / pesoConHEst) : null;
@@ -84,17 +121,25 @@ export function calcularTotalesComida(
   esTotal: boolean,
 ): Record<string, number | null> {
   const totales: Record<string, number | null> = {};
-  NUTRIENTES_PLANOS.forEach((n) => (totales[n.nombre] = 0));
+  for (const name of NUTRIENT_NAMES) {
+    totales[name] = 0;
+  }
 
-  items.forEach(({ alimento, peso }) => {
+  for (const { alimento, peso } of items) {
     let aguaPor100 = 0;
     let tieneSolidosExplicito = false;
+    const comp = alimento.composicion;
 
-    for (const [clave, valor] of Object.entries(alimento.composicion || {})) {
-      const nombre = resolverNombreNutriente(clave);
-      totales[nombre] = ((totales[nombre] as number) || 0) + (valor * peso) / 100;
-      if (nombre === 'Agua') aguaPor100 = valor;
-      if (nombre === 'Sólidos totales') tieneSolidosExplicito = true;
+    if (comp) {
+      const factor = peso / 100;
+      for (const clave in comp) {
+        if (!Object.prototype.hasOwnProperty.call(comp, clave)) continue;
+        const valor = comp[clave];
+        const nombre = resolverNombreNutriente(clave);
+        totales[nombre] = ((totales[nombre] as number) || 0) + valor * factor;
+        if (nombre === 'Agua') aguaPor100 = valor;
+        if (nombre === 'Sólidos totales') tieneSolidosExplicito = true;
+      }
     }
 
     if (!alimento.esManual && !tieneSolidosExplicito) {
@@ -102,10 +147,13 @@ export function calcularTotalesComida(
       const solidosItem = Math.max(0, peso - aguaItem);
       totales['Sólidos totales'] = ((totales['Sólidos totales'] as number) || 0) + solidosItem;
     }
-  });
+  }
 
-  for (const [k, v] of Object.entries(totales)) {
-    if (typeof v === 'number' && Number.isFinite(v)) {
+  // Skip rounding exact zeros initialized above to avoid redundant work across 70 keys.
+  for (const k in totales) {
+    if (!Object.prototype.hasOwnProperty.call(totales, k)) continue;
+    const v = totales[k];
+    if (typeof v === 'number' && v !== 0 && Number.isFinite(v)) {
       totales[k] = Math.round(v * 1e6) / 1e6;
     }
   }

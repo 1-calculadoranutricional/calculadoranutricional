@@ -14,12 +14,10 @@ import {
     '(input)': 'onInput()',
     '(paste)': 'onPaste($event)',
     '(keydown)': 'onKeydown($event)',
-    '(focus)': 'onFocus()',
-    '(blur)': 'onBlur()',
   },
 })
 export class EditableInput implements OnInit {
-  private readonly elRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly elRef = inject<ElementRef<HTMLInputElement>>(ElementRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly doc = inject(DOCUMENT);
 
@@ -28,71 +26,38 @@ export class EditableInput implements OnInit {
   readonly esBuscador = input<boolean>(false);
   readonly permitirDecimales = input<boolean>(false);
 
-  private get el(): HTMLElement {
+  private get inputEl(): HTMLInputElement {
     return this.elRef.nativeElement;
   }
 
   ngOnInit(): void {
-    this.el.setAttribute('data-input-activado', 'true');
-  }
-
-  private setCaretToEnd(target: HTMLElement): void {
-    if (!isPlatformBrowser(this.platformId) || !target) return;
-    target.focus();
-
-    const range = this.doc.createRange();
-    const sel = window.getSelection();
-    if (!sel) return;
-
-    if (!target.lastChild) target.appendChild(this.doc.createTextNode(''));
-    let lastNode: Node | null = target.lastChild;
-    while (lastNode && lastNode.nodeType !== Node.TEXT_NODE) {
-      lastNode = lastNode.lastChild || lastNode.previousSibling;
-    }
-    if (!lastNode) {
-      lastNode = this.doc.createTextNode('');
-      target.appendChild(lastNode);
-    }
-
-    range.setStart(lastNode, (lastNode.textContent || '').length);
-    range.collapse(true);
-
-    sel.removeAllRanges();
-    sel.addRange(range);
+    this.inputEl.setAttribute('data-input-activado', 'true');
   }
 
   onInput(): void {
     if (this.permitirDecimales()) return;
 
     const max = this.maxDigitos();
+    const el = this.inputEl;
 
     if (this.esBuscador()) {
-      const texto = this.el.textContent || '';
-      if (texto.length > max) {
-        this.el.textContent = texto.slice(0, max);
-        this.setCaretToEnd(this.el);
+      if (el.value.length > max) {
+        el.value = el.value.slice(0, max);
       }
       return;
     }
 
-    if (this.soloEnteros() || this.el.getAttribute('inputmode') === 'decimal') {
-      let texto = this.el.textContent || '';
-      const original = texto;
-      texto = texto.replace(/[^0-9]/g, '');
-      if (texto.length > max) texto = texto.slice(0, max);
-
-      if (texto !== original) {
-        const pos = window.getSelection()?.focusOffset ?? texto.length;
-        this.el.textContent = texto;
-        if (pos >= texto.length - 1) this.setCaretToEnd(this.el);
+    if (this.soloEnteros() || el.getAttribute('inputmode') === 'decimal') {
+      const original = el.value;
+      const limpio = original.replace(/[^0-9]/g, '').slice(0, max);
+      if (limpio !== original) {
+        el.value = limpio;
       }
       return;
     }
 
-    const original = this.el.textContent || '';
-    if (original.length > max) {
-      this.el.textContent = original.slice(0, max);
-      this.setCaretToEnd(this.el);
+    if (el.value.length > max) {
+      el.value = el.value.slice(0, max);
     }
   }
 
@@ -101,14 +66,24 @@ export class EditableInput implements OnInit {
     e.preventDefault();
 
     const max = this.maxDigitos();
+    const el = this.inputEl;
     const texto = e.clipboardData?.getData('text') || '';
 
-    if (!this.esBuscador() && (this.soloEnteros() || this.el.getAttribute('inputmode') === 'decimal')) {
-      this.el.textContent = texto.replace(/[^0-9]/g, '').slice(0, max);
-    } else {
-      this.el.textContent = texto.slice(0, max);
+    const sanitizado =
+      !this.esBuscador() && (this.soloEnteros() || el.getAttribute('inputmode') === 'decimal')
+        ? texto.replace(/[^0-9]/g, '').slice(0, max)
+        : texto.slice(0, max);
+
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? el.value.length;
+    const combinado = el.value.slice(0, start) + sanitizado + el.value.slice(end);
+    el.value = combinado.slice(0, max);
+
+    if (isPlatformBrowser(this.platformId)) {
+      const caret = Math.min(start + sanitizado.length, el.value.length);
+      el.setSelectionRange(caret, caret);
     }
-    this.setCaretToEnd(this.el);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   onKeydown(e: KeyboardEvent): void {
@@ -117,30 +92,19 @@ export class EditableInput implements OnInit {
       return;
     }
 
-    if (e.key === 'Enter' || e.key === 'Tab') {
+    if (e.key === 'Enter') {
       e.preventDefault();
       const contenedor =
-        this.el.closest('#panel, #panel2, #meal-page') || this.doc.body;
+        this.inputEl.closest('#panel, #panel2, #meal-page') || this.doc.body;
       const visibles = Array.from(
-        contenedor.querySelectorAll<HTMLElement>('[contenteditable="true"]'),
-      ).filter((x) => x.offsetParent !== null);
-      const idx = visibles.indexOf(this.el);
+        contenedor.querySelectorAll<HTMLInputElement>('input[data-input-activado="true"]'),
+      ).filter((x) => !x.disabled && x.offsetParent !== null);
+      const idx = visibles.indexOf(this.inputEl);
 
-      let siguiente: HTMLElement | undefined;
-      if (e.shiftKey && idx > 0) siguiente = visibles[idx - 1];
-      else if (!e.shiftKey && idx < visibles.length - 1) siguiente = visibles[idx + 1];
-
-      if (siguiente) this.setCaretToEnd(siguiente);
-    }
-  }
-
-  onFocus(): void {
-    this.setCaretToEnd(this.el);
-  }
-
-  onBlur(): void {
-    if ((this.el.textContent || '').trim() === '') {
-      this.el.innerHTML = '';
+      const siguiente = e.shiftKey ? visibles[idx - 1] : visibles[idx + 1];
+      if (siguiente) {
+        siguiente.focus();
+      }
     }
   }
 }

@@ -7,10 +7,17 @@ import { UiOverlay } from '../../services/ui-overlay';
   selector: 'app-settings-modal',
   template: `
     @if (ui.activePanel() === 'settings') {
-      <div id="settings" class="full-page-overlay" style="z-index:1600;">
+      <div
+        id="settings"
+        class="full-page-overlay full-page-overlay-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-settings"
+        tabindex="-1"
+      >
         <div class="barra">
           <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
-          <h3>Ajustes</h3>
+          <h2 id="titulo-settings" class="barra-titulo">Ajustes</h2>
         </div>
 
         <div class="full-page-body">
@@ -22,13 +29,13 @@ import { UiOverlay } from '../../services/ui-overlay';
               </span>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:4px;">
+            <div class="settings-actions-list">
               <button type="button" class="menu-item" (click)="abrirVdr()">
-                <span class="material-symbols-outlined">tune</span>
+                <span class="material-symbols-outlined" aria-hidden="true">tune</span>
                 <span>Personalizar VDR%</span>
               </button>
               <button type="button" class="menu-item" (click)="abrirDistribucion()">
-                <span class="material-symbols-outlined">pie_chart</span>
+                <span class="material-symbols-outlined" aria-hidden="true">pie_chart</span>
                 <span>Distribución VDR% por comida</span>
               </button>
             </div>
@@ -42,13 +49,13 @@ import { UiOverlay } from '../../services/ui-overlay';
               </span>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:4px;">
+            <div class="settings-actions-list">
               <button type="button" class="menu-item" (click)="confirmarRestaurarMetas()">
-                <span class="material-symbols-outlined">restart_alt</span>
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
                 <span>Restaurar metas VDR% por defecto</span>
               </button>
-              <button type="button" class="menu-item" style="color:var(--red);" (click)="confirmarVaciarComidas()">
-                <span class="material-symbols-outlined" style="color:var(--red);">delete_sweep</span>
+              <button type="button" class="menu-item menu-item-danger" (click)="confirmarVaciarComidas()">
+                <span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
                 <span>Vaciar todas las comidas</span>
               </button>
             </div>

@@ -18,6 +18,12 @@ const STORAGE_KEY = 'calculadora_nutricional_state_v2';
 const LEGACY_STORAGE_KEY = 'calculadora_nutricional_state_v1';
 const MAX_PESO_ALIMENTO_G = 1000000;
 const MAX_NUTRIENTE_TOTAL = 9999999;
+const MAX_ITEMS_POR_COMIDA = 500;
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 interface PersistedState {
   vdr: Record<string, number>;
@@ -49,12 +55,38 @@ export class NutritionStore {
   readonly datosManuales = signal<Record<string, Record<string, number>>>({});
   readonly datosManualesUnidades = signal<Record<string, Record<string, string>>>({});
 
+  // Cache each meal's totals by array reference so editing one meal only recomputes that meal.
+  private readonly mealTotalsCache = new Map<
+    string,
+    { items: ComidaItem[]; totales: Record<string, number | null> }
+  >();
+
   readonly totalItemsActivo = computed<ComidaItem[]>(() => {
     const comidasMap = this.datosComidas();
     const result: ComidaItem[] = [];
-    COMIDAS.forEach((c) => {
-      (comidasMap[c] || []).forEach((item) => result.push(item));
-    });
+    for (const c of COMIDAS) {
+      const lista = comidasMap[c];
+      if (lista && lista.length > 0) {
+        result.push(...lista);
+      }
+    }
+    return result;
+  });
+
+  readonly totalesPorComida = computed<Record<string, Record<string, number | null>>>(() => {
+    const comidasMap = this.datosComidas();
+    const result: Record<string, Record<string, number | null>> = {};
+    for (const c of COMIDAS) {
+      const items = comidasMap[c] || [];
+      const cached = this.mealTotalsCache.get(c);
+      if (cached && cached.items === items) {
+        result[c] = cached.totales;
+      } else {
+        const totales = calcularTotalesComida(items, false);
+        this.mealTotalsCache.set(c, { items, totales });
+        result[c] = totales;
+      }
+    }
     return result;
   });
 
@@ -110,7 +142,7 @@ export class NutritionStore {
           (actualizado.id !== entry.alimento.id ||
             actualizado.categoria !== entry.alimento.categoria ||
             actualizado.subcategoria !== entry.alimento.subcategoria ||
-            JSON.stringify(actualizado.composicion) !== JSON.stringify(entry.alimento.composicion))
+            !this.composicionesIguales(actualizado.composicion, entry.alimento.composicion))
         ) {
           cambio = true;
           return { ...entry, alimento: actualizado };
@@ -123,6 +155,19 @@ export class NutritionStore {
       this.datosComidas.set(siguientes);
       this.guardarEnStorage();
     }
+  }
+
+  private composicionesIguales(
+    a: Record<string, number>,
+    b: Record<string, number>,
+  ): boolean {
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+    for (const k of keysA) {
+      if (a[k] !== b[k]) return false;
+    }
+    return true;
   }
 
   private inicializarEstado(): void {
@@ -146,18 +191,21 @@ export class NutritionStore {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as PersistedState;
-        if (parsed && parsed.datosComidas) {
-          if (parsed.vdr) this.vdr.set({ ...VDR_BASE, ...this.sanitizarMapaNumerico(parsed.vdr, false) });
-          if (parsed.distribucionVDR) {
+        const parsed: unknown = JSON.parse(raw);
+        if (isPlainRecord(parsed) && isPlainRecord(parsed['datosComidas'])) {
+          if (isPlainRecord(parsed['vdr'])) {
+            this.vdr.set({ ...VDR_BASE, ...this.sanitizarMapaNumerico(parsed['vdr'], false) });
+          }
+          if (isPlainRecord(parsed['distribucionVDR'])) {
             this.distribucionVDR.set({
               ...DISTRIBUCION_VDR_BASE,
-              ...this.sanitizarMapaNumerico(parsed.distribucionVDR, true),
+              ...this.sanitizarMapaNumerico(parsed['distribucionVDR'], true),
             });
           }
+          const rawComidas = parsed['datosComidas'];
           const nextComidas: Record<string, ComidaItem[]> = {};
           COMIDAS.forEach((c) => {
-            nextComidas[c] = Array.isArray(parsed.datosComidas[c]) ? parsed.datosComidas[c] : [];
+            nextComidas[c] = this.sanitizarItemsComida(rawComidas[c]);
           });
           this.datosComidas.set(nextComidas);
           return;
@@ -166,21 +214,50 @@ export class NutritionStore {
 
       const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
       if (legacyRaw) {
-        const legacy = JSON.parse(legacyRaw) as LegacyPersistedState;
-        const activo = legacy.usuarioActivo || 'Calculadora Nutricional';
-        const userObj = legacy.usuariosMap?.[activo] || legacy.usuariosMap?.['Calculadora Nutricional'];
-        if (userObj?.vdr) this.vdr.set({ ...VDR_BASE, ...this.sanitizarMapaNumerico(userObj.vdr, false) });
+        const legacy: unknown = JSON.parse(legacyRaw);
+        if (!isPlainRecord(legacy)) return;
+        const legacyTyped = legacy as LegacyPersistedState;
+        const activo =
+          typeof legacyTyped.usuarioActivo === 'string' &&
+          !FORBIDDEN_KEYS.has(legacyTyped.usuarioActivo) &&
+          legacyTyped.usuarioActivo.trim()
+            ? legacyTyped.usuarioActivo.trim()
+            : 'Calculadora Nutricional';
+        const usuariosMap = isPlainRecord(legacyTyped.usuariosMap) ? legacyTyped.usuariosMap : null;
+        const userObj =
+          usuariosMap && Object.hasOwn(usuariosMap, activo) && isPlainRecord(usuariosMap[activo])
+            ? (usuariosMap[activo] as {
+                vdr?: Record<string, number>;
+                distribucionVDR?: Record<string, number>;
+              })
+            : usuariosMap &&
+                Object.hasOwn(usuariosMap, 'Calculadora Nutricional') &&
+                isPlainRecord(usuariosMap['Calculadora Nutricional'])
+              ? (usuariosMap['Calculadora Nutricional'] as {
+                  vdr?: Record<string, number>;
+                  distribucionVDR?: Record<string, number>;
+                })
+              : undefined;
+
+        if (userObj?.vdr) {
+          this.vdr.set({ ...VDR_BASE, ...this.sanitizarMapaNumerico(userObj.vdr, false) });
+        }
         if (userObj?.distribucionVDR) {
           this.distribucionVDR.set({
             ...DISTRIBUCION_VDR_BASE,
             ...this.sanitizarMapaNumerico(userObj.distribucionVDR, true),
           });
         }
+        const legacyComidas = isPlainRecord(legacyTyped.datosComidas)
+          ? legacyTyped.datosComidas
+          : null;
         const nextComidas: Record<string, ComidaItem[]> = {};
         COMIDAS.forEach((c) => {
-          nextComidas[c] = Array.isArray(legacy.datosComidas?.[`${activo}-${c}`])
-            ? legacy.datosComidas[`${activo}-${c}`]
-            : [];
+          const clave = `${activo}-${c}`;
+          nextComidas[c] =
+            legacyComidas && Object.hasOwn(legacyComidas, clave)
+              ? this.sanitizarItemsComida(legacyComidas[clave])
+              : [];
         });
         this.datosComidas.set(nextComidas);
       }
@@ -189,16 +266,82 @@ export class NutritionStore {
     }
   }
 
+  private sanitizarItemsComida(rawList: unknown): ComidaItem[] {
+    if (!Array.isArray(rawList)) return [];
+    const sanitizados: ComidaItem[] = [];
+    const limite = Math.min(rawList.length, MAX_ITEMS_POR_COMIDA);
+
+    for (let i = 0; i < limite; i++) {
+      const entry = rawList[i];
+      if (!isPlainRecord(entry)) continue;
+      const peso = entry['peso'];
+      if (typeof peso !== 'number' || !Number.isFinite(peso) || peso <= 0 || peso > MAX_PESO_ALIMENTO_G) {
+        continue;
+      }
+
+      const rawAlimento = entry['alimento'];
+      if (!isPlainRecord(rawAlimento)) continue;
+      const nombre = typeof rawAlimento['nombre'] === 'string' ? rawAlimento['nombre'].trim().slice(0, 120) : '';
+      if (!nombre) continue;
+
+      const rawComp = rawAlimento['composicion'];
+      if (!isPlainRecord(rawComp)) continue;
+
+      // Security: discard prototype-pollution keys and non-finite/out-of-range nutrient values from storage.
+      const composicion: Record<string, number> = {};
+      for (const [clave, valor] of Object.entries(rawComp)) {
+        if (FORBIDDEN_KEYS.has(clave)) continue;
+        if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < 0 || valor > MAX_NUTRIENTE_TOTAL) {
+          continue;
+        }
+        const nombreResuelto = resolverNombreNutriente(clave);
+        if (FORBIDDEN_KEYS.has(nombreResuelto)) continue;
+        composicion[nombreResuelto] = valor;
+      }
+
+      const alimento: Alimento = {
+        nombre,
+        composicion,
+      };
+      if (typeof rawAlimento['id'] === 'string' && rawAlimento['id'].trim()) {
+        alimento.id = rawAlimento['id'].trim().slice(0, 120);
+      }
+      if (typeof rawAlimento['categoria'] === 'string' && rawAlimento['categoria'].trim()) {
+        alimento.categoria = rawAlimento['categoria'].trim().slice(0, 120);
+      }
+      if (typeof rawAlimento['subcategoria'] === 'string' && rawAlimento['subcategoria'].trim()) {
+        alimento.subcategoria = rawAlimento['subcategoria'].trim().slice(0, 120);
+      }
+      if (typeof rawAlimento['unidad'] === 'string' && rawAlimento['unidad'].trim()) {
+        alimento.unidad = rawAlimento['unidad'].trim().slice(0, 24);
+      }
+      if (rawAlimento['esPersonalizado'] === true) {
+        alimento.esPersonalizado = true;
+      }
+      if (rawAlimento['esManual'] === true) {
+        alimento.esManual = true;
+      }
+      if (typeof rawAlimento['displayManual'] === 'string' && rawAlimento['displayManual'].trim()) {
+        alimento.displayManual = rawAlimento['displayManual'].trim().slice(0, 160);
+      }
+
+      sanitizados.push({ alimento, peso });
+    }
+    return sanitizados;
+  }
+
   private sanitizarMapaNumerico(
-    mapa: Record<string, number>,
+    mapa: unknown,
     esDistribucion: boolean,
   ): Record<string, number> {
     const limpio: Record<string, number> = {};
-    for (const [k, v] of Object.entries(mapa || {})) {
+    if (!isPlainRecord(mapa)) return limpio;
+    for (const [k, v] of Object.entries(mapa)) {
+      if (FORBIDDEN_KEYS.has(k)) continue;
       if (typeof v !== 'number' || !Number.isFinite(v)) continue;
       if (esDistribucion) {
         if (v >= 0 && v <= 100) limpio[k] = v;
-      } else if (v > 0 || (v === 0 && esNutrienteLimite(k))) {
+      } else if ((v > 0 || (v === 0 && esNutrienteLimite(k))) && v <= MAX_NUTRIENTE_TOTAL) {
         limpio[k] = v;
       }
     }
@@ -227,8 +370,14 @@ export class NutritionStore {
   }
 
   calcularComida(comida: string): Record<string, number | null> {
-    const items = this.obtenerItemsComida(comida);
-    return calcularTotalesComida(items, comida === 'total');
+    if (comida === 'total') {
+      return this.totalesTotalActivo();
+    }
+    const cached = this.totalesPorComida()[comida];
+    if (cached) {
+      return cached;
+    }
+    return calcularTotalesComida(this.obtenerItemsComida(comida), false);
   }
 
   agregarAlimento(

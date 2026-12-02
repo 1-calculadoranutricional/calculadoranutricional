@@ -269,12 +269,22 @@ describe('App', () => {
     cardToggle.click();
     fixture.detectChanges();
     expect(cardToggle.classList.contains('is-collapsed')).toBe(true);
-    expect(cards[1].children[1].classList.contains('hidden')).toBe(true);
+    expect(cards[1].children[1].getAttribute('hidden')).toBe('until-found');
     cardToggle.click();
     fixture.detectChanges();
     expect(cardToggle.classList.contains('is-collapsed')).toBe(false);
 
     const subToggle = macroTables[0].querySelector('.tabla-categoria-btn') as HTMLButtonElement;
+    const firstDescRow = macroTables[0].querySelector('tbody tr.descripcion-nutriente') as HTMLElement;
+    expect(firstDescRow.classList.contains('hidden')).toBe(true);
+    const firstNutrientBtn = macroTables[0].querySelector('tbody td.nombre-nutriente button') as HTMLButtonElement;
+    firstNutrientBtn.click();
+    fixture.detectChanges();
+    expect(firstDescRow.classList.contains('hidden')).toBe(false);
+    firstNutrientBtn.click();
+    fixture.detectChanges();
+    expect(firstDescRow.classList.contains('hidden')).toBe(true);
+
     subToggle.click();
     fixture.detectChanges();
     const firstMacroRow = macroTables[0].querySelectorAll('tbody tr')[1];
@@ -310,8 +320,8 @@ describe('App', () => {
     (host.querySelector('#card-Desayuno') as HTMLElement).click();
     fixture.detectChanges();
 
-    const buscar = host.querySelector('#buscar-Desayuno') as HTMLElement;
-    const peso = host.querySelector('#peso-Desayuno') as HTMLElement;
+    const buscar = host.querySelector('#buscar-Desayuno') as HTMLInputElement;
+    const peso = host.querySelector('#peso-Desayuno') as HTMLInputElement;
     expect(host.querySelector('.contenedor-buscador .buscador-icon')?.textContent?.trim()).toBe('search');
     expect(peso.getAttribute('placeholder')).toBe('100');
 
@@ -366,7 +376,7 @@ describe('App', () => {
     fixture.detectChanges();
     expect(host.querySelector('#subcat-Desayuno')).toBeNull();
 
-    buscar.textContent = 'a';
+    buscar.value = 'a';
     buscar.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     const sugerenciasA = Array.from(host.querySelectorAll('#sugerencias-Desayuno li button')).map(
@@ -378,7 +388,7 @@ describe('App', () => {
       'Arroz blanco crudo',
     ]);
 
-    buscar.textContent = '';
+    buscar.value = '';
     buscar.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
@@ -392,7 +402,7 @@ describe('App', () => {
     expect(items[0].peso).toBe(100);
   });
 
-  it('should render VdrPanel cards with Proteínas and Sólidos totales inputs and validate 100% sum in DistributionPanel', () => {
+  it('should render VdrPanel cards with Proteínas and Sólidos totales inputs and validate 100% sum in DistributionPanel', async () => {
     const fixture = TestBed.createComponent(App);
     const ui = TestBed.inject(UiOverlay);
     const store = TestBed.inject(NutritionStore);
@@ -404,20 +414,20 @@ describe('App', () => {
 
     expect(host.querySelectorAll('#tabla-vdr .seccion-card').length).toBe(4);
     const vdrEnergia = host.querySelector(
-      '#tabla-vdr [contenteditable="true"][data-nutriente="Energía"]',
-    ) as HTMLElement;
+      '#tabla-vdr input[data-nutriente="Energía"]',
+    ) as HTMLInputElement;
     const vdrProteinas = host.querySelector(
-      '#tabla-vdr [contenteditable="true"][data-nutriente="Proteínas"]',
-    ) as HTMLElement;
+      '#tabla-vdr input[data-nutriente="Proteínas"]',
+    ) as HTMLInputElement;
     const vdrCarbohidratos = host.querySelector(
-      '#tabla-vdr [contenteditable="true"][data-nutriente="Carbohidratos"]',
-    ) as HTMLElement;
+      '#tabla-vdr input[data-nutriente="Carbohidratos"]',
+    ) as HTMLInputElement;
     const vdrGrasas = host.querySelector(
-      '#tabla-vdr [contenteditable="true"][data-nutriente="Grasas totales"]',
-    ) as HTMLElement;
+      '#tabla-vdr input[data-nutriente="Grasas totales"]',
+    ) as HTMLInputElement;
     const vdrSolidos = host.querySelector(
-      '#tabla-vdr [contenteditable="true"][data-nutriente="Sólidos totales"]',
-    ) as HTMLElement;
+      '#tabla-vdr input[data-nutriente="Sólidos totales"]',
+    ) as HTMLInputElement;
     expect(vdrEnergia).toBeTruthy();
     expect(vdrProteinas).toBeTruthy();
     expect(vdrCarbohidratos).toBeTruthy();
@@ -426,30 +436,30 @@ describe('App', () => {
     expect(vdrProteinas.getAttribute('placeholder')).toBe('0.00');
     expect(vdrSolidos.getAttribute('placeholder')).toBe('0.00');
 
-    vdrProteinas.textContent = '15000';
+    vdrProteinas.value = '15000';
     vdrProteinas.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(vdrProteinas.textContent).toBe('1500');
+    expect(vdrProteinas.value).toBe('1500');
     expect(vdrProteinas.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('100%');
 
-    vdrProteinas.textContent = '150.5';
+    vdrProteinas.value = '150.5';
     vdrProteinas.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(vdrProteinas.textContent).toBe('1505');
+    expect(vdrProteinas.value).toBe('1505');
 
     const vdrB12 = host.querySelector(
-      '#tabla-vdr [contenteditable="true"][data-nutriente="Vitamina B12 (cobalamina)"]',
-    ) as HTMLElement;
+      '#tabla-vdr input[data-nutriente="Vitamina B12 (cobalamina)"]',
+    ) as HTMLInputElement;
     expect(vdrB12).toBeTruthy();
-    vdrB12.textContent = '2.4';
+    vdrB12.value = '2.4';
     vdrB12.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(vdrB12.textContent).toBe('2.4');
+    expect(vdrB12.value).toBe('2.4');
 
-    vdrB12.textContent = '12345.67';
+    vdrB12.value = '12345.67';
     vdrB12.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(vdrB12.textContent).toBe('1234.67');
+    expect(vdrB12.value).toBe('1234.67');
 
     ui.openPanel('panel2');
     fixture.detectChanges();
@@ -487,6 +497,10 @@ describe('App', () => {
     expect(host.querySelector('#alerta-cancelar')).toBeNull();
     expect(host.querySelector('#alerta-aceptar')?.textContent?.trim()).toBe('Entendido');
     expect(store.distribucionVDR()['Desayuno']).toBe(25);
+    (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+    expect(ui.confirmacion().visible).toBe(false);
 
     (host.querySelector('#tabla-distribucion-vdr .btn-secundario') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -517,7 +531,7 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(
-      host.querySelector('#editor-Desayuno [contenteditable][data-nutriente="Sólidos totales"]'),
+      host.querySelector('#editor-Desayuno input[data-nutriente="Sólidos totales"]'),
     ).toBeNull();
 
     const celdaEnergia = host.querySelector(
@@ -535,9 +549,9 @@ describe('App', () => {
 
     const inputMacro = (nombre: string, valor: string) => {
       const cel = host.querySelector(
-        `#editor-Desayuno [contenteditable][data-nutriente="${nombre}"]`,
-      ) as HTMLElement;
-      cel.textContent = valor;
+        `#editor-Desayuno input[data-nutriente="${nombre}"]`,
+      ) as HTMLInputElement;
+      cel.value = valor;
       cel.dispatchEvent(new Event('input'));
       fixture.detectChanges();
     };
@@ -630,9 +644,9 @@ describe('App', () => {
 
     const setVdrCell = (nombre: string, valor: string) => {
       const cel = host.querySelector(
-        `#tabla-vdr [contenteditable="true"][data-nutriente="${nombre}"]`,
-      ) as HTMLElement;
-      cel.textContent = valor;
+        `#tabla-vdr input[data-nutriente="${nombre}"]`,
+      ) as HTMLInputElement;
+      cel.value = valor;
       cel.dispatchEvent(new Event('input'));
       fixture.detectChanges();
     };
@@ -668,9 +682,9 @@ describe('App', () => {
 
     const setManualCell = (nombre: string, valor: string) => {
       const cel = host.querySelector(
-        `#editor-Desayuno [contenteditable][data-nutriente="${nombre}"]`,
-      ) as HTMLElement;
-      cel.textContent = valor;
+        `#editor-Desayuno input[data-nutriente="${nombre}"]`,
+      ) as HTMLInputElement;
+      cel.value = valor;
       cel.dispatchEvent(new Event('input'));
       fixture.detectChanges();
     };
@@ -715,13 +729,13 @@ describe('App', () => {
     (host.querySelector('#card-Almuerzo') as HTMLElement).click();
     fixture.detectChanges();
 
-    const pesoAlmuerzo = host.querySelector('#peso-Almuerzo') as HTMLElement;
-    const buscarAlmuerzo = host.querySelector('#buscar-Almuerzo') as HTMLElement;
+    const pesoAlmuerzo = host.querySelector('#peso-Almuerzo') as HTMLInputElement;
+    const buscarAlmuerzo = host.querySelector('#buscar-Almuerzo') as HTMLInputElement;
     const arroz = ALIMENTOS.find((a) => a.nombre === 'Arroz blanco cocido')!;
 
-    pesoAlmuerzo.textContent = '1000001';
+    pesoAlmuerzo.value = '1000001';
     pesoAlmuerzo.dispatchEvent(new Event('input'));
-    buscarAlmuerzo.textContent = 'Arroz';
+    buscarAlmuerzo.value = 'Arroz';
     buscarAlmuerzo.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     (host.querySelector('#sugerencias-Almuerzo li button') as HTMLButtonElement).click();
@@ -729,9 +743,9 @@ describe('App', () => {
     fixture.detectChanges();
     expect(store.datosComidas()['Almuerzo'].length).toBe(0);
 
-    pesoAlmuerzo.textContent = '1000000';
+    pesoAlmuerzo.value = '1000000';
     pesoAlmuerzo.dispatchEvent(new Event('input'));
-    buscarAlmuerzo.textContent = 'Arroz';
+    buscarAlmuerzo.value = 'Arroz';
     buscarAlmuerzo.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     (host.querySelector('#sugerencias-Almuerzo li button') as HTMLButtonElement).click();
@@ -853,8 +867,8 @@ describe('App', () => {
 
     // 1. Focus Proteínas cell -> dock appears showing focused nutrient
     const protCell = host.querySelector(
-      '#editor-Desayuno [contenteditable][data-nutriente="Proteínas"]',
-    ) as HTMLElement;
+      '#editor-Desayuno input[data-nutriente="Proteínas"]',
+    ) as HTMLInputElement;
     protCell.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     fixture.detectChanges();
 
@@ -863,7 +877,7 @@ describe('App', () => {
     expect((dock.querySelector('.editor-dock-btn-apply') as HTMLButtonElement).disabled).toBe(true);
 
     // Enter 25 g Proteínas -> dock shows live summary & enables Aplicar
-    protCell.textContent = '25';
+    protCell.value = '25';
     protCell.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(dock.querySelector('.editor-dock-title')?.textContent?.trim()).toBe('1 nutriente listo');
@@ -879,15 +893,15 @@ describe('App', () => {
 
     const protRow = protCell.closest('tr') as HTMLElement;
     const b12Cell = host.querySelector(
-      '#editor-Desayuno [contenteditable][data-nutriente="Vitamina B12 (cobalamina)"]',
-    ) as HTMLElement;
+      '#editor-Desayuno input[data-nutriente="Vitamina B12 (cobalamina)"]',
+    ) as HTMLInputElement;
     const b12Row = b12Cell.closest('tr') as HTMLElement;
 
     expect(protRow.classList.contains('hidden')).toBe(true);
     expect(b12Row.classList.contains('hidden')).toBe(false);
     expect(host.querySelector('#editor-Desayuno .editor-search-empty')).toBeNull();
 
-    b12Cell.textContent = '2.4';
+    b12Cell.value = '2.4';
     b12Cell.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
@@ -1038,11 +1052,11 @@ describe('App', () => {
     subcatDesayuno.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    const buscarDesayuno = host.querySelector('#buscar-Desayuno') as HTMLElement;
-    const pesoDesayuno = host.querySelector('#peso-Desayuno') as HTMLElement;
-    pesoDesayuno.textContent = '25';
+    const buscarDesayuno = host.querySelector('#buscar-Desayuno') as HTMLInputElement;
+    const pesoDesayuno = host.querySelector('#peso-Desayuno') as HTMLInputElement;
+    pesoDesayuno.value = '25';
     pesoDesayuno.dispatchEvent(new Event('input'));
-    buscarDesayuno.textContent = 'Leche';
+    buscarDesayuno.value = 'Leche';
     buscarDesayuno.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
@@ -1105,9 +1119,9 @@ describe('App', () => {
 
     // Set Energía to 2000 kcal and click "Control lipídico" preset
     const vdrEnergia = host.querySelector(
-      '#tabla-vdr [contenteditable="true"][data-nutriente="Energía"]',
-    ) as HTMLElement;
-    vdrEnergia.textContent = '2000';
+      '#tabla-vdr input[data-nutriente="Energía"]',
+    ) as HTMLInputElement;
+    vdrEnergia.value = '2000';
     vdrEnergia.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
@@ -1115,17 +1129,17 @@ describe('App', () => {
     fixture.detectChanges();
 
     const vdrColesterol = host.querySelector(
-      '#tabla-vdr [contenteditable="true"][data-nutriente="Colesterol"]',
-    ) as HTMLElement;
+      '#tabla-vdr input[data-nutriente="Colesterol"]',
+    ) as HTMLInputElement;
     const vdrTrans = host.querySelector(
-      '#tabla-vdr [contenteditable="true"][data-nutriente="Grasas trans"]',
-    ) as HTMLElement;
-    expect(vdrColesterol.textContent?.trim()).toBe('200');
-    expect(vdrTrans.textContent?.trim()).toBe('0');
+      '#tabla-vdr input[data-nutriente="Grasas trans"]',
+    ) as HTMLInputElement;
+    expect(vdrColesterol.value.trim()).toBe('200');
+    expect(vdrTrans.value.trim()).toBe('0');
     expect(vdrTrans.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('Lím. 0');
 
     // Now test explicit 0 limit for Colesterol (strict/elderly case) and keep Grasas saturadas = 16
-    vdrColesterol.textContent = '0';
+    vdrColesterol.value = '0';
     vdrColesterol.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(vdrColesterol.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('Lím. 0');
@@ -1200,9 +1214,9 @@ describe('App', () => {
     (host.querySelector('#btn-aplicar-Desayuno') as HTMLButtonElement).click();
     fixture.detectChanges();
     const alcCell = host.querySelector(
-      '#editor-Desayuno [contenteditable][data-nutriente="Alcohol (etanol)"]',
-    ) as HTMLElement;
-    alcCell.textContent = '10';
+      '#editor-Desayuno input[data-nutriente="Alcohol (etanol)"]',
+    ) as HTMLInputElement;
+    alcCell.value = '10';
     alcCell.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 

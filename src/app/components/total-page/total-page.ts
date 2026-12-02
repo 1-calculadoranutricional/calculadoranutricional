@@ -17,15 +17,23 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
   selector: 'app-total-page',
   imports: [DonutChart, NutrientTable],
   template: `
-    <div id="total-page" class="full-page-overlay">
+    <div
+      id="total-page"
+      class="full-page-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-total-page"
+      tabindex="-1"
+      [inert]="ui.activePanel() !== null"
+    >
       <div class="barra">
         <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
-        <h3>Resumen total</h3>
+        <h2 id="titulo-total-page" class="barra-titulo">Resumen total</h2>
       </div>
 
       <div class="full-page-body" id="total-body">
         @if (store.totalItemsActivo().length === 0) {
-          <p style="text-align:center; font-size:0.85rem; color:var(--text-secondary); margin:0 0 0.75rem 0;">
+          <p class="total-empty-hint">
             Agrega alimentos en Desayuno, Almuerzo, Merienda o Cena para ver el análisis diario completo.
           </p>
         }
@@ -119,7 +127,7 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
 })
 export class TotalPage {
   readonly store = inject(NutritionStore);
-  private readonly ui = inject(UiOverlay);
+  readonly ui = inject(UiOverlay);
 
   readonly graficoVisible = signal<boolean>(true);
   readonly tablaVisible = signal<boolean>(true);

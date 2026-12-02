@@ -1,4 +1,3 @@
-import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,7 +5,6 @@ import {
   effect,
   ElementRef,
   inject,
-  PLATFORM_ID,
   signal,
   viewChild,
 } from '@angular/core';
@@ -54,10 +52,19 @@ const CATEGORIA_ICONO: Record<string, string> = {
   selector: 'app-vdr-panel',
   imports: [EditableInput],
   template: `
-    <div id="panel" [class.abierto]="ui.activePanel() === 'panel'">
+    <div
+      id="panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-vdr-panel"
+      tabindex="-1"
+      [attr.aria-hidden]="ui.activePanel() !== 'panel'"
+      [inert]="ui.activePanel() !== 'panel'"
+      [class.abierto]="ui.activePanel() === 'panel'"
+    >
       <div class="barra">
         <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrarVDR()">×</button>
-        <h3>Personalizar VDR%</h3>
+        <h2 id="titulo-vdr-panel" class="barra-titulo">Personalizar VDR%</h2>
         <button
           type="button"
           class="icon-button btn-guardar-icono"
@@ -65,7 +72,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
           title="Guardar VDR%"
           (click)="guardarVDR()"
         >
-          <span class="material-symbols-outlined icon">save</span>
+          <span class="material-symbols-outlined icon" aria-hidden="true">save</span>
         </button>
       </div>
       <div id="tabla-vdr" #tablaVdr class="full-page-body">
@@ -90,7 +97,10 @@ const CATEGORIA_ICONO: Record<string, string> = {
                 </span>
               </button>
 
-              <div [class.hidden]="cardsColapsadas()[sec.categoria]">
+              <div
+                [attr.hidden]="cardsColapsadas()[sec.categoria] ? 'until-found' : null"
+                (beforematch)="expandirCard(sec.categoria)"
+              >
                 @if (sec.categoria === 'Nutrientes no esenciales') {
                   <div class="vdr-presets-box">
                     <div class="vdr-presets-header">
@@ -116,12 +126,15 @@ const CATEGORIA_ICONO: Record<string, string> = {
 
                 @for (sub of sec.subtablas; track sub.titulo || $index) {
                   <table>
+                    <caption class="visually-hidden">
+                      {{ sub.titulo ? sec.categoria + ' — ' + sub.titulo : sec.categoria }}
+                    </caption>
                     <thead>
                       <tr>
-                        <th>Nutriente</th>
-                        <th>Cantidad</th>
-                        <th>Unidad</th>
-                        <th>{{ sub.esLimite ? 'Límite%' : 'VDR%' }}</th>
+                        <th scope="col">Nutriente</th>
+                        <th scope="col">Cantidad</th>
+                        <th scope="col">Unidad</th>
+                        <th scope="col">{{ sub.esLimite ? 'Límite%' : 'VDR%' }}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -146,19 +159,26 @@ const CATEGORIA_ICONO: Record<string, string> = {
                           </td>
                         </tr>
                       }
-                      @for (fila of sub.filas; track $index) {
+                      @for (
+                        fila of sub.filas;
+                        track fila.tipo === 'subtitulo' ? 's:' + fila.subtitulo : 'n:' + fila.nutriente!.nombre
+                      ) {
                         @if (fila.tipo === 'subtitulo') {
-                          <tr [class.hidden]="sub.titulo && subColapsadas()[sec.categoria + ':' + sub.titulo]">
+                          <tr
+                            [class.hidden]="!!(sub.titulo && subColapsadas()[sec.categoria + ':' + sub.titulo])"
+                          >
                             <td colspan="4" class="tabla-subcategoria">
                               {{ fila.subtitulo }}
                             </td>
                           </tr>
                         } @else if (fila.nutriente; as n) {
-                          <tr [class.hidden]="sub.titulo && subColapsadas()[sec.categoria + ':' + sub.titulo]">
+                          <tr
+                            [class.hidden]="!!(sub.titulo && subColapsadas()[sec.categoria + ':' + sub.titulo])"
+                          >
                             <td>{{ n.nombre }}</td>
                             <td (click)="enfocarCelda($event)">
-                              <div
-                                contenteditable="true"
+                              <input
+                                type="text"
                                 [attr.inputmode]="fila.permiteDecimales ? 'decimal' : 'numeric'"
                                 appEditableInput
                                 [permitirDecimales]="true"
@@ -171,11 +191,12 @@ const CATEGORIA_ICONO: Record<string, string> = {
                                   ' en ' +
                                   n.unidad
                                 "
-                                class="w-full"
+                                class="tabla-num-input"
                                 placeholder="0.00"
-                                [textContent]="vdrInicial()[n.nombre] ?? ''"
+                                autocomplete="off"
+                                [value]="vdrInicial()[n.nombre] ?? ''"
                                 (input)="onCeldaInput($event, n, !!fila.permiteDecimales)"
-                              ></div>
+                              />
                             </td>
                             <td>{{ n.unidad }}</td>
                             <td [style.color]="estadoVdr(n).color">
@@ -198,7 +219,6 @@ const CATEGORIA_ICONO: Record<string, string> = {
 export class VdrPanel {
   readonly ui = inject(UiOverlay);
   private readonly store = inject(NutritionStore);
-  private readonly platformId = inject(PLATFORM_ID);
 
   private readonly tablaVdrRef = viewChild<ElementRef<HTMLDivElement>>('tablaVdr');
 
@@ -344,9 +364,9 @@ export class VdrPanel {
 
     if (cont) {
       for (const [nombre, valor] of Object.entries(limites)) {
-        const cel = cont.querySelector<HTMLElement>(`[contenteditable][data-nutriente="${nombre}"]`);
+        const cel = cont.querySelector<HTMLInputElement>(`input[data-nutriente="${nombre}"]`);
         if (cel) {
-          cel.textContent = valor === 0 ? '0' : parseFloat(valor.toFixed(2)).toString();
+          cel.value = valor === 0 ? '0' : parseFloat(valor.toFixed(2)).toString();
         }
       }
     }
@@ -361,8 +381,8 @@ export class VdrPanel {
   }
 
   onCeldaInput(event: Event, n: NutrienteInfo, permiteDecimales: boolean): void {
-    const target = event.target as HTMLElement;
-    let texto = target.textContent || '';
+    const target = event.target as HTMLInputElement;
+    let texto = target.value || '';
 
     if (permiteDecimales) {
       texto = texto.replace(/[^0-9.,]/g, '').replace(',', '.');
@@ -380,20 +400,8 @@ export class VdrPanel {
       texto = texto.replace(/[^0-9]/g, '').slice(0, 4);
     }
 
-    if (isPlatformBrowser(this.platformId)) {
-      const selRange = window.getSelection();
-      const pos =
-        selRange && selRange.rangeCount > 0 ? selRange.getRangeAt(0).startOffset : texto.length;
-
-      target.textContent = texto;
-
-      if (selRange) {
-        const newRange = document.createRange();
-        newRange.setStart(target.firstChild || target, Math.min(pos, texto.length));
-        newRange.collapse(true);
-        selRange.removeAllRanges();
-        selRange.addRange(newRange);
-      }
+    if (target.value !== texto) {
+      target.value = texto;
     }
 
     const limpio = texto.trim();
@@ -415,9 +423,9 @@ export class VdrPanel {
 
   enfocarCelda(event: MouseEvent): void {
     const td = event.currentTarget as HTMLElement;
-    const editable = td.querySelector<HTMLElement>('[contenteditable="true"]');
-    if (editable && event.target !== editable) {
-      editable.focus();
+    const inputEl = td.querySelector<HTMLInputElement>('input');
+    if (inputEl && event.target !== inputEl) {
+      inputEl.focus();
     }
   }
 
@@ -425,6 +433,13 @@ export class VdrPanel {
     this.cardsColapsadas.update((map) => ({
       ...map,
       [categoria]: !map[categoria],
+    }));
+  }
+
+  expandirCard(categoria: string): void {
+    this.cardsColapsadas.update((map) => ({
+      ...map,
+      [categoria]: false,
     }));
   }
 
@@ -448,12 +463,12 @@ export class VdrPanel {
           const nuevoVdr: Record<string, number> = {};
           if (cont) {
             cont
-              .querySelectorAll<HTMLElement>('[contenteditable][data-nutriente]')
+              .querySelectorAll<HTMLInputElement>('input[data-nutriente]')
               .forEach((cel) => {
                 const nombre = cel.dataset['nutriente'];
                 const permiteDec = cel.dataset['decimales'] === 'true';
                 const esLim = cel.dataset['limite'] === 'true';
-                const crudo = (cel.textContent || '').trim().replace(',', '.');
+                const crudo = (cel.value || '').trim().replace(',', '.');
                 if (crudo !== '') {
                   const valor = parseFloat(crudo);
                   if (nombre && !isNaN(valor) && (valor > 0 || (esLim && valor === 0))) {

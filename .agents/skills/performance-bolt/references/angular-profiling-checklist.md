@@ -1,0 +1,44 @@
+# Angular 21 & Workspace Profiling Checklist
+
+Use these targeted checks inside this workspace before selecting an optimization.
+
+## 1. Quick Hotspot Scan Commands
+
+Run from `/app/applet` using `run_command`:
+
+```sh
+# 1. Check @for loops still tracking $index instead of stable unique keys
+grep -rnE '@for\s*\(.*track\s+\$index' src/app
+
+# 2. Check potential forced synchronous reflow reads in components/services
+grep -rnE 'offset(Top|Left|Width|Height)|getBoundingClientRect|scrollHeight|clientHeight' src/app
+
+# 3. Check heavy JSON serialization, deep clones, or non-indexed array scans
+grep -rnE 'JSON\.(stringify|parse)|\.sort\(|\.filter\(.*\.find\(' src/app
+
+# 4. Check event listeners that may benefit from { passive: true } or rAF coalescing
+grep -rnE 'addEventListener\(.(touch|scroll|wheel|pointer)' src/app
+```
+
+## 2. Bundle & Production Verification
+
+```sh
+# Production build with size budgets (configured in angular.json: 1MB warn / 2MB error)
+npm run build
+
+# Full Vitest suite (25+ tests across app, foods-catalog, and nutrients.data)
+npm test -- --watch=false
+
+# Angular ESLint validation
+npm run lint
+```
+
+## 3. High-Yield Areas Specific to `Calculadora Nutricional`
+
+| Area | Primary Files | What to Inspect |
+| :--- | :--- | :--- |
+| Food search & index | `src/app/services/foods-catalog.ts`, `src/app/components/meal-page/meal-page.ts` | Pre-normalized search fields (`normalizarTextoBusqueda`) vs per-keystroke normalization; `poolSugerencias` sorting/filtering |
+| Nutrition calculations | `src/app/services/nutrition-store.ts`, `src/app/utils/nutrition.utils.ts` | Memoized meal/total `computed()` totals, avoiding unnecessary object spreads when no inputs changed |
+| Large 70-nutrient tables | `src/app/components/nutrient-table/nutrient-table.ts`, `manual-editor.ts`, `vdr-panel.ts`, `custom-food-modal.ts` | Stable `@for` `track` keys, avoiding full `NUTRIENTES` tree rebuilds on single-cell edits, `content-visibility: auto` on card blocks |
+| Chart & GPU drawers | `src/app/components/donut-chart/donut-chart.ts`, `src/app/services/drawer-controller.ts` | Chart.js in-place `.update()`, theme-color caching, rAF batching on touch drag, `prefers-reduced-motion` fast paths |
+| CSS & Paint | `src/styles.css` | Avoiding expensive box-shadows/filters inside scrolling containers, `contain: layout style paint` on off-canvas drawers |

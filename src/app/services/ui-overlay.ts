@@ -1,5 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, PLATFORM_ID, signal, untracked } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import {
   ConfirmacionState,
   ConfirmOpcionesBoton,
@@ -16,15 +17,28 @@ interface ToastItem {
   subtitulo: string;
 }
 
+const BASE_TITLE = 'Calculadora Nutricional';
+
+const PANEL_TITLES: Record<PanelId, string> = {
+  panel: 'Personalizar VDR%',
+  panel2: 'Distribución VDR%',
+  settings: 'Ajustes',
+  'custom-food': 'Alimentos personalizados',
+};
+
 @Injectable({
   providedIn: 'root',
 })
 export class UiOverlay {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly doc = inject(DOCUMENT);
+  private readonly title = inject(Title);
 
   readonly activePanel = signal<PanelId | null>(null);
   readonly activePage = signal<string | null>(null);
+  readonly hasOpenOverlay = computed(
+    () => this.activePanel() !== null || this.activePage() !== null,
+  );
 
   readonly totalFocusRequest = signal<{ mode: TotalViewMode; seq: number } | null>(null);
 
@@ -48,7 +62,77 @@ export class UiOverlay {
   private toastQueue: ToastItem[] = [];
   private toastActivo = false;
   private toastTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private toastStartedAt = 0;
+  private toastRemainingMs = 0;
   private totalRequestSeq = 0;
+  private lastOverlayTrigger: HTMLElement | null = null;
+  private prevHasOverlay = false;
+
+  constructor() {
+    effect(() => {
+      const panel = this.activePanel();
+      const page = this.activePage();
+
+      if (panel) {
+        this.title.setTitle(`${PANEL_TITLES[panel]} | ${BASE_TITLE}`);
+      } else if (page === 'total') {
+        this.title.setTitle(`Resumen total | ${BASE_TITLE}`);
+      } else if (page) {
+        this.title.setTitle(`${page} | ${BASE_TITLE}`);
+      } else {
+        this.title.setTitle(BASE_TITLE);
+      }
+    });
+
+    effect(() => {
+      const open = this.hasOpenOverlay();
+      if (!isPlatformBrowser(this.platformId)) return;
+
+      if (open && !this.prevHasOverlay) {
+        const active = this.doc.activeElement;
+        this.lastOverlayTrigger = active instanceof HTMLElement ? active : null;
+      }
+
+      if (open) {
+        untracked(() => this.focusActiveOverlay());
+      } else if (this.prevHasOverlay) {
+        const trigger = this.lastOverlayTrigger;
+        this.lastOverlayTrigger = null;
+        requestAnimationFrame(() => {
+          if (trigger && trigger.isConnected && !trigger.closest('[inert]')) {
+            trigger.focus({ preventScroll: true });
+            return;
+          }
+          const fallbackId = trigger?.closest('#rightSidebar')
+            ? 'openRightSidebar'
+            : trigger?.closest('#sidebar')
+              ? 'openSidebar'
+              : null;
+          if (fallbackId) {
+            this.doc.getElementById(fallbackId)?.focus({ preventScroll: true });
+          }
+        });
+      }
+
+      this.prevHasOverlay = open;
+    });
+  }
+
+  private focusActiveOverlay(): void {
+    const panel = this.activePanel();
+    const page = this.activePage();
+    const targetId = panel ?? (page === 'total' ? 'total-page' : page ? 'meal-page' : null);
+    if (!targetId) return;
+
+    requestAnimationFrame(() => {
+      const overlayEl = this.doc.getElementById(targetId);
+      if (!overlayEl) return;
+      overlayEl.scrollTop = 0;
+      if (!overlayEl.contains(this.doc.activeElement)) {
+        overlayEl.focus({ preventScroll: true });
+      }
+    });
+  }
 
   openMealPage(comida: string): void {
     this.activePage.set(comida);
@@ -92,13 +176,25 @@ export class UiOverlay {
     this.syncScroll();
   }
 
+  closeTopOverlay(): void {
+    if (this.confirmacion().visible) {
+      this.cancelarConfirmacion(true);
+      return;
+    }
+    const panel = this.activePanel();
+    if (panel) {
+      this.closePanel(panel);
+      return;
+    }
+    if (this.activePage() !== null) {
+      this.closePage();
+    }
+  }
+
   syncScroll(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     const activePanel = this.activePanel();
     const activePage = this.activePage();
-    const algunOverlayAbierto = activePanel !== null || activePage !== null;
-    this.doc.body.classList.toggle('panel-abierto', algunOverlayAbierto);
-    this.doc.documentElement.classList.toggle('panel-abierto', algunOverlayAbierto);
 
     if (activePanel) {
       requestAnimationFrame(() => {
@@ -146,12 +242,29 @@ export class UiOverlay {
     return 'info';
   }
 
+  pausarToastTimer(): void {
+    if (!this.toastActivo || this.toastTimeoutId === null) return;
+    clearTimeout(this.toastTimeoutId);
+    this.toastTimeoutId = null;
+    const elapsed = Date.now() - this.toastStartedAt;
+    this.toastRemainingMs = Math.max(400, this.toastRemainingMs - elapsed);
+  }
+
+  reanudarToastTimer(): void {
+    if (!this.toastActivo || this.toastTimeoutId !== null || this.toastRemainingMs <= 0) return;
+    this.toastStartedAt = Date.now();
+    this.toastTimeoutId = setTimeout(() => {
+      this.cerrarToastActual();
+    }, this.toastRemainingMs);
+  }
+
   cerrarToastActual(): void {
     if (!this.toastActivo) return;
     if (this.toastTimeoutId !== null) {
       clearTimeout(this.toastTimeoutId);
       this.toastTimeoutId = null;
     }
+    this.toastRemainingMs = 0;
     this.toastVisible.set(false);
     this.toastActivo = false;
     setTimeout(() => this.procesarToast(), 200);
@@ -159,6 +272,7 @@ export class UiOverlay {
 
   private procesarToast(): void {
     if (this.toastActivo || this.toastQueue.length === 0) return;
+    if (this.confirmacion().visible) return;
 
     const item = this.toastQueue.shift()!;
     this.toastMensaje.set(item.mensaje);
@@ -166,6 +280,8 @@ export class UiOverlay {
     this.toastTipo.set(item.tipo);
     this.toastVisible.set(true);
     this.toastActivo = true;
+    this.toastRemainingMs = item.duracion;
+    this.toastStartedAt = Date.now();
 
     this.toastTimeoutId = setTimeout(() => {
       this.cerrarToastActual();
@@ -190,11 +306,6 @@ export class UiOverlay {
     onCancelar?: () => void,
     opcionesBoton: ConfirmOpcionesBoton = {},
   ): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this.doc.body.style.overflow = 'hidden';
-      this.doc.documentElement.style.overflow = 'hidden';
-    }
-
     this.confirmacion.set({
       visible: true,
       mostrar: false,
@@ -215,10 +326,6 @@ export class UiOverlay {
   }
 
   cerrarConfirmacion(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this.doc.body.style.overflow = '';
-      this.doc.documentElement.style.overflow = '';
-    }
     this.confirmacion.update((s) => ({ ...s, mostrar: false }));
     setTimeout(() => {
       this.confirmacion.update((s) => ({
@@ -227,6 +334,7 @@ export class UiOverlay {
         onAceptar: undefined,
         onCancelar: undefined,
       }));
+      this.procesarToast();
     }, 0);
   }
 

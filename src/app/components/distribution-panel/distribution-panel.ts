@@ -16,10 +16,19 @@ import { UiOverlay } from '../../services/ui-overlay';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-distribution-panel',
   template: `
-    <div id="panel2" [class.abierto]="ui.activePanel() === 'panel2'">
+    <div
+      id="panel2"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-panel2"
+      tabindex="-1"
+      [attr.aria-hidden]="ui.activePanel() !== 'panel2'"
+      [inert]="ui.activePanel() !== 'panel2'"
+      [class.abierto]="ui.activePanel() === 'panel2'"
+    >
       <div class="barra">
         <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
-        <h3>Distribución VDR%</h3>
+        <h2 id="titulo-panel2" class="barra-titulo">Distribución VDR%</h2>
         <button
           type="button"
           class="icon-button btn-guardar-icono"
@@ -27,7 +36,7 @@ import { UiOverlay } from '../../services/ui-overlay';
           title="Guardar distribución VDR%"
           (click)="guardar()"
         >
-          <span class="material-symbols-outlined icon">save</span>
+          <span class="material-symbols-outlined icon" aria-hidden="true">save</span>
         </button>
       </div>
       <div id="tabla-distribucion-vdr" #tablaDist class="full-page-body">
@@ -48,17 +57,18 @@ import { UiOverlay } from '../../services/ui-overlay';
               </span>
             </div>
 
-            <p class="custom-food-hint" style="margin-top:0;margin-bottom:0.6rem;">
+            <p class="custom-food-hint custom-food-hint-compact">
               Distribuí el porcentaje diario aplicable a metas VDR% y límites máximos en cada comida.
             </p>
 
             <table>
+              <caption class="visually-hidden">Distribución diaria de VDR% por comida</caption>
               <thead>
                 <tr>
-                  <th>Comida</th>
-                  <th>Cantidad</th>
-                  <th>Unidad</th>
-                  <th>VDR%</th>
+                  <th scope="col">Comida</th>
+                  <th scope="col">Cantidad</th>
+                  <th scope="col">Unidad</th>
+                  <th scope="col">VDR%</th>
                 </tr>
               </thead>
               <tbody>
@@ -86,14 +96,11 @@ import { UiOverlay } from '../../services/ui-overlay';
                     </td>
                   </tr>
                 }
-                <tr>
-                  <td style="font-weight:700;color:var(--title-color);">Total</td>
-                  <td style="font-weight:700;color:var(--title-color);">—</td>
-                  <td style="font-weight:700;color:var(--title-color);">—</td>
-                  <td
-                    style="font-weight:700;"
-                    [style.color]="totalActual() === 100 ? 'var(--green)' : 'var(--red)'"
-                  >
+                <tr class="dist-total-row">
+                  <td>Total</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td [style.color]="totalActual() === 100 ? 'var(--green)' : 'var(--red)'">
                     {{ totalActual() }}%
                   </td>
                 </tr>

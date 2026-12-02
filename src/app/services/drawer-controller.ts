@@ -759,8 +759,11 @@ export class DrawerController {
     const activeState = side === 'right' ? this.rightMenuState : this.menuState;
     const interactive = activeState !== 0 || dragging;
     const progress = frame.overlayProgress;
+    const reducedMotion = this.prefersReducedMotion();
     const transitionMode: 'none' | 'animate' =
-      dragging || immediate || (activeState === 0 && !keepZeroTransform) ? 'none' : 'animate';
+      reducedMotion || dragging || immediate || (activeState === 0 && !keepZeroTransform)
+        ? 'none'
+        : 'animate';
 
     if (transitionMode !== this.lastTransitionMode) {
       this.lastTransitionMode = transitionMode;
@@ -962,6 +965,7 @@ export class DrawerController {
     const frame = this.computeStateFrame(nextState, viewportWidth, side);
     this.applyFrame(side, frame, false, animateBackToZero, false);
 
+    const restDelayMs = this.prefersReducedMotion() ? 0 : TRANSITION_MS + 30;
     if (animateBackToZero) {
       this.restTimer = setTimeout(() => {
         if (
@@ -973,7 +977,7 @@ export class DrawerController {
         ) {
           this.resetWrapperToRest();
         }
-      }, TRANSITION_MS + 30);
+      }, restDelayMs);
     } else if (nextState === 0) {
       this.setScrollLock(false);
     } else {
@@ -986,8 +990,15 @@ export class DrawerController {
         ) {
           this.setScrollLock(true);
         }
-      }, TRANSITION_MS + 30);
+      }, restDelayMs);
     }
+  }
+
+  private prefersReducedMotion(): boolean {
+    if (!isPlatformBrowser(this.platformId) || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   private resetTouchTracking(): void {

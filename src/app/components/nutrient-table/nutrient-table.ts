@@ -67,15 +67,21 @@ const CATEGORIA_ICONO: Record<string, string> = {
           </span>
         </button>
 
-        <div [class.hidden]="cardsColapsadas()[tabla.categoria]">
+        <div
+          [attr.hidden]="cardsColapsadas()[tabla.categoria] ? 'until-found' : null"
+          (beforematch)="expandirCard(tabla.categoria)"
+        >
           @for (sub of tabla.subtablas; track sub.titulo || $index) {
             <table>
+              <caption class="visually-hidden">
+                {{ sub.titulo ? tabla.categoria + ' — ' + sub.titulo : tabla.categoria }}
+              </caption>
               <thead>
                 <tr>
-                  <th>Nutriente</th>
-                  <th>Cantidad</th>
-                  <th>Unidad</th>
-                  <th>{{ sub.esLimite ? 'Límite%' : 'VDR%' }}</th>
+                  <th scope="col">Nutriente</th>
+                  <th scope="col">Cantidad</th>
+                  <th scope="col">Unidad</th>
+                  <th scope="col">{{ sub.esLimite ? 'Límite%' : 'VDR%' }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -100,17 +106,28 @@ const CATEGORIA_ICONO: Record<string, string> = {
                     </td>
                   </tr>
                 }
-                @for (fila of sub.filas; track $index) {
+                @for (
+                  fila of sub.filas;
+                  track fila.tipo === 'subtitulo' ? 's:' + fila.subtitulo : 'n:' + fila.nombre
+                ) {
                   @if (fila.tipo === 'subtitulo') {
-                    <tr [class.hidden]="sub.titulo && subColapsadas()[tabla.categoria + ':' + sub.titulo]">
+                    <tr
+                      [class.hidden]="!!(sub.titulo && subColapsadas()[tabla.categoria + ':' + sub.titulo])"
+                    >
                       <td colspan="4" class="tabla-subcategoria">
                         {{ fila.subtitulo }}
                       </td>
                     </tr>
                   } @else {
-                    <tr [class.hidden]="sub.titulo && subColapsadas()[tabla.categoria + ':' + sub.titulo]">
+                    <tr
+                      [class.hidden]="!!(sub.titulo && subColapsadas()[tabla.categoria + ':' + sub.titulo])"
+                    >
                       <td class="nombre-nutriente">
-                        <button type="button" (click)="toggleDescripcion(fila.nombre!)">
+                        <button
+                          type="button"
+                          [attr.aria-expanded]="!!descripcionesVisibles()[fila.nombre!]"
+                          (click)="toggleDescripcion(fila.nombre!)"
+                        >
                           {{ fila.nombre }}
                         </button>
                       </td>
@@ -122,13 +139,10 @@ const CATEGORIA_ICONO: Record<string, string> = {
                       class="descripcion-nutriente"
                       [class.hidden]="
                         !descripcionesVisibles()[fila.nombre!] ||
-                        (sub.titulo && subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                        !!(sub.titulo && subColapsadas()[tabla.categoria + ':' + sub.titulo])
                       "
                     >
-                      <td
-                        colspan="4"
-                        style="font-size:.8rem;color:var(--title-color);font-weight:500;background:var(--surface);"
-                      >
+                      <td colspan="4" class="descripcion-nutriente-cell">
                         {{ fila.descripcion || 'Sin descripción disponible.' }}
                       </td>
                     </tr>
@@ -269,19 +283,21 @@ export class NutrientTable {
           if (kcal > 0) {
             resumen = `${Math.round(kcal).toLocaleString('en-US')} kcal`;
           }
-        } else if (cat === 'Micronutrientes') {
-          const activos = subtablas
-            .flatMap((s) => s.filas)
-            .filter((f) => f.tipo === 'nutriente' && parseFloat(f.valor || '0') > 0).length;
-          if (activos > 0) {
-            resumen = activos === 1 ? '1 nutriente' : `${activos} nutrientes`;
+        } else if (cat === 'Micronutrientes' || cat === 'Nutrientes no esenciales') {
+          let activos = 0;
+          for (const s of subtablas) {
+            for (const f of s.filas) {
+              if (f.tipo === 'nutriente' && parseFloat(f.valor || '0') > 0) {
+                activos++;
+              }
+            }
           }
-        } else if (cat === 'Nutrientes no esenciales') {
-          const activos = subtablas
-            .flatMap((s) => s.filas)
-            .filter((f) => f.tipo === 'nutriente' && parseFloat(f.valor || '0') > 0).length;
           if (activos > 0) {
-            resumen = activos === 1 ? '1 componente' : `${activos} componentes`;
+            if (cat === 'Micronutrientes') {
+              resumen = activos === 1 ? '1 nutriente' : `${activos} nutrientes`;
+            } else {
+              resumen = activos === 1 ? '1 componente' : `${activos} componentes`;
+            }
           }
         }
 
@@ -308,6 +324,13 @@ export class NutrientTable {
     this.cardsColapsadas.update((map) => ({
       ...map,
       [categoria]: !map[categoria],
+    }));
+  }
+
+  expandirCard(categoria: string): void {
+    this.cardsColapsadas.update((map) => ({
+      ...map,
+      [categoria]: false,
     }));
   }
 

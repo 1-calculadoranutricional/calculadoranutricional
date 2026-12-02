@@ -12,11 +12,11 @@ import { UiOverlay } from '../../services/ui-overlay';
       <div class="menu-section">
         <div class="menu-section-title">Valores Diarios (VDR%)</div>
         <button type="button" class="menu-item" (click)="abrirDistribucion()">
-          <span class="material-symbols-outlined">pie_chart</span>
+          <span class="material-symbols-outlined" aria-hidden="true">pie_chart</span>
           <span>Distribución VDR%</span>
         </button>
         <button type="button" class="menu-item" (click)="abrirVdr()">
-          <span class="material-symbols-outlined">tune</span>
+          <span class="material-symbols-outlined" aria-hidden="true">tune</span>
           <span>Personalizar VDR%</span>
         </button>
       </div>
@@ -29,13 +29,13 @@ import { UiOverlay } from '../../services/ui-overlay';
           class="menu-item"
           (click)="abrirCrearAlimento()"
         >
-          <span class="material-symbols-outlined">add_circle</span>
+          <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
           <span>Crear alimento</span>
         </button>
       </div>
 
       <div class="menu-section right-summary-box">
-        <div class="menu-section-title" style="padding-left:0; padding-right:0;">Metas activas</div>
+        <div class="menu-section-title right-summary-title">Metas activas</div>
         <div class="right-summary-row">
           <span>Energía diaria</span>
           <strong>{{ metaEnergia() }} kcal</strong>
@@ -46,7 +46,7 @@ import { UiOverlay } from '../../services/ui-overlay';
             <strong>{{ distribucion()[c] || 0 }}%</strong>
           </div>
         }
-        <div class="right-summary-row" style="border-top:1px solid var(--border); margin-top:4px; padding-top:6px;">
+        <div class="right-summary-row right-summary-total">
           <span>Total</span>
           <strong>{{ totalDistribucion() }}%</strong>
         </div>

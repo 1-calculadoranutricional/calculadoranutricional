@@ -5,6 +5,9 @@ import {
   SUBCATEGORIAS_POR_CATEGORIA,
 } from './nutrients.data';
 
+const FORBIDDEN_RECORD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const MAX_FOOD_STRING_LENGTH = 120;
+
 const AMINO_NOMBRES = [
   'Histidina',
   'Isoleucina',
@@ -46,7 +49,8 @@ export function normalizarAlimento(raw: unknown, index = 0): Alimento {
   }
 
   const record = raw as Record<string, unknown>;
-  const nombre = typeof record['nombre'] === 'string' ? record['nombre'].trim() : '';
+  const nombre =
+    typeof record['nombre'] === 'string' ? record['nombre'].trim().slice(0, MAX_FOOD_STRING_LENGTH) : '';
   if (!nombre) {
     throw new Error(`Falta el nombre del alimento en la posición ${index}.`);
   }
@@ -58,10 +62,13 @@ export function normalizarAlimento(raw: unknown, index = 0): Alimento {
 
   const composicion: Record<string, number> = {};
   for (const [clave, valor] of Object.entries(rawComp as Record<string, unknown>)) {
+    // Security: skip prototype-pollution keys when ingesting untrusted JSON/localStorage data.
+    if (FORBIDDEN_RECORD_KEYS.has(clave)) continue;
     if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < 0) {
       throw new Error(`Valor inválido para "${clave}" en "${nombre}".`);
     }
     const nombreResuelto = resolverNombreNutriente(clave);
+    if (FORBIDDEN_RECORD_KEYS.has(nombreResuelto)) continue;
     composicion[nombreResuelto] = valor;
   }
 
@@ -71,16 +78,16 @@ export function normalizarAlimento(raw: unknown, index = 0): Alimento {
   };
 
   if (typeof record['id'] === 'string' && record['id'].trim()) {
-    alimento.id = record['id'].trim();
+    alimento.id = record['id'].trim().slice(0, MAX_FOOD_STRING_LENGTH);
   }
   if (typeof record['categoria'] === 'string' && record['categoria'].trim()) {
-    alimento.categoria = record['categoria'].trim();
+    alimento.categoria = record['categoria'].trim().slice(0, MAX_FOOD_STRING_LENGTH);
   }
   if (typeof record['subcategoria'] === 'string' && record['subcategoria'].trim()) {
-    alimento.subcategoria = record['subcategoria'].trim();
+    alimento.subcategoria = record['subcategoria'].trim().slice(0, MAX_FOOD_STRING_LENGTH);
   }
   if (typeof record['unidad'] === 'string' && record['unidad'].trim()) {
-    alimento.unidad = record['unidad'].trim();
+    alimento.unidad = record['unidad'].trim().slice(0, 24);
   }
   if (record['esPersonalizado'] === true) {
     alimento.esPersonalizado = true;
@@ -136,6 +143,12 @@ export function construirAlimentoPersonalizado(input: CustomFoodInput): CustomFo
   if (!nombre) {
     return { ok: false, error: 'Ingresá el nombre del alimento.' };
   }
+  if (nombre.length > MAX_FOOD_STRING_LENGTH) {
+    return {
+      ok: false,
+      error: `El nombre del alimento no puede superar los ${MAX_FOOD_STRING_LENGTH} caracteres.`,
+    };
+  }
 
   const categoria = (input.categoria || '').trim();
   if (!categoria) {
@@ -162,10 +175,12 @@ export function construirAlimentoPersonalizado(input: CustomFoodInput): CustomFo
   const composicion: Record<string, number> = {};
 
   for (const [clave, valorRaw] of Object.entries(input.composicionPorPorcion || {})) {
+    if (FORBIDDEN_RECORD_KEYS.has(clave)) continue;
     if (typeof valorRaw !== 'number' || !Number.isFinite(valorRaw) || valorRaw < 0) {
       return { ok: false, error: `El valor de "${clave}" debe ser un número mayor o igual a 0.` };
     }
     const nombreNutriente = resolverNombreNutriente(clave);
+    if (FORBIDDEN_RECORD_KEYS.has(nombreNutriente)) continue;
     if (nombreNutriente === 'Sólidos totales') {
       continue;
     }
