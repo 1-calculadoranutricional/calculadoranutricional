@@ -1,15 +1,23 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
+  PLATFORM_ID,
   signal,
   viewChild,
 } from '@angular/core';
 import { normalizarTextoBusqueda } from '../../data/foods.data';
-import { CATEGORIAS, NUTRIENTES, NUTRIENTES_PLANOS } from '../../data/nutrients.data';
+import {
+  CATEGORIAS,
+  NUTRIENTES,
+  NUTRIENTES_PLANOS,
+  SUBCATEGORIAS_POR_CATEGORIA,
+} from '../../data/nutrients.data';
 import { Alimento, NutrienteInfo } from '../../models/nutrition.model';
 import { FoodsCatalog } from '../../services/foods-catalog';
 import { UiOverlay } from '../../services/ui-overlay';
@@ -45,6 +53,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
   'Peso Total': 'scale',
   Macronutrientes: 'pie_chart',
   Micronutrientes: 'science',
+  'Nutrientes no esenciales': 'shield',
 };
 
 function sanitizarDecimalTexto(raw: string): string {
@@ -87,7 +96,12 @@ function formatearNumeroInput(valor: number): string {
           </button>
         </div>
 
-        <div class="full-page-body custom-food-body">
+        <div
+          #customFoodBody
+          class="full-page-body custom-food-body"
+          (focusin)="onFormFocusIn($event)"
+          (focusout)="onFormFocusOut()"
+        >
           @if (foodsCatalog.alimentosPersonalizados().length > 0) {
             <section class="seccion-card meal-accent-multi">
               <button
@@ -127,7 +141,7 @@ function formatearNumeroInput(valor: number): string {
                       <div class="custom-food-saved-info">
                         <div class="custom-food-saved-name">{{ item.nombre }}</div>
                         <div class="custom-food-saved-meta">
-                          {{ item.categoria || 'Sin categoría' }} ·
+                          {{ item.categoria || 'Sin categoría' }}@if (item.subcategoria) { · {{ item.subcategoria }} } ·
                           {{ formatearKcalResumen(item) }} kcal / 100 g ·
                           {{ contarNutrientes(item) }} nutrientes
                         </div>
@@ -214,6 +228,35 @@ function formatearNumeroInput(valor: number): string {
               </div>
 
               <div class="custom-food-field">
+                <label class="custom-food-label" for="custom-food-subcategoria">Subcategoría (opcional)</label>
+                <div
+                  class="contenedor-select custom-food-select-wrap"
+                  [class.select-activo]="subcategoria() !== ''"
+                >
+                  <span class="material-symbols-outlined select-icon-left" aria-hidden="true">label</span>
+                  <select
+                    id="custom-food-subcategoria"
+                    class="select-categorias"
+                    [disabled]="subcategoriasDisponibles().length === 0"
+                    [value]="subcategoria()"
+                    (change)="onSubcategoriaChange($event)"
+                  >
+                    <option value="" [selected]="subcategoria() === ''">
+                      {{
+                        subcategoriasDisponibles().length === 0
+                          ? 'Elegí primero una categoría'
+                          : 'General (sin subcategoría)'
+                      }}
+                    </option>
+                    @for (sub of subcategoriasDisponibles(); track sub) {
+                      <option [value]="sub" [selected]="sub === subcategoria()">{{ sub }}</option>
+                    }
+                  </select>
+                  <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
+                </div>
+              </div>
+
+              <div class="custom-food-field custom-food-field-full">
                 <label class="custom-food-label" for="custom-food-porcion">Porción de la etiqueta (g)</label>
                 <div class="custom-food-portion-wrap">
                   <input
@@ -258,7 +301,9 @@ function formatearNumeroInput(valor: number): string {
               </div>
               <div class="custom-food-summary-stat">
                 <span class="custom-food-summary-label">Nutrientes</span>
-                <strong class="custom-food-summary-value">{{ resumen().cargados }} / 57</strong>
+                <strong class="custom-food-summary-value">
+                  {{ resumen().cargados }} / {{ totalNutrientesEditables }}
+                </strong>
               </div>
             </div>
 
@@ -442,34 +487,66 @@ function formatearNumeroInput(valor: number): string {
             </section>
           }
 
-          <div class="custom-food-footer-actions">
-            @if (editandoId()) {
+        </div>
+
+        <div
+          class="editor-floating-dock custom-food-floating-dock"
+          [class.is-visible]="mostrarDock()"
+          [attr.aria-hidden]="!mostrarDock()"
+          [style.transform]="dockTransform()"
+          role="region"
+          aria-label="Acciones rápidas del creador de alimentos"
+        >
+          <div class="editor-dock-info">
+            <div class="editor-dock-title">
+              @if (resumen().cargados > 0) {
+                {{
+                  resumen().cargados === 1
+                    ? '1 nutriente cargado'
+                    : resumen().cargados + ' nutrientes cargados'
+                }}
+              } @else if (nutrienteEnfocado()) {
+                {{ nutrienteEnfocado() }}
+              } @else if (nombre().trim()) {
+                {{ nombre().trim() }}
+              } @else {
+                {{ editandoId() ? 'Editando alimento' : 'Nuevo alimento' }}
+              }
+            </div>
+            <div class="editor-dock-subtitle">
+              @if (resumen().cargados > 0 || resumen().energiaPor100 > 0) {
+                {{ resumen().energiaPor100 }} kcal · {{ resumen().solidosPor100 }} g sólidos / 100 g
+              } @else if (nutrienteEnfocado()) {
+                Ingresá el valor por porción de {{ porcionNumero() }} g
+              } @else {
+                Completá los datos para guardar
+              }
+            </div>
+          </div>
+
+          <div class="editor-dock-actions">
+            @if (tieneCambios()) {
               <button
                 type="button"
-                class="btn-secundario custom-food-footer-btn"
-                (click)="cancelarEdicion()"
+                class="editor-dock-btn-clear"
+                [attr.aria-label]="editandoId() ? 'Cancelar edición' : 'Limpiar formulario'"
+                [title]="editandoId() ? 'Cancelar edición' : 'Limpiar formulario'"
+                (mousedown)="$event.preventDefault()"
+                (click)="editandoId() ? cancelarEdicion() : resetearFormulario()"
               >
                 <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                <span>Cancelar edición</span>
-              </button>
-            } @else {
-              <button
-                type="button"
-                class="btn-secundario custom-food-footer-btn"
-                (click)="resetearFormulario()"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
-                <span>Limpiar</span>
               </button>
             }
             <button
               id="btn-guardar-custom-food"
               type="button"
-              class="btn-primario-custom custom-food-footer-btn"
+              class="editor-dock-btn-apply"
+              [disabled]="!tieneCambios()"
+              (mousedown)="$event.preventDefault()"
               (click)="guardarAlimento()"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">save</span>
-              <span>{{ editandoId() ? 'Guardar cambios' : 'Guardar alimento' }}</span>
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>{{ editandoId() ? 'Actualizar' : 'Guardar' }}</span>
             </button>
           </div>
         </div>
@@ -480,15 +557,25 @@ function formatearNumeroInput(valor: number): string {
 export class CustomFoodModal {
   readonly ui = inject(UiOverlay);
   readonly foodsCatalog = inject(FoodsCatalog);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
+  private readonly bodyRef = viewChild<ElementRef<HTMLDivElement>>('customFoodBody');
   private readonly nombreInputRef = viewChild<ElementRef<HTMLInputElement>>('nombreInputEl');
   private readonly filtroInputRef = viewChild<ElementRef<HTMLInputElement>>('filtroInputEl');
 
   readonly categorias = CATEGORIAS;
+  readonly totalNutrientesEditables = NUTRIENTES_PLANOS.filter(
+    (n) => n.nombre !== 'Sólidos totales',
+  ).length;
 
   readonly editandoId = signal<string | null>(null);
   readonly nombre = signal<string>('');
   readonly categoria = signal<string>('');
+  readonly subcategoria = signal<string>('');
+  readonly subcategoriasDisponibles = computed<string[]>(
+    () => SUBCATEGORIAS_POR_CATEGORIA[this.categoria()] || [],
+  );
   readonly porcionTexto = signal<string>('100');
   readonly valoresTexto = signal<Record<string, string>>({});
   readonly unidadesSeleccionadas = signal<Record<string, string>>({});
@@ -496,15 +583,44 @@ export class CustomFoodModal {
   readonly errorMensaje = signal<string>('');
   readonly listaGuardadosColapsada = signal<boolean>(false);
   readonly cardsColapsadas = signal<Record<string, boolean>>({});
-  readonly subColapsadas = signal<Record<string, boolean>>({
-    'Macronutrientes:Componentes de proteínas': true,
-    'Macronutrientes:Componentes de grasas totales': true,
-  });
+  readonly subColapsadas = signal<Record<string, boolean>>({});
+  readonly formularioEnfocado = signal<boolean>(false);
+  readonly nutrienteEnfocado = signal<string>('');
+  readonly keyboardOffset = signal<number>(0);
+
+  private blurTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private readonly onViewportResize = () => {
+    this.actualizarKeyboardOffset();
+  };
 
   constructor() {
+    if (isPlatformBrowser(this.platformId) && window.visualViewport) {
+      window.visualViewport.addEventListener('resize', this.onViewportResize);
+      window.visualViewport.addEventListener('scroll', this.onViewportResize);
+      this.destroyRef.onDestroy(() => {
+        window.visualViewport?.removeEventListener('resize', this.onViewportResize);
+        window.visualViewport?.removeEventListener('scroll', this.onViewportResize);
+      });
+    }
+
+    this.destroyRef.onDestroy(() => {
+      if (this.blurTimer !== null) {
+        clearTimeout(this.blurTimer);
+        this.blurTimer = null;
+      }
+    });
+
     effect(() => {
       if (this.ui.activePanel() !== 'custom-food') {
+        if (this.blurTimer !== null) {
+          clearTimeout(this.blurTimer);
+          this.blurTimer = null;
+        }
         this.errorMensaje.set('');
+        this.formularioEnfocado.set(false);
+        this.nutrienteEnfocado.set('');
+        this.keyboardOffset.set(0);
       }
     });
   }
@@ -525,7 +641,15 @@ export class CustomFoodModal {
       if (!Number.isFinite(n) || n <= 0) return 0;
       return convertir(n, unidades[nombre] || 'g', 'g');
     };
-    const kcal = aGramos('Proteínas') * 4 + aGramos('Carbohidratos') * 4 + aGramos('Grasas totales') * 9;
+    const carb = aGramos('Carbohidratos');
+    const fib = Math.min(carb, aGramos('Fibra total'));
+    const carbDisp = Math.max(0, carb - fib);
+    const kcal =
+      aGramos('Proteínas') * 4 +
+      carbDisp * 4 +
+      fib * 2 +
+      aGramos('Grasas totales') * 9 +
+      aGramos('Alcohol (etanol)') * 7;
     return parseFloat(kcal.toFixed(1));
   });
 
@@ -676,6 +800,85 @@ export class CustomFoodModal {
 
   readonly hayCoincidencias = computed(() => this.tablas().some((t) => t.visibleFiltro));
 
+  readonly tieneCambios = computed<boolean>(() => {
+    return (
+      this.editandoId() !== null ||
+      this.nombre().trim().length > 0 ||
+      this.categoria() !== '' ||
+      this.subcategoria() !== '' ||
+      this.porcionTexto().trim() !== '100' ||
+      this.resumen().cargados > 0
+    );
+  });
+
+  readonly mostrarDock = computed(
+    () =>
+      this.ui.activePanel() === 'custom-food' &&
+      (this.formularioEnfocado() || this.tieneCambios()),
+  );
+
+  readonly dockTransform = computed(() =>
+    this.mostrarDock()
+      ? `translate3d(0, -${this.keyboardOffset()}px, 0)`
+      : 'translate3d(0, calc(100% + 24px), 0)',
+  );
+
+  private actualizarKeyboardOffset(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const vv = window.visualViewport;
+    if (!vv) {
+      this.keyboardOffset.set(0);
+      return;
+    }
+    const offset = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+    this.keyboardOffset.set(offset > 60 ? Math.round(offset) : 0);
+  }
+
+  onFormFocusIn(event: FocusEvent): void {
+    if (this.blurTimer !== null) {
+      clearTimeout(this.blurTimer);
+      this.blurTimer = null;
+    }
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+    if (target.id === 'buscar-nutriente-custom-food') return;
+    if (
+      target.matches(
+        'input[data-nutriente], #custom-food-nombre, #custom-food-categoria, #custom-food-subcategoria, #custom-food-porcion',
+      )
+    ) {
+      this.formularioEnfocado.set(true);
+      this.nutrienteEnfocado.set(target.dataset['nutriente'] || '');
+      this.actualizarKeyboardOffset();
+    }
+  }
+
+  onFormFocusOut(): void {
+    if (this.blurTimer !== null) {
+      clearTimeout(this.blurTimer);
+    }
+    this.blurTimer = setTimeout(() => {
+      this.blurTimer = null;
+      if (!isPlatformBrowser(this.platformId)) return;
+      const body = this.bodyRef()?.nativeElement;
+      const active = document.activeElement;
+      if (
+        body &&
+        active &&
+        body.contains(active) &&
+        active.id !== 'buscar-nutriente-custom-food' &&
+        active.matches(
+          'input[data-nutriente], #custom-food-nombre, #custom-food-categoria, #custom-food-subcategoria, #custom-food-porcion',
+        )
+      ) {
+        return;
+      }
+      this.formularioEnfocado.set(false);
+      this.nutrienteEnfocado.set('');
+      this.keyboardOffset.set(0);
+    }, 120);
+  }
+
   cerrar(): void {
     this.errorMensaje.set('');
     this.ui.closePanel('custom-food');
@@ -710,6 +913,16 @@ export class CustomFoodModal {
   onCategoriaChange(event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.categoria.set(val);
+    const subs = SUBCATEGORIAS_POR_CATEGORIA[val] || [];
+    if (!subs.includes(this.subcategoria())) {
+      this.subcategoria.set('');
+    }
+    if (this.errorMensaje()) this.errorMensaje.set('');
+  }
+
+  onSubcategoriaChange(event: Event): void {
+    const val = (event.target as HTMLSelectElement).value;
+    this.subcategoria.set(val);
     if (this.errorMensaje()) this.errorMensaje.set('');
   }
 
@@ -788,6 +1001,7 @@ export class CustomFoodModal {
     this.editandoId.set(alimento.id ?? null);
     this.nombre.set(alimento.nombre);
     this.categoria.set(alimento.categoria || '');
+    this.subcategoria.set(alimento.subcategoria || '');
     this.porcionTexto.set('100');
 
     const nuevosValores: Record<string, string> = {};
@@ -834,6 +1048,7 @@ export class CustomFoodModal {
     this.editandoId.set(null);
     this.nombre.set('');
     this.categoria.set('');
+    this.subcategoria.set('');
     this.porcionTexto.set('100');
     this.valoresTexto.set({});
     this.unidadesSeleccionadas.set({});
@@ -876,12 +1091,14 @@ export class CustomFoodModal {
       ? this.foodsCatalog.actualizarAlimentoPersonalizado(editId, {
           nombre: this.nombre(),
           categoria: this.categoria(),
+          subcategoria: this.subcategoria(),
           porcionReferenciaG: porcion,
           composicionPorPorcion,
         })
       : this.foodsCatalog.agregarAlimentoPersonalizado({
           nombre: this.nombre(),
           categoria: this.categoria(),
+          subcategoria: this.subcategoria(),
           porcionReferenciaG: porcion,
           composicionPorPorcion,
         });
@@ -895,7 +1112,10 @@ export class CustomFoodModal {
     const mensaje = editId
       ? `Alimento actualizado: ${res.alimento.nombre}`
       : `Alimento guardado: ${res.alimento.nombre}`;
-    const subtitulo = res.alimento.categoria ? `Disponible en ${res.alimento.categoria}` : '';
+    const destino = res.alimento.subcategoria
+      ? `${res.alimento.categoria} · ${res.alimento.subcategoria}`
+      : res.alimento.categoria;
+    const subtitulo = destino ? `Disponible en ${destino}` : '';
 
     this.resetearFormulario();
     this.ui.closePanel('custom-food');

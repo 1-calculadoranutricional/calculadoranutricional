@@ -1,6 +1,6 @@
-# 58-Nutrient Schema, IDs & Unit Conversions
+# 70-Nutrient Schema, IDs & Unit Conversions
 
-All keys inside `composicion` in `public/assets/data/foods.json` MUST use the exact `id` and base `unidad` from `src/app/data/nutrients.json` per **100 g edible portion**.
+All keys inside `composicion` in `public/assets/data/foods.json` MUST use the exact `id` and base `unidad` from `src/app/data/nutrients.json` per **100 g edible portion** (`69` food keys + auto-computed `solidos_totales`).
 
 ## 1. Peso Total (2 items — 1 food key)
 - `agua` — `Agua` (`g`)
@@ -93,7 +93,31 @@ All keys inside `composicion` in `public/assets/data/foods.json` MUST use the ex
 ### Nutriente esencial tipo vitamina (1)
 - `colina` — `Colina` (`mg`)
 
-## 4. Quick Unit Conversions
+## 4. Nutrientes no esenciales (12 items)
+
+### Lípidos con límite máximo (3)
+- `grasas_saturadas` — `Grasas saturadas` (`g`) *(USDA `606`, `Fatty acids, total saturated`)*
+- `grasas_trans` — `Grasas trans` (`g`) *(USDA `605`, `Fatty acids, total trans`)*
+- `colesterol` — `Colesterol` (`mg`) *(USDA `601`, `Cholesterol`)*
+
+### Grasas insaturadas (referencia saludable) (2)
+- `grasas_monoinsaturadas` — `Grasas monoinsaturadas` (`g`) *(USDA `645`, `Fatty acids, total monounsaturated`)*
+- `grasas_poliinsaturadas` — `Grasas poliinsaturadas totales` (`g`) *(USDA `646`, `Fatty acids, total polyunsaturated`)*
+
+### Azúcares con límite máximo (3)
+- `azucares_totales` — `Azúcares totales` (`g`) *(USDA `269`/`269.3`, `Sugars, total`)*
+- `azucares_anadidos` — `Azúcares añadidos` (`g`) *(USDA `539`, `Sugars, added`)*
+- `fructosa` — `Fructosa` (`g`) *(USDA `212`, `Fructose`)*
+
+### Alcohol y estimulantes (2)
+- `alcohol` — `Alcohol (etanol)` (`g`) *(USDA `221`, `Alcohol, ethyl`; contributes `7 kcal/g`)*
+- `cafeina` — `Cafeína` (`mg`) *(USDA `262`, `Caffeine`)*
+
+### Control renal y úrico (2)
+- `purinas` — `Purinas` (`mg`) *(Peer-reviewed HPLC purine base tables; omit unless verified)*
+- `oxalatos` — `Oxalatos` (`mg`) *(Peer-reviewed total oxalate tables; omit unless verified)*
+
+## 5. Quick Unit Conversions
 - `g` → `mg`: multiply by `1000`
 - `mg` → `µg`: multiply by `1000`
 - `kJ` → `kcal`: divide by `4.184`

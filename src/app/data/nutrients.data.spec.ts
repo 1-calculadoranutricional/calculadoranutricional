@@ -2,23 +2,28 @@ import { TestBed } from '@angular/core/testing';
 import foodsJson from '../../../public/assets/data/foods.json';
 import { parseFoodsJson } from './foods.data';
 import {
+  calcularLimitesPreset,
   CATEGORIAS,
+  CATEGORIAS_ESTRUCTURA,
+  esNutrienteLimite,
   NUTRIENTES,
   NUTRIENTES_PLANOS,
   NUTRIENTES_POR_ID,
+  PERFILES_LIMITES,
   resolverNombreNutriente,
+  SUBCATEGORIAS_POR_CATEGORIA,
 } from './nutrients.data';
 import { FoodsCatalog } from '../services/foods-catalog';
 import { calcularTotalesComida } from '../utils/nutrition.utils';
 
 describe('NUTRIENTES & JSON migration', () => {
-  it('loads nutrients.json with Peso Total, Principales (4 macros/energy), and 58 total entries', () => {
+  it('loads nutrients.json with Peso Total, Principales (4 macros/energy), and 70 total entries', () => {
     expect(Array.isArray(NUTRIENTES['Peso Total'])).toBe(true);
     const pesoTotal = NUTRIENTES['Peso Total'] as { id: string; nombre: string; unidad: string }[];
     expect(pesoTotal.map((n) => n.nombre)).toEqual(['Agua', 'Sólidos totales']);
 
-    // 2 (Peso Total) + 27 (Macronutrientes) + 29 (Micronutrientes) = 58
-    expect(NUTRIENTES_PLANOS.length).toBe(58);
+    // 2 (Peso Total) + 27 (Macronutrientes) + 29 (Micronutrientes) + 12 (Nutrientes no esenciales) = 70
+    expect(NUTRIENTES_PLANOS.length).toBe(70);
 
     const ids = NUTRIENTES_PLANOS.map((n) => n.id);
     expect(ids.every((id) => typeof id === 'string' && id.length > 0)).toBe(true);
@@ -78,6 +83,29 @@ describe('NUTRIENTES & JSON migration', () => {
       Array.isArray(micros['Nutrientes condicionalmente esenciales tipo vitamina']),
     ).toBe(true);
     expect(Array.isArray(micros['Nutriente esencial tipo vitamina'])).toBe(true);
+
+    const noEsenciales = NUTRIENTES['Nutrientes no esenciales'] as Record<string, unknown>;
+    expect(Object.keys(noEsenciales)).toEqual([
+      'Lípidos con límite máximo',
+      'Grasas insaturadas (referencia saludable)',
+      'Azúcares con límite máximo',
+      'Alcohol y estimulantes',
+      'Control renal y úrico',
+    ]);
+    expect(esNutrienteLimite('Colesterol')).toBe(true);
+    expect(esNutrienteLimite('Grasas saturadas')).toBe(true);
+    expect(esNutrienteLimite('Purinas')).toBe(true);
+    expect(esNutrienteLimite('Oxalatos')).toBe(true);
+    expect(esNutrienteLimite('Grasas monoinsaturadas')).toBe(false);
+    expect(esNutrienteLimite('Grasas poliinsaturadas totales')).toBe(false);
+
+    expect(PERFILES_LIMITES.length).toBe(3);
+    const lipidico = calcularLimitesPreset('control_lipidico', 2000);
+    expect(lipidico['Colesterol']).toBe(200);
+    expect(lipidico['Grasas trans']).toBe(0);
+    expect(lipidico['Alcohol (etanol)']).toBe(0);
+    const estricto = calcularLimitesPreset('estricto_cero', 2000);
+    expect(estricto['Colesterol']).toBe(0);
   });
 
   it('includes all essential and conditionally essential items across all ages and pathologies with consistent descriptions', () => {
@@ -140,12 +168,38 @@ describe('NUTRIENTES & JSON migration', () => {
 
   it('parses foods.json, resolves stable nutrient IDs, and rejects malformed records', () => {
     const alimentos = parseFoodsJson(foodsJson);
-    expect(alimentos.length).toBe(12);
-    expect(CATEGORIAS.length).toBe(14);
+    expect(alimentos.length).toBe(foodsJson.length);
+    expect(alimentos.length).toBeGreaterThanOrEqual(16);
+    expect(CATEGORIAS.length).toBe(21);
+    expect(CATEGORIAS).toEqual(
+      [...CATEGORIAS].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })),
+    );
+    expect(CATEGORIAS_ESTRUCTURA.map((g) => g.categoria)).toEqual(CATEGORIAS);
+    for (const grupo of CATEGORIAS_ESTRUCTURA) {
+      expect(grupo.subcategorias.length).toBeGreaterThanOrEqual(2);
+      expect(grupo.subcategorias).toEqual(
+        [...grupo.subcategorias].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })),
+      );
+    }
+    expect(SUBCATEGORIAS_POR_CATEGORIA['Carnes']).toEqual(
+      expect.arrayContaining(['Aves', 'Cerdo', 'Ovino y caprino', 'Vacuno', 'Vísceras y despojos']),
+    );
+    expect(CATEGORIAS).toContain('Alimentos infantiles y fórmulas');
+    expect(CATEGORIAS).toContain('Alternativas vegetales');
+    expect(CATEGORIAS).toContain('Hongos y algas');
     expect(CATEGORIAS).toContain('Legumbres');
     expect(CATEGORIAS).toContain('Pescados y mariscos');
     expect(CATEGORIAS).toContain('Frutos secos y semillas');
+    expect(CATEGORIAS).toContain('Suplementos nutricionales');
     expect(alimentos.every((a) => !a.categoria || CATEGORIAS.includes(a.categoria))).toBe(true);
+    expect(
+      alimentos.every(
+        (a) =>
+          !a.subcategoria ||
+          (Boolean(a.categoria) &&
+            SUBCATEGORIAS_POR_CATEGORIA[a.categoria!]?.includes(a.subcategoria)),
+      ),
+    ).toBe(true);
 
     const huevo = alimentos[0];
     expect(huevo.nombre).toBe('Huevo entero crudo');
@@ -156,6 +210,13 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(huevo.composicion['Grasas totales']).toBeCloseTo(9.51, 2);
     expect(huevo.composicion['Colina']).toBeCloseTo(293.8, 2);
     expect(huevo.composicion['Yodo (I)']).toBeCloseTo(49.2, 2);
+    expect(huevo.composicion['Colesterol']).toBeCloseTo(372, 2);
+    expect(huevo.composicion['Grasas saturadas']).toBeCloseTo(3.126, 3);
+    expect(huevo.composicion['Grasas monoinsaturadas']).toBeCloseTo(3.658, 3);
+    expect(huevo.composicion['Grasas poliinsaturadas totales']).toBeCloseTo(1.911, 3);
+    expect(huevo.composicion['Azúcares añadidos']).toBe(0);
+    expect(huevo.composicion['Purinas']).toBe(0);
+    expect(huevo.composicion['Oxalatos']).toBe(0);
     expect(huevo.composicion['Molibdeno (Mo)']).toBeUndefined();
     expect(huevo.composicion['L-Carnitina']).toBeUndefined();
 
@@ -169,6 +230,35 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(totales['Leucina']).toBeCloseTo(1086, 2);
     expect(totales['DHA (ácido docosahexaenoico)']).toBeCloseTo(58, 2);
     expect(totales['Colina']).toBeCloseTo(293.8, 2);
+    expect(totales['Colesterol']).toBeCloseTo(372, 2);
+
+    const huevoCocido = alimentos.find((a) => a.id === 'huevo_entero_cocido');
+    expect(huevoCocido).toBeDefined();
+    expect(huevoCocido?.nombre).toBe('Huevo entero cocido');
+    expect(huevoCocido?.categoria).toBe('Huevos');
+    expect(huevoCocido?.subcategoria).toBe('Huevo entero');
+    expect(huevoCocido?.composicion['Agua']).toBeCloseTo(74.62, 2);
+    expect(huevoCocido?.composicion['Energía']).toBeCloseTo(155, 2);
+    expect(huevoCocido?.composicion['Proteínas']).toBeCloseTo(12.58, 2);
+    expect(huevoCocido?.composicion['Carbohidratos']).toBeCloseTo(1.12, 2);
+    expect(huevoCocido?.composicion['Grasas totales']).toBeCloseTo(10.61, 2);
+    expect(huevoCocido?.composicion['Glutamina']).toBeCloseTo(554, 2);
+    expect(huevoCocido?.composicion['Vitamina B7 (biotina)']).toBeCloseTo(21.4, 2);
+    expect(huevoCocido?.composicion['Yodo (I)']).toBeCloseTo(51.4, 2);
+    expect(huevoCocido?.composicion['Mioinositol']).toBeCloseTo(18, 2);
+    expect(huevoCocido?.composicion['Colesterol']).toBeCloseTo(373, 2);
+    expect(huevoCocido?.composicion['Azúcares añadidos']).toBe(0);
+    expect(huevoCocido?.composicion['Purinas']).toBe(0);
+    expect(huevoCocido?.composicion['Oxalatos']).toBe(0);
+    expect(huevoCocido?.composicion['Cloruro (Cl)']).toBeUndefined();
+    expect(huevoCocido?.composicion['Taurina']).toBeUndefined();
+    expect(huevoCocido?.composicion['Molibdeno (Mo)']).toBeUndefined();
+    expect(huevoCocido?.composicion['L-Carnitina']).toBeUndefined();
+
+    const totalesHuevoCocido = calcularTotalesComida([{ alimento: huevoCocido!, peso: 100 }], false);
+    expect(totalesHuevoCocido['Sólidos totales']).toBeCloseTo(25.38, 2);
+    expect(totalesHuevoCocido['Energía']).toBeCloseTo(155, 2);
+    expect(totalesHuevoCocido['Colesterol']).toBeCloseTo(373, 2);
 
     const arroz = alimentos.find((a) => a.id === 'arroz_blanco_cocido');
     expect(arroz).toBeDefined();
@@ -238,6 +328,32 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(totalesSoja['Energía']).toBeCloseTo(327, 2);
     expect(totalesSoja['Glutamina']).toBeCloseTo(4687, 2);
 
+    const cerealInfantil = alimentos.find((a) => a.id === 'cereal_infantil_arroz_fortificado_seco');
+    expect(cerealInfantil).toBeDefined();
+    expect(cerealInfantil?.categoria).toBe('Alimentos infantiles y fórmulas');
+    expect(cerealInfantil?.subcategoria).toBe('Cereales infantiles');
+    expect(cerealInfantil?.composicion['Hierro (Fe)']).toBeCloseTo(53, 2);
+    expect(cerealInfantil?.composicion['Yodo (I)']).toBe(0);
+    expect(cerealInfantil?.composicion['Glutamina']).toBeUndefined();
+
+    const formulaEtapa1 = alimentos.find((a) => a.id === 'formula_lactea_infantil_polvo_etapa_1');
+    expect(formulaEtapa1).toBeDefined();
+    expect(formulaEtapa1?.categoria).toBe('Alimentos infantiles y fórmulas');
+    expect(formulaEtapa1?.subcategoria).toBe('Fórmulas lácteas infantiles');
+    expect(formulaEtapa1?.composicion['Cloruro (Cl)']).toBeCloseTo(333, 2);
+    expect(formulaEtapa1?.composicion['Vitamina B7 (biotina)']).toBeCloseTo(22.5, 2);
+    expect(formulaEtapa1?.composicion['Yodo (I)']).toBeCloseTo(115, 2);
+    expect(formulaEtapa1?.composicion['Mioinositol']).toBeCloseTo(122.8, 2);
+
+    const pureManzana = alimentos.find((a) => a.id === 'pure_infantil_manzana_sin_azucar');
+    expect(pureManzana).toBeDefined();
+    expect(pureManzana?.categoria).toBe('Alimentos infantiles y fórmulas');
+    expect(pureManzana?.subcategoria).toBe('Papillas y purés infantiles');
+    expect(pureManzana?.composicion['Fructosa']).toBeCloseTo(5.86, 2);
+    expect(pureManzana?.composicion['Azúcares añadidos']).toBe(0);
+    expect(pureManzana?.composicion['Oxalatos']).toBe(0);
+    expect(pureManzana?.composicion['Yodo (I)']).toBe(0);
+
     // Raw id-keyed food composition is also resolved inside calcularTotalesComida
     const totalesRaw = calcularTotalesComida(
       [
@@ -261,6 +377,100 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(() =>
       parseFoodsJson([{ nombre: 'Bad', composicion: { agua: -5 } }]),
     ).toThrow();
+  });
+
+  it('enforces biochemical and catalog invariants across all foods in foods.json', () => {
+    const ids = new Set<string>();
+    const nombres = new Set<string>();
+    const aminoKeys = [
+      'histidina',
+      'isoleucina',
+      'leucina',
+      'lisina',
+      'metionina',
+      'fenilalanina',
+      'treonina',
+      'triptofano',
+      'valina',
+      'arginina',
+      'cisteina',
+      'glutamina',
+      'glicina',
+      'prolina',
+      'serina',
+      'taurina',
+      'tirosina',
+    ] as const;
+
+    for (const rawFood of foodsJson as unknown as {
+      id?: string;
+      nombre: string;
+      categoria?: string;
+      subcategoria?: string;
+      composicion: Record<string, number | undefined>;
+    }[]) {
+      expect(rawFood.id).toMatch(/^[a-z0-9_]+$/);
+      expect(ids.has(rawFood.id!)).toBe(false);
+      ids.add(rawFood.id!);
+
+      const nombreNorm = rawFood.nombre
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+      expect(nombres.has(nombreNorm)).toBe(false);
+      nombres.add(nombreNorm);
+
+      const c = rawFood.composicion;
+      const agua = c['agua'] ?? 0;
+      const prot = c['proteinas'] ?? 0;
+      const carb = c['carbohidratos'] ?? 0;
+      const fat = c['grasas_totales'] ?? 0;
+      const alc = c['alcohol'] ?? 0;
+
+      expect(agua).toBeLessThanOrEqual(100);
+      expect(agua + prot + carb + fat + alc).toBeLessThanOrEqual(105.5);
+
+      if (typeof c['fibra_total'] === 'number' && typeof c['carbohidratos'] === 'number') {
+        expect(c['fibra_total']).toBeLessThanOrEqual(carb + 0.01);
+      }
+      if (typeof c['azucares_totales'] === 'number' && typeof c['carbohidratos'] === 'number') {
+        expect(c['azucares_totales']).toBeLessThanOrEqual(carb + 0.1);
+      }
+      if (
+        typeof c['fibra_total'] === 'number' &&
+        typeof c['azucares_totales'] === 'number' &&
+        typeof c['carbohidratos'] === 'number'
+      ) {
+        expect(c['fibra_total'] + c['azucares_totales']).toBeLessThanOrEqual(carb + 2.0);
+      }
+      if (typeof c['fructosa'] === 'number' && typeof c['azucares_totales'] === 'number') {
+        expect(c['fructosa']).toBeLessThanOrEqual(c['azucares_totales'] + 0.05);
+      }
+
+      const lipidSub =
+        (c['grasas_saturadas'] ?? 0) +
+        (c['grasas_monoinsaturadas'] ?? 0) +
+        (c['grasas_poliinsaturadas'] ?? 0);
+      if (lipidSub > 0) {
+        expect(lipidSub).toBeLessThanOrEqual(fat + 0.2);
+      }
+      if (typeof c['grasas_trans'] === 'number') {
+        expect(c['grasas_trans']).toBeLessThanOrEqual(fat + 0.1);
+      }
+
+      const aminoSumG = aminoKeys.reduce((acc, key) => acc + (c[key] ?? 0), 0) / 1000;
+      if (aminoSumG > 0) {
+        expect(aminoSumG).toBeLessThanOrEqual(prot * 1.05 + 0.01);
+      }
+
+      if (
+        ['Carnes', 'Huevos', 'Pescados y mariscos'].includes(rawFood.categoria || '') &&
+        rawFood.subcategoria !== 'Embutidos y carnes procesadas'
+      ) {
+        expect(c['fibra_total'] ?? 0).toBeLessThanOrEqual(0.5);
+      }
+    }
   });
 
   it('loads foods.json asynchronously in FoodsCatalog with error recovery', async () => {
@@ -290,7 +500,7 @@ describe('NUTRIENTES & JSON migration', () => {
       await catalog.cargarAlimentos(true);
       expect(catalog.cargado()).toBe(true);
       expect(catalog.error()).toBeNull();
-      expect(catalog.alimentos().length).toBe(12);
+      expect(catalog.alimentos().length).toBe(foodsJson.length);
       expect(catalog.alimentos()[0].composicion['Energía']).toBe(143);
     } finally {
       globalThis.fetch = originalFetch;

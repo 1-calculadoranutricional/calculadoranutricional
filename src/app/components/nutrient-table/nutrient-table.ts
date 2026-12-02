@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { NUTRIENTES } from '../../data/nutrients.data';
 import { NutrienteInfo } from '../../models/nutrition.model';
-import { colorPorcentajeVDR } from '../../utils/nutrition.utils';
+import { evaluarMetaOLimite } from '../../utils/nutrition.utils';
 
 interface FilaNutriente {
   tipo: 'subtitulo' | 'nutriente';
@@ -16,6 +16,7 @@ interface FilaNutriente {
 
 interface SubTabla {
   titulo?: string;
+  esLimite?: boolean;
   filas: FilaNutriente[];
 }
 
@@ -30,6 +31,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
   'Peso Total': 'scale',
   Macronutrientes: 'pie_chart',
   Micronutrientes: 'science',
+  'Nutrientes no esenciales': 'shield',
 };
 
 @Component({
@@ -73,7 +75,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
                   <th>Nutriente</th>
                   <th>Cantidad</th>
                   <th>Unidad</th>
-                  <th>VDR%</th>
+                  <th>{{ sub.esLimite ? 'Límite%' : 'VDR%' }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -180,21 +182,20 @@ export class NutrientTable {
             val = rawVal.toFixed(2);
           }
 
-          if (mostrarTodos || forzarMostrar || parseFloat(val) !== 0) {
-            const base = vdr[n.nombre] || 0;
+          const numVal = parseFloat(val);
+          const base = vdr[n.nombre];
+          const esLimiteCeroConfigurado = Boolean(n.esLimite) && base === 0;
+
+          if (mostrarTodos || forzarMostrar || numVal !== 0 || esLimiteCeroConfigurado) {
             let porcTxt = '—';
             let color = 'var(--text-secondary)';
 
-            if (base > 0 && n.nombre !== 'pH (alimento)' && n.nombre !== 'pH estimado en estómago') {
-              const porc = ((parseFloat(val) / base) * 100).toFixed(1);
-              const p = parseFloat(porc);
-              porcTxt = porc + '%';
-
-              if (esTotal) {
-                color = colorPorcentajeVDR(p, 100, true);
-              } else {
-                const obj = dist[comida] ?? 25;
-                color = colorPorcentajeVDR(p, obj, false);
+            if (n.nombre !== 'pH (alimento)' && n.nombre !== 'pH estimado en estómago') {
+              const obj = esTotal ? 100 : (dist[comida] ?? 25);
+              const evalRes = evaluarMetaOLimite(numVal, base, obj, esTotal, Boolean(n.esLimite));
+              if (evalRes.tieneMeta) {
+                porcTxt = evalRes.porcTxt;
+                color = evalRes.color;
               }
             }
 
@@ -222,6 +223,16 @@ export class NutrientTable {
       return filas;
     };
 
+    const nodoTieneLimites = (nodo: unknown): boolean => {
+      if (Array.isArray(nodo)) {
+        return (nodo as NutrienteInfo[]).some((n) => Boolean(n.esLimite));
+      }
+      if (nodo && typeof nodo === 'object') {
+        return Object.values(nodo as Record<string, unknown>).some((v) => nodoTieneLimites(v));
+      }
+      return false;
+    };
+
     for (const [cat, cont] of Object.entries(NUTRIENTES)) {
       if (esTotal && cat.toLowerCase().includes('fisicoquímicas')) continue;
       const forzarPeso = cat === 'Peso Total' && hayPesoTotal;
@@ -231,13 +242,20 @@ export class NutrientTable {
         for (const [subCat, subCont] of Object.entries(cont as Record<string, unknown>)) {
           const filas = construirFilas(subCont, false);
           if (filas.length > 0) {
-            subtablas.push({ titulo: subCat, filas });
+            subtablas.push({
+              titulo: subCat,
+              esLimite: cat === 'Nutrientes no esenciales' && nodoTieneLimites(subCont),
+              filas,
+            });
           }
         }
       } else {
         const filas = construirFilas(cont, forzarPeso);
         if (filas.length > 0) {
-          subtablas.push({ filas });
+          subtablas.push({
+            esLimite: cat === 'Nutrientes no esenciales' && nodoTieneLimites(cont),
+            filas,
+          });
         }
       }
 
@@ -257,6 +275,13 @@ export class NutrientTable {
             .filter((f) => f.tipo === 'nutriente' && parseFloat(f.valor || '0') > 0).length;
           if (activos > 0) {
             resumen = activos === 1 ? '1 nutriente' : `${activos} nutrientes`;
+          }
+        } else if (cat === 'Nutrientes no esenciales') {
+          const activos = subtablas
+            .flatMap((s) => s.filas)
+            .filter((f) => f.tipo === 'nutriente' && parseFloat(f.valor || '0') > 0).length;
+          if (activos > 0) {
+            resumen = activos === 1 ? '1 componente' : `${activos} componentes`;
           }
         }
 

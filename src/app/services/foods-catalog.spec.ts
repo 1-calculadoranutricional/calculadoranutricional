@@ -36,6 +36,7 @@ describe('Custom foods & FoodsCatalog persistence', () => {
     const validMilk = construirAlimentoPersonalizado({
       nombre: 'Leche en polvo fortificada',
       categoria: 'Lácteos',
+      subcategoria: 'Leches',
       porcionReferenciaG: 25,
       composicionPorPorcion: {
         Agua: 0.75,
@@ -49,6 +50,7 @@ describe('Custom foods & FoodsCatalog persistence', () => {
     expect(validMilk.ok).toBe(true);
     if (validMilk.ok) {
       expect(validMilk.alimento.esPersonalizado).toBe(true);
+      expect(validMilk.alimento.subcategoria).toBe('Leches');
       expect(validMilk.alimento.composicion['Agua']).toBeCloseTo(3, 2);
       expect(validMilk.alimento.composicion['Proteínas']).toBeCloseTo(26, 2);
       expect(validMilk.alimento.composicion['Carbohidratos']).toBeCloseTo(38, 2);
@@ -57,6 +59,79 @@ describe('Custom foods & FoodsCatalog persistence', () => {
       expect(validMilk.alimento.composicion['Vitamina D']).toBeCloseTo(10, 2);
       // Auto-calculated energy: 26*4 + 38*4 + 26*9 = 104 + 152 + 234 = 490 kcal
       expect(validMilk.alimento.composicion['Energía']).toBeCloseTo(490, 2);
+    }
+
+    const aminoOverProtein = construirAlimentoPersonalizado({
+      nombre: 'Proteína inflada',
+      categoria: 'Suplementos nutricionales',
+      porcionReferenciaG: 100,
+      composicionPorPorcion: {
+        Proteínas: 10,
+        Leucina: 12000, // 12 g > 10 g
+      },
+    });
+    expect(aminoOverProtein.ok).toBe(false);
+
+    const fibSugOverCarbs = construirAlimentoPersonalizado({
+      nombre: 'Barra imposible',
+      categoria: 'Cereales',
+      porcionReferenciaG: 100,
+      composicionPorPorcion: {
+        Carbohidratos: 20,
+        'Fibra total': 12,
+        'Azúcares totales': 12,
+      },
+    });
+    expect(fibSugOverCarbs.ok).toBe(false);
+
+    const lipidOverFat = construirAlimentoPersonalizado({
+      nombre: 'Aceite imposible',
+      categoria: 'Grasas y aceites',
+      porcionReferenciaG: 100,
+      composicionPorPorcion: {
+        'Grasas totales': 10,
+        'Grasas saturadas': 6,
+        'Grasas monoinsaturadas': 5,
+      },
+    });
+    expect(lipidOverFat.ok).toBe(false);
+
+    const overMass = construirAlimentoPersonalizado({
+      nombre: 'Masa imposible',
+      categoria: 'Cereales',
+      porcionReferenciaG: 100,
+      composicionPorPorcion: {
+        Agua: 50,
+        Carbohidratos: 60,
+      },
+    });
+    expect(overMass.ok).toBe(false);
+
+    const badSubcat = construirAlimentoPersonalizado({
+      nombre: 'Subcategoría cruzada',
+      categoria: 'Frutas',
+      subcategoria: 'Vacuno',
+      porcionReferenciaG: 100,
+      composicionPorPorcion: { Energía: 50 },
+    });
+    expect(badSubcat.ok).toBe(false);
+
+    const fiberAdjustedFood = construirAlimentoPersonalizado({
+      nombre: 'Avena integral',
+      categoria: 'Cereales',
+      subcategoria: 'Cereales de desayuno y copos',
+      porcionReferenciaG: 100,
+      composicionPorPorcion: {
+        Proteínas: 10,
+        Carbohidratos: 60,
+        'Fibra total': 10,
+        'Grasas totales': 5,
+      },
+    });
+    expect(fiberAdjustedFood.ok).toBe(true);
+    if (fiberAdjustedFood.ok) {
+      // 10*4 + (60-10)*4 + 10*2 + 5*9 = 40 + 200 + 20 + 45 = 305 kcal
+      expect(fiberAdjustedFood.alimento.composicion['Energía']).toBeCloseTo(305, 2);
     }
   });
 
@@ -68,6 +143,7 @@ describe('Custom foods & FoodsCatalog persistence', () => {
     const addRes = catalog.agregarAlimentoPersonalizado({
       nombre: 'Leche en polvo fortificada',
       categoria: 'Lácteos',
+      subcategoria: 'Leches',
       porcionReferenciaG: 100,
       composicionPorPorcion: {
         Agua: 3,
@@ -101,6 +177,7 @@ describe('Custom foods & FoodsCatalog persistence', () => {
     const updRes = catalog.actualizarAlimentoPersonalizado(addRes.alimento.id!, {
       nombre: 'Leche en polvo entera fortificada',
       categoria: 'Lácteos',
+      subcategoria: 'Leches',
       porcionReferenciaG: 100,
       composicionPorPorcion: {
         Agua: 3,
@@ -110,6 +187,7 @@ describe('Custom foods & FoodsCatalog persistence', () => {
     });
     expect(updRes.ok).toBe(true);
     expect(catalog.alimentosPersonalizados()[0].nombre).toBe('Leche en polvo entera fortificada');
+    expect(catalog.alimentosPersonalizados()[0].subcategoria).toBe('Leches');
 
     // Simulate page reload with fresh TestBed instance reading localStorage
     TestBed.resetTestingModule();
@@ -119,6 +197,7 @@ describe('Custom foods & FoodsCatalog persistence', () => {
     expect(reloadedCatalog.alimentosPersonalizados()[0].nombre).toBe(
       'Leche en polvo entera fortificada',
     );
+    expect(reloadedCatalog.alimentosPersonalizados()[0].subcategoria).toBe('Leches');
     expect(reloadedCatalog.alimentosPersonalizados()[0].composicion['Energía']).toBe(500);
 
     const deleted = reloadedCatalog.eliminarAlimentoPersonalizado(addRes.alimento.id!);

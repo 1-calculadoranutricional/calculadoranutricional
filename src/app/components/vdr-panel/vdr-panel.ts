@@ -10,7 +10,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NUTRIENTES, VDR_BASE } from '../../data/nutrients.data';
+import {
+  calcularLimitesPreset,
+  esNutrienteLimite,
+  NUTRIENTES,
+  PERFILES_LIMITES,
+  PerfilLimitesId,
+  VDR_BASE,
+} from '../../data/nutrients.data';
 import { EditableInput } from '../../directives/editable-input';
 import { NutrienteInfo } from '../../models/nutrition.model';
 import { NutritionStore } from '../../services/nutrition-store';
@@ -25,6 +32,7 @@ interface VdrFila {
 
 interface VdrSubTabla {
   titulo?: string;
+  esLimite?: boolean;
   filas: VdrFila[];
 }
 
@@ -38,6 +46,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
   'Peso Total': 'scale',
   Macronutrientes: 'pie_chart',
   Micronutrientes: 'science',
+  'Nutrientes no esenciales': 'shield',
 };
 
 @Component({
@@ -82,6 +91,29 @@ const CATEGORIA_ICONO: Record<string, string> = {
               </button>
 
               <div [class.hidden]="cardsColapsadas()[sec.categoria]">
+                @if (sec.categoria === 'Nutrientes no esenciales') {
+                  <div class="vdr-presets-box">
+                    <div class="vdr-presets-header">
+                      <span>Perfiles sugeridos ({{ energiaReferenciaPreset() }} kcal/día):</span>
+                      <span class="vdr-presets-note">Admite límite 0 para restricción estricta</span>
+                    </div>
+                    <div class="vdr-presets-bar">
+                      @for (perfil of perfilesLimites; track perfil.id) {
+                        <button
+                          type="button"
+                          class="vdr-preset-btn"
+                          [class.is-active]="perfilActivo() === perfil.id"
+                          [attr.data-preset]="perfil.id"
+                          [title]="perfil.subtitulo"
+                          (click)="aplicarPerfilLimites(perfil.id)"
+                        >
+                          <span class="vdr-preset-label">{{ perfil.etiqueta }}</span>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+
                 @for (sub of sec.subtablas; track sub.titulo || $index) {
                   <table>
                     <thead>
@@ -89,7 +121,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
                         <th>Nutriente</th>
                         <th>Cantidad</th>
                         <th>Unidad</th>
-                        <th>VDR%</th>
+                        <th>{{ sub.esLimite ? 'Límite%' : 'VDR%' }}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -132,16 +164,22 @@ const CATEGORIA_ICONO: Record<string, string> = {
                                 [permitirDecimales]="true"
                                 [attr.data-nutriente]="n.nombre"
                                 [attr.data-decimales]="fila.permiteDecimales ? 'true' : 'false'"
-                                [attr.aria-label]="'Meta diaria para ' + n.nombre + ' en ' + n.unidad"
+                                [attr.data-limite]="n.esLimite ? 'true' : 'false'"
+                                [attr.aria-label]="
+                                  (n.esLimite ? 'Límite diario para ' : 'Meta diaria para ') +
+                                  n.nombre +
+                                  ' en ' +
+                                  n.unidad
+                                "
                                 class="w-full"
                                 placeholder="0.00"
-                                [textContent]="vdrInicial()[n.nombre] || ''"
-                                (input)="onCeldaInput($event, n.nombre, !!fila.permiteDecimales)"
+                                [textContent]="vdrInicial()[n.nombre] ?? ''"
+                                (input)="onCeldaInput($event, n, !!fila.permiteDecimales)"
                               ></div>
                             </td>
                             <td>{{ n.unidad }}</td>
-                            <td [style.color]="tieneValor(n.nombre) ? 'var(--green)' : 'var(--text-secondary)'">
-                              {{ tieneValor(n.nombre) ? '100%' : '0.0%' }}
+                            <td [style.color]="estadoVdr(n).color">
+                              {{ estadoVdr(n).txt }}
                             </td>
                           </tr>
                         }
@@ -167,15 +205,22 @@ export class VdrPanel {
   private readonly decimalesPorNutriente = new Set<string>();
 
   readonly secciones: VdrSeccion[] = this.construirSecciones();
+  readonly perfilesLimites = PERFILES_LIMITES;
   readonly cardsColapsadas = signal<Record<string, boolean>>({});
   readonly subColapsadas = signal<Record<string, boolean>>({});
+  readonly perfilActivo = signal<PerfilLimitesId | null>(null);
 
   readonly userVdr = computed(() => {
     return this.store.vdr() || VDR_BASE;
   });
 
   readonly vdrDraft = signal<Record<string, number>>({});
-  readonly vdrInicial = signal<Record<string, string>>({});
+  readonly vdrInicial = signal<Record<string, string | undefined>>({});
+
+  readonly energiaReferenciaPreset = computed<number>(() => {
+    const e = this.vdrDraft()['Energía'];
+    return typeof e === 'number' && Number.isFinite(e) && e > 0 ? Math.round(e) : 2000;
+  });
 
   constructor() {
     effect(() => {
@@ -183,8 +228,10 @@ export class VdrPanel {
         const actual = this.userVdr();
         const textos: Record<string, string> = {};
         for (const [k, v] of Object.entries(actual)) {
-          if (typeof v === 'number' && v > 0) {
-            if (this.decimalesPorNutriente.has(k)) {
+          if (typeof v === 'number' && (v > 0 || (v === 0 && esNutrienteLimite(k)))) {
+            if (v === 0) {
+              textos[k] = '0';
+            } else if (this.decimalesPorNutriente.has(k)) {
               textos[k] = Math.min(9999.99, parseFloat(v.toFixed(2))).toString();
             } else {
               textos[k] = Math.min(9999, Math.round(v)).toString();
@@ -193,6 +240,7 @@ export class VdrPanel {
         }
         this.vdrInicial.set(textos);
         this.vdrDraft.set({ ...actual });
+        this.perfilActivo.set(null);
       }
     });
   }
@@ -220,21 +268,39 @@ export class VdrPanel {
       return filas;
     };
 
+    const nodoTieneLimites = (nodo: unknown): boolean => {
+      if (Array.isArray(nodo)) {
+        return (nodo as NutrienteInfo[]).some((n) => Boolean(n.esLimite));
+      }
+      if (nodo && typeof nodo === 'object') {
+        return Object.values(nodo as Record<string, unknown>).some((v) => nodoTieneLimites(v));
+      }
+      return false;
+    };
+
     for (const [categoria, contenido] of Object.entries(NUTRIENTES)) {
       if (categoria.toLowerCase().includes('fisicoquímicas')) continue;
-      const permiteDecimales = categoria === 'Micronutrientes';
+      const permiteDecimales =
+        categoria === 'Micronutrientes' || categoria === 'Nutrientes no esenciales';
       const subtablas: VdrSubTabla[] = [];
       if (contenido && typeof contenido === 'object' && !Array.isArray(contenido)) {
         for (const [subCat, subCont] of Object.entries(contenido as Record<string, unknown>)) {
           const filas = extraer(subCont, permiteDecimales);
           if (filas.length > 0) {
-            subtablas.push({ titulo: subCat, filas });
+            subtablas.push({
+              titulo: subCat,
+              esLimite: categoria === 'Nutrientes no esenciales' && nodoTieneLimites(subCont),
+              filas,
+            });
           }
         }
       } else {
         const filas = extraer(contenido, permiteDecimales);
         if (filas.length > 0) {
-          subtablas.push({ filas });
+          subtablas.push({
+            esLimite: categoria === 'Nutrientes no esenciales' && nodoTieneLimites(contenido),
+            filas,
+          });
         }
       }
 
@@ -249,12 +315,52 @@ export class VdrPanel {
     return res;
   }
 
-  tieneValor(nombre: string): boolean {
-    const valor = this.vdrDraft()[nombre];
-    return typeof valor === 'number' && valor > 0;
+  estadoVdr(n: NutrienteInfo): { txt: string; color: string } {
+    const valor = this.vdrDraft()[n.nombre];
+    if (typeof valor !== 'number' || !Number.isFinite(valor)) {
+      return { txt: n.esLimite ? '—' : '0.0%', color: 'var(--text-secondary)' };
+    }
+    if (n.esLimite && valor === 0) {
+      return { txt: 'Lím. 0', color: 'var(--green)' };
+    }
+    if (valor > 0) {
+      return { txt: '100%', color: 'var(--green)' };
+    }
+    return { txt: n.esLimite ? '—' : '0.0%', color: 'var(--text-secondary)' };
   }
 
-  onCeldaInput(event: Event, nombre: string, permiteDecimales: boolean): void {
+  aplicarPerfilLimites(perfilId: PerfilLimitesId): void {
+    const limites = calcularLimitesPreset(perfilId, this.energiaReferenciaPreset());
+    const cont = this.tablaVdrRef()?.nativeElement;
+
+    this.vdrDraft.update((prev) => ({ ...prev, ...limites }));
+    this.vdrInicial.update((prev) => {
+      const next = { ...prev };
+      for (const [nombre, valor] of Object.entries(limites)) {
+        next[nombre] = valor === 0 ? '0' : parseFloat(valor.toFixed(2)).toString();
+      }
+      return next;
+    });
+
+    if (cont) {
+      for (const [nombre, valor] of Object.entries(limites)) {
+        const cel = cont.querySelector<HTMLElement>(`[contenteditable][data-nutriente="${nombre}"]`);
+        if (cel) {
+          cel.textContent = valor === 0 ? '0' : parseFloat(valor.toFixed(2)).toString();
+        }
+      }
+    }
+
+    this.perfilActivo.set(perfilId);
+    const info = this.perfilesLimites.find((p) => p.id === perfilId);
+    this.ui.mostrarToast(
+      `Perfil "${info?.etiqueta || perfilId}" aplicado. Tocá guardar para confirmar.`,
+      2200,
+      'info',
+    );
+  }
+
+  onCeldaInput(event: Event, n: NutrienteInfo, permiteDecimales: boolean): void {
     const target = event.target as HTMLElement;
     let texto = target.textContent || '';
 
@@ -290,8 +396,21 @@ export class VdrPanel {
       }
     }
 
-    const valor = parseFloat(texto) || 0;
-    this.vdrDraft.update((prev) => ({ ...prev, [nombre]: valor }));
+    const limpio = texto.trim();
+    const valor = parseFloat(limpio);
+    this.vdrDraft.update((prev) => {
+      const next = { ...prev };
+      if (limpio !== '' && !isNaN(valor) && (valor > 0 || (n.esLimite && valor === 0))) {
+        next[n.nombre] = valor;
+      } else {
+        delete next[n.nombre];
+      }
+      return next;
+    });
+
+    if (n.esLimite !== undefined) {
+      this.perfilActivo.set(null);
+    }
   }
 
   enfocarCelda(event: MouseEvent): void {
@@ -333,12 +452,15 @@ export class VdrPanel {
               .forEach((cel) => {
                 const nombre = cel.dataset['nutriente'];
                 const permiteDec = cel.dataset['decimales'] === 'true';
+                const esLim = cel.dataset['limite'] === 'true';
                 const crudo = (cel.textContent || '').trim().replace(',', '.');
-                const valor = parseFloat(crudo);
-                if (nombre && !isNaN(valor) && valor > 0) {
-                  nuevoVdr[nombre] = permiteDec
-                    ? Math.min(9999.99, parseFloat(valor.toFixed(2)))
-                    : Math.min(9999, Math.round(valor));
+                if (crudo !== '') {
+                  const valor = parseFloat(crudo);
+                  if (nombre && !isNaN(valor) && (valor > 0 || (esLim && valor === 0))) {
+                    nuevoVdr[nombre] = permiteDec
+                      ? Math.min(9999.99, parseFloat(valor.toFixed(2)))
+                      : Math.min(9999, Math.round(valor));
+                  }
                 }
               });
           }
