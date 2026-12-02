@@ -244,7 +244,7 @@
           "id": "vitamina_b3",
           "nombre": "Vitamina B3 (niacina)",
           "unidad": "mg",
-          "descripcion": "Vitamina hidrosoluble esencial en todas las edades; precursora de NAD y NADP para el metabolismo energético y la reparación celular (expresada en mg de equivalentes de niacina, EN)."
+          "descripcion": "Vitamina hidrosoluble esencial en todas las edades; precursora de NAD y NADP para el metabolismo energético y la reparación celular (expresada en mg de niacina preformada en tablas de alimentos; el triptófano ingerido también aporta endógenamente)."
         },
         {
           "id": "vitamina_b5",

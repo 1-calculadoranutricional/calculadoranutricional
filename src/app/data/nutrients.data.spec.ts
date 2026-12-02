@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import foodsJson from '../../../public/assets/data/foods.json';
 import { parseFoodsJson } from './foods.data';
 import {
+  CATEGORIAS,
   NUTRIENTES,
   NUTRIENTES_PLANOS,
   NUTRIENTES_POR_ID,
@@ -140,22 +141,34 @@ describe('NUTRIENTES & JSON migration', () => {
   it('parses foods.json, resolves stable nutrient IDs, and rejects malformed records', () => {
     const alimentos = parseFoodsJson(foodsJson);
     expect(alimentos.length).toBe(10);
+    expect(CATEGORIAS.length).toBe(14);
+    expect(CATEGORIAS).toContain('Legumbres');
+    expect(CATEGORIAS).toContain('Pescados y mariscos');
+    expect(CATEGORIAS).toContain('Frutos secos y semillas');
+    expect(alimentos.every((a) => !a.categoria || CATEGORIAS.includes(a.categoria))).toBe(true);
 
     const huevo = alimentos[0];
     expect(huevo.nombre).toBe('Huevo entero crudo');
-    expect(huevo.composicion['Agua']).toBeCloseTo(75.3, 2);
+    expect(huevo.composicion['Agua']).toBeCloseTo(76.15, 2);
     expect(huevo.composicion['Energía']).toBeCloseTo(143, 2);
-    expect(huevo.composicion['Proteínas']).toBeCloseTo(12.6, 2);
+    expect(huevo.composicion['Proteínas']).toBeCloseTo(12.56, 2);
     expect(huevo.composicion['Carbohidratos']).toBeCloseTo(0.72, 2);
-    expect(huevo.composicion['Grasas totales']).toBeCloseTo(9.5, 2);
+    expect(huevo.composicion['Grasas totales']).toBeCloseTo(9.51, 2);
+    expect(huevo.composicion['Colina']).toBeCloseTo(293.8, 2);
+    expect(huevo.composicion['Yodo (I)']).toBeCloseTo(49.2, 2);
+    expect(huevo.composicion['Molibdeno (Mo)']).toBeUndefined();
+    expect(huevo.composicion['L-Carnitina']).toBeUndefined();
 
     const totales = calcularTotalesComida([{ alimento: huevo, peso: 100 }], false);
-    expect(totales['Agua']).toBeCloseTo(75.3, 2);
-    expect(totales['Sólidos totales']).toBeCloseTo(24.7, 2);
-    expect(totales['Proteínas']).toBeCloseTo(12.6, 2);
+    expect(totales['Agua']).toBeCloseTo(76.15, 2);
+    expect(totales['Sólidos totales']).toBeCloseTo(23.85, 2);
+    expect(totales['Proteínas']).toBeCloseTo(12.56, 2);
     expect(totales['Carbohidratos']).toBeCloseTo(0.72, 2);
-    expect(totales['Grasas totales']).toBeCloseTo(9.5, 2);
+    expect(totales['Grasas totales']).toBeCloseTo(9.51, 2);
     expect(totales['Energía']).toBeCloseTo(143, 2);
+    expect(totales['Leucina']).toBeCloseTo(1086, 2);
+    expect(totales['DHA (ácido docosahexaenoico)']).toBeCloseTo(58, 2);
+    expect(totales['Colina']).toBeCloseTo(293.8, 2);
 
     // Raw id-keyed food composition is also resolved inside calcularTotalesComida
     const totalesRaw = calcularTotalesComida(

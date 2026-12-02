@@ -162,8 +162,8 @@ describe('App', () => {
     fixture.detectChanges();
 
     const totales = store.calcularComida('Desayuno');
-    expect(totales['Agua']).toBeCloseTo(125.3, 2);
-    expect(totales['Sólidos totales']).toBeCloseTo(24.7, 2);
+    expect(totales['Agua']).toBeCloseTo(126.15, 2);
+    expect(totales['Sólidos totales']).toBeCloseTo(23.85, 2);
 
     const host: HTMLElement = fixture.nativeElement;
     (host.querySelector('#card-Desayuno') as HTMLElement).click();
@@ -172,19 +172,22 @@ describe('App', () => {
     expect(host.querySelector('#meal-page .seccion-card-carga .vista-toggle-bar')).toBeTruthy();
 
     let cards = Array.from(host.querySelectorAll('#tabla-Desayuno .seccion-card'));
-    expect(cards.length).toBe(2);
+    expect(cards.length).toBe(3);
     expect(cards[0].querySelector('.seccion-card-title')?.textContent).toContain('Peso Total');
     expect(cards[0].querySelector('.seccion-card-count')?.textContent?.trim()).toBe('150 g');
 
     const pesoRows = Array.from(cards[0].querySelectorAll('tbody tr:not(.descripcion-nutriente)'));
     expect(pesoRows[0].textContent).toContain('Agua');
-    expect(pesoRows[0].textContent).toContain('125.30');
+    expect(pesoRows[0].textContent).toContain('126.15');
     expect(pesoRows[1].textContent).toContain('Sólidos totales');
-    expect(pesoRows[1].textContent).toContain('24.70');
+    expect(pesoRows[1].textContent).toContain('23.85');
     expect(pesoRows[1].querySelectorAll('td')[3].textContent?.trim()).toBe('—');
     expect(host.querySelector('#tabla-Desayuno .tabla-descripcion-hint')).toBeNull();
 
     expect(cards[1].querySelector('.seccion-card-title')?.textContent).toContain('Macronutrientes');
+    expect(cards[2].querySelector('.seccion-card-title')?.textContent).toContain('Micronutrientes');
+    expect(cards[2].textContent).toContain('Colina');
+    expect(cards[2].textContent).not.toContain('Molibdeno (Mo)');
 
     (host.querySelector('#btn-nutrientes-Desayuno') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -192,6 +195,8 @@ describe('App', () => {
     cards = Array.from(host.querySelectorAll('#tabla-Desayuno .seccion-card'));
     expect(cards.length).toBe(3);
     expect(cards[2].querySelector('.seccion-card-title')?.textContent).toContain('Micronutrientes');
+    expect(cards[2].textContent).toContain('Molibdeno (Mo)');
+    expect(cards[2].textContent).toContain('L-Carnitina');
 
     const macroTables = Array.from(cards[1].querySelectorAll('table'));
     expect(macroTables.length).toBe(4);
@@ -285,11 +290,11 @@ describe('App', () => {
     const updatedPesoRows = Array.from(
       host.querySelectorAll('#tabla-Desayuno .seccion-card')[0].querySelectorAll('tbody tr:not(.descripcion-nutriente)'),
     );
-    expect(updatedPesoRows[1].querySelectorAll('td')[3].textContent?.trim()).toBe('24.7%');
+    expect(updatedPesoRows[1].querySelectorAll('td')[3].textContent?.trim()).toBe('23.9%');
     expect(updatedPesoRows[0].querySelectorAll('td')[3].textContent?.trim()).toBe('—');
     expect(
       host.querySelector('#vdr-Desayuno-Sólidos\\ totales')?.textContent?.trim(),
-    ).toBe('24.7%');
+    ).toBe('23.9%');
   });
 
   it('should show up to 10 random food suggestions on search focus and default weight to 100g when empty', async () => {
@@ -503,9 +508,9 @@ describe('App', () => {
     const totalesDespues = store.calcularComida('Desayuno');
     expect(totalesDespues['Energía']).toBeCloseTo(energiaAntes + 185, 2);
     expect(totalesDespues['Sólidos totales']).toBeCloseTo(solidosAntes + 40, 2);
-    expect(totalesDespues['Proteínas']).toBeCloseTo(12.6 + 25, 2);
+    expect(totalesDespues['Proteínas']).toBeCloseTo(12.56 + 25, 2);
     expect(totalesDespues['Carbohidratos']).toBeCloseTo(0.72 + 10, 2);
-    expect(totalesDespues['Grasas totales']).toBeCloseTo(9.5 + 5, 2);
+    expect(totalesDespues['Grasas totales']).toBeCloseTo(9.51 + 5, 2);
     expect(totalesDespues['EPA (ácido eicosapentaenoico)']).toBeCloseTo(250, 2);
     expect(celdaEnergia.textContent?.trim()).toBe('0.00');
     expect(celdaSolidos.textContent?.trim()).toBe('0.00');
@@ -543,7 +548,7 @@ describe('App', () => {
     store.vaciarComidas();
     store.agregarAlimento('Desayuno', ALIMENTOS[0], 100);
     const compartido = store.compartirResultados('Desayuno');
-    expect(compartido).toContain('Sólidos totales: 24.7 g (2.5%)');
+    expect(compartido).toContain('Sólidos totales: 23.85 g (2.4%)');
   });
 
   it('should simulate full user workflows (supplement scoop + 1-ton school canteen + anti-overflow guards)', async () => {

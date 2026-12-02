@@ -6,11 +6,18 @@ export const COMIDAS: string[] = ['Desayuno', 'Almuerzo', 'Merienda', 'Cena'];
 export const CATEGORIAS: string[] = [
   'Frutas',
   'Verduras',
+  'Tubérculos y raíces',
+  'Legumbres',
   'Cereales',
+  'Frutos secos y semillas',
   'Lácteos',
   'Carnes',
+  'Pescados y mariscos',
   'Huevos',
   'Grasas y aceites',
+  'Azúcares y dulces',
+  'Bebidas',
+  'Condimentos y especias',
 ];
 
 export type ArbolNutrientes = Record<string, NutrienteInfo[] | Record<string, unknown>>;
