@@ -57,6 +57,7 @@ export class FoodsCatalog {
     const promesa = (async () => {
       try {
         const res = await fetch(FOODS_JSON_URL, {
+          cache: 'no-store',
           headers: { Accept: 'application/json' },
         });
         if (!res.ok) {

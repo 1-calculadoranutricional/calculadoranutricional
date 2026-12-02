@@ -10,11 +10,17 @@ import {
   input,
   PLATFORM_ID,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { CATEGORIAS, DISTRIBUCION_VDR_BASE, VDR_BASE } from '../../data/nutrients.data';
+import { normalizarTextoBusqueda } from '../../data/foods.data';
+import {
+  CATEGORIAS_ESTRUCTURA,
+  DISTRIBUCION_VDR_BASE,
+  VDR_BASE,
+} from '../../data/nutrients.data';
 import { EditableInput } from '../../directives/editable-input';
-import { Alimento } from '../../models/nutrition.model';
+import { Alimento, CategoriaGrupo } from '../../models/nutrition.model';
 import { FoodsCatalog } from '../../services/foods-catalog';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
@@ -67,6 +73,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               [id]="'cat-' + comida()"
               class="select-categorias"
               aria-label="Categoría de alimento"
+              [value]="categoriaSeleccionada()"
               (change)="onCategoriaChange($event)"
             >
               <option value="">Todas las categorías</option>
@@ -76,6 +83,25 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
             </select>
             <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
           </div>
+
+          @if (subcategoriasDisponibles().length > 0) {
+            <div class="contenedor-select" [class.select-activo]="subcategoriaSeleccionada() !== ''">
+              <span class="material-symbols-outlined select-icon-left" aria-hidden="true">label</span>
+              <select
+                [id]="'subcat-' + comida()"
+                class="select-categorias"
+                aria-label="Subcategoría de alimento"
+                [value]="subcategoriaSeleccionada()"
+                (change)="onSubcategoriaChange($event)"
+              >
+                <option value="">Todas las subcategorías</option>
+                @for (sub of subcategoriasDisponibles(); track sub) {
+                  <option [value]="sub">{{ sub }}</option>
+                }
+              </select>
+              <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
+            </div>
+          }
 
           <div class="fila-comida">
             <div class="contenedor-buscador">
@@ -343,14 +369,39 @@ export class MealPage {
   private readonly listaScrollRef = viewChild<ElementRef<HTMLDivElement>>('listaScrollEl');
   private readonly manualEditorRef = viewChild<ManualEditor>('manualEditor');
 
-  readonly categorias = computed(() => {
-    const extras = this.foodsCatalog
-      .alimentos()
-      .map((a) => a.categoria)
-      .filter((c): c is string => Boolean(c));
-    return [...new Set([...CATEGORIAS, ...extras])];
+  readonly gruposCategorias = computed<CategoriaGrupo[]>(() => {
+    const mapa = new Map<string, Set<string>>();
+    for (const grupo of CATEGORIAS_ESTRUCTURA) {
+      mapa.set(grupo.categoria, new Set(grupo.subcategorias));
+    }
+    for (const a of this.foodsCatalog.alimentos()) {
+      if (!a.categoria) continue;
+      let subs = mapa.get(a.categoria);
+      if (!subs) {
+        subs = new Set<string>();
+        mapa.set(a.categoria, subs);
+      }
+      if (a.subcategoria) {
+        subs.add(a.subcategoria);
+      }
+    }
+    return [...mapa.entries()]
+      .sort(([a], [b]) => a.localeCompare(b, 'es', { sensitivity: 'base' }))
+      .map(([categoria, subs]) => ({
+        categoria,
+        subcategorias: [...subs].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })),
+      }));
   });
+  readonly categorias = computed<string[]>(() =>
+    this.gruposCategorias().map((g) => g.categoria),
+  );
   readonly categoriaSeleccionada = signal<string>('');
+  readonly subcategoriaSeleccionada = signal<string>('');
+  readonly subcategoriasDisponibles = computed<string[]>(() => {
+    const cat = this.categoriaSeleccionada();
+    if (!cat) return [];
+    return this.gruposCategorias().find((g) => g.categoria === cat)?.subcategorias ?? [];
+  });
   readonly buscadorActivo = signal<boolean>(false);
   private readonly poolSugerencias = signal<Alimento[]>([]);
   private readonly limiteSugerencias = signal<number>(10);
@@ -379,14 +430,17 @@ export class MealPage {
 
     effect(() => {
       const alimentos = this.foodsCatalog.alimentos();
-      if (this.buscadorActivo() && alimentos.length > 0 && this.poolSugerencias().length === 0) {
-        const buscar = this.buscarRef()?.nativeElement;
-        if (buscar && (buscar.textContent || '').trim() !== '') {
-          this.onBuscarInput();
-        } else {
-          this.actualizarPoolAleatorio();
+      if (alimentos.length === 0) return;
+      untracked(() => {
+        if (this.buscadorActivo() && this.poolSugerencias().length === 0) {
+          const buscar = this.buscarRef()?.nativeElement;
+          if (buscar && (buscar.textContent || '').trim() !== '') {
+            this.onBuscarInput();
+          } else {
+            this.actualizarPoolAleatorio();
+          }
         }
-      }
+      });
     });
 
     afterRenderEffect(() => {
@@ -454,7 +508,29 @@ export class MealPage {
   onCategoriaChange(event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.categoriaSeleccionada.set(val);
-    if (this.poolSugerencias().length > 0 || (this.buscarRef()?.nativeElement.textContent || '').trim()) {
+    const subs = val
+      ? (this.gruposCategorias().find((g) => g.categoria === val)?.subcategorias ?? [])
+      : [];
+    if (!subs.includes(this.subcategoriaSeleccionada())) {
+      this.subcategoriaSeleccionada.set('');
+    }
+    if (
+      this.buscadorActivo() ||
+      this.poolSugerencias().length > 0 ||
+      (this.buscarRef()?.nativeElement.textContent || '').trim()
+    ) {
+      this.onBuscarInput();
+    }
+  }
+
+  onSubcategoriaChange(event: Event): void {
+    const val = (event.target as HTMLSelectElement).value;
+    this.subcategoriaSeleccionada.set(val);
+    if (
+      this.buscadorActivo() ||
+      this.poolSugerencias().length > 0 ||
+      (this.buscarRef()?.nativeElement.textContent || '').trim()
+    ) {
       this.onBuscarInput();
     }
   }
@@ -475,17 +551,36 @@ export class MealPage {
     const buscar = this.buscarRef()?.nativeElement;
     if (!buscar) return;
     this.buscadorActivo.set(true);
-    const val = (buscar.textContent || '').trim().toLowerCase();
+    const val = normalizarTextoBusqueda(buscar.textContent || '');
     const cat = this.categoriaSeleccionada();
+    const sub = this.subcategoriaSeleccionada();
 
     if (val === '') {
       this.actualizarPoolAleatorio();
       return;
     }
 
-    const filtrados = this.foodsCatalog
+    const coinciden = this.foodsCatalog
       .alimentos()
-      .filter((a) => a.nombre.toLowerCase().includes(val) && (!cat || a.categoria === cat));
+      .filter(
+        (a) =>
+          this.coincideCategoria(a, cat, sub) && normalizarTextoBusqueda(a.nombre).includes(val),
+      );
+
+    const calcularRango = (nombreNorm: string): number => {
+      if (nombreNorm.startsWith(val)) return 0;
+      if (nombreNorm.split(/\s+/).some((palabra) => palabra.startsWith(val))) return 1;
+      return 2;
+    };
+
+    const filtrados = [...coinciden].sort((a, b) => {
+      const normA = normalizarTextoBusqueda(a.nombre);
+      const normB = normalizarTextoBusqueda(b.nombre);
+      const rangoDiff = calcularRango(normA) - calcularRango(normB);
+      if (rangoDiff !== 0) return rangoDiff;
+      return a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
+    });
+
     this.poolSugerencias.set(filtrados);
     this.limiteSugerencias.set(10);
     const lista = this.sugerenciasRef()?.nativeElement;
@@ -508,9 +603,17 @@ export class MealPage {
     }
   }
 
+  private coincideCategoria(alimento: Alimento, cat: string, sub: string): boolean {
+    if (!cat) return true;
+    if (alimento.categoria !== cat) return false;
+    if (sub) return alimento.subcategoria === sub;
+    return true;
+  }
+
   private actualizarPoolAleatorio(): void {
     const cat = this.categoriaSeleccionada();
-    const base = this.foodsCatalog.alimentos().filter((a) => !cat || a.categoria === cat);
+    const sub = this.subcategoriaSeleccionada();
+    const base = this.foodsCatalog.alimentos().filter((a) => this.coincideCategoria(a, cat, sub));
     const mezclados = [...base];
     for (let i = mezclados.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));

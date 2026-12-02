@@ -39,19 +39,6 @@ import { UiOverlay } from '../../services/ui-overlay';
       }
 
       <div class="menu-section">
-        <div class="menu-section-title">Alimentos</div>
-        <button
-          type="button"
-          id="btn-crear-alimento"
-          class="menu-item"
-          (click)="abrirCrearAlimento()"
-        >
-          <span class="material-symbols-outlined">add_circle</span>
-          <span>Crear alimento</span>
-        </button>
-      </div>
-
-      <div class="menu-section">
         <div class="menu-section-title">Configuración</div>
         <button type="button" class="menu-item" (click)="abrirObjetivos()">
           <span class="material-symbols-outlined">flag</span>
@@ -78,11 +65,6 @@ export class LeftSidebar {
   irATotal(): void {
     this.drawer.closeAll();
     this.ui.requestTotalView('summary');
-  }
-
-  abrirCrearAlimento(): void {
-    this.drawer.closeAll();
-    this.ui.openPanel('custom-food');
   }
 
   abrirObjetivos(): void {

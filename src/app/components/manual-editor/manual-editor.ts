@@ -18,7 +18,12 @@ import { EditableInput } from '../../directives/editable-input';
 import { NutrienteInfo } from '../../models/nutrition.model';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
-import { colorPorcentajeVDR, CONVERSIONES, convertir, tipoUnidad } from '../../utils/nutrition.utils';
+import {
+  CONVERSIONES,
+  convertir,
+  evaluarMetaOLimite,
+  tipoUnidad,
+} from '../../utils/nutrition.utils';
 
 interface FilaEditor {
   tipo: 'subtitulo' | 'nutriente';
@@ -27,6 +32,7 @@ interface FilaEditor {
   unidades?: string[];
   unidadActual?: string;
   porc?: string;
+  porcTxt?: string;
   color?: string;
   sinVdr?: boolean;
   esCalculada?: boolean;
@@ -37,6 +43,7 @@ interface FilaEditor {
 
 interface SubTablaEditor {
   titulo?: string;
+  esLimite?: boolean;
   filas: FilaEditor[];
   visibleFiltro: boolean;
 }
@@ -52,6 +59,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
   'Peso Total': 'scale',
   Macronutrientes: 'pie_chart',
   Micronutrientes: 'science',
+  'Nutrientes no esenciales': 'shield',
 };
 
 @Component({
@@ -136,7 +144,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
                       <th>Nutriente</th>
                       <th>Cantidad</th>
                       <th>Unidad</th>
-                      <th>VDR%</th>
+                      <th>{{ sub.esLimite ? 'Límite%' : 'VDR%' }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -236,7 +244,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
                             </select>
                           </td>
                           <td [id]="'vdr-' + comida() + '-' + n.nombre" [style.color]="fila.color">
-                            {{ fila.sinVdr ? '—' : fila.porc + '%' }}
+                            {{ fila.porcTxt }}
                           </td>
                         </tr>
                       }
@@ -454,13 +462,12 @@ export class ManualEditor {
               : '0.00'
             : undefined;
 
-          const base = vdr[n.nombre] || 0;
-          const sinVdr = base <= 0;
-          const porc = sinVdr ? '0.0' : ((total / base) * 100).toFixed(1);
-          const pNum = parseFloat(porc);
-
+          const base = vdr[n.nombre];
           const obj = dist[comidaReal] ?? 25;
-          const col = sinVdr ? 'var(--text-secondary)' : colorPorcentajeVDR(pNum, obj, false);
+          const evalRes = evaluarMetaOLimite(total, base, obj, false, Boolean(n.esLimite));
+          const sinVdr = !evalRes.tieneMeta;
+          const porc = evalRes.porcTxt.endsWith('%') ? evalRes.porcTxt.slice(0, -1) : '0.0';
+          const col = evalRes.color;
 
           const tipoOrig = tipoUnidad(n.unidad);
           let unidades: string[] = [];
@@ -478,6 +485,7 @@ export class ManualEditor {
             unidades,
             unidadActual: uA,
             porc,
+            porcTxt: evalRes.porcTxt,
             color: col,
             sinVdr,
             esCalculada,
@@ -502,6 +510,16 @@ export class ManualEditor {
       return filas;
     };
 
+    const nodoTieneLimites = (nodo: unknown): boolean => {
+      if (Array.isArray(nodo)) {
+        return (nodo as NutrienteInfo[]).some((n) => Boolean(n.esLimite));
+      }
+      if (nodo && typeof nodo === 'object') {
+        return Object.values(nodo as Record<string, unknown>).some((v) => nodoTieneLimites(v));
+      }
+      return false;
+    };
+
     const res: TablaEditor[] = [];
     for (const [cat, contn] of Object.entries(NUTRIENTES)) {
       const subtablas: SubTablaEditor[] = [];
@@ -511,7 +529,12 @@ export class ManualEditor {
           if (filas.length > 0) {
             const visibleFiltro =
               !termino || filas.some((f) => f.tipo === 'nutriente' && f.visibleFiltro);
-            subtablas.push({ titulo: subCat, filas, visibleFiltro });
+            subtablas.push({
+              titulo: subCat,
+              esLimite: cat === 'Nutrientes no esenciales' && nodoTieneLimites(subCont),
+              filas,
+              visibleFiltro,
+            });
           }
         }
       } else {
@@ -519,7 +542,11 @@ export class ManualEditor {
         if (filas.length > 0) {
           const visibleFiltro =
             !termino || filas.some((f) => f.tipo === 'nutriente' && f.visibleFiltro);
-          subtablas.push({ filas, visibleFiltro });
+          subtablas.push({
+            esLimite: cat === 'Nutrientes no esenciales' && nodoTieneLimites(contn),
+            filas,
+            visibleFiltro,
+          });
         }
       }
 
@@ -641,8 +668,9 @@ export class ManualEditor {
     const protG = valorEnGramos('Proteínas');
     const carbG = valorEnGramos('Carbohidratos');
     const grasG = valorEnGramos('Grasas totales');
+    const alcG = valorEnGramos('Alcohol (etanol)');
 
-    return protG * 4 + carbG * 4 + grasG * 9;
+    return protG * 4 + carbG * 4 + grasG * 9 + alcG * 7;
   }
 
   private sumarGrupoEnGramos(
@@ -779,7 +807,10 @@ export class ManualEditor {
     const unidadActual = this.store.datosManualesUnidades()[key]?.[n.nombre] || n.unidad;
     const valorNuevoEnBase = convertir(valorNuevo, unidadActual, n.unidad);
     const esMacroEnergia =
-      n.nombre === 'Proteínas' || n.nombre === 'Carbohidratos' || n.nombre === 'Grasas totales';
+      n.nombre === 'Proteínas' ||
+      n.nombre === 'Carbohidratos' ||
+      n.nombre === 'Grasas totales' ||
+      n.nombre === 'Alcohol (etanol)';
     const energiaActualMax = Math.max(
       (totales['Energía'] as number) || 0,
       (totalesDia['Energía'] as number) || 0,
@@ -954,6 +985,8 @@ export class ManualEditor {
         energiaAplicarKcal += cantidadConvertida * 4;
       } else if (nombre === 'Grasas totales') {
         energiaAplicarKcal += cantidadConvertida * 9;
+      } else if (nombre === 'Alcohol (etanol)') {
+        energiaAplicarKcal += cantidadConvertida * 7;
       }
 
       huboCambios = true;

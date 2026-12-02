@@ -19,7 +19,7 @@
         "id": "energia",
         "nombre": "Energía",
         "unidad": "kcal",
-        "descripcion": "Cantidad total de energía que aporta el alimento para sostener las funciones vitales, el crecimiento y la actividad física; proviene principalmente de proteínas (4 kcal/g), carbohidratos (4 kcal/g) y grasas (9 kcal/g)."
+        "descripcion": "Cantidad total de energía que aporta el alimento para sostener las funciones vitales, el crecimiento y la actividad física; proviene principalmente de proteínas (4 kcal/g), carbohidratos (4 kcal/g), grasas (9 kcal/g) y alcohol (7 kcal/g)."
       },
       {
         "id": "proteinas",
@@ -382,6 +382,102 @@
         "nombre": "Colina",
         "unidad": "mg",
         "descripcion": "Nutriente esencial distinto de las vitaminas en todas las etapas (con mayor demanda en embarazo, lactancia y desarrollo infantil); precursor de acetilcolina, fosfolípidos de membrana y grupos metilo."
+      }
+    ]
+  },
+  "Nutrientes no esenciales": {
+    "Lípidos con límite máximo": [
+      {
+        "id": "grasas_saturadas",
+        "nombre": "Grasas saturadas",
+        "unidad": "g",
+        "esLimite": true,
+        "descripcion": "Ácidos grasos sin dobles enlaces cuya ingesta elevada eleva el colesterol LDL y el riesgo cardiovascular; no son esenciales en la dieta y se recomienda mantenerlos por debajo de su límite máximo diario."
+      },
+      {
+        "id": "grasas_trans",
+        "nombre": "Grasas trans",
+        "unidad": "g",
+        "esLimite": true,
+        "descripcion": "Ácidos grasos insaturados con configuración trans (sobre todo de aceites parcialmente hidrogenados o fritura repetida); elevan el colesterol LDL, reducen el HDL y carecen de beneficio nutricional, recomendándose limitar su consumo al mínimo."
+      },
+      {
+        "id": "colesterol",
+        "nombre": "Colesterol",
+        "unidad": "mg",
+        "esLimite": true,
+        "descripcion": "Esterol de origen animal no esencial en la dieta porque el organismo lo sintetiza endógenamente; útil de monitorear y restringir cuando existen dislipidemias, LDL elevado o indicación clínica estricta."
+      }
+    ],
+    "Grasas insaturadas (referencia saludable)": [
+      {
+        "id": "grasas_monoinsaturadas",
+        "nombre": "Grasas monoinsaturadas",
+        "unidad": "g",
+        "esLimite": false,
+        "descripcion": "Ácidos grasos con un doble enlace (como el ácido oleico del aceite de oliva y la palta); no son estrictamente esenciales pero ayudan a mejorar el perfil lipídico al reemplazar grasas saturadas."
+      },
+      {
+        "id": "grasas_poliinsaturadas",
+        "nombre": "Grasas poliinsaturadas totales",
+        "unidad": "g",
+        "esLimite": false,
+        "descripcion": "Suma total de ácidos grasos con dos o más dobles enlaces (series omega-3 y omega-6); sirven de referencia saludable para controlar la calidad lipídica al sustituir grasas saturadas y trans."
+      }
+    ],
+    "Azúcares con límite máximo": [
+      {
+        "id": "azucares_totales",
+        "nombre": "Azúcares totales",
+        "unidad": "g",
+        "esLimite": true,
+        "descripcion": "Suma de todos los monosacáridos y disacáridos presentes en el alimento (tanto intrínsecos de frutas y lácteos como añadidos); útil para controlar la carga glucémica total y los triglicéridos."
+      },
+      {
+        "id": "azucares_anadidos",
+        "nombre": "Azúcares añadidos",
+        "unidad": "g",
+        "esLimite": true,
+        "descripcion": "Azúcares y jarabes incorporados durante el procesamiento o preparación de alimentos y bebidas (como sacarosa, jarabe de maíz o miel); su exceso favorece hipertrigliceridemia, resistencia a la insulina e hígado graso."
+      },
+      {
+        "id": "fructosa",
+        "nombre": "Fructosa",
+        "unidad": "g",
+        "esLimite": true,
+        "descripcion": "Monosacárido metabolizado principalmente en el hígado; un consumo elevado de fructosa libre (especialmente en bebidas y jarabes) estimula la lipogénesis hepática, eleva triglicéridos, transaminasas y ácido úrico."
+      }
+    ],
+    "Alcohol y estimulantes": [
+      {
+        "id": "alcohol",
+        "nombre": "Alcohol (etanol)",
+        "unidad": "g",
+        "esLimite": true,
+        "descripcion": "Compuesto no esencial de bebidas fermentadas y destiladas que aporta 7 kcal por gramo; eleva triglicéridos y sobrecarga la función hepática, con límite estricto o nulo ante alteraciones lipídicas o hepáticas."
+      },
+      {
+        "id": "cafeina",
+        "nombre": "Cafeína",
+        "unidad": "mg",
+        "esLimite": true,
+        "descripcion": "Alcaloide metilxantínico estimulante presente en café, té, mate, cacao y bebidas energizantes; su ingesta diaria debe mantenerse dentro del límite máximo tolerable según edad, embarazo o sensibilidad cardiovascular."
+      }
+    ],
+    "Control renal y úrico": [
+      {
+        "id": "purinas",
+        "nombre": "Purinas",
+        "unidad": "mg",
+        "esLimite": true,
+        "descripcion": "Bases nitrogenadas (adenina, guanina, hipoxantina y xantina) que al degradarse generan ácido úrico; su límite diario es clave para prevenir o controlar hiperuricemia, gota y litiasis úrica."
+      },
+      {
+        "id": "oxalatos",
+        "nombre": "Oxalatos",
+        "unidad": "mg",
+        "esLimite": true,
+        "descripcion": "Sales y ésteres del ácido oxálico presentes en ciertos vegetales, frutos secos y cacao; se unen al calcio intestinal y en exceso favorecen la formación de cálculos renales de oxalato cálcico."
       }
     ]
   }

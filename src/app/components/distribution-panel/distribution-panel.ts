@@ -48,6 +48,10 @@ import { UiOverlay } from '../../services/ui-overlay';
               </span>
             </div>
 
+            <p class="custom-food-hint" style="margin-top:0;margin-bottom:0.6rem;">
+              Distribuí el porcentaje diario aplicable a metas VDR% y límites máximos en cada comida.
+            </p>
+
             <table>
               <thead>
                 <tr>

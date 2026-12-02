@@ -1,14 +1,17 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, PLATFORM_ID, signal, untracked } from '@angular/core';
+import { normalizarTextoBusqueda } from '../data/foods.data';
 import {
   COMIDAS,
   DISTRIBUCION_VDR_BASE,
+  esNutrienteLimite,
   NUTRIENTES_PLANOS,
   resolverNombreNutriente,
   VDR_BASE,
 } from '../data/nutrients.data';
 import { Alimento, ComidaItem } from '../models/nutrition.model';
-import { calcularTotalesComida } from '../utils/nutrition.utils';
+import { calcularTotalesComida, evaluarMetaOLimite } from '../utils/nutrition.utils';
+import { FoodsCatalog } from './foods-catalog';
 import { UiOverlay } from './ui-overlay';
 
 const STORAGE_KEY = 'calculadora_nutricional_state_v2';
@@ -35,6 +38,7 @@ export class NutritionStore {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly doc = inject(DOCUMENT);
   private readonly ui = inject(UiOverlay);
+  private readonly foodsCatalog = inject(FoodsCatalog);
 
   readonly vdr = signal<Record<string, number>>({ ...VDR_BASE });
   readonly distribucionVDR = signal<Record<string, number>>({ ...DISTRIBUCION_VDR_BASE });
@@ -70,6 +74,55 @@ export class NutritionStore {
   constructor() {
     this.inicializarEstado();
     this.cargarDesdeStorage();
+    effect(() => {
+      const cargado = this.foodsCatalog.cargado();
+      const catalogo = this.foodsCatalog.alimentos();
+      if (!cargado || catalogo.length === 0) return;
+      untracked(() => this.sincronizarAlimentosDesdeCatalogo(catalogo));
+    });
+  }
+
+  private sincronizarAlimentosDesdeCatalogo(catalogo: Alimento[]): void {
+    const porId = new Map<string, Alimento>();
+    const porNombre = new Map<string, Alimento>();
+    for (const item of catalogo) {
+      if (item.id) porId.set(item.id, item);
+      if (!item.esPersonalizado) {
+        porNombre.set(normalizarTextoBusqueda(item.nombre), item);
+      }
+    }
+
+    const actuales = this.datosComidas();
+    let cambio = false;
+    const siguientes: Record<string, ComidaItem[]> = {};
+
+    for (const comida of COMIDAS) {
+      const lista = actuales[comida] || [];
+      siguientes[comida] = lista.map((entry) => {
+        if (entry.alimento.esManual) return entry;
+        const actualizado =
+          (entry.alimento.id ? porId.get(entry.alimento.id) : undefined) ??
+          (!entry.alimento.esPersonalizado
+            ? porNombre.get(normalizarTextoBusqueda(entry.alimento.nombre))
+            : undefined);
+        if (
+          actualizado &&
+          (actualizado.id !== entry.alimento.id ||
+            actualizado.categoria !== entry.alimento.categoria ||
+            actualizado.subcategoria !== entry.alimento.subcategoria ||
+            JSON.stringify(actualizado.composicion) !== JSON.stringify(entry.alimento.composicion))
+        ) {
+          cambio = true;
+          return { ...entry, alimento: actualizado };
+        }
+        return entry;
+      });
+    }
+
+    if (cambio) {
+      this.datosComidas.set(siguientes);
+      this.guardarEnStorage();
+    }
   }
 
   private inicializarEstado(): void {
@@ -138,11 +191,14 @@ export class NutritionStore {
 
   private sanitizarMapaNumerico(
     mapa: Record<string, number>,
-    permitirCero: boolean,
+    esDistribucion: boolean,
   ): Record<string, number> {
     const limpio: Record<string, number> = {};
     for (const [k, v] of Object.entries(mapa || {})) {
-      if (typeof v === 'number' && Number.isFinite(v) && (permitirCero ? v >= 0 && v <= 100 : v > 0)) {
+      if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+      if (esDistribucion) {
+        if (v >= 0 && v <= 100) limpio[k] = v;
+      } else if (v > 0 || (v === 0 && esNutrienteLimite(k))) {
         limpio[k] = v;
       }
     }
@@ -384,35 +440,19 @@ export class NutritionStore {
 
     NUTRIENTES_PLANOS.forEach((n) => {
       const val = +(Number(totales[n.nombre]) || 0).toFixed(2);
-      if (val === 0) return;
+      const base = vdrMap[n.nombre];
+      const esLimiteCeroConfigurado = Boolean(n.esLimite) && base === 0;
+      if (val === 0 && !esLimiteCeroConfigurado) return;
 
-      const base = vdrMap[n.nombre] || 0;
       let porcTxt = '-';
       let icono = '';
 
       if (n.nombre !== 'pH (alimento)' && n.nombre !== 'pH estimado en estómago') {
-        if (base) {
-          const porc = +((val / base) * 100).toFixed(1);
-          porcTxt = porc + '%';
-
-          if (comida === 'total') {
-            icono =
-              porc >= 95 && porc <= 105
-                ? '✔️'
-                : (porc >= 90 && porc < 95) || (porc > 105 && porc <= 110)
-                  ? '❗'
-                  : '❌';
-          } else {
-            const obj = distMap[comida] ?? 25;
-            const m = obj * 0.05;
-            icono =
-              porc >= obj - m && porc <= obj + m
-                ? '✔️'
-                : (porc >= obj - 2 * m && porc < obj - m) ||
-                    (porc > obj + m && porc <= obj + 2 * m)
-                  ? '❗'
-                  : '❌';
-          }
+        const obj = comida === 'total' ? 100 : distMap[comida] ?? 25;
+        const evalRes = evaluarMetaOLimite(val, base, obj, comida === 'total', Boolean(n.esLimite));
+        if (evalRes.tieneMeta) {
+          porcTxt = evalRes.porcTxt;
+          icono = evalRes.icono;
         }
       }
 

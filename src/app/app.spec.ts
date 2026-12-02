@@ -56,10 +56,9 @@ describe('App', () => {
 
     expect(ui.activePage()).toBeNull();
     expect(host.querySelector('#meal-page')).toBeNull();
+    expect(host.querySelector('#card-total')).toBeNull();
 
-    const totalCard = host.querySelector('#card-total') as HTMLElement;
-    expect(totalCard).toBeTruthy();
-    totalCard.click();
+    ui.openTotalPage();
     fixture.detectChanges();
 
     expect(ui.activePage()).toBe('total');
@@ -70,7 +69,6 @@ describe('App', () => {
     expect(host.querySelector('#total-page .card')).toBeNull();
     expect(host.querySelector('#total-page #btn-perfiles-total')).toBeNull();
     expect(host.querySelector('#total-page app-body-systems')).toBeNull();
-    expect(totalCard.querySelector('#total-page')).toBeNull();
   });
 
   it('should not render user profile list or profile editor', () => {
@@ -147,10 +145,9 @@ describe('App', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     const desayunoPercentage = host.querySelector('#card-Desayuno .percentage');
-    const totalPercentage = host.querySelector('#card-total .percentage');
 
     expect(desayunoPercentage?.textContent?.trim()).toBe('0.0%');
-    expect(totalPercentage?.textContent?.trim()).toBe('0.0%');
+    expect(host.querySelector('#card-total')).toBeNull();
   });
 
   it('should compute Sólidos totales below Agua and render Peso Total, Macronutrientes, and Micronutrientes in separate cards', () => {
@@ -172,7 +169,7 @@ describe('App', () => {
     expect(host.querySelector('#meal-page .seccion-card-carga .vista-toggle-bar')).toBeTruthy();
 
     let cards = Array.from(host.querySelectorAll('#tabla-Desayuno .seccion-card'));
-    expect(cards.length).toBe(3);
+    expect(cards.length).toBe(4);
     expect(cards[0].querySelector('.seccion-card-title')?.textContent).toContain('Peso Total');
     expect(cards[0].querySelector('.seccion-card-count')?.textContent?.trim()).toBe('150 g');
 
@@ -186,17 +183,23 @@ describe('App', () => {
 
     expect(cards[1].querySelector('.seccion-card-title')?.textContent).toContain('Macronutrientes');
     expect(cards[2].querySelector('.seccion-card-title')?.textContent).toContain('Micronutrientes');
+    expect(cards[3].querySelector('.seccion-card-title')?.textContent).toContain(
+      'Nutrientes no esenciales',
+    );
     expect(cards[2].textContent).toContain('Colina');
     expect(cards[2].textContent).not.toContain('Molibdeno (Mo)');
+    expect(cards[3].textContent).toContain('Colesterol');
 
     (host.querySelector('#btn-nutrientes-Desayuno') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     cards = Array.from(host.querySelectorAll('#tabla-Desayuno .seccion-card'));
-    expect(cards.length).toBe(3);
+    expect(cards.length).toBe(4);
     expect(cards[2].querySelector('.seccion-card-title')?.textContent).toContain('Micronutrientes');
     expect(cards[2].textContent).toContain('Molibdeno (Mo)');
     expect(cards[2].textContent).toContain('L-Carnitina');
+    expect(cards[3].textContent).toContain('Purinas');
+    expect(cards[3].textContent).toContain('Oxalatos');
 
     const macroTables = Array.from(cards[1].querySelectorAll('table'));
     expect(macroTables.length).toBe(4);
@@ -278,9 +281,10 @@ describe('App', () => {
     expect(firstMacroRow.classList.contains('hidden')).toBe(true);
 
     const editorCards = Array.from(host.querySelectorAll('#editor-Desayuno .seccion-card'));
-    expect(editorCards.length).toBe(3);
+    expect(editorCards.length).toBe(4);
     expect(editorCards[1].querySelectorAll('table').length).toBe(4);
     expect(editorCards[2].querySelectorAll('table').length).toBe(4);
+    expect(editorCards[3].querySelectorAll('table').length).toBe(5);
     expect(
       host.querySelector('#vdr-Desayuno-Sólidos\\ totales')?.textContent?.trim(),
     ).toBe('—');
@@ -317,7 +321,68 @@ describe('App', () => {
     const sugerencias = Array.from(host.querySelectorAll('#sugerencias-Desayuno li button'));
     expect(sugerencias.length).toBe(Math.min(10, ALIMENTOS.length));
 
-    (sugerencias[0] as HTMLButtonElement).click();
+    expect(host.querySelector('#cat-Desayuno optgroup')).toBeNull();
+    expect(host.querySelector('#subcat-Desayuno')).toBeNull();
+
+    const catOptions = Array.from(host.querySelectorAll('#cat-Desayuno option'))
+      .slice(1)
+      .map((opt) => opt.textContent?.trim() || '');
+    expect(catOptions.length).toBe(21);
+    expect(catOptions).toEqual(
+      [...catOptions].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })),
+    );
+
+    const catSelect = host.querySelector('#cat-Desayuno') as HTMLSelectElement;
+    catSelect.value = 'Carnes';
+    catSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const subcatSelect = host.querySelector('#subcat-Desayuno') as HTMLSelectElement;
+    expect(subcatSelect).toBeTruthy();
+    const subcatOptions = Array.from(subcatSelect.querySelectorAll('option'))
+      .slice(1)
+      .map((opt) => opt.textContent?.trim() || '');
+    expect(subcatOptions).toEqual(
+      [...subcatOptions].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })),
+    );
+    expect(subcatOptions).toContain('Vacuno');
+    expect(subcatOptions).toContain('Aves');
+
+    subcatSelect.value = 'Aves';
+    subcatSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const avesSugerencias = Array.from(
+      host.querySelectorAll('#sugerencias-Desayuno li button'),
+    ).map((btn) => btn.textContent?.trim() || '');
+    expect(avesSugerencias).toContain('Pollo cocido');
+
+    subcatSelect.value = 'Vacuno';
+    subcatSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(host.querySelectorAll('#sugerencias-Desayuno li button').length).toBe(0);
+
+    catSelect.value = '';
+    catSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(host.querySelector('#subcat-Desayuno')).toBeNull();
+
+    buscar.textContent = 'a';
+    buscar.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const sugerenciasA = Array.from(host.querySelectorAll('#sugerencias-Desayuno li button')).map(
+      (btn) => btn.textContent?.trim() || '',
+    );
+    expect(sugerenciasA.slice(0, 3)).toEqual([
+      'Aceite de oliva',
+      'Arroz blanco cocido',
+      'Arroz blanco crudo',
+    ]);
+
+    buscar.textContent = '';
+    buscar.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    (host.querySelectorAll('#sugerencias-Desayuno li button')[0] as HTMLButtonElement).click();
     await new Promise((resolve) => setTimeout(resolve, 20));
     fixture.detectChanges();
 
@@ -337,7 +402,7 @@ describe('App', () => {
     ui.openPanel('panel');
     fixture.detectChanges();
 
-    expect(host.querySelectorAll('#tabla-vdr .seccion-card').length).toBe(3);
+    expect(host.querySelectorAll('#tabla-vdr .seccion-card').length).toBe(4);
     const vdrEnergia = host.querySelector(
       '#tabla-vdr [contenteditable="true"][data-nutriente="Energía"]',
     ) as HTMLElement;
@@ -679,9 +744,14 @@ describe('App', () => {
     (host.querySelector('#meal-page .cerrar') as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    // 4. Total diario consolidado y visible sin errores
+    // 4. Total diario consolidado accesible desde el menú izquierdo sin tarjeta en la página principal
     expect(store.mostrarResumenTotal()).toBe(true);
-    (host.querySelector('#card-total') as HTMLElement).click();
+    expect(host.querySelector('#card-total')).toBeNull();
+    const resumenBtn = Array.from(host.querySelectorAll('#sidebar .menu-item')).find((btn) =>
+      btn.textContent?.includes('Resumen total'),
+    ) as HTMLButtonElement;
+    expect(resumenBtn).toBeTruthy();
+    resumenBtn.click();
     fixture.detectChanges();
     expect(host.querySelector('#total-page')).toBeTruthy();
     expect(host.querySelector('#tabla-total .seccion-card')).toBeTruthy();
@@ -850,7 +920,7 @@ describe('App', () => {
     );
   });
 
-  it('should create custom food from LeftSidebar, normalize portion to 100g, use it in a meal, edit and delete it', async () => {
+  it('should create custom food from RightSidebar, normalize portion to 100g, use it in a meal, edit and delete it', async () => {
     const fixture = TestBed.createComponent(App);
     const ui = TestBed.inject(UiOverlay);
     const store = TestBed.inject(NutritionStore);
@@ -858,7 +928,15 @@ describe('App', () => {
     fixture.detectChanges();
 
     const host: HTMLElement = fixture.nativeElement;
-    const crearBtn = host.querySelector('#btn-crear-alimento') as HTMLButtonElement;
+    expect(host.querySelector('#sidebar #btn-crear-alimento')).toBeNull();
+    const rightItems = Array.from(host.querySelectorAll('#rightSidebar .menu-item')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(rightItems[0]).toContain('Distribución VDR%');
+    expect(rightItems[1]).toContain('Personalizar VDR%');
+    expect(rightItems[2]).toContain('Crear alimento');
+
+    const crearBtn = host.querySelector('#rightSidebar #btn-crear-alimento') as HTMLButtonElement;
     expect(crearBtn).toBeTruthy();
     expect(crearBtn.textContent).toContain('Crear alimento');
 
@@ -866,18 +944,39 @@ describe('App', () => {
     fixture.detectChanges();
     expect(ui.activePanel()).toBe('custom-food');
     expect(host.querySelector('#custom-food')).toBeTruthy();
+    expect(host.querySelector('#custom-food .custom-food-footer-actions')).toBeNull();
+    const customDock = host.querySelector('#custom-food .custom-food-floating-dock') as HTMLElement;
+    expect(customDock).toBeTruthy();
+    expect(customDock.classList.contains('is-visible')).toBe(false);
+
+    const histidinaRow = host
+      .querySelector('#custom-food input[data-nutriente="Histidina"]')
+      ?.closest('tr') as HTMLElement;
+    const epaRow = host
+      .querySelector('#custom-food input[data-nutriente="EPA (ácido eicosapentaenoico)"]')
+      ?.closest('tr') as HTMLElement;
+    expect(histidinaRow?.classList.contains('hidden')).toBe(false);
+    expect(epaRow?.classList.contains('hidden')).toBe(false);
 
     const nombreInput = host.querySelector('#custom-food-nombre') as HTMLInputElement;
     const catSelect = host.querySelector('#custom-food-categoria') as HTMLSelectElement;
+    const subcatSelect = host.querySelector('#custom-food-subcategoria') as HTMLSelectElement;
     const porcionInput = host.querySelector('#custom-food-porcion') as HTMLInputElement;
+
+    expect(subcatSelect.disabled).toBe(true);
 
     nombreInput.value = 'Leche en polvo fortificada';
     nombreInput.dispatchEvent(new Event('input'));
     catSelect.value = 'Lácteos';
     catSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(subcatSelect.disabled).toBe(false);
+    subcatSelect.value = 'Leches';
+    subcatSelect.dispatchEvent(new Event('change'));
     porcionInput.value = '25';
     porcionInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
+    expect(customDock.classList.contains('is-visible')).toBe(true);
 
     const setNutrient = (nombre: string, valor: string) => {
       const input = host.querySelector(
@@ -905,6 +1004,13 @@ describe('App', () => {
     searchNut.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
+    expect(customDock.querySelector('.editor-dock-title')?.textContent?.trim()).toBe(
+      '7 nutrientes cargados',
+    );
+    expect(customDock.querySelector('.editor-dock-subtitle')?.textContent?.trim()).toContain(
+      '496 kcal',
+    );
+
     (host.querySelector('#btn-guardar-custom-food') as HTMLButtonElement).click();
     fixture.detectChanges();
 
@@ -912,17 +1018,25 @@ describe('App', () => {
     expect(catalog.alimentosPersonalizados().length).toBe(1);
     const leche = catalog.alimentosPersonalizados()[0];
     expect(leche.categoria).toBe('Lácteos');
+    expect(leche.subcategoria).toBe('Leches');
     expect(leche.composicion['Energía']).toBeCloseTo(496, 2);
     expect(leche.composicion['Calcio (Ca)']).toBeCloseTo(1000, 2);
     expect(leche.composicion['Vitamina D']).toBeCloseTo(10, 2);
 
-    // Search and add in Desayuno filtered by Lácteos
+    // Search and add in Desayuno filtered by Lácteos -> Leches
     (host.querySelector('#card-Desayuno') as HTMLElement).click();
     fixture.detectChanges();
 
     const catDesayuno = host.querySelector('#cat-Desayuno') as HTMLSelectElement;
     catDesayuno.value = 'Lácteos';
     catDesayuno.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const subcatDesayuno = host.querySelector('#subcat-Desayuno') as HTMLSelectElement;
+    expect(subcatDesayuno).toBeTruthy();
+    subcatDesayuno.value = 'Leches';
+    subcatDesayuno.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
 
     const buscarDesayuno = host.querySelector('#buscar-Desayuno') as HTMLElement;
     const pesoDesayuno = host.querySelector('#peso-Desayuno') as HTMLElement;
@@ -965,6 +1079,137 @@ describe('App', () => {
     await new Promise((r) => setTimeout(r, 130));
     fixture.detectChanges();
     expect(catalog.alimentosPersonalizados().length).toBe(0);
+  });
+
+  it('should support Nutrientes no esenciales limits with inverted colors, zero-limit tolerance, VDR presets, and 7 kcal/g alcohol energy', async () => {
+    const fixture = TestBed.createComponent(App);
+    const ui = TestBed.inject(UiOverlay);
+    const store = TestBed.inject(NutritionStore);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    // 1. Open VdrPanel -> verify Nutrientes no esenciales card, Límite% header, presets, and explicit 0 limit
+    ui.openPanel('panel');
+    fixture.detectChanges();
+
+    const vdrCards = Array.from(host.querySelectorAll('#tabla-vdr .seccion-card'));
+    expect(vdrCards.length).toBe(4);
+    expect(vdrCards[3].querySelector('.seccion-card-title')?.textContent).toContain(
+      'Nutrientes no esenciales',
+    );
+    const nonEssHeaders = Array.from(vdrCards[3].querySelectorAll('table thead th:last-child')).map(
+      (th) => th.textContent?.trim(),
+    );
+    expect(nonEssHeaders).toEqual(['Límite%', 'VDR%', 'Límite%', 'Límite%', 'Límite%']);
+
+    // Set Energía to 2000 kcal and click "Control lipídico" preset
+    const vdrEnergia = host.querySelector(
+      '#tabla-vdr [contenteditable="true"][data-nutriente="Energía"]',
+    ) as HTMLElement;
+    vdrEnergia.textContent = '2000';
+    vdrEnergia.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    (host.querySelector('#tabla-vdr button[data-preset="control_lipidico"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const vdrColesterol = host.querySelector(
+      '#tabla-vdr [contenteditable="true"][data-nutriente="Colesterol"]',
+    ) as HTMLElement;
+    const vdrTrans = host.querySelector(
+      '#tabla-vdr [contenteditable="true"][data-nutriente="Grasas trans"]',
+    ) as HTMLElement;
+    expect(vdrColesterol.textContent?.trim()).toBe('200');
+    expect(vdrTrans.textContent?.trim()).toBe('0');
+    expect(vdrTrans.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('Lím. 0');
+
+    // Now test explicit 0 limit for Colesterol (strict/elderly case) and keep Grasas saturadas = 16
+    vdrColesterol.textContent = '0';
+    vdrColesterol.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(vdrColesterol.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('Lím. 0');
+
+    (host.querySelector('#panel .btn-guardar-icono') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 220));
+    fixture.detectChanges();
+    (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+
+    expect(store.vdr()['Colesterol']).toBe(0);
+    expect(store.vdr()['Grasas trans']).toBe(0);
+    expect(store.vdr()['Grasas saturadas']).toBeCloseTo(15.56, 2);
+
+    // 2. Eat 100g arroz blanco cocido (Colesterol = 0, Grasas saturadas = 0.077 g) in Desayuno (25% dist)
+    const arroz = ALIMENTOS.find((a) => a.id === 'arroz_blanco_cocido')!;
+    store.agregarAlimento('Desayuno', arroz, 100);
+    fixture.detectChanges();
+
+    (host.querySelector('#card-Desayuno') as HTMLElement).click();
+    fixture.detectChanges();
+
+    const nonEssCard = Array.from(host.querySelectorAll('#tabla-Desayuno .seccion-card')).find(
+      (c) => c.querySelector('.seccion-card-title')?.textContent?.includes('Nutrientes no esenciales'),
+    ) as HTMLElement;
+    expect(nonEssCard).toBeTruthy();
+
+    const rowPorNombre = (nombre: string) =>
+      Array.from(nonEssCard.querySelectorAll('tbody tr:not(.descripcion-nutriente)')).find((tr) =>
+        tr.querySelector('.nombre-nutriente button')?.textContent?.trim() === nombre,
+      ) as HTMLElement;
+
+    const colRowArroz = rowPorNombre('Colesterol');
+    expect(colRowArroz).toBeTruthy();
+    expect(colRowArroz.querySelectorAll('td')[3].textContent?.trim()).toBe('0.0%');
+    expect(colRowArroz.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--green)');
+
+    const satRowArroz = rowPorNombre('Grasas saturadas');
+    expect(satRowArroz.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--green)');
+
+    // 3. Eat 100g huevo entero crudo (Colesterol = 372 mg -> Excedido red; Grasas saturadas = 3.126 g -> 20.6% green; Grasas trans = 0.038 g -> Excedido red)
+    store.agregarAlimento('Desayuno', ALIMENTOS[0], 100);
+    fixture.detectChanges();
+
+    const colRowHuevo = rowPorNombre('Colesterol');
+    expect(colRowHuevo.querySelectorAll('td')[3].textContent?.trim()).toBe('Excedido');
+    expect(colRowHuevo.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--red)');
+
+    // Compartir resultados uses ✔️ / ❌ for limit nutrients
+    const compartido = store.compartirResultados('Desayuno');
+    expect(compartido).toContain('❌ Colesterol: 372 mg (Excedido)');
+
+    // 4. Test yellow approaching threshold (90-100% of meal share = 22.5%-25% for Desayuno) and 7 kcal/g alcohol in ManualEditor
+    store.actualizarVDR({
+      'Grasas saturadas': 20,
+      'Grasas monoinsaturadas': 30,
+      Colesterol: 300,
+    });
+    store.vaciarComidas();
+    // 4.8 g sat fat / 20 g = 24.0% (between 22.5% and 25% -> yellow)
+    store.agregarItemManual('Desayuno', 'Grasas saturadas', 4.8, 'g', 4.8);
+    // 35 g MUFA / 30 g = 116.7% -> esLimite = false, standard VDR% applies
+    store.agregarItemManual('Desayuno', 'Grasas monoinsaturadas', 35, 'g', 35);
+    fixture.detectChanges();
+
+    const satYellowRow = rowPorNombre('Grasas saturadas');
+    expect(satYellowRow.querySelectorAll('td')[3].textContent?.trim()).toBe('24.0%');
+    expect(satYellowRow.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--yellow)');
+
+    // Alcohol 7 kcal/g in ManualEditor
+    (host.querySelector('#btn-aplicar-Desayuno') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const alcCell = host.querySelector(
+      '#editor-Desayuno [contenteditable][data-nutriente="Alcohol (etanol)"]',
+    ) as HTMLElement;
+    alcCell.textContent = '10';
+    alcCell.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const celdaEnergia = host.querySelector(
+      '#editor-Desayuno [data-nutriente-calculado="Energía"]',
+    ) as HTMLElement;
+    expect(celdaEnergia.textContent?.trim()).toBe('70');
   });
 });
 

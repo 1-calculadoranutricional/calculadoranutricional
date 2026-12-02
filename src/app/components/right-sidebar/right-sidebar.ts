@@ -11,13 +11,26 @@ import { UiOverlay } from '../../services/ui-overlay';
     <div class="sidebar-content">
       <div class="menu-section">
         <div class="menu-section-title">Valores Diarios (VDR%)</div>
+        <button type="button" class="menu-item" (click)="abrirDistribucion()">
+          <span class="material-symbols-outlined">pie_chart</span>
+          <span>Distribución VDR%</span>
+        </button>
         <button type="button" class="menu-item" (click)="abrirVdr()">
           <span class="material-symbols-outlined">tune</span>
           <span>Personalizar VDR%</span>
         </button>
-        <button type="button" class="menu-item" (click)="abrirDistribucion()">
-          <span class="material-symbols-outlined">pie_chart</span>
-          <span>Distribución VDR%</span>
+      </div>
+
+      <div class="menu-section">
+        <div class="menu-section-title">Alimentos</div>
+        <button
+          type="button"
+          id="btn-crear-alimento"
+          class="menu-item"
+          (click)="abrirCrearAlimento()"
+        >
+          <span class="material-symbols-outlined">add_circle</span>
+          <span>Crear alimento</span>
         </button>
       </div>
 
@@ -61,13 +74,18 @@ export class RightSidebar {
     return COMIDAS.reduce((acc, c) => acc + (Number(dist[c]) || 0), 0);
   });
 
+  abrirDistribucion(): void {
+    this.drawer.closeAll();
+    this.ui.openPanel('panel2');
+  }
+
   abrirVdr(): void {
     this.drawer.closeAll();
     this.ui.openPanel('panel');
   }
 
-  abrirDistribucion(): void {
+  abrirCrearAlimento(): void {
     this.drawer.closeAll();
-    this.ui.openPanel('panel2');
+    this.ui.openPanel('custom-food');
   }
 }

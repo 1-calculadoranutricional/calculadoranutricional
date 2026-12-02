@@ -3,6 +3,7 @@ export interface NutrienteInfo {
   nombre: string;
   unidad: string;
   descripcion: string;
+  esLimite?: boolean;
 }
 
 export interface NutrientePlano extends NutrienteInfo {
@@ -11,10 +12,16 @@ export interface NutrientePlano extends NutrienteInfo {
 
 export type NodoNutrientes = NutrienteInfo[] | Record<string, unknown>;
 
+export interface CategoriaGrupo {
+  categoria: string;
+  subcategorias: string[];
+}
+
 export interface Alimento {
   id?: string;
   nombre: string;
   categoria?: string;
+  subcategoria?: string;
   unidad?: string;
   esManual?: boolean;
   esPersonalizado?: boolean;

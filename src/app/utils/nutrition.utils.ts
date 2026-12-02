@@ -135,6 +135,81 @@ export function colorPorcentajeVDR(p: number, obj: number, esTotal: boolean): st
   return COLORES_VDR.rojo;
 }
 
+export function colorPorcentajeLimite(
+  p: number,
+  obj: number,
+  esTotal: boolean,
+  valorActual?: number,
+): string {
+  if (p <= 0 && (valorActual === undefined || valorActual <= 0)) {
+    return COLORES_VDR.neutro;
+  }
+  const umbral = esTotal ? 100 : obj;
+  if (umbral <= 0) {
+    return (valorActual ?? p) > 0 ? COLORES_VDR.rojo : COLORES_VDR.verde;
+  }
+  if (p <= umbral * 0.9) return COLORES_VDR.verde;
+  if (p <= umbral) return COLORES_VDR.amarillo;
+  return COLORES_VDR.rojo;
+}
+
+export interface EvaluacionMetaNutriente {
+  tieneMeta: boolean;
+  porcTxt: string;
+  color: string;
+  icono: string;
+}
+
+export function evaluarMetaOLimite(
+  valor: number,
+  meta: number | undefined,
+  obj: number,
+  esTotal: boolean,
+  esLimite: boolean,
+): EvaluacionMetaNutriente {
+  if (typeof meta !== 'number' || !Number.isFinite(meta) || meta < 0) {
+    return { tieneMeta: false, porcTxt: '—', color: COLORES_VDR.neutro, icono: '' };
+  }
+
+  if (esLimite) {
+    if (meta === 0) {
+      if (valor <= 0) {
+        return { tieneMeta: true, porcTxt: '0.0%', color: COLORES_VDR.verde, icono: '✔️' };
+      }
+      return { tieneMeta: true, porcTxt: 'Excedido', color: COLORES_VDR.rojo, icono: '❌' };
+    }
+    const porc = ((valor / meta) * 100).toFixed(1);
+    const p = parseFloat(porc);
+    const color = colorPorcentajeLimite(p, obj, esTotal, valor);
+    const icono =
+      color === COLORES_VDR.verde
+        ? '✔️'
+        : color === COLORES_VDR.amarillo
+          ? '❗'
+          : color === COLORES_VDR.rojo
+            ? '❌'
+            : '';
+    return { tieneMeta: true, porcTxt: `${porc}%`, color, icono };
+  }
+
+  if (meta <= 0) {
+    return { tieneMeta: false, porcTxt: '—', color: COLORES_VDR.neutro, icono: '' };
+  }
+
+  const porc = ((valor / meta) * 100).toFixed(1);
+  const p = parseFloat(porc);
+  const color = colorPorcentajeVDR(p, obj, esTotal);
+  const icono =
+    color === COLORES_VDR.verde
+      ? '✔️'
+      : color === COLORES_VDR.amarillo
+        ? '❗'
+        : color === COLORES_VDR.rojo
+          ? '❌'
+          : '';
+  return { tieneMeta: true, porcTxt: `${porc}%`, color, icono };
+}
+
 export interface MacroVdrPorcentajes {
   energia: number;
   proteinas: number;
