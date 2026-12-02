@@ -691,19 +691,24 @@ export class ManualEditor {
     const protG = valorEnGramos('Proteínas');
     const carbG = valorEnGramos('Carbohidratos');
     const grasG = valorEnGramos('Grasas totales');
-    const aminoacidosG = this.sumarGrupoEnGramos(
+    const compProtG = this.sumarGrupoEnGramos(
       macros?.['Componentes de proteínas'],
       manualMap,
       unidadesMap,
       overrides,
     );
-    const compGrasasG = this.sumarGrupoEnGramos(
-      macros?.['Componentes de grasas'],
+    const compCarbosG = this.sumarGrupoEnGramos(
+      macros?.['Componentes de carbohidratos'],
       manualMap,
       unidadesMap,
       overrides,
     );
-    const fibraG = valorEnGramos('Fibra total');
+    const compGrasasG = this.sumarGrupoEnGramos(
+      macros?.['Componentes de grasas totales'],
+      manualMap,
+      unidadesMap,
+      overrides,
+    );
     const microG = this.sumarGrupoEnGramos(
       NUTRIENTES['Micronutrientes'],
       manualMap,
@@ -712,8 +717,8 @@ export class ManualEditor {
     );
 
     return (
-      Math.max(protG, aminoacidosG) +
-      Math.max(carbG, fibraG) +
+      Math.max(protG, compProtG) +
+      Math.max(carbG, compCarbosG) +
       Math.max(grasG, compGrasasG) +
       microG
     );
@@ -1007,24 +1012,25 @@ export class ManualEditor {
         return convertir(v, unidadesAgregados[nombre] || 'g', 'g');
       };
       const macros = NUTRIENTES['Macronutrientes'] as Record<string, unknown> | undefined;
+      const aminoacidosAplicarG = this.sumarGrupoEnGramos(
+        macros?.['Componentes de proteínas'],
+        agregadosPorNutriente,
+        unidadesAgregados,
+      );
+      const carbosAplicarG = this.sumarGrupoEnGramos(
+        macros?.['Componentes de carbohidratos'],
+        agregadosPorNutriente,
+        unidadesAgregados,
+      );
+      const grasasAplicarG = this.sumarGrupoEnGramos(
+        macros?.['Componentes de grasas totales'],
+        agregadosPorNutriente,
+        unidadesAgregados,
+      );
       const solidosAplicarG =
-        Math.max(
-          valorEnG('Proteínas'),
-          this.sumarGrupoEnGramos(
-            macros?.['Componentes de proteínas'],
-            agregadosPorNutriente,
-            unidadesAgregados,
-          ),
-        ) +
-        Math.max(valorEnG('Carbohidratos'), valorEnG('Fibra total')) +
-        Math.max(
-          valorEnG('Grasas totales'),
-          this.sumarGrupoEnGramos(
-            macros?.['Componentes de grasas'],
-            agregadosPorNutriente,
-            unidadesAgregados,
-          ),
-        ) +
+        Math.max(valorEnG('Proteínas'), aminoacidosAplicarG) +
+        Math.max(valorEnG('Carbohidratos'), carbosAplicarG) +
+        Math.max(valorEnG('Grasas totales'), grasasAplicarG) +
         this.sumarGrupoEnGramos(
           NUTRIENTES['Micronutrientes'],
           agregadosPorNutriente,

@@ -1,4 +1,4 @@
-import { COLORES_VDR, NUTRIENTES_PLANOS } from '../data/nutrients.data';
+import { COLORES_VDR, NUTRIENTES_PLANOS, resolverNombreNutriente } from '../data/nutrients.data';
 import { ComidaItem } from '../models/nutrition.model';
 
 export const CONVERSIONES: Record<string, Record<string, number>> = {
@@ -87,12 +87,18 @@ export function calcularTotalesComida(
   NUTRIENTES_PLANOS.forEach((n) => (totales[n.nombre] = 0));
 
   items.forEach(({ alimento, peso }) => {
-    for (const [nombre, valor] of Object.entries(alimento.composicion || {})) {
+    let aguaPor100 = 0;
+    let tieneSolidosExplicito = false;
+
+    for (const [clave, valor] of Object.entries(alimento.composicion || {})) {
+      const nombre = resolverNombreNutriente(clave);
       totales[nombre] = ((totales[nombre] as number) || 0) + (valor * peso) / 100;
+      if (nombre === 'Agua') aguaPor100 = valor;
+      if (nombre === 'Sólidos totales') tieneSolidosExplicito = true;
     }
 
-    if (!alimento.esManual && alimento.composicion?.['Sólidos totales'] == null) {
-      const aguaItem = ((alimento.composicion?.['Agua'] || 0) * peso) / 100;
+    if (!alimento.esManual && !tieneSolidosExplicito) {
+      const aguaItem = (aguaPor100 * peso) / 100;
       const solidosItem = Math.max(0, peso - aguaItem);
       totales['Sólidos totales'] = ((totales['Sólidos totales'] as number) || 0) + solidosItem;
     }

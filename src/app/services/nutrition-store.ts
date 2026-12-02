@@ -4,6 +4,7 @@ import {
   COMIDAS,
   DISTRIBUCION_VDR_BASE,
   NUTRIENTES_PLANOS,
+  resolverNombreNutriente,
   VDR_BASE,
 } from '../data/nutrients.data';
 import { Alimento, ComidaItem } from '../models/nutrition.model';
@@ -196,7 +197,14 @@ export class NutritionStore {
     const totalesActuales = this.calcularComida(comida);
     const totalesDia = this.totalesTotalActivo();
 
-    for (const [nutriente, valor] of Object.entries(alimento.composicion || {})) {
+    let aguaPor100 = 0;
+    let tieneSolidosExplicito = false;
+
+    for (const [clave, valor] of Object.entries(alimento.composicion || {})) {
+      const nutriente = resolverNombreNutriente(clave);
+      if (nutriente === 'Agua') aguaPor100 = valor;
+      if (nutriente === 'Sólidos totales') tieneSolidosExplicito = true;
+
       const incremento = valor * (peso / 100);
       const nuevoValorComida = ((totalesActuales[nutriente] as number) || 0) + incremento;
       const nuevoValorDia = ((totalesDia[nutriente] as number) || 0) + incremento;
@@ -210,8 +218,8 @@ export class NutritionStore {
       }
     }
 
-    if (!alimento.esManual && alimento.composicion?.['Sólidos totales'] == null) {
-      const aguaItem = ((alimento.composicion?.['Agua'] || 0) * peso) / 100;
+    if (!alimento.esManual && !tieneSolidosExplicito) {
+      const aguaItem = (aguaPor100 * peso) / 100;
       const solidosItem = Math.max(0, peso - aguaItem);
       const nuevoSolidosComida = ((totalesActuales['Sólidos totales'] as number) || 0) + solidosItem;
       const nuevoSolidosDia = ((totalesDia['Sólidos totales'] as number) || 0) + solidosItem;

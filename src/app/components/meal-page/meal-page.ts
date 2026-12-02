@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -11,10 +12,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ALIMENTOS } from '../../data/foods.data';
 import { CATEGORIAS, DISTRIBUCION_VDR_BASE, VDR_BASE } from '../../data/nutrients.data';
 import { EditableInput } from '../../directives/editable-input';
 import { Alimento } from '../../models/nutrition.model';
+import { FoodsCatalog } from '../../services/foods-catalog';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
 import { DonutChart } from '../donut-chart/donut-chart';
@@ -69,7 +70,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               (change)="onCategoriaChange($event)"
             >
               <option value="">Todas las categorías</option>
-              @for (c of categorias; track c) {
+              @for (c of categorias(); track c) {
                 <option [value]="c">{{ c }}</option>
               }
             </select>
@@ -100,10 +101,22 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 class="sugerencias-lista"
                 (scroll)="onSugerenciasScroll()"
               >
-                @for (a of sugerencias(); track a.nombre) {
+                @if (buscadorActivo() && foodsCatalog.cargando() && sugerencias().length === 0) {
                   <li>
-                    <button type="button" (click)="onSugerenciaClick(a, $event)">{{ a.nombre }}</button>
+                    <button type="button" disabled>Cargando alimentos...</button>
                   </li>
+                } @else if (buscadorActivo() && foodsCatalog.error() && sugerencias().length === 0) {
+                  <li>
+                    <button type="button" (click)="reintentarCargaAlimentos($event)">
+                      {{ foodsCatalog.error() }} Reintentar
+                    </button>
+                  </li>
+                } @else {
+                  @for (a of sugerencias(); track a.nombre) {
+                    <li>
+                      <button type="button" (click)="onSugerenciaClick(a, $event)">{{ a.nombre }}</button>
+                    </li>
+                  }
                 }
               </ul>
             </div>
@@ -319,6 +332,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
 export class MealPage {
   private readonly store = inject(NutritionStore);
   private readonly ui = inject(UiOverlay);
+  readonly foodsCatalog = inject(FoodsCatalog);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly comida = input.required<string>();
@@ -329,8 +343,15 @@ export class MealPage {
   private readonly listaScrollRef = viewChild<ElementRef<HTMLDivElement>>('listaScrollEl');
   private readonly manualEditorRef = viewChild<ManualEditor>('manualEditor');
 
-  readonly categorias = CATEGORIAS;
+  readonly categorias = computed(() => {
+    const extras = this.foodsCatalog
+      .alimentos()
+      .map((a) => a.categoria)
+      .filter((c): c is string => Boolean(c));
+    return [...new Set([...CATEGORIAS, ...extras])];
+  });
   readonly categoriaSeleccionada = signal<string>('');
+  readonly buscadorActivo = signal<boolean>(false);
   private readonly poolSugerencias = signal<Alimento[]>([]);
   private readonly limiteSugerencias = signal<number>(10);
   readonly sugerencias = computed<Alimento[]>(() =>
@@ -352,6 +373,22 @@ export class MealPage {
   });
 
   constructor() {
+    if (isPlatformBrowser(this.platformId) && !this.foodsCatalog.cargado()) {
+      void this.foodsCatalog.cargarAlimentos();
+    }
+
+    effect(() => {
+      const alimentos = this.foodsCatalog.alimentos();
+      if (this.buscadorActivo() && alimentos.length > 0 && this.poolSugerencias().length === 0) {
+        const buscar = this.buscarRef()?.nativeElement;
+        if (buscar && (buscar.textContent || '').trim() !== '') {
+          this.onBuscarInput();
+        } else {
+          this.actualizarPoolAleatorio();
+        }
+      }
+    });
+
     afterRenderEffect(() => {
       const count = this.itemsDisplay().length;
       const container = this.listaScrollRef()?.nativeElement;
@@ -425,6 +462,10 @@ export class MealPage {
   onBuscarFocus(): void {
     const buscar = this.buscarRef()?.nativeElement;
     if (!buscar) return;
+    this.buscadorActivo.set(true);
+    if (!this.foodsCatalog.cargado() && !this.foodsCatalog.cargando()) {
+      void this.foodsCatalog.cargarAlimentos();
+    }
     if ((buscar.textContent || '').trim() === '' && this.poolSugerencias().length === 0) {
       this.actualizarPoolAleatorio();
     }
@@ -433,6 +474,7 @@ export class MealPage {
   onBuscarInput(): void {
     const buscar = this.buscarRef()?.nativeElement;
     if (!buscar) return;
+    this.buscadorActivo.set(true);
     const val = (buscar.textContent || '').trim().toLowerCase();
     const cat = this.categoriaSeleccionada();
 
@@ -441,13 +483,18 @@ export class MealPage {
       return;
     }
 
-    const filtrados = ALIMENTOS.filter(
-      (a) => a.nombre.toLowerCase().includes(val) && (!cat || a.categoria === cat),
-    );
+    const filtrados = this.foodsCatalog
+      .alimentos()
+      .filter((a) => a.nombre.toLowerCase().includes(val) && (!cat || a.categoria === cat));
     this.poolSugerencias.set(filtrados);
     this.limiteSugerencias.set(10);
     const lista = this.sugerenciasRef()?.nativeElement;
     if (lista) lista.scrollTop = 0;
+  }
+
+  reintentarCargaAlimentos(event: MouseEvent): void {
+    event.stopPropagation();
+    void this.foodsCatalog.cargarAlimentos(true);
   }
 
   onSugerenciasScroll(): void {
@@ -463,7 +510,7 @@ export class MealPage {
 
   private actualizarPoolAleatorio(): void {
     const cat = this.categoriaSeleccionada();
-    const base = ALIMENTOS.filter((a) => !cat || a.categoria === cat);
+    const base = this.foodsCatalog.alimentos().filter((a) => !cat || a.categoria === cat);
     const mezclados = [...base];
     for (let i = mezclados.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -492,6 +539,7 @@ export class MealPage {
       buscar.contains(target) || sugerencias.contains(target) || peso.contains(target);
     if (!clickedInside) {
       buscar.textContent = '';
+      this.buscadorActivo.set(false);
       this.poolSugerencias.set([]);
       this.limiteSugerencias.set(10);
       peso.textContent = '';
@@ -516,6 +564,7 @@ export class MealPage {
 
     buscar.textContent = '';
     pesoEl.textContent = '';
+    this.buscadorActivo.set(false);
     this.poolSugerencias.set([]);
     this.limiteSugerencias.set(10);
   }

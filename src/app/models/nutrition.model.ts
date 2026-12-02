@@ -1,4 +1,5 @@
 export interface NutrienteInfo {
+  id: string;
   nombre: string;
   unidad: string;
   descripcion: string;
@@ -11,6 +12,7 @@ export interface NutrientePlano extends NutrienteInfo {
 export type NodoNutrientes = NutrienteInfo[] | Record<string, unknown>;
 
 export interface Alimento {
+  id?: string;
   nombre: string;
   categoria?: string;
   unidad?: string;

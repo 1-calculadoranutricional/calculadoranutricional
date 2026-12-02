@@ -1,395 +1,28 @@
 import { NutrienteInfo, NutrientePlano } from '../models/nutrition.model';
+import nutrientsJson from './nutrients.json';
 
 export const COMIDAS: string[] = ['Desayuno', 'Almuerzo', 'Merienda', 'Cena'];
 
 export const CATEGORIAS: string[] = [
   'Frutas',
   'Verduras',
+  'Tubérculos y raíces',
+  'Legumbres',
   'Cereales',
+  'Frutos secos y semillas',
   'Lácteos',
   'Carnes',
+  'Pescados y mariscos',
   'Huevos',
+  'Grasas y aceites',
+  'Azúcares y dulces',
+  'Bebidas',
+  'Condimentos y especias',
 ];
 
 export type ArbolNutrientes = Record<string, NutrienteInfo[] | Record<string, unknown>>;
 
-export const NUTRIENTES: ArbolNutrientes = {
-  'Peso Total': [
-    {
-      nombre: 'Agua',
-      unidad: 'g',
-      descripcion:
-        'Componente principal del alimento; esencial para funciones celulares, transporte de nutrientes y regulación de la temperatura corporal. No aporta energía (0 kcal/g).',
-    },
-    {
-      nombre: 'Sólidos totales',
-      unidad: 'g',
-      descripcion:
-        'Materia seca total del alimento (peso total menos el contenido de agua); agrupa proteínas, carbohidratos, fibra, grasas, vitaminas y minerales.',
-    },
-  ],
-
-  Macronutrientes: {
-    Principales: [
-      {
-        nombre: 'Energía',
-        unidad: 'kcal',
-        descripcion:
-          'Cantidad total de energía que el cuerpo puede obtener del alimento; proviene de proteínas (4 kcal/g), carbohidratos (4 kcal/g) y grasas (9 kcal/g).',
-      },
-      {
-        nombre: 'Proteínas',
-        unidad: 'g',
-        descripcion:
-          'Macronutriente formado por aminoácidos; esencial para la formación y reparación de tejidos, enzimas y hormonas. Aporta 4 kcal por gramo.',
-      },
-      {
-        nombre: 'Carbohidratos',
-        unidad: 'g',
-        descripcion:
-          'Incluye carbohidratos digeribles (4 kcal/g) y fibras que promueven la salud digestiva. Aunque bioquímicamente no son estrictamente esenciales porque el cuerpo puede sintetizar glucosa, tienen recomendación dietética oficial.',
-      },
-      {
-        nombre: 'Grasas totales',
-        unidad: 'g',
-        descripcion:
-          'Lípidos que aportan energía concentrada (9 kcal/g); participan en la absorción de vitaminas liposolubles y en la formación de membranas celulares.',
-      },
-    ],
-
-    'Componentes de proteínas': {
-      'Aminoácidos esenciales': [
-        {
-          nombre: 'Histidina',
-          unidad: 'mg',
-          descripcion:
-            'Aminoácido esencial necesario para el crecimiento, reparación de tejidos y función inmune.',
-        },
-        {
-          nombre: 'Isoleucina',
-          unidad: 'mg',
-          descripcion:
-            'Aminoácido que contribuye a la recuperación muscular y equilibrio energético.',
-        },
-        {
-          nombre: 'Leucina',
-          unidad: 'mg',
-          descripcion:
-            'Estimula la síntesis de proteínas musculares y favorece la regeneración de tejidos.',
-        },
-        {
-          nombre: 'Lisina',
-          unidad: 'mg',
-          descripcion:
-            'Fundamental para el crecimiento, formación de colágeno y absorción de calcio.',
-        },
-        {
-          nombre: 'Metionina',
-          unidad: 'mg',
-          descripcion:
-            'Aminoácido esencial que apoya el metabolismo y la desintoxicación hepática.',
-        },
-        {
-          nombre: 'Fenilalanina',
-          unidad: 'mg',
-          descripcion:
-            'Precursora de dopamina y adrenalina; importante para la función cerebral y el estado de ánimo.',
-        },
-        {
-          nombre: 'Treonina',
-          unidad: 'mg',
-          descripcion:
-            'Contribuye a la salud del hígado, el sistema inmune y el metabolismo proteico.',
-        },
-        {
-          nombre: 'Triptófano',
-          unidad: 'mg',
-          descripcion:
-            'Precursora de serotonina y melatonina; apoya el sueño y el bienestar general.',
-        },
-        {
-          nombre: 'Valina',
-          unidad: 'mg',
-          descripcion: 'Favorece la energía, recuperación y regeneración muscular.',
-        },
-      ],
-
-      'Aminoácidos condicionalmente esenciales': [
-        {
-          nombre: 'Cisteína',
-          unidad: 'mg',
-          descripcion:
-            'Aminoácido con función antioxidante y componente de queratina; importante para cabello, piel y uñas.',
-        },
-        {
-          nombre: 'Tirosina',
-          unidad: 'mg',
-          descripcion:
-            'Precursora de dopamina y hormonas tiroideas; importante para el sistema nervioso y el metabolismo hormonal.',
-        },
-        {
-          nombre: 'Arginina',
-          unidad: 'mg',
-          descripcion:
-            'Aminoácido condicionalmente esencial; mejora la circulación, función inmune y síntesis de proteínas. Es esencial en niños cuando el cuerpo no produce suficiente cantidad.',
-        },
-        {
-          nombre: 'Glutamina',
-          unidad: 'mg',
-          descripcion:
-            'Apoya la función inmune e intestinal; su requerimiento aumenta en estrés o enfermedad.',
-        },
-        {
-          nombre: 'Prolina',
-          unidad: 'mg',
-          descripcion:
-            'Importante para la síntesis de colágeno y la salud de tejidos conectivos.',
-        },
-        {
-          nombre: 'Glicina',
-          unidad: 'mg',
-          descripcion:
-            'Participa en la síntesis de colágeno y neurotransmisores; contribuye a funciones celulares y antioxidantes.',
-        },
-        {
-          nombre: 'Taurina',
-          unidad: 'mg',
-          descripcion:
-            'Ácido aminosulfónico condicionalmente esencial; participa en la conjugación de ácidos biliares, osmorregulación, función retiniana y cardíaca. Es especialmente relevante en lactantes y situaciones de estrés metabólico.',
-        },
-        {
-          nombre: 'Serina',
-          unidad: 'mg',
-          descripcion:
-            'Aminoácido clasificado tradicionalmente como no esencial, pero considerado condicionalmente esencial en etapas de alta demanda o neurodesarrollo; interviene en la síntesis de esfingolípidos, neurotransmisores y metabolismo celular.',
-        },
-      ],
-    },
-
-    'Componentes de grasas': [
-      {
-        nombre: 'Omega 3 (ácido alfa-linolénico)',
-        unidad: 'g',
-        descripcion: 'Grasa esencial con funciones antiinflamatorias y protectoras del corazón.',
-      },
-      {
-        nombre: 'Omega 6 (ácido linoleico)',
-        unidad: 'g',
-        descripcion: 'Grasa esencial que participa en procesos inflamatorios, hormonales y celulares.',
-      },
-      {
-        nombre: 'ARA (ácido araquidónico)',
-        unidad: 'g',
-        descripcion:
-          'Ácido graso omega-6 condicionalmente esencial; fundamental en membranas celulares, desarrollo cerebral y señalización eicosanoide, especialmente en lactantes o cuando la síntesis endógena es insuficiente.',
-      },
-      {
-        nombre: 'EPA (ácido eicosapentaenoico)',
-        unidad: 'g',
-        descripcion:
-          'Omega-3 marino que protege el corazón, reduce inflamación y apoya la función cerebral.',
-      },
-      {
-        nombre: 'DHA (ácido docosahexaenoico)',
-        unidad: 'g',
-        descripcion:
-          'Omega-3 esencial para el desarrollo cerebral, la visión y la salud cardiovascular.',
-      },
-    ],
-
-    'Componentes de carbohidratos': [
-      {
-        nombre: 'Fibra total',
-        unidad: 'g',
-        descripcion:
-          'Suma de fibra soluble e insoluble no digerible de origen vegetal. Favorece el tránsito intestinal, la microbiota, la saciedad y la regulación de glucosa y colesterol. Aporta energía limitada (~2 kcal/g por fermentación colónica) y cuenta con ingesta recomendada oficial.',
-      },
-    ],
-  },
-
-  Micronutrientes: {
-    'Vitaminas liposolubles': [
-      {
-        nombre: 'Vitamina A',
-        unidad: 'µg',
-        descripcion:
-          'Esencial para visión, crecimiento celular, piel y función inmune; se almacena en hígado y tejidos grasos.',
-      },
-      {
-        nombre: 'Vitamina D',
-        unidad: 'µg',
-        descripcion:
-          'Regula absorción de calcio y fósforo; importante para huesos, dientes y función inmune. Su síntesis depende de la exposición solar.',
-      },
-      {
-        nombre: 'Vitamina E',
-        unidad: 'mg',
-        descripcion:
-          'Antioxidante que protege membranas celulares y tejidos del daño oxidativo.',
-      },
-      {
-        nombre: 'Vitamina K',
-        unidad: 'µg',
-        descripcion: 'Necesaria para coagulación sanguínea y metabolismo óseo.',
-      },
-    ],
-
-    'Vitaminas hidrosolubles': [
-      {
-        nombre: 'Vitamina C',
-        unidad: 'mg',
-        descripcion:
-          'Antioxidante que fortalece el sistema inmune, ayuda a formar colágeno y mejora la absorción de hierro.',
-      },
-      {
-        nombre: 'Vitamina B1 (tiamina)',
-        unidad: 'mg',
-        descripcion: 'Participa en el metabolismo energético y el funcionamiento nervioso.',
-      },
-      {
-        nombre: 'Vitamina B2 (riboflavina)',
-        unidad: 'mg',
-        descripcion:
-          'Apoya el metabolismo de carbohidratos, grasas y proteínas; mantiene piel y ojos saludables.',
-      },
-      {
-        nombre: 'Vitamina B3 (niacina)',
-        unidad: 'mg',
-        descripcion: 'Interviene en el metabolismo energético y la síntesis de ácidos grasos.',
-      },
-      {
-        nombre: 'Vitamina B5 (ácido pantoténico)',
-        unidad: 'mg',
-        descripcion: 'Participa en la producción de energía y síntesis de hormonas y colesterol.',
-      },
-      {
-        nombre: 'Vitamina B6 (piridoxina)',
-        unidad: 'mg',
-        descripcion: 'Participa en el metabolismo de aminoácidos y la síntesis de neurotransmisores.',
-      },
-      {
-        nombre: 'Vitamina B7 (biotina)',
-        unidad: 'µg',
-        descripcion:
-          'Coenzima que apoya el metabolismo de macronutrientes y la salud de cabello, piel y uñas.',
-      },
-      {
-        nombre: 'Vitamina B9 (ácido fólico)',
-        unidad: 'µg',
-        descripcion:
-          'Esencial para la formación de ADN y desarrollo fetal. Su requerimiento aumenta en embarazo.',
-      },
-      {
-        nombre: 'Vitamina B12 (cobalamina)',
-        unidad: 'µg',
-        descripcion:
-          'Necesaria para la formación de glóbulos rojos, función neurológica y síntesis de ADN.',
-      },
-      {
-        nombre: 'Colina',
-        unidad: 'mg',
-        descripcion:
-          'Nutriente esencial similar a las vitaminas del grupo B (no es una vitamina en sentido estricto, aunque suele agruparse con ellas). Importante para el cerebro, memoria y metabolismo de grasas; su deficiencia afecta el desarrollo fetal.',
-      },
-    ],
-
-    Minerales: {
-      Macrominerales: [
-        {
-          nombre: 'Calcio (Ca)',
-          unidad: 'mg',
-          descripcion:
-            'Fortalece huesos y dientes; participa en contracción muscular y función nerviosa.',
-        },
-        {
-          nombre: 'Fósforo (P)',
-          unidad: 'mg',
-          descripcion: 'Trabaja con el calcio en huesos y dientes; importante para energía y ADN.',
-        },
-        {
-          nombre: 'Magnesio (Mg)',
-          unidad: 'mg',
-          descripcion:
-            'Regula función muscular y nerviosa, producción de energía y síntesis de proteínas.',
-        },
-        {
-          nombre: 'Sodio (Na)',
-          unidad: 'mg',
-          descripcion:
-            'Equilibra líquidos y presión arterial. El exceso aumenta el riesgo de hipertensión.',
-        },
-        {
-          nombre: 'Potasio (K)',
-          unidad: 'mg',
-          descripcion:
-            'Regula función muscular y presión arterial; mantiene el equilibrio de líquidos.',
-        },
-        {
-          nombre: 'Cloro (Cl)',
-          unidad: 'mg',
-          descripcion:
-            'Ayuda en digestión y equilibrio de fluidos; componente del ácido gástrico.',
-        },
-      ],
-      Oligoelementos: [
-        {
-          nombre: 'Hierro (Fe)',
-          unidad: 'mg',
-          descripcion:
-            'Transporta oxígeno y apoya la función inmune. Su deficiencia es común en mujeres y niños.',
-        },
-        {
-          nombre: 'Zinc (Zn)',
-          unidad: 'mg',
-          descripcion: 'Participa en función inmune, cicatrización y síntesis de proteínas.',
-        },
-        {
-          nombre: 'Cobre (Cu)',
-          unidad: 'mg',
-          descripcion:
-            'Interviene en formación de glóbulos rojos, metabolismo y función antioxidante.',
-        },
-        {
-          nombre: 'Manganeso (Mn)',
-          unidad: 'mg',
-          descripcion:
-            'Ayuda al metabolismo de carbohidratos y proteínas; contribuye al crecimiento óseo.',
-        },
-        {
-          nombre: 'Selenio (Se)',
-          unidad: 'µg',
-          descripcion: 'Antioxidante que protege células y apoya la función tiroidea.',
-        },
-        {
-          nombre: 'Yodo (I)',
-          unidad: 'µg',
-          descripcion:
-            'Esencial para la síntesis de hormonas tiroideas y el metabolismo energético.',
-        },
-        {
-          nombre: 'Molibdeno (Mo)',
-          unidad: 'µg',
-          descripcion: 'Cofactor enzimático que participa en el metabolismo de aminoácidos.',
-        },
-      ],
-    },
-
-    'Nutrientes condicionalmente esenciales': [
-      {
-        nombre: 'L-Carnitina',
-        unidad: 'mg',
-        descripcion:
-          'Compuesto derivado de lisina y metionina condicionalmente esencial; transporta ácidos grasos de cadena larga hacia la mitocondria para producir energía. Puede resultar limitante en prematuros, hemodiálisis o ciertos trastornos metabólicos.',
-      },
-      {
-        nombre: 'Mioinositol',
-        unidad: 'mg',
-        descripcion:
-          'Compuesto similar a las vitaminas condicionalmente esencial (especialmente en recién nacidos prematuros y etapas de crecimiento rápido); participa en la señalización celular, membranas y respuesta a la insulina.',
-      },
-    ],
-  },
-};
+export const NUTRIENTES: ArbolNutrientes = nutrientsJson as ArbolNutrientes;
 
 export const VDR_BASE: Record<string, number> = {};
 
@@ -409,13 +42,18 @@ export const DISTRIBUCION_VDR_BASE: Record<string, number> = {
 };
 
 export const NUTRIENTES_PLANOS: NutrientePlano[] = [];
+export const NUTRIENTES_POR_ID: Record<string, NutrientePlano> = {};
+export const NUTRIENTES_POR_NOMBRE: Record<string, NutrientePlano> = {};
 
 function aplanar(obj: Record<string, unknown>, niveles: string[] = []): void {
   for (const [k, v] of Object.entries(obj)) {
     if (Array.isArray(v)) {
-      (v as NutrienteInfo[]).forEach((n) =>
-        NUTRIENTES_PLANOS.push({ ...n, niveles: [...niveles, k] }),
-      );
+      (v as NutrienteInfo[]).forEach((n) => {
+        const plano: NutrientePlano = { ...n, niveles: [...niveles, k] };
+        NUTRIENTES_PLANOS.push(plano);
+        NUTRIENTES_POR_ID[plano.id] = plano;
+        NUTRIENTES_POR_NOMBRE[plano.nombre] = plano;
+      });
     } else if (typeof v === 'object' && v !== null) {
       aplanar(v as Record<string, unknown>, [...niveles, k]);
     }
@@ -423,3 +61,7 @@ function aplanar(obj: Record<string, unknown>, niveles: string[] = []): void {
 }
 
 aplanar(NUTRIENTES);
+
+export function resolverNombreNutriente(clave: string): string {
+  return NUTRIENTES_POR_ID[clave]?.nombre ?? clave;
+}

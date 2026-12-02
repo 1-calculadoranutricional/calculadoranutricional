@@ -1,0 +1,388 @@
+{
+  "Peso Total": [
+    {
+      "id": "agua",
+      "nombre": "Agua",
+      "unidad": "g",
+      "descripcion": "Componente esencial del organismo en todas las edades; permite el transporte de nutrientes, las reacciones celulares, la digestión y la regulación de la temperatura corporal. No aporta energía (0 kcal/g)."
+    },
+    {
+      "id": "solidos_totales",
+      "nombre": "Sólidos totales",
+      "unidad": "g",
+      "descripcion": "Materia seca total del alimento (peso total menos el contenido de agua); agrupa la masa conjunta de proteínas, carbohidratos, grasas, vitaminas y minerales."
+    }
+  ],
+  "Macronutrientes": {
+    "Principales": [
+      {
+        "id": "energia",
+        "nombre": "Energía",
+        "unidad": "kcal",
+        "descripcion": "Cantidad total de energía que aporta el alimento para sostener las funciones vitales, el crecimiento y la actividad física; proviene principalmente de proteínas (4 kcal/g), carbohidratos (4 kcal/g) y grasas (9 kcal/g)."
+      },
+      {
+        "id": "proteinas",
+        "nombre": "Proteínas",
+        "unidad": "g",
+        "descripcion": "Macronutriente esencial en todas las etapas de la vida; aporta nitrógeno y aminoácidos para formar y reparar tejidos, músculo, enzimas, anticuerpos y hormonas. Aporta 4 kcal por gramo."
+      },
+      {
+        "id": "carbohidratos",
+        "nombre": "Carbohidratos",
+        "unidad": "g",
+        "descripcion": "Macronutriente energético principal (4 kcal/g en azúcares y almidón); abastece de glucosa al cerebro, los glóbulos rojos y el músculo, e incluye también la fibra dietética."
+      },
+      {
+        "id": "grasas_totales",
+        "nombre": "Grasas totales",
+        "unidad": "g",
+        "descripcion": "Macronutriente lipídico esencial (9 kcal/g); forma membranas celulares, facilita la absorción de vitaminas liposolubles (A, D, E, K) y provee ácidos grasos esenciales."
+      }
+    ],
+    "Componentes de proteínas": {
+      "Aminoácidos esenciales": [
+        {
+          "id": "histidina",
+          "nombre": "Histidina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido esencial en todas las edades; necesario para el crecimiento, la reparación de tejidos y la síntesis de hemoglobina e histamina."
+        },
+        {
+          "id": "isoleucina",
+          "nombre": "Isoleucina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido esencial de cadena ramificada; participa en la síntesis de proteínas musculares, la regulación glucémica y la producción de energía."
+        },
+        {
+          "id": "leucina",
+          "nombre": "Leucina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido esencial de cadena ramificada; señal principal para activar la síntesis de proteínas musculares en crecimiento, adultez y envejecimiento."
+        },
+        {
+          "id": "lisina",
+          "nombre": "Lisina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido esencial; indispensable para construir proteínas corporales, formar colágeno, absorber calcio y sintetizar carnitina."
+        },
+        {
+          "id": "metionina",
+          "nombre": "Metionina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido esencial azufrado; principal donante de grupos metilo del organismo y precursor obligatorio de la cisteína."
+        },
+        {
+          "id": "fenilalanina",
+          "nombre": "Fenilalanina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido esencial aromático; precursor obligatorio de la tirosina y de neurotransmisores como dopamina, noradrenalina y adrenalina."
+        },
+        {
+          "id": "treonina",
+          "nombre": "Treonina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido esencial; necesario para el recambio de proteínas, la formación de la barrera mucosa intestinal y la respuesta inmunitaria."
+        },
+        {
+          "id": "triptofano",
+          "nombre": "Triptófano",
+          "unidad": "mg",
+          "descripcion": "Aminoácido esencial; participa en la síntesis proteica y es precursor de serotonina, melatonina y niacina endógena (vitamina B3)."
+        },
+        {
+          "id": "valina",
+          "nombre": "Valina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido esencial de cadena ramificada; contribuye al metabolismo energético, la reparación tisular y el mantenimiento muscular."
+        }
+      ],
+      "Aminoácidos condicionalmente esenciales": [
+        {
+          "id": "arginina",
+          "nombre": "Arginina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido condicionalmente esencial en prematuros y lactantes (ciclo de la urea inmaduro), embarazo, crecimiento rápido, sepsis, trauma, quemaduras y cicatrización; precursor del óxido nítrico y clave para eliminar amoníaco."
+        },
+        {
+          "id": "cisteina",
+          "nombre": "Cisteína",
+          "unidad": "mg",
+          "descripcion": "Aminoácido azufrado condicionalmente esencial en prematuros y lactantes (baja actividad enzimática), enfermedad hepática o renal y nutrición parenteral; sintetizado desde metionina, integra el glutatión antioxidante y ahorra metionina dietética."
+        },
+        {
+          "id": "glutamina",
+          "nombre": "Glutamina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido condicionalmente esencial en estados hipercatabólicos (sepsis, quemaduras extensas, politrauma, cirugía mayor), enteropatías, mucositis y prematuros de muy bajo peso; combustible principal de células intestinales e inmunes."
+        },
+        {
+          "id": "glicina",
+          "nombre": "Glicina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido condicionalmente esencial en prematuros, neonatos y embarazo cuando la síntesis propia no basta para cubrir la alta demanda de colágeno, purinas, hemo, glutatión y sales biliares."
+        },
+        {
+          "id": "prolina",
+          "nombre": "Prolina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido condicionalmente esencial en recién nacidos prematuros (síntesis enzimática inmadura) y en reparación tisular intensa como quemaduras o heridas extensas; componente estructural principal del colágeno."
+        },
+        {
+          "id": "serina",
+          "nombre": "Serina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido condicionalmente esencial en prematuros, lactantes de rápido crecimiento y trastornos genéticos de su biosíntesis; interviene en fosfolípidos cerebrales, proliferación celular y metabolismo de un carbono."
+        },
+        {
+          "id": "taurina",
+          "nombre": "Taurina",
+          "unidad": "mg",
+          "descripcion": "Ácido aminosulfónico libre (no forma proteínas estructurales) condicionalmente esencial en prematuros, lactantes, nutrición parenteral prolongada y enfermedad hepática o renal crónica; clave en conjugación biliar, retina y sistema nervioso."
+        },
+        {
+          "id": "tirosina",
+          "nombre": "Tirosina",
+          "unidad": "mg",
+          "descripcion": "Aminoácido aromático condicionalmente esencial en prematuros (enzimas hepáticas inmaduras), enfermedad hepática crónica y fenilcetonuria (donde pasa a ser estrictamente esencial); se forma desde fenilalanina y origina hormonas tiroideas y catecolaminas."
+        }
+      ]
+    },
+    "Componentes de grasas totales": {
+      "Ácidos grasos esenciales": [
+        {
+          "id": "omega_3_ala",
+          "nombre": "Omega 3 (ácido alfa-linolénico)",
+          "unidad": "g",
+          "descripcion": "Ácido graso poliinsaturado omega-3 estrictamente esencial en todas las edades; forma parte de las membranas celulares y es precursor limitado de EPA y DHA."
+        },
+        {
+          "id": "omega_6_la",
+          "nombre": "Omega 6 (ácido linoleico)",
+          "unidad": "g",
+          "descripcion": "Ácido graso poliinsaturado omega-6 estrictamente esencial en todas las edades; mantiene la barrera cutánea y es precursor del ácido araquidónico (ARA)."
+        }
+      ],
+      "Ácidos grasos condicionalmente esenciales": [
+        {
+          "id": "ara",
+          "nombre": "ARA (ácido araquidónico)",
+          "unidad": "mg",
+          "descripcion": "Ácido graso omega-6 de cadena larga condicionalmente esencial en el feto, prematuros y lactantes (baja conversión desde ácido linoleico frente al rápido crecimiento cerebral, retiniano e inmune), así como en malabsorción lipídica o nutrición parenteral prolongada."
+        },
+        {
+          "id": "epa",
+          "nombre": "EPA (ácido eicosapentaenoico)",
+          "unidad": "mg",
+          "descripcion": "Ácido graso omega-3 de cadena larga funcionalmente/condicionalmente esencial en todas las edades (especialmente en embarazo, adultos mayores y baja conversión desde ALA); origina mediadores antiinflamatorios y apoya la salud cardiovascular."
+        },
+        {
+          "id": "dha",
+          "nombre": "DHA (ácido docosahexaenoico)",
+          "unidad": "mg",
+          "descripcion": "Ácido graso omega-3 de cadena larga condicionalmente esencial desde la vida fetal, prematuros, lactantes, embarazo y lactancia hasta adultos mayores por su mínima síntesis desde ALA; componente estructural clave del cerebro y la retina."
+        }
+      ]
+    },
+    "Componentes de carbohidratos": [
+      {
+        "id": "fibra_total",
+        "nombre": "Fibra total",
+        "unidad": "g",
+        "descripcion": "Fracción de carbohidratos vegetales no digeribles en el intestino delgado (soluble e insoluble). Aunque no es un nutriente esencial bioquímico ni aplica meta fija en lactantes pequeños, cuenta con ingesta adecuada (DRI) desde el año de vida hasta la tercera edad por su rol en tránsito intestinal, microbiota, glucemia y lípidos."
+      }
+    ]
+  },
+  "Micronutrientes": {
+    "Vitaminas": {
+      "Vitaminas liposolubles": [
+        {
+          "id": "vitamina_a",
+          "nombre": "Vitamina A",
+          "unidad": "µg",
+          "descripcion": "Vitamina liposoluble esencial en todas las edades para la visión, la diferenciación celular, los epitelios, el crecimiento infantil y la inmunidad (expresada en µg de equivalentes de actividad de retinol, RAE)."
+        },
+        {
+          "id": "vitamina_d",
+          "nombre": "Vitamina D",
+          "unidad": "µg",
+          "descripcion": "Vitamina liposoluble esencial en todo el ciclo vital para absorber calcio y fósforo, mineralizar huesos y dientes y sostener la función muscular e inmune (colecalciferol/ergocalciferol)."
+        },
+        {
+          "id": "vitamina_e",
+          "nombre": "Vitamina E",
+          "unidad": "mg",
+          "descripcion": "Vitamina liposoluble antioxidante esencial en todas las edades; protege los ácidos grasos poliinsaturados de las membranas celulares frente al daño oxidativo (referida a alfa-tocoferol)."
+        },
+        {
+          "id": "vitamina_k",
+          "nombre": "Vitamina K",
+          "unidad": "µg",
+          "descripcion": "Vitamina liposoluble esencial desde el nacimiento hasta la vejez; cofactor indispensable para la coagulación sanguínea y el mantenimiento de proteínas óseas."
+        }
+      ],
+      "Vitaminas hidrosolubles": [
+        {
+          "id": "vitamina_c",
+          "nombre": "Vitamina C",
+          "unidad": "mg",
+          "descripcion": "Vitamina hidrosoluble antioxidante esencial en todas las edades; participa en la síntesis de colágeno, carnitina y neurotransmisores, la inmunidad y la absorción de hierro no hemo."
+        },
+        {
+          "id": "vitamina_b1",
+          "nombre": "Vitamina B1 (tiamina)",
+          "unidad": "mg",
+          "descripcion": "Vitamina hidrosoluble esencial en todas las edades; coenzima clave en el metabolismo energético de los carbohidratos y la función del sistema nervioso y cardíaco."
+        },
+        {
+          "id": "vitamina_b2",
+          "nombre": "Vitamina B2 (riboflavina)",
+          "unidad": "mg",
+          "descripcion": "Vitamina hidrosoluble esencial en todas las edades; precursora de FMN y FAD en reacciones celulares de obtención de energía y mantenimiento de mucosas."
+        },
+        {
+          "id": "vitamina_b3",
+          "nombre": "Vitamina B3 (niacina)",
+          "unidad": "mg",
+          "descripcion": "Vitamina hidrosoluble esencial en todas las edades; precursora de NAD y NADP para el metabolismo energético y la reparación celular (expresada en mg de niacina preformada en tablas de alimentos; el triptófano ingerido también aporta endógenamente)."
+        },
+        {
+          "id": "vitamina_b5",
+          "nombre": "Vitamina B5 (ácido pantoténico)",
+          "unidad": "mg",
+          "descripcion": "Vitamina hidrosoluble esencial en todas las edades; componente indispensable de la coenzima A para metabolizar carbohidratos, grasas y proteínas."
+        },
+        {
+          "id": "vitamina_b6",
+          "nombre": "Vitamina B6 (piridoxina)",
+          "unidad": "mg",
+          "descripcion": "Vitamina hidrosoluble esencial en todas las edades (piridoxina, piridoxal y piridoxamina); coenzima central en el metabolismo de aminoácidos, síntesis de neurotransmisores y formación de hemoglobina."
+        },
+        {
+          "id": "vitamina_b7",
+          "nombre": "Vitamina B7 (biotina)",
+          "unidad": "µg",
+          "descripcion": "Vitamina hidrosoluble esencial en todas las edades; cofactor de enzimas que regulan la gluconeogénesis, la síntesis de ácidos grasos y el catabolismo de aminoácidos."
+        },
+        {
+          "id": "vitamina_b9",
+          "nombre": "Vitamina B9 (folato)",
+          "unidad": "µg",
+          "descripcion": "Vitamina hidrosoluble esencial en todas las edades y crítica en embarazo y crecimiento; necesaria para sintetizar ADN/ARN, dividir células y prevenir anemias (expresada en µg de equivalentes de folato dietético, EFD)."
+        },
+        {
+          "id": "vitamina_b12",
+          "nombre": "Vitamina B12 (cobalamina)",
+          "unidad": "µg",
+          "descripcion": "Vitamina hidrosoluble esencial en todas las edades (con especial vigilancia en adultos mayores y dietas veganas); indispensable para la síntesis de ADN, la mielina nerviosa y los glóbulos rojos."
+        }
+      ]
+    },
+    "Minerales": {
+      "Macrominerales": [
+        {
+          "id": "calcio",
+          "nombre": "Calcio (Ca)",
+          "unidad": "mg",
+          "descripcion": "Macromineral esencial en todas las edades (crítico en crecimiento, embarazo, lactancia y adultez mayor); forma huesos y dientes y regula la contracción muscular, la coagulación y la transmisión nerviosa."
+        },
+        {
+          "id": "fosforo",
+          "nombre": "Fósforo (P)",
+          "unidad": "mg",
+          "descripcion": "Macromineral esencial en todas las edades; integrante estructural de huesos, dientes, membranas fosfolipídicas, ácidos nucleicos y ATP celular."
+        },
+        {
+          "id": "magnesio",
+          "nombre": "Magnesio (Mg)",
+          "unidad": "mg",
+          "descripcion": "Macromineral esencial en todas las edades; cofactor en más de 300 reacciones enzimáticas vinculadas a energía, síntesis proteica, hueso y función neuromuscular."
+        },
+        {
+          "id": "sodio",
+          "nombre": "Sodio (Na)",
+          "unidad": "mg",
+          "descripcion": "Electrolito esencial en todas las edades; principal catión extracelular que regula el volumen plasmático, la presión osmótica y los impulsos nerviosos y musculares."
+        },
+        {
+          "id": "potasio",
+          "nombre": "Potasio (K)",
+          "unidad": "mg",
+          "descripcion": "Electrolito esencial en todas las edades; principal catión intracelular necesario para el equilibrio hídrico, el ritmo cardíaco, la contracción muscular y la presión arterial."
+        },
+        {
+          "id": "cloruro",
+          "nombre": "Cloruro (Cl)",
+          "unidad": "mg",
+          "descripcion": "Electrolito esencial en todas las edades; principal anión extracelular que sostiene el equilibrio ácido-base, la presión osmótica y la producción de ácido clorhídrico gástrico."
+        }
+      ],
+      "Oligoelementos": [
+        {
+          "id": "hierro",
+          "nombre": "Hierro (Fe)",
+          "unidad": "mg",
+          "descripcion": "Oligoelemento esencial en todas las edades (crítico en lactancia, infancia, menstruación y embarazo); transporta oxígeno en hemoglobina y mioglobina y apoya el neurodesarrollo y la energía celular."
+        },
+        {
+          "id": "zinc",
+          "nombre": "Zinc (Zn)",
+          "unidad": "mg",
+          "descripcion": "Oligoelemento esencial en todas las edades; cofactor estructural y catalítico indispensable para el crecimiento, la inmunidad, la cicatrización y la expresión genética."
+        },
+        {
+          "id": "cobre",
+          "nombre": "Cobre (Cu)",
+          "unidad": "mg",
+          "descripcion": "Oligoelemento esencial en todas las edades; cofactor de enzimas clave en el metabolismo del hierro, la respiración mitocondrial, el tejido conectivo y la defensa antioxidante."
+        },
+        {
+          "id": "manganeso",
+          "nombre": "Manganeso (Mn)",
+          "unidad": "mg",
+          "descripcion": "Oligoelemento esencial en todas las edades; cofactor de enzimas antioxidantes (superóxido dismutasa mitocondrial), formación ósea y metabolismo energético."
+        },
+        {
+          "id": "selenio",
+          "nombre": "Selenio (Se)",
+          "unidad": "µg",
+          "descripcion": "Oligoelemento esencial en todas las edades; forma parte de selenoproteínas antioxidantes (glutatión peroxidasas) y activa las hormonas tiroideas."
+        },
+        {
+          "id": "yodo",
+          "nombre": "Yodo (I)",
+          "unidad": "µg",
+          "descripcion": "Oligoelemento esencial en todas las edades (crítico en embarazo, lactancia e infancia); componente indispensable de las hormonas tiroideas (T3 y T4) que regulan el metabolismo y el desarrollo cerebral."
+        },
+        {
+          "id": "molibdeno",
+          "nombre": "Molibdeno (Mo)",
+          "unidad": "µg",
+          "descripcion": "Oligoelemento esencial en todas las edades; cofactor de enzimas (sulfito oxidasa, xantina oxidasa, aldehído oxidasa) encargadas de metabolizar aminoácidos azufrados y purinas."
+        }
+      ]
+    },
+    "Nutrientes condicionalmente esenciales tipo vitamina": [
+      {
+        "id": "l_carnitina",
+        "nombre": "L-Carnitina",
+        "unidad": "mg",
+        "descripcion": "Compuesto tipo vitamina condicionalmente esencial en prematuros (síntesis hepática/renal inmadura), nutrición parenteral prolongada, terapia de reemplazo renal continua, enfermedad hepática/renal, tratamiento con ácido valproico y acidemias orgánicas; transporta ácidos grasos de cadena larga a la mitocondria."
+      },
+      {
+        "id": "mioinositol",
+        "nombre": "Mioinositol",
+        "unidad": "mg",
+        "descripcion": "Poliol cíclico tipo vitamina condicionalmente esencial en prematuros extremos y neonatos bajo nutrición parenteral al cesar el aporte placentario; interviene en señalización celular, osmorregulación y maduración del surfactante pulmonar."
+      }
+    ],
+    "Nutriente esencial tipo vitamina": [
+      {
+        "id": "colina",
+        "nombre": "Colina",
+        "unidad": "mg",
+        "descripcion": "Nutriente esencial distinto de las vitaminas en todas las etapas (con mayor demanda en embarazo, lactancia y desarrollo infantil); precursor de acetilcolina, fosfolípidos de membrana y grupos metilo."
+      }
+    ]
+  }
+}

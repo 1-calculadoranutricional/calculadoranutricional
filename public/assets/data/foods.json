@@ -1,0 +1,172 @@
+[
+  {
+    "id": "huevo_entero_crudo",
+    "nombre": "Huevo entero crudo",
+    "categoria": "Huevos",
+    "composicion": {
+      "agua": 76.15,
+      "energia": 143,
+      "proteinas": 12.56,
+      "carbohidratos": 0.72,
+      "grasas_totales": 9.51,
+      "histidina": 309,
+      "isoleucina": 671,
+      "leucina": 1086,
+      "lisina": 912,
+      "metionina": 380,
+      "fenilalanina": 680,
+      "treonina": 556,
+      "triptofano": 167,
+      "valina": 858,
+      "arginina": 820,
+      "cisteina": 272,
+      "glutamina": 553,
+      "glicina": 432,
+      "prolina": 512,
+      "serina": 971,
+      "taurina": 1.26,
+      "tirosina": 499,
+      "omega_3_ala": 0.036,
+      "omega_6_la": 1.531,
+      "ara": 188,
+      "epa": 0,
+      "dha": 58,
+      "fibra_total": 0,
+      "vitamina_a": 160,
+      "vitamina_d": 2,
+      "vitamina_e": 1.05,
+      "vitamina_k": 0.3,
+      "vitamina_c": 0,
+      "vitamina_b1": 0.04,
+      "vitamina_b2": 0.457,
+      "vitamina_b3": 0.075,
+      "vitamina_b5": 1.533,
+      "vitamina_b6": 0.17,
+      "vitamina_b7": 19.5,
+      "vitamina_b9": 47,
+      "vitamina_b12": 0.89,
+      "calcio": 56,
+      "fosforo": 198,
+      "magnesio": 12,
+      "sodio": 142,
+      "potasio": 138,
+      "cloruro": 180,
+      "hierro": 1.75,
+      "zinc": 1.29,
+      "cobre": 0.072,
+      "manganeso": 0.028,
+      "selenio": 30.7,
+      "yodo": 49.2,
+      "mioinositol": 9,
+      "colina": 293.8
+    }
+  },
+  {
+    "id": "leche_entera",
+    "nombre": "Leche entera",
+    "categoria": "Lácteos",
+    "composicion": {
+      "agua": 87,
+      "energia": 61,
+      "proteinas": 3.2,
+      "carbohidratos": 4.8,
+      "grasas_totales": 3.3
+    }
+  },
+  {
+    "id": "pan_blanco",
+    "nombre": "Pan blanco",
+    "categoria": "Cereales",
+    "composicion": {
+      "agua": 36,
+      "energia": 265,
+      "proteinas": 9,
+      "carbohidratos": 49,
+      "grasas_totales": 3.2
+    }
+  },
+  {
+    "id": "manzana_cruda",
+    "nombre": "Manzana cruda",
+    "categoria": "Frutas",
+    "composicion": {
+      "agua": 85.6,
+      "energia": 52,
+      "proteinas": 0.26,
+      "carbohidratos": 13.8,
+      "grasas_totales": 0.17
+    }
+  },
+  {
+    "id": "pollo_cocido",
+    "nombre": "Pollo cocido",
+    "categoria": "Carnes",
+    "composicion": {
+      "agua": 64,
+      "energia": 239,
+      "proteinas": 27.3,
+      "carbohidratos": 0,
+      "grasas_totales": 13.6
+    }
+  },
+  {
+    "id": "arroz_blanco_cocido",
+    "nombre": "Arroz blanco cocido",
+    "categoria": "Cereales",
+    "composicion": {
+      "agua": 68,
+      "energia": 130,
+      "proteinas": 2.4,
+      "carbohidratos": 28.2,
+      "grasas_totales": 0.3
+    }
+  },
+  {
+    "id": "queso_fresco",
+    "nombre": "Queso fresco",
+    "categoria": "Lácteos",
+    "composicion": {
+      "agua": 60,
+      "energia": 264,
+      "proteinas": 18,
+      "carbohidratos": 3.1,
+      "grasas_totales": 21
+    }
+  },
+  {
+    "id": "tomate_crudo",
+    "nombre": "Tomate crudo",
+    "categoria": "Verduras",
+    "composicion": {
+      "agua": 94.5,
+      "energia": 18,
+      "proteinas": 0.9,
+      "carbohidratos": 3.9,
+      "grasas_totales": 0.2
+    }
+  },
+  {
+    "id": "papa_hervida",
+    "nombre": "Papa hervida",
+    "categoria": "Tubérculos y raíces",
+    "composicion": {
+      "agua": 77,
+      "energia": 87,
+      "proteinas": 1.9,
+      "carbohidratos": 20,
+      "grasas_totales": 0.1
+    }
+  },
+  {
+    "id": "aceite_de_oliva",
+    "nombre": "Aceite de oliva",
+    "categoria": "Grasas y aceites",
+    "composicion": {
+      "agua": 0.2,
+      "energia": 884,
+      "proteinas": 0,
+      "carbohidratos": 0,
+      "grasas_totales": 100
+    }
+  }
+]
