@@ -17,6 +17,8 @@ export interface Alimento {
   categoria?: string;
   unidad?: string;
   esManual?: boolean;
+  esPersonalizado?: boolean;
+  porcionReferenciaG?: number;
   displayManual?: string;
   composicion: Record<string, number>;
 }
@@ -26,7 +28,7 @@ export interface ComidaItem {
   peso: number;
 }
 
-export type PanelId = 'panel' | 'panel2' | 'settings';
+export type PanelId = 'panel' | 'panel2' | 'settings' | 'custom-food';
 
 export type TotalViewMode = 'summary' | 'stats' | 'progress';
 

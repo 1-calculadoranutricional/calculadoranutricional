@@ -1,0 +1,914 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { normalizarTextoBusqueda } from '../../data/foods.data';
+import { CATEGORIAS, NUTRIENTES, NUTRIENTES_PLANOS } from '../../data/nutrients.data';
+import { Alimento, NutrienteInfo } from '../../models/nutrition.model';
+import { FoodsCatalog } from '../../services/foods-catalog';
+import { UiOverlay } from '../../services/ui-overlay';
+import { CONVERSIONES, convertir, tipoUnidad } from '../../utils/nutrition.utils';
+
+interface FilaCustomFood {
+  tipo: 'subtitulo' | 'nutriente';
+  subtitulo?: string;
+  nutriente?: NutrienteInfo;
+  unidades: string[];
+  unidadActual: string;
+  valorTexto: string;
+  esCalculada?: boolean;
+  valorCalculado?: string;
+  placeholderEnergia?: string;
+  visibleFiltro: boolean;
+}
+
+interface SubTablaCustomFood {
+  titulo?: string;
+  filas: FilaCustomFood[];
+  visibleFiltro: boolean;
+}
+
+interface TablaCustomFood {
+  categoria: string;
+  icono: string;
+  subtablas: SubTablaCustomFood[];
+  visibleFiltro: boolean;
+}
+
+const CATEGORIA_ICONO: Record<string, string> = {
+  'Peso Total': 'scale',
+  Macronutrientes: 'pie_chart',
+  Micronutrientes: 'science',
+};
+
+function sanitizarDecimalTexto(raw: string): string {
+  let texto = raw.replace(/[^0-9.,]/g, '').replace(',', '.');
+  const partes = texto.split('.');
+  if (partes.length > 2) {
+    texto = `${partes[0]}.${partes.slice(1).join('')}`;
+  }
+  const [enteros = '', decimales] = texto.split('.');
+  const ent = enteros.slice(0, 7);
+  if (decimales !== undefined) {
+    return `${ent}.${decimales.slice(0, 4)}`;
+  }
+  return ent;
+}
+
+function formatearNumeroInput(valor: number): string {
+  if (!Number.isFinite(valor) || valor < 0) return '';
+  if (valor === 0) return '0';
+  return parseFloat(valor.toFixed(4)).toString();
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-custom-food-modal',
+  template: `
+    @if (ui.activePanel() === 'custom-food') {
+      <div id="custom-food" class="full-page-overlay" style="z-index:1600;">
+        <div class="barra">
+          <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
+          <h3>{{ editandoId() ? 'Editar alimento' : 'Crear alimento' }}</h3>
+          <button
+            type="button"
+            class="icon-button btn-guardar-icono"
+            aria-label="Guardar alimento"
+            title="Guardar alimento"
+            (click)="guardarAlimento()"
+          >
+            <span class="material-symbols-outlined icon">save</span>
+          </button>
+        </div>
+
+        <div class="full-page-body custom-food-body">
+          @if (foodsCatalog.alimentosPersonalizados().length > 0) {
+            <section class="seccion-card meal-accent-multi">
+              <button
+                type="button"
+                class="seccion-card-header seccion-card-header-toggle"
+                [class.is-collapsed]="listaGuardadosColapsada()"
+                [attr.aria-expanded]="!listaGuardadosColapsada()"
+                (click)="toggleListaGuardados()"
+              >
+                <span class="seccion-card-title seccion-card-title-with-icon">
+                  <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                    inventory_2
+                  </span>
+                  <span>Alimentos creados</span>
+                </span>
+                <span class="seccion-card-header-right">
+                  <span class="seccion-card-count">
+                    {{
+                      foodsCatalog.alimentosPersonalizados().length === 1
+                        ? '1 alimento'
+                        : foodsCatalog.alimentosPersonalizados().length + ' alimentos'
+                    }}
+                  </span>
+                  <span class="material-symbols-outlined seccion-chevron" aria-hidden="true">
+                    {{ listaGuardadosColapsada() ? 'expand_more' : 'expand_less' }}
+                  </span>
+                </span>
+              </button>
+
+              @if (!listaGuardadosColapsada()) {
+                <div class="custom-food-saved-list">
+                  @for (item of foodsCatalog.alimentosPersonalizados(); track item.id || item.nombre) {
+                    <div
+                      class="custom-food-saved-item"
+                      [class.is-editing]="editandoId() === item.id"
+                    >
+                      <div class="custom-food-saved-info">
+                        <div class="custom-food-saved-name">{{ item.nombre }}</div>
+                        <div class="custom-food-saved-meta">
+                          {{ item.categoria || 'Sin categoría' }} ·
+                          {{ formatearKcalResumen(item) }} kcal / 100 g ·
+                          {{ contarNutrientes(item) }} nutrientes
+                        </div>
+                      </div>
+                      <div class="custom-food-saved-actions">
+                        <button
+                          type="button"
+                          class="custom-food-icon-btn"
+                          [attr.aria-label]="'Editar ' + item.nombre"
+                          [title]="'Editar ' + item.nombre"
+                          (click)="cargarParaEditar(item)"
+                        >
+                          <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="custom-food-icon-btn custom-food-icon-btn-danger"
+                          [attr.aria-label]="'Eliminar ' + item.nombre"
+                          [title]="'Eliminar ' + item.nombre"
+                          (click)="confirmarEliminar(item)"
+                        >
+                          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          <section class="seccion-card meal-accent-multi">
+            <div class="seccion-card-header">
+              <span class="seccion-card-title seccion-card-title-with-icon">
+                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                  add_circle
+                </span>
+                <span>{{ editandoId() ? 'Editando alimento' : 'Datos del alimento' }}</span>
+              </span>
+              @if (editandoId()) {
+                <button
+                  type="button"
+                  class="custom-food-inline-link"
+                  (click)="cancelarEdicion()"
+                >
+                  Nuevo alimento
+                </button>
+              }
+            </div>
+
+            <div class="custom-food-form-grid">
+              <div class="custom-food-field custom-food-field-full">
+                <label class="custom-food-label" for="custom-food-nombre">Nombre del alimento</label>
+                <input
+                  #nombreInputEl
+                  id="custom-food-nombre"
+                  type="text"
+                  class="custom-food-input"
+                  maxlength="80"
+                  placeholder="Ej. Leche en polvo fortificada"
+                  autocomplete="off"
+                  [value]="nombre()"
+                  (input)="onNombreInput($event)"
+                />
+              </div>
+
+              <div class="custom-food-field">
+                <label class="custom-food-label" for="custom-food-categoria">Categoría</label>
+                <div class="contenedor-select custom-food-select-wrap" [class.select-activo]="categoria() !== ''">
+                  <span class="material-symbols-outlined select-icon-left" aria-hidden="true">category</span>
+                  <select
+                    id="custom-food-categoria"
+                    class="select-categorias"
+                    [value]="categoria()"
+                    (change)="onCategoriaChange($event)"
+                  >
+                    <option value="" [selected]="categoria() === ''">Seleccioná una categoría</option>
+                    @for (cat of categorias; track cat) {
+                      <option [value]="cat" [selected]="cat === categoria()">{{ cat }}</option>
+                    }
+                  </select>
+                  <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
+                </div>
+              </div>
+
+              <div class="custom-food-field">
+                <label class="custom-food-label" for="custom-food-porcion">Porción de la etiqueta (g)</label>
+                <div class="custom-food-portion-wrap">
+                  <input
+                    id="custom-food-porcion"
+                    type="text"
+                    inputmode="decimal"
+                    class="custom-food-input custom-food-input-num"
+                    placeholder="100"
+                    [value]="porcionTexto()"
+                    (input)="onPorcionInput($event)"
+                  />
+                  <span class="custom-food-portion-unit">g</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="custom-food-hint">
+              @if (porcionNumero() === 100) {
+                Ingresá los nutrientes por cada 100 g de alimento.
+              } @else {
+                Ingresá los valores de tu porción de {{ porcionTexto() }} g; se guardarán normalizados cada 100 g.
+              }
+            </p>
+
+            @if (errorMensaje()) {
+              <div class="custom-food-error" role="alert">
+                <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                <span>{{ errorMensaje() }}</span>
+              </div>
+            }
+          </section>
+
+          <section class="seccion-card meal-accent-multi">
+            <div class="custom-food-summary-grid">
+              <div class="custom-food-summary-stat">
+                <span class="custom-food-summary-label">Energía / 100 g</span>
+                <strong class="custom-food-summary-value">{{ resumen().energiaPor100 }} kcal</strong>
+              </div>
+              <div class="custom-food-summary-stat">
+                <span class="custom-food-summary-label">Sólidos / 100 g</span>
+                <strong class="custom-food-summary-value">{{ resumen().solidosPor100 }} g</strong>
+              </div>
+              <div class="custom-food-summary-stat">
+                <span class="custom-food-summary-label">Nutrientes</span>
+                <strong class="custom-food-summary-value">{{ resumen().cargados }} / 57</strong>
+              </div>
+            </div>
+
+            @if (mostrarBotonCalcularEnergia()) {
+              <button
+                type="button"
+                class="btn-secundario custom-food-calc-btn"
+                (click)="autocalcularEnergia()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+                <span>Usar energía calculada ({{ energiaEstimadaPorPorcion() }} kcal por porción)</span>
+              </button>
+            }
+          </section>
+
+          <div class="editor-search-wrap">
+            <span class="material-symbols-outlined editor-search-icon" aria-hidden="true">search</span>
+            <input
+              #filtroInputEl
+              id="buscar-nutriente-custom-food"
+              type="search"
+              class="editor-search-input"
+              [value]="filtroTexto()"
+              placeholder="Buscar nutriente"
+              aria-label="Buscar nutriente"
+              autocomplete="off"
+              (input)="onFiltroInput($event)"
+              (keydown.escape)="limpiarFiltro(true)"
+            />
+            @if (filtroTexto()) {
+              <button
+                type="button"
+                class="editor-search-clear custom-food-search-clear"
+                aria-label="Limpiar búsqueda"
+                title="Limpiar búsqueda"
+                (click)="limpiarFiltro(true)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+              </button>
+            }
+          </div>
+
+          @if (tieneFiltroActivo() && !hayCoincidencias()) {
+            <div class="editor-search-empty">
+              <p>No se encontraron nutrientes para «{{ filtroTexto().trim() }}».</p>
+              <button type="button" class="btn-secundario" (click)="limpiarFiltro(true)">
+                Mostrar todos
+              </button>
+            </div>
+          }
+
+          @for (tabla of tablas(); track tabla.categoria) {
+            <section
+              class="seccion-card meal-accent-multi"
+              [class.hidden]="!tabla.visibleFiltro"
+            >
+              <button
+                type="button"
+                class="seccion-card-header seccion-card-header-toggle"
+                [class.is-collapsed]="!tieneFiltroActivo() && cardsColapsadas()[tabla.categoria]"
+                [attr.aria-expanded]="tieneFiltroActivo() || !cardsColapsadas()[tabla.categoria]"
+                (click)="toggleCard(tabla.categoria)"
+              >
+                <span class="seccion-card-title seccion-card-title-with-icon">
+                  <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                    {{ tabla.icono }}
+                  </span>
+                  <span>{{ tabla.categoria }}</span>
+                </span>
+                <span class="material-symbols-outlined seccion-chevron" aria-hidden="true">
+                  {{
+                    !tieneFiltroActivo() && cardsColapsadas()[tabla.categoria]
+                      ? 'expand_more'
+                      : 'expand_less'
+                  }}
+                </span>
+              </button>
+
+              <div [class.hidden]="!tieneFiltroActivo() && cardsColapsadas()[tabla.categoria]">
+                @for (sub of tabla.subtablas; track sub.titulo || $index) {
+                  <table class="custom-food-table" [class.hidden]="!sub.visibleFiltro">
+                    <thead>
+                      <tr>
+                        <th>Nutriente</th>
+                        <th>Cantidad</th>
+                        <th>Unidad</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @if (sub.titulo) {
+                        <tr>
+                          <td colspan="3" class="tabla-categoria">
+                            <button
+                              type="button"
+                              class="tabla-categoria-btn"
+                              [attr.aria-expanded]="
+                                tieneFiltroActivo() ||
+                                !subColapsadas()[tabla.categoria + ':' + sub.titulo]
+                              "
+                              (click)="toggleSubtabla(tabla.categoria + ':' + sub.titulo)"
+                            >
+                              <span>{{ sub.titulo }}</span>
+                              <span class="material-symbols-outlined tabla-sub-chevron" aria-hidden="true">
+                                {{
+                                  !tieneFiltroActivo() &&
+                                  subColapsadas()[tabla.categoria + ':' + sub.titulo]
+                                    ? 'expand_more'
+                                    : 'expand_less'
+                                }}
+                              </span>
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                      @for (fila of sub.filas; track $index) {
+                        @if (fila.tipo === 'subtitulo') {
+                          <tr
+                            [class.hidden]="
+                              !fila.visibleFiltro ||
+                              (!tieneFiltroActivo() &&
+                                sub.titulo &&
+                                subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                            "
+                          >
+                            <td colspan="3" class="tabla-subcategoria">
+                              {{ fila.subtitulo }}
+                            </td>
+                          </tr>
+                        } @else if (fila.nutriente; as n) {
+                          <tr
+                            [class.hidden]="
+                              !fila.visibleFiltro ||
+                              (!tieneFiltroActivo() &&
+                                sub.titulo &&
+                                subColapsadas()[tabla.categoria + ':' + sub.titulo])
+                            "
+                          >
+                            <td>{{ n.nombre }}</td>
+                            <td>
+                              @if (fila.esCalculada) {
+                                <div
+                                  class="w-full editor-celda-calculada"
+                                  [attr.data-nutriente-calculado]="n.nombre"
+                                  title="Se calcula automáticamente como porción menos agua"
+                                >
+                                  {{ fila.valorCalculado }}
+                                </div>
+                              } @else {
+                                <input
+                                  type="text"
+                                  inputmode="decimal"
+                                  class="tabla-num-input"
+                                  [attr.data-nutriente]="n.nombre"
+                                  [attr.aria-label]="n.nombre + ' por porción'"
+                                  [placeholder]="fila.placeholderEnergia || '0.00'"
+                                  [value]="fila.valorTexto"
+                                  (input)="onValorInput($event, n)"
+                                />
+                              }
+                            </td>
+                            <td>
+                              <select
+                                class="select-editor"
+                                [attr.aria-label]="'Unidad de ' + n.nombre"
+                                [attr.data-unidad]="n.nombre"
+                                [value]="fila.unidadActual"
+                                (change)="onUnidadChange($event, n)"
+                              >
+                                @for (u of fila.unidades; track u) {
+                                  <option [value]="u" [selected]="u === fila.unidadActual">{{ u }}</option>
+                                }
+                              </select>
+                            </td>
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+                }
+              </div>
+            </section>
+          }
+
+          <div class="custom-food-footer-actions">
+            @if (editandoId()) {
+              <button
+                type="button"
+                class="btn-secundario custom-food-footer-btn"
+                (click)="cancelarEdicion()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                <span>Cancelar edición</span>
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn-secundario custom-food-footer-btn"
+                (click)="resetearFormulario()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+                <span>Limpiar</span>
+              </button>
+            }
+            <button
+              id="btn-guardar-custom-food"
+              type="button"
+              class="btn-primario-custom custom-food-footer-btn"
+              (click)="guardarAlimento()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">save</span>
+              <span>{{ editandoId() ? 'Guardar cambios' : 'Guardar alimento' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  `,
+})
+export class CustomFoodModal {
+  readonly ui = inject(UiOverlay);
+  readonly foodsCatalog = inject(FoodsCatalog);
+
+  private readonly nombreInputRef = viewChild<ElementRef<HTMLInputElement>>('nombreInputEl');
+  private readonly filtroInputRef = viewChild<ElementRef<HTMLInputElement>>('filtroInputEl');
+
+  readonly categorias = CATEGORIAS;
+
+  readonly editandoId = signal<string | null>(null);
+  readonly nombre = signal<string>('');
+  readonly categoria = signal<string>('');
+  readonly porcionTexto = signal<string>('100');
+  readonly valoresTexto = signal<Record<string, string>>({});
+  readonly unidadesSeleccionadas = signal<Record<string, string>>({});
+  readonly filtroTexto = signal<string>('');
+  readonly errorMensaje = signal<string>('');
+  readonly listaGuardadosColapsada = signal<boolean>(false);
+  readonly cardsColapsadas = signal<Record<string, boolean>>({});
+  readonly subColapsadas = signal<Record<string, boolean>>({
+    'Macronutrientes:Componentes de proteínas': true,
+    'Macronutrientes:Componentes de grasas totales': true,
+  });
+
+  constructor() {
+    effect(() => {
+      if (this.ui.activePanel() !== 'custom-food') {
+        this.errorMensaje.set('');
+      }
+    });
+  }
+
+  readonly porcionNumero = computed<number>(() => {
+    const parsed = parseFloat(this.porcionTexto());
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 100;
+  });
+
+  readonly terminoFiltro = computed(() => normalizarTextoBusqueda(this.filtroTexto()));
+  readonly tieneFiltroActivo = computed(() => this.terminoFiltro().length > 0);
+
+  readonly energiaEstimadaPorPorcion = computed<number>(() => {
+    const valores = this.valoresTexto();
+    const unidades = this.unidadesSeleccionadas();
+    const aGramos = (nombre: string): number => {
+      const n = parseFloat(valores[nombre] || '');
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      return convertir(n, unidades[nombre] || 'g', 'g');
+    };
+    const kcal = aGramos('Proteínas') * 4 + aGramos('Carbohidratos') * 4 + aGramos('Grasas totales') * 9;
+    return parseFloat(kcal.toFixed(1));
+  });
+
+  readonly mostrarBotonCalcularEnergia = computed<boolean>(() => {
+    const energiaTexto = (this.valoresTexto()['Energía'] || '').trim();
+    return energiaTexto === '' && this.energiaEstimadaPorPorcion() > 0;
+  });
+
+  readonly resumen = computed(() => {
+    const porcion = this.porcionNumero();
+    const factor = 100 / porcion;
+    const valores = this.valoresTexto();
+    const unidades = this.unidadesSeleccionadas();
+
+    let cargados = 0;
+    for (const n of NUTRIENTES_PLANOS) {
+      if (n.nombre === 'Sólidos totales') continue;
+      const txt = (valores[n.nombre] || '').trim();
+      if (txt !== '' && Number.isFinite(parseFloat(txt))) {
+        cargados += 1;
+      }
+    }
+
+    const aguaTxt = (valores['Agua'] || '').trim();
+    const aguaVal = parseFloat(aguaTxt);
+    const aguaBase =
+      aguaTxt !== '' && Number.isFinite(aguaVal) && aguaVal >= 0
+        ? convertir(aguaVal, unidades['Agua'] || 'g', 'g', 'Agua')
+        : 0;
+    const solidosPor100 = Math.max(0, 100 - aguaBase * factor);
+
+    const energiaTxt = (valores['Energía'] || '').trim();
+    const energiaVal = parseFloat(energiaTxt);
+    const energiaPorPorcion =
+      energiaTxt !== '' && Number.isFinite(energiaVal) && energiaVal >= 0
+        ? convertir(energiaVal, unidades['Energía'] || 'kcal', 'kcal')
+        : this.energiaEstimadaPorPorcion();
+    const energiaPor100 = energiaPorPorcion * factor;
+
+    return {
+      energiaPor100: parseFloat(energiaPor100.toFixed(1)),
+      solidosPor100: parseFloat(solidosPor100.toFixed(2)),
+      cargados,
+    };
+  });
+
+  readonly tablas = computed<TablaCustomFood[]>(() => {
+    const valores = this.valoresTexto();
+    const unidades = this.unidadesSeleccionadas();
+    const termino = this.terminoFiltro();
+    const porcion = this.porcionNumero();
+    const aguaVal = parseFloat(valores['Agua'] || '');
+    const aguaBaseG =
+      Number.isFinite(aguaVal) && aguaVal >= 0
+        ? convertir(aguaVal, unidades['Agua'] || 'g', 'g', 'Agua')
+        : 0;
+    const solidosBaseG = Math.max(0, porcion - aguaBaseG);
+    const energiaPlaceholder =
+      this.energiaEstimadaPorPorcion() > 0 ? String(this.energiaEstimadaPorPorcion()) : '0.00';
+
+    const construirFilas = (nodo: unknown): FilaCustomFood[] => {
+      const filas: FilaCustomFood[] = [];
+
+      if (Array.isArray(nodo)) {
+        (nodo as NutrienteInfo[]).forEach((n) => {
+          const tipoOrig = tipoUnidad(n.unidad);
+          let listaUnidades: string[] = [n.unidad];
+          if (tipoOrig) {
+            listaUnidades = Object.keys(CONVERSIONES[tipoOrig]);
+            if ((tipoOrig === 'masa' || tipoOrig === 'volumen') && n.nombre === 'Agua') {
+              const tipoExtra = tipoOrig === 'masa' ? 'volumen' : 'masa';
+              listaUnidades = [...new Set([...listaUnidades, ...Object.keys(CONVERSIONES[tipoExtra])])];
+            }
+          }
+
+          const unidadActual = unidades[n.nombre] || n.unidad;
+          const esCalculada = n.nombre === 'Sólidos totales';
+          const valorCalculado = esCalculada
+            ? formatearNumeroInput(convertir(solidosBaseG, 'g', unidadActual))
+            : undefined;
+
+          filas.push({
+            tipo: 'nutriente',
+            nutriente: n,
+            unidades: listaUnidades,
+            unidadActual,
+            valorTexto: valores[n.nombre] ?? '',
+            esCalculada,
+            valorCalculado,
+            placeholderEnergia: n.nombre === 'Energía' ? energiaPlaceholder : undefined,
+            visibleFiltro: !termino || normalizarTextoBusqueda(n.nombre).includes(termino),
+          });
+        });
+      } else if (nodo && typeof nodo === 'object') {
+        for (const [sub, subn] of Object.entries(nodo as Record<string, unknown>)) {
+          const subFilas = construirFilas(subn);
+          const subCoincide = subFilas.some((f) => f.tipo === 'nutriente' && f.visibleFiltro);
+          filas.push({
+            tipo: 'subtitulo',
+            subtitulo: sub,
+            unidades: [],
+            unidadActual: '',
+            valorTexto: '',
+            visibleFiltro: !termino || subCoincide,
+          });
+          filas.push(...subFilas);
+        }
+      }
+
+      return filas;
+    };
+
+    const res: TablaCustomFood[] = [];
+    for (const [cat, contn] of Object.entries(NUTRIENTES)) {
+      const subtablas: SubTablaCustomFood[] = [];
+      if (contn && typeof contn === 'object' && !Array.isArray(contn)) {
+        for (const [subCat, subCont] of Object.entries(contn as Record<string, unknown>)) {
+          const filas = construirFilas(subCont);
+          if (filas.length > 0) {
+            subtablas.push({
+              titulo: subCat,
+              filas,
+              visibleFiltro: !termino || filas.some((f) => f.tipo === 'nutriente' && f.visibleFiltro),
+            });
+          }
+        }
+      } else {
+        const filas = construirFilas(contn);
+        if (filas.length > 0) {
+          subtablas.push({
+            filas,
+            visibleFiltro: !termino || filas.some((f) => f.tipo === 'nutriente' && f.visibleFiltro),
+          });
+        }
+      }
+
+      if (subtablas.length > 0) {
+        res.push({
+          categoria: cat,
+          icono: CATEGORIA_ICONO[cat] || 'science',
+          subtablas,
+          visibleFiltro: !termino || subtablas.some((sub) => sub.visibleFiltro),
+        });
+      }
+    }
+    return res;
+  });
+
+  readonly hayCoincidencias = computed(() => this.tablas().some((t) => t.visibleFiltro));
+
+  cerrar(): void {
+    this.errorMensaje.set('');
+    this.ui.closePanel('custom-food');
+  }
+
+  toggleListaGuardados(): void {
+    this.listaGuardadosColapsada.update((v) => !v);
+  }
+
+  toggleCard(categoria: string): void {
+    if (this.tieneFiltroActivo()) return;
+    this.cardsColapsadas.update((map) => ({
+      ...map,
+      [categoria]: !map[categoria],
+    }));
+  }
+
+  toggleSubtabla(key: string): void {
+    if (this.tieneFiltroActivo()) return;
+    this.subColapsadas.update((map) => ({
+      ...map,
+      [key]: !map[key],
+    }));
+  }
+
+  onNombreInput(event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    this.nombre.set(val);
+    if (this.errorMensaje()) this.errorMensaje.set('');
+  }
+
+  onCategoriaChange(event: Event): void {
+    const val = (event.target as HTMLSelectElement).value;
+    this.categoria.set(val);
+    if (this.errorMensaje()) this.errorMensaje.set('');
+  }
+
+  onPorcionInput(event: Event): void {
+    const inputEl = event.target as HTMLInputElement;
+    const limpio = sanitizarDecimalTexto(inputEl.value);
+    if (inputEl.value !== limpio) {
+      inputEl.value = limpio;
+    }
+    this.porcionTexto.set(limpio);
+    if (this.errorMensaje()) this.errorMensaje.set('');
+  }
+
+  onFiltroInput(event: Event): void {
+    this.filtroTexto.set((event.target as HTMLInputElement).value);
+  }
+
+  limpiarFiltro(enfocar = false): void {
+    this.filtroTexto.set('');
+    if (enfocar) {
+      this.filtroInputRef()?.nativeElement.focus();
+    }
+  }
+
+  onValorInput(event: Event, n: NutrienteInfo): void {
+    const inputEl = event.target as HTMLInputElement;
+    const limpio = sanitizarDecimalTexto(inputEl.value);
+    if (inputEl.value !== limpio) {
+      inputEl.value = limpio;
+    }
+    this.valoresTexto.update((map) => ({
+      ...map,
+      [n.nombre]: limpio,
+    }));
+    if (this.errorMensaje()) this.errorMensaje.set('');
+  }
+
+  onUnidadChange(event: Event, n: NutrienteInfo): void {
+    const nuevaUnidad = (event.target as HTMLSelectElement).value;
+    const unidadAnterior = this.unidadesSeleccionadas()[n.nombre] || n.unidad;
+    if (nuevaUnidad === unidadAnterior) return;
+
+    this.unidadesSeleccionadas.update((map) => ({
+      ...map,
+      [n.nombre]: nuevaUnidad,
+    }));
+
+    if (n.nombre === 'Sólidos totales') {
+      return;
+    }
+
+    const txtActual = (this.valoresTexto()[n.nombre] || '').trim();
+    if (txtActual === '') return;
+
+    const num = parseFloat(txtActual);
+    if (!Number.isFinite(num)) return;
+
+    const convertido = convertir(num, unidadAnterior, nuevaUnidad, n.nombre === 'Agua' ? 'Agua' : '');
+    this.valoresTexto.update((map) => ({
+      ...map,
+      [n.nombre]: formatearNumeroInput(convertido),
+    }));
+  }
+
+  autocalcularEnergia(): void {
+    const kcal = this.energiaEstimadaPorPorcion();
+    const unidadEnergia = this.unidadesSeleccionadas()['Energía'] || 'kcal';
+    const valorEnUnidad = convertir(kcal, 'kcal', unidadEnergia);
+    this.valoresTexto.update((map) => ({
+      ...map,
+      Energía: formatearNumeroInput(valorEnUnidad),
+    }));
+  }
+
+  cargarParaEditar(alimento: Alimento): void {
+    this.editandoId.set(alimento.id ?? null);
+    this.nombre.set(alimento.nombre);
+    this.categoria.set(alimento.categoria || '');
+    this.porcionTexto.set('100');
+
+    const nuevosValores: Record<string, string> = {};
+    for (const [clave, valor] of Object.entries(alimento.composicion || {})) {
+      if (clave === 'Sólidos totales') continue;
+      if (typeof valor === 'number' && Number.isFinite(valor)) {
+        nuevosValores[clave] = formatearNumeroInput(valor);
+      }
+    }
+    this.valoresTexto.set(nuevosValores);
+    this.unidadesSeleccionadas.set({});
+    this.errorMensaje.set('');
+    this.nombreInputRef()?.nativeElement.focus();
+  }
+
+  cancelarEdicion(): void {
+    this.resetearFormulario();
+  }
+
+  confirmarEliminar(alimento: Alimento): void {
+    if (!alimento.id) return;
+    const id = alimento.id;
+    this.ui.mostrarConfirmacion(
+      `¿Querés eliminar "${alimento.nombre}" de tus alimentos creados?`,
+      () => {
+        const eliminado = this.foodsCatalog.eliminarAlimentoPersonalizado(id);
+        if (eliminado) {
+          if (this.editandoId() === id) {
+            this.resetearFormulario();
+          }
+          this.ui.mostrarToast(`Alimento "${alimento.nombre}" eliminado.`, 2000, 'exito');
+        }
+      },
+      undefined,
+      {
+        titulo: 'Eliminar alimento',
+        tipo: 'eliminar',
+        textoAceptar: 'Eliminar',
+      },
+    );
+  }
+
+  resetearFormulario(): void {
+    this.editandoId.set(null);
+    this.nombre.set('');
+    this.categoria.set('');
+    this.porcionTexto.set('100');
+    this.valoresTexto.set({});
+    this.unidadesSeleccionadas.set({});
+    this.filtroTexto.set('');
+    this.errorMensaje.set('');
+  }
+
+  guardarAlimento(): void {
+    const porcionRaw = (this.porcionTexto() || '').trim();
+    const porcion = porcionRaw === '' ? 100 : parseFloat(porcionRaw);
+
+    const valores = this.valoresTexto();
+    const unidades = this.unidadesSeleccionadas();
+    const composicionPorPorcion: Record<string, number> = {};
+
+    for (const n of NUTRIENTES_PLANOS) {
+      if (n.nombre === 'Sólidos totales') continue;
+      const txt = (valores[n.nombre] || '').trim();
+      if (txt === '') continue;
+
+      const parsed = parseFloat(txt);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        const msg = `El valor de "${n.nombre}" debe ser un número válido.`;
+        this.errorMensaje.set(msg);
+        this.ui.mostrarToast(msg, 2400, 'error');
+        return;
+      }
+
+      const unidadActual = unidades[n.nombre] || n.unidad;
+      composicionPorPorcion[n.nombre] = convertir(
+        parsed,
+        unidadActual,
+        n.unidad,
+        n.nombre === 'Agua' ? 'Agua' : '',
+      );
+    }
+
+    const editId = this.editandoId();
+    const res = editId
+      ? this.foodsCatalog.actualizarAlimentoPersonalizado(editId, {
+          nombre: this.nombre(),
+          categoria: this.categoria(),
+          porcionReferenciaG: porcion,
+          composicionPorPorcion,
+        })
+      : this.foodsCatalog.agregarAlimentoPersonalizado({
+          nombre: this.nombre(),
+          categoria: this.categoria(),
+          porcionReferenciaG: porcion,
+          composicionPorPorcion,
+        });
+
+    if (!res.ok) {
+      this.errorMensaje.set(res.error);
+      this.ui.mostrarToast(res.error, 2600, 'error');
+      return;
+    }
+
+    const mensaje = editId
+      ? `Alimento actualizado: ${res.alimento.nombre}`
+      : `Alimento guardado: ${res.alimento.nombre}`;
+    const subtitulo = res.alimento.categoria ? `Disponible en ${res.alimento.categoria}` : '';
+
+    this.resetearFormulario();
+    this.ui.closePanel('custom-food');
+    this.ui.mostrarToast(mensaje, 2400, 'exito', subtitulo);
+  }
+
+  formatearKcalResumen(alimento: Alimento): string {
+    const kcal = alimento.composicion['Energía'];
+    if (typeof kcal !== 'number' || !Number.isFinite(kcal)) return '0';
+    return String(Math.round(kcal));
+  }
+
+  contarNutrientes(alimento: Alimento): number {
+    return Object.keys(alimento.composicion || {}).length;
+  }
+}

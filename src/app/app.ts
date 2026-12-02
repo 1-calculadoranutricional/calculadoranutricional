@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { AlertModal } from './components/alert-modal/alert-modal';
+import { CustomFoodModal } from './components/custom-food-modal/custom-food-modal';
 import { DistributionPanel } from './components/distribution-panel/distribution-panel';
 import { LeftSidebar } from './components/left-sidebar/left-sidebar';
 import { MealPage } from './components/meal-page/meal-page';
@@ -33,6 +34,7 @@ import { UiOverlay } from './services/ui-overlay';
     VdrPanel,
     DistributionPanel,
     SettingsModal,
+    CustomFoodModal,
     MealSection,
     TotalSection,
     MealPage,

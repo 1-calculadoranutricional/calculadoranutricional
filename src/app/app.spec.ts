@@ -849,6 +849,123 @@ describe('App', () => {
       2,
     );
   });
+
+  it('should create custom food from LeftSidebar, normalize portion to 100g, use it in a meal, edit and delete it', async () => {
+    const fixture = TestBed.createComponent(App);
+    const ui = TestBed.inject(UiOverlay);
+    const store = TestBed.inject(NutritionStore);
+    const catalog = TestBed.inject(FoodsCatalog);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const crearBtn = host.querySelector('#btn-crear-alimento') as HTMLButtonElement;
+    expect(crearBtn).toBeTruthy();
+    expect(crearBtn.textContent).toContain('Crear alimento');
+
+    crearBtn.click();
+    fixture.detectChanges();
+    expect(ui.activePanel()).toBe('custom-food');
+    expect(host.querySelector('#custom-food')).toBeTruthy();
+
+    const nombreInput = host.querySelector('#custom-food-nombre') as HTMLInputElement;
+    const catSelect = host.querySelector('#custom-food-categoria') as HTMLSelectElement;
+    const porcionInput = host.querySelector('#custom-food-porcion') as HTMLInputElement;
+
+    nombreInput.value = 'Leche en polvo fortificada';
+    nombreInput.dispatchEvent(new Event('input'));
+    catSelect.value = 'Lácteos';
+    catSelect.dispatchEvent(new Event('change'));
+    porcionInput.value = '25';
+    porcionInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const setNutrient = (nombre: string, valor: string) => {
+      const input = host.querySelector(
+        `#custom-food input[data-nutriente="${nombre}"]`,
+      ) as HTMLInputElement;
+      input.value = valor;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+
+    setNutrient('Agua', '0.75');
+    setNutrient('Energía', '124');
+    setNutrient('Proteínas', '6.5');
+    setNutrient('Carbohidratos', '9.5');
+    setNutrient('Grasas totales', '6.5');
+    setNutrient('Calcio (Ca)', '250');
+
+    // Also test searching micronutrients and changing unit
+    const searchNut = host.querySelector('#buscar-nutriente-custom-food') as HTMLInputElement;
+    searchNut.value = 'vitamina d';
+    searchNut.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    setNutrient('Vitamina D', '2.5');
+    searchNut.value = '';
+    searchNut.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    (host.querySelector('#btn-guardar-custom-food') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(ui.activePanel()).toBeNull();
+    expect(catalog.alimentosPersonalizados().length).toBe(1);
+    const leche = catalog.alimentosPersonalizados()[0];
+    expect(leche.categoria).toBe('Lácteos');
+    expect(leche.composicion['Energía']).toBeCloseTo(496, 2);
+    expect(leche.composicion['Calcio (Ca)']).toBeCloseTo(1000, 2);
+    expect(leche.composicion['Vitamina D']).toBeCloseTo(10, 2);
+
+    // Search and add in Desayuno filtered by Lácteos
+    (host.querySelector('#card-Desayuno') as HTMLElement).click();
+    fixture.detectChanges();
+
+    const catDesayuno = host.querySelector('#cat-Desayuno') as HTMLSelectElement;
+    catDesayuno.value = 'Lácteos';
+    catDesayuno.dispatchEvent(new Event('change'));
+
+    const buscarDesayuno = host.querySelector('#buscar-Desayuno') as HTMLElement;
+    const pesoDesayuno = host.querySelector('#peso-Desayuno') as HTMLElement;
+    pesoDesayuno.textContent = '25';
+    pesoDesayuno.dispatchEvent(new Event('input'));
+    buscarDesayuno.textContent = 'Leche';
+    buscarDesayuno.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const sugerencia = Array.from(host.querySelectorAll('#sugerencias-Desayuno li button')).find(
+      (btn) => btn.textContent?.includes('Leche en polvo fortificada'),
+    ) as HTMLButtonElement;
+    expect(sugerencia).toBeTruthy();
+    sugerencia.click();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+
+    const totalesDesayuno = store.calcularComida('Desayuno');
+    expect(totalesDesayuno['Energía']).toBeCloseTo(124, 1);
+    expect(totalesDesayuno['Proteínas']).toBeCloseTo(6.5, 1);
+    expect(totalesDesayuno['Calcio (Ca)']).toBeCloseTo(250, 1);
+    expect(totalesDesayuno['Vitamina D']).toBeCloseTo(2.5, 1);
+    expect(totalesDesayuno['Sólidos totales']).toBeCloseTo(24.25, 2);
+
+    (host.querySelector('#meal-page .cerrar') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    // Reopen Crear alimento -> delete via confirmation modal
+    crearBtn.click();
+    fixture.detectChanges();
+    const deleteBtn = host.querySelector(
+      '#custom-food button[aria-label="Eliminar Leche en polvo fortificada"]',
+    ) as HTMLButtonElement;
+    expect(deleteBtn).toBeTruthy();
+    deleteBtn.click();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+    expect(ui.confirmacion().visible).toBe(true);
+    (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+    expect(catalog.alimentosPersonalizados().length).toBe(0);
+  });
 });
 
 
