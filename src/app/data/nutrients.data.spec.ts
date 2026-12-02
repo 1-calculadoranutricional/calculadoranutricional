@@ -140,7 +140,7 @@ describe('NUTRIENTES & JSON migration', () => {
 
   it('parses foods.json, resolves stable nutrient IDs, and rejects malformed records', () => {
     const alimentos = parseFoodsJson(foodsJson);
-    expect(alimentos.length).toBe(10);
+    expect(alimentos.length).toBe(12);
     expect(CATEGORIAS.length).toBe(14);
     expect(CATEGORIAS).toContain('Legumbres');
     expect(CATEGORIAS).toContain('Pescados y mariscos');
@@ -169,6 +169,74 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(totales['Leucina']).toBeCloseTo(1086, 2);
     expect(totales['DHA (ácido docosahexaenoico)']).toBeCloseTo(58, 2);
     expect(totales['Colina']).toBeCloseTo(293.8, 2);
+
+    const arroz = alimentos.find((a) => a.id === 'arroz_blanco_cocido');
+    expect(arroz).toBeDefined();
+    expect(arroz?.nombre).toBe('Arroz blanco cocido');
+    expect(arroz?.categoria).toBe('Cereales');
+    expect(arroz?.composicion['Agua']).toBeCloseTo(68.44, 2);
+    expect(arroz?.composicion['Proteínas']).toBeCloseTo(2.69, 2);
+    expect(arroz?.composicion['Carbohidratos']).toBeCloseTo(28.17, 2);
+    expect(arroz?.composicion['Fibra total']).toBeCloseTo(0.4, 2);
+    expect(arroz?.composicion['Glutamina']).toBeCloseTo(299, 2);
+    expect(arroz?.composicion['Taurina']).toBe(0);
+    expect(arroz?.composicion['Cloruro (Cl)']).toBeCloseTo(84, 2);
+    expect(arroz?.composicion['Vitamina B7 (biotina)']).toBeCloseTo(0.4, 2);
+    expect(arroz?.composicion['Yodo (I)']).toBeCloseTo(0.2, 2);
+    expect(arroz?.composicion['Molibdeno (Mo)']).toBeUndefined();
+    expect(arroz?.composicion['L-Carnitina']).toBeUndefined();
+    expect(arroz?.composicion['Mioinositol']).toBeUndefined();
+
+    const totalesArroz = calcularTotalesComida([{ alimento: arroz!, peso: 100 }], false);
+    expect(totalesArroz['Sólidos totales']).toBeCloseTo(31.56, 2);
+    expect(totalesArroz['Energía']).toBeCloseTo(130, 2);
+    expect(totalesArroz['Glutamina']).toBeCloseTo(299, 2);
+
+    const arrozCrudo = alimentos.find((a) => a.id === 'arroz_blanco_crudo');
+    expect(arrozCrudo).toBeDefined();
+    expect(arrozCrudo?.nombre).toBe('Arroz blanco crudo');
+    expect(arrozCrudo?.categoria).toBe('Cereales');
+    expect(arrozCrudo?.composicion['Agua']).toBeCloseTo(11.19, 2);
+    expect(arrozCrudo?.composicion['Proteínas']).toBeCloseTo(7.04, 2);
+    expect(arrozCrudo?.composicion['Carbohidratos']).toBeCloseTo(80.31, 2);
+    expect(arrozCrudo?.composicion['Fibra total']).toBeCloseTo(0.15, 2);
+    expect(arrozCrudo?.composicion['Glutamina']).toBeCloseTo(781, 2);
+    expect(arrozCrudo?.composicion['Taurina']).toBe(0);
+    expect(arrozCrudo?.composicion['Cloruro (Cl)']).toBeCloseTo(46, 2);
+    expect(arrozCrudo?.composicion['Vitamina B7 (biotina)']).toBeCloseTo(1.6, 2);
+    expect(arrozCrudo?.composicion['Molibdeno (Mo)']).toBeCloseTo(64.18, 2);
+    expect(arrozCrudo?.composicion['Yodo (I)']).toBeUndefined();
+    expect(arrozCrudo?.composicion['L-Carnitina']).toBeUndefined();
+    expect(arrozCrudo?.composicion['Mioinositol']).toBeUndefined();
+
+    const totalesArrozCrudo = calcularTotalesComida([{ alimento: arrozCrudo!, peso: 100 }], false);
+    expect(totalesArrozCrudo['Sólidos totales']).toBeCloseTo(88.81, 2);
+    expect(totalesArrozCrudo['Energía']).toBeCloseTo(365, 2);
+    expect(totalesArrozCrudo['Molibdeno (Mo)']).toBeCloseTo(64.18, 2);
+
+    const sojaTexturizada = alimentos.find((a) => a.id === 'soja_texturizada');
+    expect(sojaTexturizada).toBeDefined();
+    expect(sojaTexturizada?.nombre).toBe('Soja texturizada');
+    expect(sojaTexturizada?.categoria).toBe('Legumbres');
+    expect(sojaTexturizada?.composicion['Agua']).toBeCloseTo(7.25, 2);
+    expect(sojaTexturizada?.composicion['Proteínas']).toBeCloseTo(51.5, 2);
+    expect(sojaTexturizada?.composicion['Carbohidratos']).toBeCloseTo(33.9, 2);
+    expect(sojaTexturizada?.composicion['Grasas totales']).toBeCloseTo(1.22, 2);
+    expect(sojaTexturizada?.composicion['Fibra total']).toBeCloseTo(17.5, 2);
+    expect(sojaTexturizada?.composicion['Glutamina']).toBeCloseTo(4687, 2);
+    expect(sojaTexturizada?.composicion['Taurina']).toBe(0);
+    expect(sojaTexturizada?.composicion['Vitamina B12 (cobalamina)']).toBe(0);
+    expect(sojaTexturizada?.composicion['Vitamina B7 (biotina)']).toBeUndefined();
+    expect(sojaTexturizada?.composicion['Cloruro (Cl)']).toBeUndefined();
+    expect(sojaTexturizada?.composicion['Yodo (I)']).toBeUndefined();
+    expect(sojaTexturizada?.composicion['Molibdeno (Mo)']).toBeUndefined();
+    expect(sojaTexturizada?.composicion['L-Carnitina']).toBeUndefined();
+    expect(sojaTexturizada?.composicion['Mioinositol']).toBeUndefined();
+
+    const totalesSoja = calcularTotalesComida([{ alimento: sojaTexturizada!, peso: 100 }], false);
+    expect(totalesSoja['Sólidos totales']).toBeCloseTo(92.75, 2);
+    expect(totalesSoja['Energía']).toBeCloseTo(327, 2);
+    expect(totalesSoja['Glutamina']).toBeCloseTo(4687, 2);
 
     // Raw id-keyed food composition is also resolved inside calcularTotalesComida
     const totalesRaw = calcularTotalesComida(
@@ -222,7 +290,7 @@ describe('NUTRIENTES & JSON migration', () => {
       await catalog.cargarAlimentos(true);
       expect(catalog.cargado()).toBe(true);
       expect(catalog.error()).toBeNull();
-      expect(catalog.alimentos().length).toBe(10);
+      expect(catalog.alimentos().length).toBe(12);
       expect(catalog.alimentos()[0].composicion['Energía']).toBe(143);
     } finally {
       globalThis.fetch = originalFetch;

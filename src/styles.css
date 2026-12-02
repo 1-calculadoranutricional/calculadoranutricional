@@ -2663,3 +2663,341 @@ table td:has(> .dist-input-wrap):focus-within {
   }
 }
 
+/* =====================================
+   13. CREADOR DE ALIMENTOS PERSONALIZADOS
+   ================================== */
+.custom-food-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.custom-food-body .seccion-card {
+  margin-bottom: 0;
+}
+
+.custom-food-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 560px) {
+  .custom-food-form-grid {
+    grid-template-columns: 1.45fr 1fr;
+  }
+
+  .custom-food-field-full {
+    grid-column: 1 / -1;
+  }
+}
+
+.custom-food-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  min-width: 0;
+}
+
+.custom-food-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.custom-food-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--title-color);
+  background: var(--card-control-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.custom-food-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+.custom-food-input:focus {
+  border-color: var(--focus-border);
+  background: var(--select-focus-bg);
+}
+
+.custom-food-select-wrap {
+  margin: 0;
+}
+
+.custom-food-portion-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.custom-food-input-num {
+  padding-right: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-food-portion-unit {
+  position: absolute;
+  right: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.custom-food-hint {
+  margin: 0.55rem 0 0 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.custom-food-error {
+  margin-top: 0.6rem;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--red);
+  color: var(--red);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.custom-food-error .material-symbols-outlined {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.custom-food-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.custom-food-summary-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.custom-food-summary-label {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.custom-food-summary-value {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--title-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-food-calc-btn {
+  margin-top: 0.65rem;
+}
+
+.custom-food-body .editor-search-wrap {
+  margin-bottom: 0;
+}
+
+.custom-food-search-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-food-search-clear:hover {
+  color: var(--title-color);
+}
+
+.custom-food-search-clear .material-symbols-outlined {
+  font-size: 16px;
+}
+
+table.custom-food-table th:nth-child(1),
+table.custom-food-table td:nth-child(1) {
+  width: 52%;
+}
+
+table.custom-food-table th:nth-child(2),
+table.custom-food-table td:nth-child(2) {
+  width: 26%;
+  text-align: center;
+}
+
+table.custom-food-table th:nth-child(3),
+table.custom-food-table td:nth-child(3) {
+  width: 22%;
+  text-align: center;
+}
+
+.custom-food-saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.custom-food-saved-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.custom-food-saved-item.is-editing {
+  border-color: var(--blue);
+}
+
+.custom-food-saved-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.custom-food-saved-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--title-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-food-saved-meta {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.custom-food-saved-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.custom-food-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.custom-food-icon-btn:hover {
+  background: var(--hover-bg);
+  color: var(--title-color);
+}
+
+.custom-food-icon-btn-danger {
+  color: var(--red);
+}
+
+.custom-food-icon-btn-danger:hover {
+  color: var(--red);
+}
+
+.custom-food-icon-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.custom-food-inline-link {
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.custom-food-footer-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.custom-food-footer-btn {
+  margin-top: 0 !important;
+  flex: 1;
+  min-height: 42px;
+}
+
+.btn-primario-custom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--blue);
+  color: #ffffff;
+  border: 1.5px solid var(--blue);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-primario-custom {
+    color: #111111;
+  }
+}
+
+.btn-primario-custom:hover {
+  opacity: 0.92;
+}
+
+.btn-primario-custom .material-symbols-outlined {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+  line-height: 1;
+}
+
+
