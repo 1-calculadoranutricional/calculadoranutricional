@@ -1,8 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import foodsJson from '../../public/assets/data/foods.json';
 import { App } from './app';
-import { ALIMENTOS } from './data/foods.data';
+import { parseFoodsJson } from './data/foods.data';
+import { FoodsCatalog } from './services/foods-catalog';
 import { NutritionStore } from './services/nutrition-store';
 import { UiOverlay } from './services/ui-overlay';
+
+const ALIMENTOS = parseFoodsJson(foodsJson);
 
 describe('App', () => {
   beforeEach(async () => {
@@ -10,6 +14,7 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
     }).compileComponents();
+    TestBed.inject(FoodsCatalog).setAlimentos(ALIMENTOS);
   });
 
   it('should create the app', () => {
@@ -197,16 +202,33 @@ describe('App', () => {
     ).toEqual([
       'Principales',
       'Componentes de proteínas',
-      'Componentes de grasas',
+      'Componentes de grasas totales',
       'Componentes de carbohidratos',
     ]);
     macroTables.forEach((t) => {
       const headers = Array.from(t.querySelectorAll('thead th')).map((th) => th.textContent?.trim());
       expect(headers).toEqual(['Nutriente', 'Cantidad', 'Unidad', 'VDR%']);
     });
+    expect(macroTables[0].textContent).toContain('Energía');
+    expect(macroTables[0].textContent).toContain('Proteínas');
+    expect(macroTables[0].textContent).toContain('Carbohidratos');
+    expect(macroTables[0].textContent).toContain('Grasas totales');
+    expect(macroTables[1].textContent).toContain('Aminoácidos esenciales');
+    expect(macroTables[1].textContent).toContain('Aminoácidos condicionalmente esenciales');
+    expect(macroTables[1].textContent).toContain('Arginina');
+    expect(macroTables[1].textContent).toContain('Cisteína');
+    expect(macroTables[1].textContent).toContain('Glutamina');
+    expect(macroTables[1].textContent).toContain('Glicina');
+    expect(macroTables[1].textContent).toContain('Prolina');
+    expect(macroTables[1].textContent).toContain('Serina');
+    expect(macroTables[1].textContent).toContain('Taurina');
+    expect(macroTables[1].textContent).toContain('Tirosina');
+    expect(macroTables[2].textContent).toContain('Ácidos grasos esenciales');
+    expect(macroTables[2].textContent).toContain('Ácidos grasos condicionalmente esenciales');
+    expect(macroTables[2].textContent).toContain('ARA (ácido araquidónico)');
+    expect(macroTables[2].textContent).toContain('EPA (ácido eicosapentaenoico)');
+    expect(macroTables[2].textContent).toContain('mg');
     expect(macroTables[3].textContent).toContain('Fibra total');
-    expect(macroTables[3].textContent).not.toContain('Fibra insoluble');
-    expect(macroTables[3].textContent).not.toContain('Fibra soluble');
 
     const microTables = Array.from(cards[2].querySelectorAll('table'));
     expect(microTables.length).toBe(4);
@@ -215,15 +237,25 @@ describe('App', () => {
         t.querySelector('.tabla-categoria-btn span:first-child')?.textContent?.trim(),
       ),
     ).toEqual([
-      'Vitaminas liposolubles',
-      'Vitaminas hidrosolubles',
+      'Vitaminas',
       'Minerales',
-      'Nutrientes condicionalmente esenciales',
+      'Nutrientes condicionalmente esenciales tipo vitamina',
+      'Nutriente esencial tipo vitamina',
     ]);
     microTables.forEach((t) => {
       const headers = Array.from(t.querySelectorAll('thead th')).map((th) => th.textContent?.trim());
       expect(headers).toEqual(['Nutriente', 'Cantidad', 'Unidad', 'VDR%']);
     });
+    expect(microTables[0].textContent).toContain('Vitaminas liposolubles');
+    expect(microTables[0].textContent).toContain('Vitaminas hidrosolubles');
+    expect(microTables[0].textContent).toContain('Vitamina B9 (folato)');
+    expect(microTables[0].textContent).not.toContain('Colina');
+    expect(microTables[1].textContent).toContain('Macrominerales');
+    expect(microTables[1].textContent).toContain('Oligoelementos');
+    expect(microTables[1].textContent).toContain('Cloruro (Cl)');
+    expect(microTables[2].textContent).toContain('L-Carnitina');
+    expect(microTables[2].textContent).toContain('Mioinositol');
+    expect(microTables[3].textContent).toContain('Colina');
 
     const cardToggle = cards[1].querySelector('.seccion-card-header-toggle') as HTMLButtonElement;
     cardToggle.click();
@@ -290,7 +322,7 @@ describe('App', () => {
     expect(items[0].peso).toBe(100);
   });
 
-  it('should render VdrPanel cards with Energía and Sólidos totales inputs and validate 100% sum in DistributionPanel', () => {
+  it('should render VdrPanel cards with Proteínas and Sólidos totales inputs and validate 100% sum in DistributionPanel', () => {
     const fixture = TestBed.createComponent(App);
     const ui = TestBed.inject(UiOverlay);
     const store = TestBed.inject(NutritionStore);
@@ -304,24 +336,36 @@ describe('App', () => {
     const vdrEnergia = host.querySelector(
       '#tabla-vdr [contenteditable="true"][data-nutriente="Energía"]',
     ) as HTMLElement;
+    const vdrProteinas = host.querySelector(
+      '#tabla-vdr [contenteditable="true"][data-nutriente="Proteínas"]',
+    ) as HTMLElement;
+    const vdrCarbohidratos = host.querySelector(
+      '#tabla-vdr [contenteditable="true"][data-nutriente="Carbohidratos"]',
+    ) as HTMLElement;
+    const vdrGrasas = host.querySelector(
+      '#tabla-vdr [contenteditable="true"][data-nutriente="Grasas totales"]',
+    ) as HTMLElement;
     const vdrSolidos = host.querySelector(
       '#tabla-vdr [contenteditable="true"][data-nutriente="Sólidos totales"]',
     ) as HTMLElement;
     expect(vdrEnergia).toBeTruthy();
+    expect(vdrProteinas).toBeTruthy();
+    expect(vdrCarbohidratos).toBeTruthy();
+    expect(vdrGrasas).toBeTruthy();
     expect(vdrSolidos).toBeTruthy();
-    expect(vdrEnergia.getAttribute('placeholder')).toBe('0.00');
+    expect(vdrProteinas.getAttribute('placeholder')).toBe('0.00');
     expect(vdrSolidos.getAttribute('placeholder')).toBe('0.00');
 
-    vdrEnergia.textContent = '20000';
-    vdrEnergia.dispatchEvent(new Event('input'));
+    vdrProteinas.textContent = '15000';
+    vdrProteinas.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(vdrEnergia.textContent).toBe('2000');
-    expect(vdrEnergia.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('100%');
+    expect(vdrProteinas.textContent).toBe('1500');
+    expect(vdrProteinas.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('100%');
 
-    vdrEnergia.textContent = '2000.5';
-    vdrEnergia.dispatchEvent(new Event('input'));
+    vdrProteinas.textContent = '150.5';
+    vdrProteinas.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(vdrEnergia.textContent).toBe('2000');
+    expect(vdrProteinas.textContent).toBe('1505');
 
     const vdrB12 = host.querySelector(
       '#tabla-vdr [contenteditable="true"][data-nutriente="Vitamina B12 (cobalamina)"]',
@@ -388,7 +432,7 @@ describe('App', () => {
     expect(host.querySelector('#toast .toast-tipo-copiado .toast-subtitulo')).toBeTruthy();
   });
 
-  it('should keep Energía and Sólidos totales read-only and auto-calculated in real time in ManualEditor', () => {
+  it('should keep Sólidos totales read-only and auto-calculated in real time in ManualEditor', () => {
     const fixture = TestBed.createComponent(App);
     const store = TestBed.inject(NutritionStore);
     store.agregarAlimento('Desayuno', ALIMENTOS[0], 100);
@@ -403,9 +447,6 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(
-      host.querySelector('#editor-Desayuno [contenteditable][data-nutriente="Energía"]'),
-    ).toBeNull();
-    expect(
       host.querySelector('#editor-Desayuno [contenteditable][data-nutriente="Sólidos totales"]'),
     ).toBeNull();
 
@@ -416,10 +457,10 @@ describe('App', () => {
       '#editor-Desayuno [data-nutriente-calculado="Sólidos totales"]',
     ) as HTMLElement;
     expect(celdaEnergia).toBeTruthy();
-    expect(celdaSolidos).toBeTruthy();
     expect(celdaEnergia.hasAttribute('contenteditable')).toBe(false);
-    expect(celdaSolidos.hasAttribute('contenteditable')).toBe(false);
     expect(celdaEnergia.textContent?.trim()).toBe('0.00');
+    expect(celdaSolidos).toBeTruthy();
+    expect(celdaSolidos.hasAttribute('contenteditable')).toBe(false);
     expect(celdaSolidos.textContent?.trim()).toBe('0.00');
 
     const inputMacro = (nombre: string, valor: string) => {
@@ -432,25 +473,27 @@ describe('App', () => {
     };
 
     inputMacro('Agua', '50');
-    expect(celdaEnergia.textContent?.trim()).toBe('0.00');
     expect(celdaSolidos.textContent?.trim()).toBe('0.00');
 
     inputMacro('Proteínas', '25');
-    expect(celdaEnergia.textContent?.trim()).toBe('100');
-    expect(celdaSolidos.textContent?.trim()).toBe('25');
+    inputMacro('Carbohidratos', '10');
+    inputMacro('Grasas totales', '5');
+    expect(celdaEnergia.textContent?.trim()).toBe('185');
+    expect(celdaSolidos.textContent?.trim()).toBe('40');
 
-    inputMacro('Carbohidratos', '2');
-    inputMacro('Grasas totales', '1.5');
-    expect(celdaEnergia.textContent?.trim()).toBe('121.5');
-    expect(celdaSolidos.textContent?.trim()).toBe('28.5');
+    inputMacro('Cisteína', '500');
+    inputMacro('Fibra total', '4');
+    inputMacro('EPA (ácido eicosapentaenoico)', '250');
+    // Carbohidratos (10 g) > Fibra total (4 g), Grasas totales (5 g) > EPA (0.25 g), Proteínas (25 g) > Cisteína (0.5 g) => solidos stays 40 g
+    expect(celdaSolidos.textContent?.trim()).toBe('40');
 
-    const selEnergia = host.querySelector(
-      '#editor-Desayuno select[data-unidad="Energía"]',
+    const selSolidos = host.querySelector(
+      '#editor-Desayuno select[data-unidad="Sólidos totales"]',
     ) as HTMLSelectElement;
-    selEnergia.value = 'kJ';
-    selEnergia.dispatchEvent(new Event('change'));
+    selSolidos.value = 'mg';
+    selSolidos.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(celdaEnergia.textContent?.trim()).toBe('508.36');
+    expect(celdaSolidos.textContent?.trim()).toBe('40000');
 
     const energiaAntes = store.calcularComida('Desayuno')['Energía'] || 0;
     const solidosAntes = store.calcularComida('Desayuno')['Sólidos totales'] || 0;
@@ -458,26 +501,28 @@ describe('App', () => {
     fixture.detectChanges();
 
     const totalesDespues = store.calcularComida('Desayuno');
-    expect(totalesDespues['Energía']).toBeCloseTo(energiaAntes + 121.5, 2);
-    expect(totalesDespues['Sólidos totales']).toBeCloseTo(solidosAntes + 28.5, 2);
+    expect(totalesDespues['Energía']).toBeCloseTo(energiaAntes + 185, 2);
+    expect(totalesDespues['Sólidos totales']).toBeCloseTo(solidosAntes + 40, 2);
     expect(totalesDespues['Proteínas']).toBeCloseTo(12.6 + 25, 2);
+    expect(totalesDespues['Carbohidratos']).toBeCloseTo(0.72 + 10, 2);
+    expect(totalesDespues['Grasas totales']).toBeCloseTo(9.5 + 5, 2);
+    expect(totalesDespues['EPA (ácido eicosapentaenoico)']).toBeCloseTo(250, 2);
     expect(celdaEnergia.textContent?.trim()).toBe('0.00');
     expect(celdaSolidos.textContent?.trim()).toBe('0.00');
-    expect(selEnergia.value).toBe('kcal');
+    expect(selSolidos.value).toBe('g');
 
     (host.querySelector('#btn-aplicar-Desayuno') as HTMLButtonElement).click();
     fixture.detectChanges();
     inputMacro('Vitamina C', '500');
-    expect(celdaEnergia.textContent?.trim()).toBe('0.00');
     expect(celdaSolidos.textContent?.trim()).toBe('0.5');
 
     const itemsAntes = store.datosComidas()['Desayuno'].length;
     (host.querySelector('#editor-Desayuno .editor-dock-btn-apply') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(store.datosComidas()['Desayuno'].length).toBe(itemsAntes + 2);
-    expect(store.calcularComida('Desayuno')['Energía']).toBeCloseTo(energiaAntes + 121.5, 2);
+    expect(store.calcularComida('Desayuno')['Energía']).toBeCloseTo(energiaAntes + 185, 2);
     expect(store.calcularComida('Desayuno')['Sólidos totales']).toBeCloseTo(
-      solidosAntes + 29,
+      solidosAntes + 40.5,
       2,
     );
   });
@@ -522,8 +567,10 @@ describe('App', () => {
       fixture.detectChanges();
     };
 
-    setVdrCell('Energía', '25000'); // capped to 4 digits -> 2500
+    setVdrCell('Energía', '2000');
     setVdrCell('Proteínas', '150');
+    setVdrCell('Carbohidratos', '250');
+    setVdrCell('Grasas totales', '70');
     setVdrCell('Sólidos totales', '500');
     setVdrCell('Vitamina B12 (cobalamina)', '2,4'); // comma converted -> 2.4
 
@@ -535,8 +582,10 @@ describe('App', () => {
     await new Promise((r) => setTimeout(r, 130));
     fixture.detectChanges();
 
-    expect(store.vdr()['Energía']).toBe(2500);
+    expect(store.vdr()['Energía']).toBe(2000);
     expect(store.vdr()['Proteínas']).toBe(150);
+    expect(store.vdr()['Carbohidratos']).toBe(250);
+    expect(store.vdr()['Grasas totales']).toBe(70);
     expect(store.vdr()['Sólidos totales']).toBe(500);
     expect(store.vdr()['Vitamina B12 (cobalamina)']).toBe(2.4);
 
@@ -557,19 +606,14 @@ describe('App', () => {
     };
 
     setManualCell('Proteínas', '25');
-    setManualCell('Carbohidratos', '2');
-    setManualCell('Grasas totales', '1,5');
+    setManualCell('EPA (ácido eicosapentaenoico)', '250');
     setManualCell('Agua', '250');
     setManualCell('Vitamina B12 (cobalamina)', '2.4');
 
-    const celEnergia = host.querySelector(
-      '#editor-Desayuno [data-nutriente-calculado="Energía"]',
-    ) as HTMLElement;
     const celSolidos = host.querySelector(
       '#editor-Desayuno [data-nutriente-calculado="Sólidos totales"]',
     ) as HTMLElement;
-    expect(celEnergia.textContent?.trim()).toBe('121.5');
-    expect(celSolidos.textContent?.trim()).toBe('28.5');
+    expect(celSolidos.textContent?.trim()).toBe('25.25');
 
     // Guard: converting 50000 g to mg would exceed 7 digits in cell
     setManualCell('Proteínas', '50000');
@@ -587,11 +631,12 @@ describe('App', () => {
 
     const totalesDesayuno = store.calcularComida('Desayuno');
     expect(totalesDesayuno['Proteínas']).toBeCloseTo(25, 2);
-    expect(totalesDesayuno['Energía']).toBeCloseTo(121.5, 2);
-    expect(totalesDesayuno['Sólidos totales']).toBeCloseTo(28.5, 2);
+    expect(totalesDesayuno['Energía']).toBeCloseTo(100, 2);
+    expect(totalesDesayuno['Sólidos totales']).toBeCloseTo(25.25, 2);
     expect(totalesDesayuno['Agua']).toBeCloseTo(250, 2);
+    expect(totalesDesayuno['EPA (ácido eicosapentaenoico)']).toBeCloseTo(250, 2);
     expect(totalesDesayuno['Vitamina B12 (cobalamina)']).toBeCloseTo(2.4, 2);
-    expect(store.compartirResultados('Desayuno')).toContain('Sólidos totales: 28.5 g (5.7%)');
+    expect(store.compartirResultados('Desayuno')).toContain('Sólidos totales: 25.25 g (5.1%)');
 
     (host.querySelector('#meal-page .cerrar') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -636,7 +681,7 @@ describe('App', () => {
     expect(host.querySelector('#total-page')).toBeTruthy();
     expect(host.querySelector('#tabla-total .seccion-card')).toBeTruthy();
     const totalDia = store.totalesTotalActivo();
-    expect(totalDia['Energía']).toBeCloseTo(1300121.5, 1);
+    expect(totalDia['Energía']).toBeCloseTo(1300100, 1);
   });
 
   it('should resize right drawer with zero width changes using pure GPU transforms and fixed summary values', async () => {

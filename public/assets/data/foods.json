@@ -1,0 +1,122 @@
+[
+  {
+    "id": "huevo_entero_crudo",
+    "nombre": "Huevo entero crudo",
+    "categoria": "Huevos",
+    "composicion": {
+      "agua": 75.3,
+      "energia": 143,
+      "proteinas": 12.6,
+      "carbohidratos": 0.72,
+      "grasas_totales": 9.5
+    }
+  },
+  {
+    "id": "leche_entera",
+    "nombre": "Leche entera",
+    "categoria": "Lácteos",
+    "composicion": {
+      "agua": 87,
+      "energia": 61,
+      "proteinas": 3.2,
+      "carbohidratos": 4.8,
+      "grasas_totales": 3.3
+    }
+  },
+  {
+    "id": "pan_blanco",
+    "nombre": "Pan blanco",
+    "categoria": "Cereales",
+    "composicion": {
+      "agua": 36,
+      "energia": 265,
+      "proteinas": 9,
+      "carbohidratos": 49,
+      "grasas_totales": 3.2
+    }
+  },
+  {
+    "id": "manzana_cruda",
+    "nombre": "Manzana cruda",
+    "categoria": "Frutas",
+    "composicion": {
+      "agua": 85.6,
+      "energia": 52,
+      "proteinas": 0.26,
+      "carbohidratos": 13.8,
+      "grasas_totales": 0.17
+    }
+  },
+  {
+    "id": "pollo_cocido",
+    "nombre": "Pollo cocido",
+    "categoria": "Carnes",
+    "composicion": {
+      "agua": 64,
+      "energia": 239,
+      "proteinas": 27.3,
+      "carbohidratos": 0,
+      "grasas_totales": 13.6
+    }
+  },
+  {
+    "id": "arroz_blanco_cocido",
+    "nombre": "Arroz blanco cocido",
+    "categoria": "Cereales",
+    "composicion": {
+      "agua": 68,
+      "energia": 130,
+      "proteinas": 2.4,
+      "carbohidratos": 28.2,
+      "grasas_totales": 0.3
+    }
+  },
+  {
+    "id": "queso_fresco",
+    "nombre": "Queso fresco",
+    "categoria": "Lácteos",
+    "composicion": {
+      "agua": 60,
+      "energia": 264,
+      "proteinas": 18,
+      "carbohidratos": 3.1,
+      "grasas_totales": 21
+    }
+  },
+  {
+    "id": "tomate_crudo",
+    "nombre": "Tomate crudo",
+    "categoria": "Verduras",
+    "composicion": {
+      "agua": 94.5,
+      "energia": 18,
+      "proteinas": 0.9,
+      "carbohidratos": 3.9,
+      "grasas_totales": 0.2
+    }
+  },
+  {
+    "id": "papa_hervida",
+    "nombre": "Papa hervida",
+    "categoria": "Verduras",
+    "composicion": {
+      "agua": 77,
+      "energia": 87,
+      "proteinas": 1.9,
+      "carbohidratos": 20,
+      "grasas_totales": 0.1
+    }
+  },
+  {
+    "id": "aceite_de_oliva",
+    "nombre": "Aceite de oliva",
+    "categoria": "Grasas y aceites",
+    "composicion": {
+      "agua": 0.2,
+      "energia": 884,
+      "proteinas": 0,
+      "carbohidratos": 0,
+      "grasas_totales": 100
+    }
+  }
+]
