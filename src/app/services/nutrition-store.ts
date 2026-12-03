@@ -82,7 +82,7 @@ export class NutritionStore {
       if (cached && cached.items === items) {
         result[c] = cached.totales;
       } else {
-        const totales = calcularTotalesComida(items, false);
+        const totales = calcularTotalesComida(items);
         this.mealTotalsCache.set(c, { items, totales });
         result[c] = totales;
       }
@@ -91,7 +91,7 @@ export class NutritionStore {
   });
 
   readonly totalesTotalActivo = computed<Record<string, number | null>>(() => {
-    return calcularTotalesComida(this.totalItemsActivo(), true);
+    return calcularTotalesComida(this.totalItemsActivo());
   });
 
   readonly comidasConAlimentosCount = computed<number>(() => {
@@ -377,7 +377,7 @@ export class NutritionStore {
     if (cached) {
       return cached;
     }
-    return calcularTotalesComida(this.obtenerItemsComida(comida), false);
+    return calcularTotalesComida(this.obtenerItemsComida(comida));
   }
 
   agregarAlimento(
@@ -596,13 +596,11 @@ export class NutritionStore {
       let porcTxt = '-';
       let icono = '';
 
-      if (n.nombre !== 'pH (alimento)' && n.nombre !== 'pH estimado en estómago') {
-        const obj = comida === 'total' ? 100 : distMap[comida] ?? 25;
-        const evalRes = evaluarMetaOLimite(val, base, obj, comida === 'total', Boolean(n.esLimite));
-        if (evalRes.tieneMeta) {
-          porcTxt = evalRes.porcTxt;
-          icono = evalRes.icono;
-        }
+      const obj = comida === 'total' ? 100 : distMap[comida] ?? 25;
+      const evalRes = evaluarMetaOLimite(val, base, obj, comida === 'total', Boolean(n.esLimite));
+      if (evalRes.tieneMeta) {
+        porcTxt = evalRes.porcTxt;
+        icono = evalRes.icono;
       }
 
       texto += `${icono} ${n.nombre}: ${val} ${n.unidad} (${porcTxt})\n`;

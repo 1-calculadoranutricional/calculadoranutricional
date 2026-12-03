@@ -1,0 +1,70 @@
+---
+type: "Quickstart"
+title: "Guía rápida de Calculadora Nutricional"
+description: "Introducción práctica al stack Angular 21 Zoneless, comandos de desarrollo y verificación, e invariantes críticos del proyecto."
+language: "es"
+tags: ["angular-21", "zoneless", "quickstart", "vitest", "tailwind-v4"]
+updated: "2026-12-02"
+related: ["architecture/overview.md", "operations/build-lint-and-environment.md", "testing/unit-testing-and-contracts.md"]
+sources:
+  - id: "openwiki-source-8037e2358a2c4f9b2c722a11"
+    resource: "repo://AGENTS.md"
+  - id: "openwiki-source-5b54a58d1b51cd490b0e7162"
+    resource: "repo://package.json"
+  - id: "openwiki-source-1b6b17b8afa47babcf26380f"
+    resource: "repo://src/app/app.config.ts"
+  - id: "openwiki-source-dccb615612ddaff4b1190b0b"
+    resource: "repo://src/app/data/nutrients.data.ts"
+generated:
+  by: "openwiki/ai-studio-sync"
+  at: "2026-12-03T01:44:05.206Z"
+verified:
+  - by: "openwiki/ai-studio-sync"
+    at: "2026-12-03T01:44:05.206Z"
+---
+
+# Guía rápida de Calculadora Nutricional
+
+**Calculadora Nutricional** es una aplicación web modular construida con **Angular 21** en modo **Zoneless** (sin `zone.js`), basada en Signals y `ChangeDetectionStrategy.OnPush`, estilos con **Tailwind CSS v4** + variables CSS `light-dark()` y visualización lipídica/calórica con **Chart.js**.
+
+## Arquitectura mínima en un vistazo
+
+```mermaid
+flowchart LR
+  AppRoot["App Root Zoneless"] --> Store["NutritionStore Signals"]
+  AppRoot --> Catalog["FoodsCatalog Fetch + Custom"]
+  AppRoot --> Overlay["UiOverlay Modals & Focus"]
+  AppRoot --> Drawer["DrawerController GPU 3-Estados"]
+  Store --> Utils["nutrition.utils Conversiones y VDR"]
+  Store --> Local["localStorage v2 + Migracion v1"]
+```
+
+- **Arranque sin `zone.js`:** [`appConfig`](../src/app/app.config.ts) registra únicamente `provideBrowserGlobalErrorListeners()` y `provideRouter(routes)`.
+- **Cuatro comidas fijas:** `Desayuno`, `Almuerzo`, `Merienda` y `Cena` definidas en [`COMIDAS`](../src/app/data/nutrients.data.ts), más una vista consolidada diaria (`TotalPage`).
+- **70 nutrientes modelados:** 69 nutrientes editables definidos en `nutrients.json` más `Sólidos totales`, derivado dinámicamente (`peso - agua`). Ver [Modelo de nutrientes y composición](concepts/nutrients-and-composition-model.md).
+
+## Comandos principales
+
+| Propósito | Comando | Notas |
+| --- | --- | --- |
+| Servidor de desarrollo | `npm run dev` | Expone Vite/Angular en `0.0.0.0:3000` |
+| Compilación de producción | `npm run build` | Genera el bundle browser/SSR en `dist/` |
+| Linter del proyecto | `npm run lint` | Ejecuta `ng lint` (`angular-eslint`) |
+| Pruebas unitarias | `npm test -- --watch=false` | Ejecuta Vitest con `jsdom` |
+| Sincronizar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` | Recalcula claims, índices, manifiestos y `openwiki-graph.json` |
+| Verificar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check` | Gate de solo lectura para enlaces, Mermaid y SHA-256 |
+
+## Invariantes que no debes romper
+
+1. **Regla de los 70 nutrientes:** `Sólidos totales` **nunca** se persiste en `public/assets/data/foods.json`; se calcula en tiempo de ejecución mediante `calcularTotalesComida` o en `ManualEditor`.
+2. **Protección contra contaminación de prototipos:** Toda lectura de JSON o `localStorage` valida claves con `Object.hasOwn` y descarta `__proto__`, `constructor` y `prototype` ([Seguridad y sanitización](integrations/security-and-sanitization.md)).
+3. **Angular 21 estricto:** Prohibido importar `zone.js`, `FormsModule`/`ngModel`, `@angular/animations` o usar `bypassSecurityTrust*`.
+4. **Tabla accesible sin roturas de layout:** Nunca apliques `hidden="until-found"` sobre `<tr>` (mantén la clase `.hidden` en filas de descripción y aplica `hidden="until-found"` solo en contenedores `<div>`).
+5. **Gráficos en Canvas2D con `light-dark()`:** `Chart.js` no interpreta cadenas `light-dark(...)` crudas; `DonutChart` resuelve los colores con una sonda DOM conectada ([Tematización y renderizado de gráficos](concepts/theming-and-chart-rendering.md)).
+6. **Contratos de tests y drawer móvil:** `DrawerController` anima exclusivamente con `translateX()` en GPU y `app.spec.ts` consulta `#panel .btn-guardar-icono` y `#panel2 .btn-guardar-icono` de forma síncrona tras el render inicial ([Pruebas unitarias y contratos DOM](testing/unit-testing-and-contracts.md)).
+
+## Próximos pasos recomendados
+
+- Explora la [Visión general de la arquitectura](architecture/overview.md) para recorrer componentes y overlays.
+- Revisa el flujo diario en [Registro de comidas y editor manual](workflows/meal-logging-and-manual-editor.md).
+- Consulta [Almacenamiento y migraciones](operations/storage-persistence-and-migrations.md) antes de tocar claves persistidas.

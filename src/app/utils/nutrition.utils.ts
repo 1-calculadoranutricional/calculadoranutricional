@@ -84,41 +84,8 @@ export function convertir(v: number, d: string, h: string, sustancia = 'Agua'): 
   return v;
 }
 
-export function calcularPHComida(alimentosComida: ComidaItem[]): {
-  pH: number | null;
-  pHEst: number | null;
-} {
-  let sumaH = 0;
-  let sumaHEst = 0;
-  let pesoConPH = 0;
-  let pesoConHEst = 0;
-
-  const lista = alimentosComida || [];
-  for (const { alimento, peso } of lista) {
-    const comp = alimento?.composicion;
-    if (!comp) continue;
-    const pHAlimento = comp['pH (alimento)'];
-    const pHEst = comp['pH estimado en estómago'];
-
-    if (Number.isFinite(pHAlimento)) {
-      sumaH += Math.pow(10, -pHAlimento) * peso;
-      pesoConPH += peso;
-    }
-    if (Number.isFinite(pHEst)) {
-      sumaHEst += Math.pow(10, -pHEst) * peso;
-      pesoConHEst += peso;
-    }
-  }
-
-  const pH = pesoConPH > 0 && sumaH > 0 ? -Math.log10(sumaH / pesoConPH) : null;
-  const pHEst = pesoConHEst > 0 && sumaHEst > 0 ? -Math.log10(sumaHEst / pesoConHEst) : null;
-
-  return { pH, pHEst };
-}
-
 export function calcularTotalesComida(
   items: ComidaItem[],
-  esTotal: boolean,
 ): Record<string, number | null> {
   const totales: Record<string, number | null> = {};
   for (const name of NUTRIENT_NAMES) {
@@ -156,13 +123,6 @@ export function calcularTotalesComida(
     if (typeof v === 'number' && v !== 0 && Number.isFinite(v)) {
       totales[k] = Math.round(v * 1e6) / 1e6;
     }
-  }
-
-  if (!esTotal) {
-    const { pH, pHEst } = calcularPHComida(items);
-    totales['pH (alimento)'] = pH != null && Number.isFinite(pH) ? Number(pH.toFixed(2)) : null;
-    totales['pH estimado en estómago'] =
-      pHEst != null && Number.isFinite(pHEst) ? Number(pHEst.toFixed(2)) : null;
   }
 
   return totales;

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:340a40e6718402f4af5c88f07df5b13c56ef30cc1d9bcc92a304965963190e3a",
+  "claims": [
+    {
+      "id": "nutrients-json-70-entries",
+      "statement": "nutrients.json organiza la taxonomía en Peso Total, Macronutrientes, Micronutrientes y Nutrientes no esenciales con identificadores esLimite explícitos.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/data/nutrients.json",
+          "version": "repo-file-v1:sha256:7ded99a01ea4d181099fe509963ec35a9e4c9b296396f8b6a53636664573d62f"
+        }
+      ]
+    },
+    {
+      "id": "nutrients-flat-index-and-vdr-base",
+      "statement": "nutrients.data.ts construye NUTRIENTES_PLANOS, NUTRIENTES_POR_ID, NUTRIENTES_POR_NOMBRE y VDR_BASE al inicializar el módulo.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/data/nutrients.data.ts#L227-L280",
+          "version": "repo-lines-v1:8444113db9b4303497ead050e4db49f6ea5699960baba76bff711358a4d0ecab:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyNjMyYTEzMmZlZTRkYzU4OWIwMDYyZTdiMWM3NDU1Mjk4NDJmY2U1ODYxYjFlZjI0NGEzYjE0YTdkM2IxYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNGM5YjY3NGEzYjhlMDJhZTA1MjljOTQzMDQ0ODFlOGQzZmUwMjBmMzRiMjQ1YTAwYzNjNzEwMjYxMDRhZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNGQ4NWI5NzliZGYzOGUyNWM1M2JkYmZlODA5NDJlYmI3NGI3ZGU0NzllY2Q1OTgzYWY4ZTYwNzczM2FiMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NjIwMTMwZDJkNmY5ZWNjMTFiMDI0NTFjYjM0M2FhYjc4NWE2NTc1ZmZiOGY5NmI1NTU5Y2E1MjcwMmUwYzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "nutrients-clinical-presets-scaling",
+      "statement": "calcularLimitesPreset escala dinámicamente los límites de los perfiles adulto_sano, control_lipidico y estricto_cero en proporción a la meta calórica.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/data/nutrients.data.ts#L283-L372",
+          "version": "repo-lines-v1:0dbeb5e1c88f6393e466d2e4418432ee0cf74ad1b411f5ec0c379f62d2b4bc02:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ZDVjNjdjMGQyZWQwMWVlNWM5ODJjY2RjMDgxM2Q5MzIzMDBiZDg0NTVkZWRmMDVjYmJiMTZlZDk3NDE3YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MGI2MWEzMjBlYzc3NmZhOGY0MTUxZTRlMWJlY2FiODdiYzZiZDRkMGNmMTI0ODExZTc3YWQ2OWQyYmMwOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "nutrients-solidos-runtime-derivation",
+      "statement": "calcularTotalesComida deriva Sólidos totales en tiempo de ejecución como peso total menos agua (acotado a >= 0).",
+      "evidence": [
+        {
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L87-L129",
+          "version": "repo-lines-v1:d27bb9eddf5674ca31d74fd0174455197f9776e5399b4637ef599b4d0883a18b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWQ0OTQyNDBkODZjNWQ2ODYyZGQ1MzM3NzhmOGMxYjc2NTllMTBjNzdiZjllZTA2NDdiNTQxODI0MTc0NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZGIzNmQwMmIwZGNmZTJkN2Q4NTY0ODNjYzIxZDJmMmRmMjZlMDE1NjU3NThmZmRmMTU2YzdiOGU2ODcyODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NDI4MjE4MzM3ZmI0NDkyMmE3NTZkNzRkOTgzYWE0ZjU4ZmUxNjgzOTdiNjJiMGFjMTNkMTdmODhkY2FmMjAifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

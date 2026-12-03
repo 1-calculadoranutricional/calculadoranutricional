@@ -49,6 +49,14 @@ import { UiOverlay } from '../../services/ui-overlay';
           <span>Ajustes</span>
         </button>
       </div>
+
+      <div class="menu-section">
+        <div class="menu-section-title">Documentación</div>
+        <button type="button" id="btn-abrir-openwiki" class="menu-item" (click)="abrirOpenWiki()">
+          <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+          <span>Mapa OpenWiki</span>
+        </button>
+      </div>
     </div>
   `,
 })
@@ -64,7 +72,7 @@ export class LeftSidebar {
 
   irATotal(): void {
     this.drawer.closeAll();
-    this.ui.requestTotalView('summary');
+    this.ui.requestTotalView();
   }
 
   abrirObjetivos(): void {
@@ -75,5 +83,10 @@ export class LeftSidebar {
   abrirAjustes(): void {
     this.drawer.closeAll();
     this.ui.openPanel('settings');
+  }
+
+  abrirOpenWiki(): void {
+    this.drawer.closeAll();
+    this.ui.openPanel('openwiki');
   }
 }

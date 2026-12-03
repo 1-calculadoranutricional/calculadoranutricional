@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b0627454ce36cb94baa39cf85d7f6b7ccc5606316af1244d5a80f01017e2c1ce",
+  "claims": [
+    {
+      "id": "theme-donut-matchmedia-scheme-sync",
+      "statement": "DonutChart escucha window.matchMedia('(prefers-color-scheme: dark)') para invalidar su caché de colores y actualizar Chart.js al cambiar el esquema del sistema.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/donut-chart/donut-chart.ts#L119-L136",
+          "version": "repo-lines-v1:d0bd6406b2265c71ae67d991f0ef3aa9bf19f61272a2a0bbef4af977c7f9854c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZGNhNDVhYzY4ZDkzM2Q4NjU2ODgxODNjNTY5YjI2YTY5MmE1MTdhZDNhNGY1NTE2ZWIwYmUwMDg5NjFmYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZjE4YzBlOWFjMGQ5Mjc5MWQ5Zjk0MmI4YWRlNzdlMGU0YTEzNjZlY2M5ZDgwMzFjOTkxZTRhZTc0NmI0NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxM2JjZmI5NDhkODM5ZDAyYTRkZjkwOTczNTcwYzE5OTBhNTQ4YzU3MmFkMDY5MWZjOWE0Yzg1MDM0NjVlYzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "theme-styles-css-variables",
+      "statement": "src/styles.css define la paleta completa claro/oscuro mediante tokens CSS, @media (prefers-color-scheme: dark) y light-dark().",
+      "evidence": [
+        {
+          "resource": "repo://src/styles.css#L1-L101",
+          "version": "repo-lines-v1:631f31dc412002b9ad185e8eb61883d0d34c3ea3d9ef593d971a030d5fde9806:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MjA3MGUwYjQ1YmIyMDFiMmI4MzhhNTJhYWFhNmU5NjVmOTY0ZTBiNTQyZDk3ZjFmZTUxN2ZlNTljNGI3NWE4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNGUyNjNiOWQ5Y2JjZDE3OWI0ZGJlOThjNTUzYTlmZTVmYTJmMjNjZGM4MGJmNjllODBjMzUyYTZmYWU0MDZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MGNjMmM3ZjY0ZjlmYTU2YmQ0OGU4ZjBkMGQ2Y2FhM2RlYWJiN2ZjMTQ1MGNkNTY3MDE2ZjRlZmU1OTdiMDAxIn0"
+        }
+      ]
+    },
+    {
+      "id": "theme-donut-chart-dom-probe-cache",
+      "statement": "DonutChart resuelve variables CSS light-dark() para Chart.js mediante una sonda DOM conectada cacheada por esquema claro/oscuro.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/donut-chart/donut-chart.ts#L165-L235",
+          "version": "repo-lines-v1:e37a73abd6decfde41558f7598c87fd159b8a4d95d407b1b2001cdb66f6af18f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZTkzNGNjMDY5ZTI2NzI3YTBiYTQzYzU5YWI3N2M1N2YxMWIxNmQ1ZTc5YjFjOTU2OGVhZWZjNDE5YTNkMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNjRhMDhlNmU3YzNjYjIxMDczMWNiMDIyY2U0ZDcwMzljNDk0YTcwMzYzMGMwZTUxODcxMjBhMWQ0YWRhZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NmFkYTZhMDIzNWJlMzM2MTI4YWI1MTI3ZjQ5YmVlNGZjMzBhZDkwNmUyMDgxMzdkNTdmYjVhNjFjN2NkZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExM2Y0Y2Y1ZGJmZTA3N2JiZjg5Y2FmYzI0ZjNiODU4MWQ5MDhjNjY0ZjkyNzk5YTI3MjBlM2Q2MTM5YTljZjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "theme-index-fonts-and-icons",
+      "statement": "index.html carga las fuentes Google Sans Flex y Material Symbols Outlined utilizadas por toda la interfaz.",
+      "evidence": [
+        {
+          "resource": "repo://src/index.html#L1-L48",
+          "version": "repo-lines-v1:f2ad90debf4dc7ed1508413f7b957b051c4c1daa73c991f324ca5e5ae1b162e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNWZjYTg1NzRmMDYwZWVhMjRlYmNkYWU2Yjc4ZjMyNDE0ZjVkZTAzZGExMDg0ZmQwZTczZDcxMDc2OGUzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZWQ4MWNkMTZkZjg4ZDY5MjE2NjQ2ZDhkYWRhNzYzNGIzM2E2OTg2ZTljMjNhNzI2MzFkMTkzM2I2MzVhNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

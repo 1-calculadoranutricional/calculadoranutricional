@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e1bb693d8858fd096aa18a3ddeb89bfabd11928cb2f8f390403b1f9b84ba0643",
+  "claims": [
+    {
+      "id": "sec-foods-prototype-guard",
+      "statement": "foods.data.ts bloquea __proto__, constructor y prototype y valida Object.hasOwn al normalizar alimentos.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/data/foods.data.ts#L1-L105",
+          "version": "repo-lines-v1:f6794a8c453a8428c7b83c34643df2ab9f8488d474f02868bd0f5d19bac4a330:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNzk4YWU0MjM4ODA4OGI5MTNiODkzMzYxYTE1YzVhYTA2ODEyZTdlN2JhZTQ3MjdjYTdmOWUyNWJlNzZlNzU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1Y2FmNzQ5ZWZlYWRkZTU1Y2YwYmI5NThmMzMyNzYxMTJlZGRkOGM5NjgzNTMwZTZjNTcxNmVhMzBlMDNiMzJiIn0"
+        }
+      ]
+    },
+    {
+      "id": "sec-nutrition-store-hydration-bounds",
+      "statement": "NutritionStore aplica acotación numérica (MAX_PESO_ALIMENTO_G), verificación Object.hasOwn y validación estricta al hidratar datos persistidos.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L17-L42",
+          "version": "repo-lines-v1:cd7a0f1878fd2140f75b61a9f299fcada261fa26384a2b98b0247742c44c1a22:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNThlNmI5ZjU0ZWNiMmNhZDJjODIwM2ViZWVkYzkyZDQ1ZGE2YjZlOWQ2N2U4ZGY3YjEyNWNhYTc3NzY4YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZDI4M2RmMmI5NmY4MGM1YWU1NTA4MjgyODhkMmY1N2Q0NzgwNTg3ZDFmM2VkOWZkNDVhYzVlYzU0YzBmOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3MjIyZjlhZjNiOTczMTgyMGVmYTRlZDUwMTIwNjI4ZDM5OTUxM2RmMmJmNmM2ZWQ2YzQ1MWQ5MGMyZjAyOWIifQ"
+        },
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L185-L345",
+          "version": "repo-lines-v1:6495c944b10aad160621ef2f26236c1703cd708ede01386902d5acfc8b4b1db9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmQwOWQzODMwNDAyOTMyZDMwYzVjODVlYTRmN2Y2YWQxMGFhMmM5M2NkMDYyNGQyZWE0YzczZGY3ZTZiNmQ3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTg0ZjExZmU0MmI2M2ZkY2NlMzA1MTk1ODkxZjhmZDEyOGE3OWUwY2E5OWRlNTNjN2IzZDI1ZDA3NjNkMTllIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ODUyZGUyMTE5M2YyNzJjYzRlZjJiYmIzNTg3MWM1MmVhNWEzN2VhNmQ0NjM1OTcwNDA2NmYwZDAwNTVkY2M2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMzU0MzdkMzhmZmE0MzI2OTU4Yjg1OTU2MWI4ZjUyMWI5OGMzZGUyOGViOGViNmQzYjFlN2M0NGUzMWNlN2YxIn0"
+        }
+      ]
+    },
+    {
+      "id": "sec-agents-ban-unsafe-dom",
+      "statement": "AGENTS.md prohíbe bypassSecurityTrust* y exige Object.hasOwn más bloqueo de claves prototipo sobre toda deserialización.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L25-L34",
+          "version": "repo-lines-v1:fb1a2676b0535c15ebb9c472f9a2cdf2cd31069924d5848626a91ed092f51b2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNmQ5YWM5ZGU2MmVmMjU0ZDk0MGRmMjNiZTNmYTg4Y2ZhMTRiMWU1ZWMxZDhiNTY1ZDg1NWZlZjM3ZmFkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxMjhmNGZlM2Y1ODEyM2UxMzhlZmU0ZTA5YjlmZWU0MWMwMDFiNjIxMmM1MjQ5NWRiY2FmMTQ5NjdkOTEzMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYWM0MGYxYzBmZTA5ZjhlMzg2MzVkZTc0ZmNmNGQxYzg5MTI1MzhlNmY3M2M3NDQ5ODlmYjRmMjQ4NzE5YjQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

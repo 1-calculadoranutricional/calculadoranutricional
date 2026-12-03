@@ -32,10 +32,8 @@ interface FilaEditor {
   nutriente?: NutrienteInfo;
   unidades?: string[];
   unidadActual?: string;
-  porc?: string;
   porcTxt?: string;
   color?: string;
-  sinVdr?: boolean;
   esCalculada?: boolean;
   valorCalculado?: string;
   valorCalculadoNum?: number;
@@ -476,8 +474,6 @@ export class ManualEditor {
           const base = vdr[n.nombre];
           const obj = dist[comidaReal] ?? 25;
           const evalRes = evaluarMetaOLimite(total, base, obj, false, Boolean(n.esLimite));
-          const sinVdr = !evalRes.tieneMeta;
-          const porc = evalRes.porcTxt.endsWith('%') ? evalRes.porcTxt.slice(0, -1) : '0.0';
           const col = evalRes.color;
 
           const meta = NUTRIENTE_METADATOS_MAP[n.nombre];
@@ -488,10 +484,8 @@ export class ManualEditor {
             nutriente: n,
             unidades,
             unidadActual: uA,
-            porc,
             porcTxt: evalRes.porcTxt,
             color: col,
-            sinVdr,
             esCalculada,
             valorCalculado,
             valorCalculadoNum,
