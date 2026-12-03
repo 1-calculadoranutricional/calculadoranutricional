@@ -128,9 +128,36 @@ textarea {
   -webkit-user-select: text;
 }
 
-:focus-visible {
-  outline: 2.5px solid var(--blue);
-  outline-offset: 2px;
+button,
+[role="button"],
+[role="tab"],
+[role="option"],
+input,
+select,
+textarea,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus,
+:focus-visible,
+button:focus,
+button:focus-visible,
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+[role="button"]:focus,
+[role="button"]:focus-visible,
+[role="tab"]:focus,
+[role="tab"]:focus-visible,
+[role="option"]:focus,
+[role="option"]:focus-visible,
+a:focus,
+a:focus-visible {
+  outline: none;
 }
 
 html::-webkit-scrollbar,
@@ -440,8 +467,8 @@ button {
   position: sticky;
   top: 0;
   z-index: 100;
-  height: 44px;
-  padding: 0 8px;
+  height: 52px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -487,8 +514,8 @@ app-meal-section {
 .icon-button {
   background: transparent;
   border: 1px solid var(--border);
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -501,7 +528,7 @@ app-meal-section {
 
 .icon {
   background: transparent;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
   color: var(--text-secondary);
   display: inline-flex;
@@ -510,9 +537,9 @@ app-meal-section {
 }
 
 .material-symbols-outlined.icon {
-  width: auto;
-  height: auto;
-  font-size: 18px;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -524,25 +551,27 @@ app-meal-section {
   .icon-button:hover,
   .icon-button:focus-visible,
   .icon-button:active {
-    background: transparent;
+    background: var(--card-bg);
     border: none;
-    width: auto;
-    height: auto;
-    padding: 3px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
     border-radius: 30%;
     color: var(--text-secondary);
+    box-sizing: border-box;
   }
 
   .icon,
   .icon-button:hover .icon,
   .icon-button:focus-visible .icon,
   .icon-button:active .icon {
-    width: 31px;
-    height: 31px;
-    padding: 7px;
-    font-size: 17px;
-    border-radius: 30%;
-    background: var(--card-bg);
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+    border-radius: 0;
+    background: transparent;
     cursor: pointer;
     color: var(--text-secondary);
     display: inline-flex;
@@ -553,9 +582,9 @@ app-meal-section {
   }
 
   .material-symbols-outlined.icon {
-    width: 31px;
-    height: 31px;
-    font-size: 17px;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
     line-height: 1;
     display: inline-flex;
     align-items: center;
@@ -1257,7 +1286,7 @@ table tr.descripcion-nutriente td {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 48px;
+  height: 52px;
   padding: 0 12px;
   background: var(--bg);
   color: var(--title-color);
@@ -1297,15 +1326,16 @@ table tr.descripcion-nutriente td {
 
 button.cerrar,
 .barra button.cerrar {
-  font-size: 1.25rem;
+  font-size: 24px;
+  font-weight: 400;
   line-height: 1;
   color: var(--text-secondary);
   border: 1px solid var(--border);
   border-radius: 12px;
   background: transparent;
   padding: 0;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1317,10 +1347,11 @@ button.cerrar,
     border: none;
     background: var(--card-bg);
     border-radius: 30%;
-    width: 31px;
-    height: 31px;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    font-size: 1.25rem;
+    font-size: 24px;
+    font-weight: 400;
     line-height: 1;
     color: var(--text-secondary);
     display: inline-flex;
@@ -1343,8 +1374,8 @@ button.cerrar,
   background: transparent;
   border: 1px solid var(--border);
   border-radius: 12px;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -1355,7 +1386,9 @@ button.cerrar,
 }
 
 .barra button.btn-guardar-icono .material-symbols-outlined {
-  font-size: 18px;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
   line-height: 1;
   color: var(--text-secondary);
 }
@@ -1365,26 +1398,27 @@ button.cerrar,
   .barra button.btn-guardar-icono:hover,
   .barra button.btn-guardar-icono:focus-visible,
   .barra button.btn-guardar-icono:active {
-    background: transparent;
+    background: var(--card-bg);
     border: none;
-    width: auto;
-    height: auto;
-    padding: 3px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
     border-radius: 30%;
     color: var(--text-secondary);
+    box-sizing: border-box;
   }
 
   .barra button.btn-guardar-icono .material-symbols-outlined,
   .barra button.btn-guardar-icono:hover .material-symbols-outlined,
   .barra button.btn-guardar-icono:focus-visible .material-symbols-outlined,
   .barra button.btn-guardar-icono:active .material-symbols-outlined {
-    width: 31px;
-    height: 31px;
-    padding: 7px;
-    font-size: 17px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    font-size: 20px;
     line-height: 1;
-    border-radius: 30%;
-    background: var(--card-bg);
+    border-radius: 0;
+    background: transparent;
     color: var(--text-secondary);
     display: inline-flex;
     align-items: center;
@@ -1519,21 +1553,6 @@ button.cerrar,
 .select-categorias:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-}
-
-.select-categorias:focus-visible,
-.input-buscador:focus-visible,
-.input-peso:focus-visible,
-.editor-search-input:focus-visible,
-.custom-food-input:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
-}
-
-.tabla-num-input:focus-visible,
-.select-editor:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: -2px;
 }
 
 .fila-comida {
@@ -2203,11 +2222,6 @@ table td.nombre-nutriente {
   text-overflow: ellipsis;
 }
 
-.nombre-nutriente button:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: -2px;
-}
-
 table td.nombre-nutriente button:hover {
   background-color: transparent;
   text-decoration: underline;
@@ -2347,17 +2361,50 @@ table td:has(> .select-editor) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 0;
   width: 100%;
   padding: 0 4px;
   box-sizing: border-box;
 }
 
-.tabla-num-input.tabla-num-input-inline {
-  width: 2.6em;
-  min-width: 2em;
-  padding: 5px 1px;
-  text-align: right;
+.dist-input-sizer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.dist-input-sizer::after {
+  content: attr(data-value);
+  visibility: hidden;
+  white-space: pre;
+  font: inherit;
+  min-width: 1ch;
+  padding: 5px 0;
+  pointer-events: none;
+}
+
+.dist-input-sizer > .tabla-num-input.tabla-num-input-inline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 5px 0;
+  text-align: center;
+}
+
+.dist-percent-symbol {
+  font: inherit;
+  font-weight: 600;
+  color: var(--title-color);
+  line-height: 1.35;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
 }
 
 .dist-total-row td {
@@ -3143,6 +3190,32 @@ table.custom-food-table td:nth-child(3) {
   --ow-testing: light-dark(#9334e6, #c58af9);
 }
 
+.openwiki-shell button,
+.openwiki-shell input,
+.openwiki-shell [role="button"],
+.openwiki-shell [role="tab"],
+.openwiki-shell [role="option"],
+.openwiki-shell a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.openwiki-shell button:focus,
+.openwiki-shell button:focus-visible,
+.openwiki-shell button:active,
+.openwiki-shell input:focus,
+.openwiki-shell input:focus-visible,
+.openwiki-shell [role="button"]:focus,
+.openwiki-shell [role="button"]:focus-visible,
+.openwiki-shell [role="tab"]:focus,
+.openwiki-shell [role="tab"]:focus-visible,
+.openwiki-shell [role="option"]:focus,
+.openwiki-shell [role="option"]:focus-visible,
+.openwiki-shell a:focus,
+.openwiki-shell a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .ow-header-bar {
   justify-content: flex-start;
   gap: 10px;
@@ -3248,11 +3321,6 @@ table.custom-food-table td:nth-child(3) {
   font-size: 0.84rem;
 }
 
-.ow-search-input:focus {
-  outline: 2px solid var(--blue);
-  outline-offset: -1px;
-}
-
 .ow-domain-filters {
   display: flex;
   flex-wrap: wrap;
@@ -3278,7 +3346,7 @@ table.custom-food-table td:nth-child(3) {
 }
 
 .ow-filter-btn.is-active {
-  border-color: var(--blue);
+  border-color: var(--active-btn-border);
   background: var(--active-btn-bg);
   color: var(--title-color);
 }
@@ -3317,8 +3385,8 @@ table.custom-food-table td:nth-child(3) {
 }
 
 .ow-page-item.is-selected {
-  background: var(--card-bg);
-  border-color: var(--blue);
+  background: var(--active-btn-bg);
+  border-color: var(--active-btn-border);
 }
 
 .ow-type-dot {
@@ -3569,8 +3637,7 @@ table.custom-food-table td:nth-child(3) {
   transition: transform 0.15s ease, opacity 0.15s ease, stroke 0.15s ease;
 }
 
-.ow-node-group:hover .ow-node-circle,
-.ow-node-group:focus-visible .ow-node-circle {
+.ow-node-group:hover .ow-node-circle {
   stroke: var(--title-color);
   stroke-width: 2.8;
 }
@@ -3631,14 +3698,18 @@ table.custom-food-table td:nth-child(3) {
   gap: 4px;
   padding: 6px 10px;
   border-radius: 10px;
-  border: 1px solid var(--blue);
+  border: 1px solid var(--border);
   background: var(--card-bg);
-  color: var(--blue);
+  color: var(--title-color);
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.ow-open-doc-mobile-btn:hover {
+  background: var(--hover-bg);
 }
 
 .ow-open-doc-mobile-btn .material-symbols-outlined {
@@ -4029,7 +4100,7 @@ table.custom-food-table td:nth-child(3) {
 
 .ow-rel-btn:hover {
   background: var(--hover-bg);
-  border-color: var(--blue);
+  border-color: var(--border);
 }
 
 .ow-rel-btn .material-symbols-outlined {

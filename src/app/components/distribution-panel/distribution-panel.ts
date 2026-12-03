@@ -79,19 +79,25 @@ import { UiOverlay } from '../../services/ui-overlay';
                     <td>—</td>
                     <td (click)="enfocarCelda($event)">
                       <span class="dist-input-wrap">
-                        <input
-                          type="text"
-                          inputmode="numeric"
-                          maxlength="3"
-                          [attr.data-comida]="c"
-                          [attr.aria-label]="'Porcentaje de ' + c"
-                          class="tabla-num-input tabla-num-input-inline"
-                          placeholder="0"
-                          [value]="inputInicial()[c]"
-                          (input)="onValorInput($event, c)"
-                          (keydown)="onInputKeydown($event)"
-                        />
-                        <span>%</span>
+                        <span
+                          class="dist-input-sizer"
+                          [attr.data-value]="draft()[c] ? draft()[c] + '' : '0'"
+                        >
+                          <input
+                            type="text"
+                            inputmode="numeric"
+                            size="1"
+                            maxlength="3"
+                            [attr.data-comida]="c"
+                            [attr.aria-label]="'Porcentaje de ' + c"
+                            class="tabla-num-input tabla-num-input-inline"
+                            placeholder="0"
+                            [value]="inputInicial()[c]"
+                            (input)="onValorInput($event, c)"
+                            (keydown)="onInputKeydown($event)"
+                          />
+                        </span>
+                        <span class="dist-percent-symbol" aria-hidden="true">%</span>
                       </span>
                     </td>
                   </tr>
