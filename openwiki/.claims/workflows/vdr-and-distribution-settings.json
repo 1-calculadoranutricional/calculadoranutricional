@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:70b863a30ea97f46b1c06b66061edd54bb804d7daea6f3593ec717c17bd7e2f1",
+  "pageVersion": "sha256:482f544fbd83f797a8af1e5c86f9148c95caaa0c4c38b9a6b5ba417abdba0e6e",
   "claims": [
     {
       "id": "vdr-panel-presets-and-draft",
@@ -35,6 +35,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:10:53.478Z"
+    "at": "2026-12-03T21:23:46.879Z"
   }
 }

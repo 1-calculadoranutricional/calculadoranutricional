@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -185,6 +186,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
           <div [id]="'lista-' + comida()">
             @if (itemsDisplay().length > 0) {
               <div
+                #listaScroll
                 class="sin-scrollbar lista-comida-scroll"
                 [class.has-scroll]="itemsDisplay().length > 5"
               >
@@ -258,6 +260,15 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               </button>
             </div>
 
+            <button
+              type="button"
+              class="btn-secundario btn-compartir-perfiles"
+              (click)="compartirAlimentos()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+              <span>Compartir</span>
+            </button>
+
             <div class="vista-toggle-bar">
               <button
                 type="button"
@@ -299,15 +310,6 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 <span class="btn-label">Tablas</span>
               </button>
             </div>
-
-            <button
-              type="button"
-              class="btn-secundario btn-compartir-perfiles"
-              (click)="compartirAlimentos()"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
-              <span>Compartir alimentos con perfiles</span>
-            </button>
           }
         </section>
 
@@ -432,6 +434,7 @@ export class MealPage {
   private readonly sugerenciasRef = viewChild<ElementRef<HTMLUListElement>>('sugerenciasEl');
   private readonly pesoRef = viewChild<ElementRef<HTMLInputElement>>('pesoEl');
   private readonly divisorRef = viewChild<ElementRef<HTMLInputElement>>('divisorEl');
+  private readonly listaScrollRef = viewChild<ElementRef<HTMLDivElement>>('listaScroll');
   private readonly manualEditorRef = viewChild<ManualEditor>('manualEditor');
 
   readonly gruposCategorias = computed<CategoriaGrupo[]>(() => {
@@ -503,6 +506,26 @@ export class MealPage {
           }
         }
       });
+    });
+
+    afterRenderEffect(() => {
+      if (!isPlatformBrowser(this.platformId)) return;
+      const count = this.itemsDisplay().length;
+      const container = this.listaScrollRef()?.nativeElement;
+      if (!container) return;
+      if (count <= 5) {
+        container.style.maxHeight = '';
+        return;
+      }
+      const table = container.querySelector('table');
+      const fifthRow = table?.tBodies[0]?.rows[4];
+      if (!table || !fifthRow) return;
+      const tableTop = table.getBoundingClientRect().top;
+      const fifthBottom = fifthRow.getBoundingClientRect().bottom;
+      const exactHeight = fifthBottom - tableTop;
+      if (exactHeight > 0) {
+        container.style.maxHeight = `${Math.round(exactHeight)}px`;
+      }
     });
   }
 

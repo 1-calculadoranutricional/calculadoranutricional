@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9fbe042a13f971477f86ea998e479bb571a3001dc9013783bbd6fa4d0b14a81b",
+  "pageVersion": "sha256:5d2c8af03fca56732ee2f4c6dca9b7f57fbc8fcf1ed2f82a591ab06da0d60edd",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
@@ -73,6 +73,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:10:53.478Z"
+    "at": "2026-12-03T21:23:46.879Z"
   }
 }

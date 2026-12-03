@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "okfVersion": "0.2",
-  "generatedAt": "2026-12-03T21:10:53.478Z",
+  "generatedAt": "2026-12-03T21:23:46.879Z",
   "language": "es",
   "stats": {
     "pages": 16,
@@ -45,7 +45,7 @@
         "repo://src/app/components/profiles-panel/profiles-panel.ts",
         "repo://src/app/components/right-sidebar/right-sidebar.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 6,
       "headings": [
         {
@@ -118,7 +118,7 @@
         "repo://src/app/services/nutrition-store.ts",
         "repo://src/app/services/ui-overlay.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -190,7 +190,7 @@
       "sources": [
         "repo://src/app/utils/nutrition.utils.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -256,7 +256,7 @@
         "repo://src/app/components/manual-editor/manual-editor.ts",
         "repo://src/app/data/foods.data.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -325,7 +325,7 @@
         "repo://src/app/data/nutrients.json",
         "repo://src/app/utils/nutrition.utils.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -392,7 +392,7 @@
         "repo://src/index.html",
         "repo://src/styles.css"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -460,7 +460,7 @@
         "repo://src/app/components/openwiki-modal/openwiki-markdown.ts",
         "repo://src/app/components/openwiki-modal/openwiki-modal.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -526,7 +526,7 @@
         "repo://src/app/services/emoji-catalog.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -593,7 +593,7 @@
         "repo://metadata.json",
         "repo://package.json"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -656,7 +656,7 @@
         "repo://src/app/services/foods-catalog.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -723,7 +723,7 @@
         "repo://src/app/app.config.ts",
         "repo://src/app/data/nutrients.data.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -796,7 +796,7 @@
         "repo://src/app/utils/profile-logic.spec.ts",
         "repo://tests/nutrition-utils.test.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -860,7 +860,7 @@
         "repo://src/app/components/meal-section/meal-section.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -902,7 +902,7 @@
         "quickstart",
         "workflows/mobile-drawers-and-overlays"
       ],
-      "body": "# Registro de comidas, buscador, división y perfiles\n\nCada una de las cuatro comidas (`Desayuno`, `Almuerzo`, `Merienda`, `Cena`) dispone de una tarjeta resumen [`MealSection`](../../src/app/components/meal-section/meal-section.ts) en el tablero principal y un panel completo [`MealPage`](../../src/app/components/meal-page/meal-page.ts) para añadir, dividir, compartir entre perfiles o eliminar ingestas.\n\n## Flujo de registro por catálogo y porción\n\n```mermaid\nflowchart LR\n  Card[\"MealSection\"] --> Page[\"MealPage\"]\n  Page --> Filter[\"Filtro Categoria y Subcategoria\"]\n  Page --> Search[\"Buscador sobre searchIndex\"]\n  Filter --> Match[\"Lista de sugerencias\"]\n  Search --> Match\n  Match --> Store[\"NutritionStore.agregarAlimento\"]\n  Page --> Split[\"Dividir entre N / Revertir\"]\n  Page --> ShareP[\"Compartir alimentos con perfiles\"]\n  Page --> Manual[\"ManualEditor\"]\n  Manual --> StoreMan[\"NutritionStore.agregarItemManual\"]\n```\n\n1. **Carga bajo demanda:** Al entrar en `MealPage`, se invoca `foodsCatalog.cargarAlimentos()` de [`FoodsCatalog`](../../src/app/services/foods-catalog.ts).\n2. **Filtrado jerárquico y búsqueda instantánea:** El usuario puede filtrar por categoría y subcategoría (`Lácteos` → `Leches`) y escribir consultas que se comparan contra `searchIndex()` precalculado sin asignaciones Unicode repetidas.\n3. **Topes numéricos de seguridad:** `NutritionStore.agregarAlimento` acota la masa por ítem hasta `MAX_PESO_ALIMENTO_G = 1_000_000` g (1 tonelada) y evita desbordar `MAX_NUTRIENTE_TOTAL` en la comida ni en el acumulado diario.\n4. **División de porciones (`.divisor-box`):** Permite dividir toda la comida entre un divisor positivo (ajustando pesos de alimentos normales o cantidades y `displayManual` en ítems manuales), resguardando una copia en `datosOriginales` para restaurarla con el botón **Revertir**.\n5. **Compartir alimentos entre perfiles (`.btn-compartir-perfiles`):** Abre `AlertModal` con la lista interactiva de checkboxes de los otros perfiles humanos (`perfilesHumanos`), clona las ingestas al destinatario si ningún nutriente (incluyendo `Sólidos totales`) supera los 7 dígitos enteros (`MAX_NUTRIENTE_TOTAL`), y notifica destinatarios aceptados y bloqueados mediante `Toast` con viñetas.\n\n## Editor manual de nutrientes (`ManualEditor`)\n\n[`ManualEditor`](../../src/app/components/manual-editor/manual-editor.ts) se abre desde `#btn-aplicar-<Comida>` para registrar aportes aislados (por ejemplo suplementos, dosis clínicas o bebidas no catalogadas):\n\n- Exposición de **69 entradas editables** organizadas en las 4 secciones de `NUTRIENTES`, con cálculo vivo en pantalla de `Energía` (`4 * prot + 4 * carb + 9 * gras + 7 * alcohol`) y `Sólidos totales`.\n- **Dock adaptativo al teclado virtual móvil:** Suscribe eventos pasivos `resize` y `scroll` sobre `window.visualViewport` para elevar la barra flotante de acciones (`Guardar` / `Cancelar`) justo por encima del teclado virtual en dispositivos táctiles.\n\n## Creación y edición de alimentos propios (`CustomFoodModal`)\n\n[`CustomFoodModal`](../../src/app/components/custom-food-modal/custom-food-modal.ts) comparte la misma adaptación `visualViewport` y permite capturar valores por porción declarada (en gramos) mostrando la conversión automática a 100 g y la estimación calórica Atwater (fibra a 2 kcal/g) antes de validar con `construirAlimentoPersonalizado`.\n\n## Enlaces relacionados\n\n- Revisa las reglas bioquímicas detalladas en [Catálogo de alimentos y validación bioquímica](../concepts/food-catalog-and-custom-foods.md).\n- Consulta cómo se consolidan los totales del día en [Resumen diario y exportación compartida](total-summary-and-sharing.md)."
+      "body": "# Registro de comidas, buscador, división y perfiles\n\nCada una de las cuatro comidas (`Desayuno`, `Almuerzo`, `Merienda`, `Cena`) dispone de una tarjeta resumen [`MealSection`](../../src/app/components/meal-section/meal-section.ts) en el tablero principal y un panel completo [`MealPage`](../../src/app/components/meal-page/meal-page.ts) para añadir, dividir, compartir entre perfiles o eliminar ingestas.\n\n## Flujo de registro por catálogo y porción\n\n```mermaid\nflowchart LR\n  Card[\"MealSection\"] --> Page[\"MealPage\"]\n  Page --> Filter[\"Filtro Categoria y Subcategoria\"]\n  Page --> Search[\"Buscador sobre searchIndex\"]\n  Filter --> Match[\"Lista de sugerencias\"]\n  Search --> Match\n  Match --> Store[\"NutritionStore.agregarAlimento\"]\n  Page --> Split[\"Dividir entre N / Revertir\"]\n  Page --> ShareP[\"Compartir\"]\n  Page --> Manual[\"ManualEditor\"]\n  Manual --> StoreMan[\"NutritionStore.agregarItemManual\"]\n```\n\n1. **Carga bajo demanda:** Al entrar en `MealPage`, se invoca `foodsCatalog.cargarAlimentos()` de [`FoodsCatalog`](../../src/app/services/foods-catalog.ts).\n2. **Filtrado jerárquico y búsqueda instantánea:** El usuario puede filtrar por categoría y subcategoría (`Lácteos` → `Leches`) y escribir consultas que se comparan contra `searchIndex()` precalculado sin asignaciones Unicode repetidas.\n3. **Topes numéricos de seguridad:** `NutritionStore.agregarAlimento` acota la masa por ítem hasta `MAX_PESO_ALIMENTO_G = 1_000_000` g (1 tonelada) y evita desbordar `MAX_NUTRIENTE_TOTAL` en la comida ni en el acumulado diario.\n4. **División de porciones (`.divisor-box`):** Permite dividir toda la comida entre un divisor positivo (ajustando pesos de alimentos normales o cantidades y `displayManual` en ítems manuales), resguardando una copia en `datosOriginales` para restaurarla con el botón **Revertir**.\n5. **Compartir alimentos entre perfiles (`.btn-compartir-perfiles`):** Abre `AlertModal` con la lista interactiva de checkboxes de los otros perfiles humanos (`perfilesHumanos`), clona las ingestas al destinatario si ningún nutriente (incluyendo `Sólidos totales`) supera los 7 dígitos enteros (`MAX_NUTRIENTE_TOTAL`), y notifica destinatarios aceptados y bloqueados mediante `Toast` con viñetas.\n\n## Editor manual de nutrientes (`ManualEditor`)\n\n[`ManualEditor`](../../src/app/components/manual-editor/manual-editor.ts) se abre desde `#btn-aplicar-<Comida>` para registrar aportes aislados (por ejemplo suplementos, dosis clínicas o bebidas no catalogadas):\n\n- Exposición de **69 entradas editables** organizadas en las 4 secciones de `NUTRIENTES`, con cálculo vivo en pantalla de `Energía` (`4 * prot + 4 * carb + 9 * gras + 7 * alcohol`) y `Sólidos totales`.\n- **Dock adaptativo al teclado virtual móvil:** Suscribe eventos pasivos `resize` y `scroll` sobre `window.visualViewport` para elevar la barra flotante de acciones (`Guardar` / `Cancelar`) justo por encima del teclado virtual en dispositivos táctiles.\n\n## Creación y edición de alimentos propios (`CustomFoodModal`)\n\n[`CustomFoodModal`](../../src/app/components/custom-food-modal/custom-food-modal.ts) comparte la misma adaptación `visualViewport` y permite capturar valores por porción declarada (en gramos) mostrando la conversión automática a 100 g y la estimación calórica Atwater (fibra a 2 kcal/g) antes de validar con `construirAlimentoPersonalizado`.\n\n## Enlaces relacionados\n\n- Revisa las reglas bioquímicas detalladas en [Catálogo de alimentos y validación bioquímica](../concepts/food-catalog-and-custom-foods.md).\n- Consulta cómo se consolidan los totales del día en [Resumen diario y exportación compartida](total-summary-and-sharing.md)."
     },
     {
       "id": "workflows/mobile-drawers-and-overlays",
@@ -923,7 +923,7 @@
       "sources": [
         "repo://src/app/services/drawer-controller.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 2,
       "headings": [
         {
@@ -983,7 +983,7 @@
         "repo://src/app/components/total-page/total-page.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -1043,7 +1043,7 @@
         "repo://src/app/components/vdr-panel/vdr-panel.ts",
         "repo://src/app/directives/editable-input.ts"
       ],
-      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "verifiedAt": "2026-12-03T21:23:46.879Z",
       "claimsCount": 3,
       "headings": [
         {

@@ -1196,9 +1196,11 @@ table thead {
   border-spacing: 0;
 }
 
-table th,
-table td {
-  padding: 4px 2px;
+table:not(.ow-md-table) th,
+table:not(.ow-md-table) td {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 4px;
   line-height: 1.35;
   color: var(--text);
   vertical-align: middle;
@@ -1221,11 +1223,11 @@ table th {
   background: var(--th-bg);
 }
 
-table th:nth-child(1),
-table td:nth-child(1) {
+table:not(.ow-md-table) th:nth-child(1),
+table:not(.ow-md-table) td:nth-child(1) {
   width: 40%;
   text-align: left;
-  padding: 5px 6px;
+  padding: 0 6px;
 }
 
 table th:nth-child(2),
@@ -1271,8 +1273,11 @@ table td.tabla-subcategoria {
   font-size: 0.78rem;
 }
 
-table tr.descripcion-nutriente td {
+table:not(.ow-md-table) tr.descripcion-nutriente td {
   width: auto;
+  height: auto;
+  min-height: 32px;
+  padding: 6px 8px;
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
@@ -1487,12 +1492,12 @@ button.cerrar,
 .select-editor {
   display: block;
   width: 100%;
-  height: 100%;
-  min-height: 100%;
+  height: 30px;
+  min-height: 30px;
   box-sizing: border-box;
-  padding: 4px 2px;
+  padding: 0 2px;
   font-size: 0.78rem;
-  line-height: 1.35;
+  line-height: 30px;
   border: none;
   border-radius: 12px;
   background: transparent;
@@ -1567,6 +1572,7 @@ button.cerrar,
 .editor-celda-calculada {
   color: var(--text-secondary);
   font-size: 0.8rem;
+  line-height: 30px;
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
@@ -2212,11 +2218,12 @@ table td.nombre-nutriente {
   box-sizing: border-box;
   display: block;
   width: 100%;
-  padding: 5px 6px;
+  height: 30px;
+  padding: 0 6px;
   border-radius: 12px;
   text-align: left;
   cursor: pointer;
-  line-height: inherit;
+  line-height: 30px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2236,37 +2243,42 @@ table td.nombre-nutriente:hover {
 }
 
 .lista-comida-scroll.has-scroll {
-  max-height: calc(30px * 6);
+  max-height: calc(32px * 6);
   overflow-y: auto;
 }
 
 .lista-comida-scroll table th,
-.lista-comida-scroll table td {
-  height: 30px;
+.lista-comida-scroll table td,
+.lista-comida-scroll table th:nth-child(1),
+.lista-comida-scroll table td:nth-child(1) {
+  box-sizing: border-box;
+  height: 32px;
   padding-top: 0;
   padding-bottom: 0;
 }
 
 td:has(.btn-eliminar-item) {
-  line-height: 1;
+  padding: 0;
+  line-height: 0;
 }
 
 .btn-eliminar-item {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 30px;
   font-weight: bold;
   border: none;
-  border-radius: 8px;
+  border-radius: 12px;
   background: none;
   color: var(--red);
   font-size: 1.05rem;
   line-height: 1;
   margin: 0;
-  padding: 2px 6px;
+  padding: 0;
   min-width: 24px;
-  min-height: 24px;
-  vertical-align: middle;
+  min-height: 30px;
 }
 
 table td.tabla-categoria:has(> .tabla-categoria-btn) {
@@ -2279,8 +2291,9 @@ table td.tabla-categoria button.tabla-categoria-btn {
   align-items: center;
   gap: 4px;
   width: 100%;
+  height: 30px;
   margin: 0;
-  padding: 5px 8px;
+  padding: 0 8px;
   border: none;
   border-radius: 12px;
   background: transparent;
@@ -2329,15 +2342,12 @@ table td:has(> .dist-input-wrap) {
   padding: 0;
 }
 
-table td:has(> .select-editor) {
-  height: 1px;
-}
-
 .tabla-num-input {
   display: block;
   width: 100%;
+  height: 30px;
   box-sizing: border-box;
-  padding: 5px 4px;
+  padding: 0 4px;
   margin: 0;
   border: none;
   border-radius: 12px;
@@ -2346,7 +2356,7 @@ table td:has(> .select-editor) {
   font-family: inherit;
   font-size: inherit;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 30px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -2363,6 +2373,7 @@ table td:has(> .select-editor) {
   justify-content: center;
   gap: 0;
   width: 100%;
+  height: 30px;
   padding: 0 4px;
   box-sizing: border-box;
 }
@@ -2374,7 +2385,7 @@ table td:has(> .select-editor) {
   justify-content: center;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 1.35;
+  line-height: 30px;
 }
 
 .dist-input-sizer::after {
@@ -2383,7 +2394,8 @@ table td:has(> .select-editor) {
   white-space: pre;
   font: inherit;
   min-width: 1ch;
-  padding: 5px 0;
+  padding: 0;
+  line-height: 30px;
   pointer-events: none;
 }
 
@@ -2393,7 +2405,8 @@ table td:has(> .select-editor) {
   width: 100%;
   height: 100%;
   min-width: 0;
-  padding: 5px 0;
+  padding: 0;
+  line-height: 30px;
   text-align: center;
 }
 
@@ -2401,7 +2414,7 @@ table td:has(> .select-editor) {
   font: inherit;
   font-weight: 600;
   color: var(--title-color);
-  line-height: 1.35;
+  line-height: 30px;
   user-select: none;
   -webkit-user-select: none;
   pointer-events: none;
@@ -3133,6 +3146,7 @@ table.custom-food-table td:nth-child(3) {
 
   .btn-eliminar-item {
     min-width: 32px;
+    height: 30px;
     min-height: 30px;
   }
 }
@@ -3873,6 +3887,7 @@ table.custom-food-table td:nth-child(3) {
 .ow-table-wrap .ow-md-table th:nth-child(n),
 .ow-table-wrap .ow-md-table td:nth-child(n) {
   width: auto;
+  height: auto;
   padding: 8px 10px;
   text-align: left;
   vertical-align: top;
