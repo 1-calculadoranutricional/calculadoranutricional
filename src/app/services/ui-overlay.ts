@@ -7,7 +7,6 @@ import {
   ConfirmTipo,
   PanelId,
   ToastTipo,
-  TotalViewMode,
 } from '../models/nutrition.model';
 
 interface ToastItem {
@@ -24,6 +23,7 @@ const PANEL_TITLES: Record<PanelId, string> = {
   panel2: 'Distribución VDR%',
   settings: 'Ajustes',
   'custom-food': 'Alimentos personalizados',
+  openwiki: 'Mapa OpenWiki',
 };
 
 @Injectable({
@@ -40,7 +40,7 @@ export class UiOverlay {
     () => this.activePanel() !== null || this.activePage() !== null,
   );
 
-  readonly totalFocusRequest = signal<{ mode: TotalViewMode; seq: number } | null>(null);
+  readonly totalFocusRequest = signal<number>(0);
 
   readonly toastVisible = signal(false);
   readonly toastMensaje = signal('');
@@ -64,7 +64,6 @@ export class UiOverlay {
   private toastTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private toastStartedAt = 0;
   private toastRemainingMs = 0;
-  private totalRequestSeq = 0;
   private lastOverlayTrigger: HTMLElement | null = null;
   private prevHasOverlay = false;
 
@@ -149,9 +148,8 @@ export class UiOverlay {
     this.syncScroll();
   }
 
-  requestTotalView(mode: TotalViewMode): void {
-    this.totalRequestSeq += 1;
-    this.totalFocusRequest.set({ mode, seq: this.totalRequestSeq });
+  requestTotalView(): void {
+    this.totalFocusRequest.update((n) => n + 1);
     this.openTotalPage();
   }
 
@@ -163,15 +161,6 @@ export class UiOverlay {
   closePanel(id: PanelId): void {
     if (this.activePanel() === id) {
       this.activePanel.set(null);
-    }
-    this.syncScroll();
-  }
-
-  togglePanel(id: PanelId): void {
-    if (this.activePanel() === id) {
-      this.activePanel.set(null);
-    } else {
-      this.activePanel.set(id);
     }
     this.syncScroll();
   }

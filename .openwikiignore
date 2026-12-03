@@ -1,0 +1,22 @@
+# Dependencias y artefactos generados
+node_modules/
+dist/
+.angular/
+coverage/
+tmp/
+.cache/
+
+# Salidas del wiki y artefacto compilado del grafo visualizador
+openwiki/
+public/assets/data/openwiki-graph.json
+
+# Referencias externas pesadas o adjuntos del usuario que no son código fuente
+public/assets/aistudio/
+.agents/skills/modern-web-guidance/guides/
+
+# Metadatos locales del entorno
+.vscode/
+.DS_Store
+*.log
+package-lock.json
+bun.lock

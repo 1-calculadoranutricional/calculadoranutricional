@@ -13,7 +13,6 @@ export interface DrawerElements {
   overlay: HTMLElement;
   openBtn: HTMLElement;
   openRightBtn: HTMLElement;
-  fabs: HTMLElement[];
 }
 
 interface DrawerFrame {
@@ -609,7 +608,6 @@ export class DrawerController {
     if (!this.els) return;
     const {
       envoltorio,
-      fabs,
       sidebar,
       sidebarInner,
       sidebarShadow,
@@ -625,10 +623,6 @@ export class DrawerController {
     this.syncAccessibilityAndScroll();
     envoltorio.style.transition = 'none';
     envoltorio.style.transform = 'none';
-    for (const fab of fabs) {
-      fab.style.transition = 'none';
-      fab.style.transform = 'none';
-    }
     sidebar.style.transition = 'none';
     if (sidebarInner) sidebarInner.style.transition = 'none';
     if (sidebarShadow) sidebarShadow.style.transition = 'none';
@@ -662,7 +656,6 @@ export class DrawerController {
       rightSidebarInner,
       rightSidebarShadow,
       envoltorio,
-      fabs,
       overlay,
       openBtn,
       openRightBtn,
@@ -718,10 +711,6 @@ export class DrawerController {
 
     envoltorio.style.transform = '';
     envoltorio.style.transition = '';
-    for (const fab of fabs) {
-      fab.style.transform = '';
-      fab.style.transition = '';
-    }
 
     overlay.style.opacity = '';
     overlay.style.visibility = '';
@@ -751,7 +740,6 @@ export class DrawerController {
       rightSidebarInner,
       rightSidebarShadow,
       envoltorio,
-      fabs,
       overlay,
     } = this.els;
 
@@ -769,9 +757,6 @@ export class DrawerController {
       this.lastTransitionMode = transitionMode;
       if (transitionMode === 'none') {
         envoltorio.style.transition = 'none';
-        for (const fab of fabs) {
-          fab.style.transition = 'none';
-        }
         sidebar.style.transition = 'none';
         if (sidebarInner) sidebarInner.style.transition = 'none';
         if (sidebarShadow) sidebarShadow.style.transition = 'none';
@@ -784,9 +769,6 @@ export class DrawerController {
         overlay.style.transition = 'none';
       } else {
         envoltorio.style.transition = `transform ${TRANSITION}`;
-        for (const fab of fabs) {
-          fab.style.transition = `transform ${TRANSITION}`;
-        }
         sidebar.style.transition = `transform ${TRANSITION}`;
         if (sidebarInner) {
           sidebarInner.style.transition = `transform ${TRANSITION}, width ${TRANSITION}`;
@@ -813,9 +795,6 @@ export class DrawerController {
         ? 'none'
         : `translateX(${frame.displacementX}px)`;
     envoltorio.style.transform = wrapTransform;
-    for (const fab of fabs) {
-      fab.style.transform = wrapTransform;
-    }
 
     const nextOpacity = progress > 0 ? String(progress) : '0';
     const nextPointerEvents = interactive ? 'auto' : 'none';

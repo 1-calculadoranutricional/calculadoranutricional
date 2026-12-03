@@ -299,7 +299,6 @@ export class VdrPanel {
     };
 
     for (const [categoria, contenido] of Object.entries(NUTRIENTES)) {
-      if (categoria.toLowerCase().includes('fisicoquímicas')) continue;
       const permiteDecimales =
         categoria === 'Micronutrientes' || categoria === 'Nutrientes no esenciales';
       const subtablas: VdrSubTabla[] = [];

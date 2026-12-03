@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a1ca388ca0783126462c7cab88ede6d4b1db5d7c03d12aaf599db3a6b96cc9f5",
+  "claims": [
+    {
+      "id": "utils-conversions-and-water-density",
+      "statement": "convertir soporta energía (kcal/kJ), masa (g/mg/µg) y volumen (L/ml), permitiendo conversión cruzada masa-volumen exclusivamente para Agua con densidad 1.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L5-L85",
+          "version": "repo-lines-v1:60dbc5f64783bc8591a0ea190adf407d8b3a87908970c705988cc9bbf5cc0da0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMmMyY2JjOTcyNjQ4N2I0Y2ZhNWE5MTMzOWYyMDI3NjUyYTMyMjIzOGFkYWFmOGQwZDBmMDUyN2ExZjVkMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNTgzYjZmOGI2OWVmNDAxYTI3NThkMWEyMmQxMmEyMmZjYTZkYTU1ZjliYTEwZTU3NGE4MmM4YjlmZmZhOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4OTYzOTFkMTgyODAwZDEzMzgxNGYxZjg5ZGQ5MDdkYzQwZDZmNDAzOWY2NzEyNWM1NWE2NjlmYzA2ZjZkNTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "utils-vdr-vs-limit-evaluation",
+      "statement": "evaluarMetaOLimite invierte los umbrales de color para nutrientes límite y trata un límite explícito de 0 como 0.0% verde si consumo=0 o Excedido rojo si consumo>0.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L131-L226",
+          "version": "repo-lines-v1:869ccbe3fb6d5673c9ce45fd0f7a26e6921cdfba6350b49350ac635300c3dc1a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiYmU2OWU2MDhhZWIxMDBhNGRjYTc1ZWI5ZWU5YjMwM2ZiY2IwODk1MzA1MmY5NmQ5ODU1NDA2Mjk5ZjRlYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2ZTJiODM0MjJhNDExZmRjYzk1MjRkODA0MGE5YzQ0OTFmMGEwZTFlODFkZDAwZjcxMTMwODQzNmUwOWM5MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5ODBlNzAyNGFlYTllOWViY2EzNDQ0M2ViYzk5ZWM3MThkZGU1OTA3YmIwYzIwNDNjMmEyYWEwMGQzNzE2ZjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "utils-macro-vdr-bars",
+      "statement": "calcularPorcentajesMacrosVDR y calcularProporcionesBarraVDR distribuyen la contribución energética 4/4/9 de proteínas, carbohidratos y grasas acotando la barra visual al 100%.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L228-L284",
+          "version": "repo-lines-v1:c3faba010ecf5e5d34cea62041115b912ada3ae67d536d65cee3d43f3a49f150:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTk5ZjEyMWQ4ZTJkZjBiNmEwYmY5ZTJiNThkODBlY2RjOGY4MzI4NGY4MTIwMjE5MGUyYTQ2MjBhY2I0MWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZDZhNDY2ZmIzNTVlOTY1YjcyNjNiZmI3ZGVjYjkxN2IxOGEzNzk4YzhmMTYxMTc2ZGExOTEwYjg4ZDYwOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ODg5ZTgzYjFhNjc1NjgyNTM3MGY0ZjY0YjlkZmQ1MWRiNzIzN2IwMmQzYjdmMjljNmE4ZGRjYWVhZTMyOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

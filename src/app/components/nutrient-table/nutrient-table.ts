@@ -204,13 +204,11 @@ export class NutrientTable {
             let porcTxt = '—';
             let color = 'var(--text-secondary)';
 
-            if (n.nombre !== 'pH (alimento)' && n.nombre !== 'pH estimado en estómago') {
-              const obj = esTotal ? 100 : (dist[comida] ?? 25);
-              const evalRes = evaluarMetaOLimite(numVal, base, obj, esTotal, Boolean(n.esLimite));
-              if (evalRes.tieneMeta) {
-                porcTxt = evalRes.porcTxt;
-                color = evalRes.color;
-              }
+            const obj = esTotal ? 100 : (dist[comida] ?? 25);
+            const evalRes = evaluarMetaOLimite(numVal, base, obj, esTotal, Boolean(n.esLimite));
+            if (evalRes.tieneMeta) {
+              porcTxt = evalRes.porcTxt;
+              color = evalRes.color;
             }
 
             filas.push({
@@ -248,7 +246,6 @@ export class NutrientTable {
     };
 
     for (const [cat, cont] of Object.entries(NUTRIENTES)) {
-      if (esTotal && cat.toLowerCase().includes('fisicoquímicas')) continue;
       const forzarPeso = cat === 'Peso Total' && hayPesoTotal;
 
       const subtablas: SubTabla[] = [];

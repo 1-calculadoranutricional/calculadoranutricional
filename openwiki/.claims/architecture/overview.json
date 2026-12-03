@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3d89323ca03fa18ebe3f4f9a5f5536004fda8001ab845f735b202311bf8ad550",
+  "claims": [
+    {
+      "id": "arch-app-root-coordinator",
+      "statement": "El componente raíz App inicializa DrawerController mediante afterNextRender y delega la tecla Escape global a UiOverlay.closeTopOverlay().",
+      "evidence": [
+        {
+          "resource": "repo://src/app/app.ts#L50-L97",
+          "version": "repo-lines-v1:4c5c5af2e0e0f9ae5c3edf9d9a020ff97b0e880567b02020a8b310beb9d9972f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMjk5ZTU4NWI0ZWE0Y2Q5Y2QxOTY5NjY1ZDIzNTExOTI5N2FkYTI3ODcwZTk2NTg5NjlmMmE3OGViMmM3NjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNzM5YTA2YzFjYmIxMjQ0ZTMzNjNkMzhiY2Y5ZmE1MGNlODRmZWQzOTljMjE5M2EzYzdmMDhkNTk5MThiMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "arch-app-inert-body",
+      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal y monta los paneles y modales incluyendo app-openwiki-modal.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/app.html#L1-L102",
+          "version": "repo-lines-v1:e824683913ca85db551134f3e88feccfc853a24ec0699d02174a15dabdcc69e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGFlN2NlM2M3ODIyNzBkNjYxMDhmZjkwNWIxMTdlMDM1NjE2Yzg0YzJjZTI3NDM4OTQzNDYwNjk2YmI5YzZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MzAzYjQ1ZTBhYzUwMDIzZWZlMGQ1MGE1NTUzODBjYTkwOWM5ZDZjYzhkNzgyNTMzZTNhMTgzZTI3MmIwNDQ5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "arch-left-sidebar-navigation",
+      "statement": "LeftSidebar agrupa accesos a Resumen total, las 4 comidas, configuración y la sección Documentación con Mapa OpenWiki.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L92",
+          "version": "repo-lines-v1:6040b8a946bdf8e48fbc7a35d20c454f3a77d56bd404ff5abb606211118dd46b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMjNlMDRjMmQzMTM3MTQ2MjZlODg3MjU5MDZiY2I0ZTQ5YzdmYzM4YjA3YjdlNjNiMTdiNjI4ZDY0Mzk0N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "arch-right-sidebar-summary",
+      "statement": "RightSidebar presenta Distribución VDR%, Personalizar VDR%, Crear alimento y el resumen Metas activas conectado a NutritionStore.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/right-sidebar/right-sidebar.ts#L1-L91",
+          "version": "repo-lines-v1:247b8f35862da213e9ce0e28a1c9fb4984c4b5192e3702f37d9fef3cb61b8530:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MTQwNTBkNmQzOGVlMDlhNTQ3NTg4ODVlMDRlY2U2ZTBhMTQwYmEwZjVmOGVjZjFjYmM0YjdjNTI2ZmQzNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "arch-empty-routes",
+      "statement": "La aplicación opera como una SPA de vista única con un arreglo de rutas vacío en app.routes.ts.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/app.routes.ts#L1-L3",
+          "version": "repo-lines-v1:c0d20fcf64711067fc90027c4a7e3c0f59f46ab7731395ae400678ebe1ca935e:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ5NDYxYjQwMDk2NzY3OWZiZTkzZjE4NTg2MmI5ODY1ODEzZmIyN2M3YmJmZmM0ZjI3ODlhMzk5YTY2MzQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NhNDkzZjM2ODgwMDBkZTQ1ZDVhODI1NjFmYThhZmI0ZDBhMTFkN2NmZTc5MmJlYzUyYTY4MDU1NDI0NDk5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

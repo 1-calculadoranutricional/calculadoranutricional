@@ -1,0 +1,1793 @@
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  PLATFORM_ID,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { UiOverlay } from '../../services/ui-overlay';
+import { OpenwikiInlineSpans } from './openwiki-inline-spans';
+import { type MarkdownBlock, parseMarkdownDocument } from './openwiki-markdown';
+
+export interface OpenwikiHeading {
+  level: number;
+  text: string;
+  id: string;
+}
+
+export interface OpenwikiGraphNode {
+  id: string;
+  path: string;
+  domain: string;
+  title: string;
+  type: string;
+  description: string;
+  language: string;
+  tags: string[];
+  updated: string;
+  sources: string[];
+  verifiedAt: string;
+  claimsCount: number;
+  headings: OpenwikiHeading[];
+  links: string[];
+  related: string[];
+  backlinks: string[];
+  body: string;
+}
+
+export interface OpenwikiGraphEdge {
+  source: string;
+  target: string;
+  kind: 'link' | 'related';
+}
+
+export interface OpenwikiGraphData {
+  schemaVersion: number;
+  okfVersion: string;
+  generatedAt: string;
+  language: string;
+  stats: {
+    pages: number;
+    edges: number;
+    claims: number;
+    domains: number;
+  };
+  domains: string[];
+  nodes: OpenwikiGraphNode[];
+  edges: OpenwikiGraphEdge[];
+}
+
+export interface PositionedGraphNode {
+  node: OpenwikiGraphNode;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  fx: number | null;
+  fy: number | null;
+  radius: number;
+  degree: number;
+  isAnchor: boolean;
+  colorClass: string;
+  shortTitle: string;
+}
+
+export interface PositionedGraphEdge {
+  id: string;
+  sourceId: string;
+  targetId: string;
+  kind: 'link' | 'related';
+  x1: number;
+  y1: number;
+  cx: number;
+  cy: number;
+  x2: number;
+  y2: number;
+  pathD: string;
+  phaseOffset: number;
+}
+
+export interface EdgeParticle {
+  id: string;
+  edgeId: string;
+  cx: number;
+  cy: number;
+  r: number;
+  highlighted: boolean;
+}
+
+interface LabelBox {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export type OpenwikiMobileTab = 'graph' | 'reader' | 'pages';
+
+const DOMAIN_LABELS: Record<string, string> = {
+  all: 'Todos',
+  root: 'Inicio',
+  architecture: 'Arquitectura',
+  concepts: 'Conceptos',
+  workflows: 'Flujos',
+  operations: 'Operaciones',
+  integrations: 'Integraciones',
+  testing: 'Pruebas',
+};
+
+const TYPE_COLOR_CLASS: Record<string, string> = {
+  Overview: 'ow-type-overview',
+  Quickstart: 'ow-type-quickstart',
+  Architecture: 'ow-type-architecture',
+  Concept: 'ow-type-concept',
+  Workflow: 'ow-type-workflow',
+  Operations: 'ow-type-operations',
+  Integration: 'ow-type-integration',
+  Testing: 'ow-type-testing',
+};
+
+const DOMAIN_SECTOR_ANGLES: Record<string, number> = {
+  architecture: -Math.PI * 0.72,
+  concepts: -Math.PI * 0.25,
+  workflows: Math.PI * 0.12,
+  operations: Math.PI * 0.48,
+  integrations: Math.PI * 0.85,
+  testing: Math.PI * 1.15,
+};
+
+function shortNodeLabel(title: string): string {
+  return title.length > 26 ? `${title.slice(0, 24).trimEnd()}…` : title;
+}
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+function createInitialSimNodes(
+  nodes: OpenwikiGraphNode[],
+  edges: OpenwikiGraphEdge[],
+): PositionedGraphNode[] {
+  const degreeMap = new Map<string, number>();
+  for (const n of nodes) degreeMap.set(n.id, 0);
+  for (const e of edges) {
+    degreeMap.set(e.source, (degreeMap.get(e.source) ?? 0) + 1);
+    degreeMap.set(e.target, (degreeMap.get(e.target) ?? 0) + 1);
+  }
+
+  const domainBuckets = new Map<string, OpenwikiGraphNode[]>();
+  for (const n of nodes) {
+    const list = domainBuckets.get(n.domain) ?? [];
+    list.push(n);
+    domainBuckets.set(n.domain, list);
+  }
+
+  const posMap = new Map<string, { x: number; y: number }>();
+  for (const [domain, bucket] of domainBuckets.entries()) {
+    if (domain === 'root') {
+      bucket.forEach((n, idx) => {
+        if (n.id === 'quickstart' || n.id === 'index') {
+          posMap.set(n.id, { x: 0, y: 0 });
+        } else {
+          posMap.set(n.id, { x: -85 * (idx + 1), y: -55 });
+        }
+      });
+      continue;
+    }
+    const baseAngle = DOMAIN_SECTOR_ANGLES[domain] ?? 0;
+    const spread = 0.72;
+    bucket.forEach((n, idx) => {
+      const offset = bucket.length === 1 ? 0 : (idx / (bucket.length - 1) - 0.5) * spread;
+      const angle = baseAngle + offset;
+      const ring = 205 + (idx % 2) * 85;
+      posMap.set(n.id, {
+        x: Math.cos(angle) * ring,
+        y: Math.sin(angle) * ring,
+      });
+    });
+  }
+
+  return nodes.map((node) => {
+    const p = posMap.get(node.id) ?? { x: 0, y: 0 };
+    const degree = degreeMap.get(node.id) ?? 0;
+    const isHub = node.id === 'quickstart' || node.id === 'index';
+    const isAnchor = isHub || node.domain === 'root';
+    const contentRadius = 6 + Math.min(4, (node.body?.length ?? 0) / 900);
+    const degreeRadius = Math.min(3.5, degree * 0.35);
+    const baseRadius = Math.min(13.5, Math.max(7.5, contentRadius + degreeRadius));
+    const radius = isHub ? 22 : isAnchor ? Math.max(15.5, baseRadius + 3) : baseRadius;
+    return {
+      node,
+      x: round1(p.x),
+      y: round1(p.y),
+      vx: 0,
+      vy: 0,
+      fx: null,
+      fy: null,
+      radius: round1(radius),
+      degree,
+      isAnchor,
+      colorClass: TYPE_COLOR_CLASS[node.type] ?? 'ow-type-concept',
+      shortTitle: shortNodeLabel(node.title),
+    };
+  });
+}
+
+function stepForceSimulation(
+  simNodes: PositionedGraphNode[],
+  edges: OpenwikiGraphEdge[],
+  alpha: number,
+  portraitMode: boolean,
+): void {
+  const byId = new Map(simNodes.map((n) => [n.node.id, n]));
+
+  // Many-body Coulomb repulsion + soft collision separation
+  for (let i = 0; i < simNodes.length; i += 1) {
+    const a = simNodes[i];
+    for (let j = i + 1; j < simNodes.length; j += 1) {
+      const b = simNodes[j];
+      const dx = b.x - a.x || (i % 2 === 0 ? 0.7 : -0.7);
+      const dy = b.y - a.y || (j % 2 === 0 ? 0.7 : -0.7);
+      const distSq = Math.max(dx * dx + dy * dy, 64);
+      const dist = Math.sqrt(distSq);
+      const ux = dx / dist;
+      const uy = dy / dist;
+
+      const repel = (5600 * alpha) / distSq;
+      a.vx -= ux * repel;
+      a.vy -= uy * repel;
+      b.vx += ux * repel;
+      b.vy += uy * repel;
+
+      const extraGap = a.isAnchor || b.isAnchor ? 82 : 62;
+      const minGap = a.radius + b.radius + extraGap;
+      if (dist < minGap) {
+        const push = ((minGap - dist) / minGap) * 2.2 * Math.max(alpha, 0.2);
+        a.vx -= ux * push;
+        a.vy -= uy * push;
+        b.vx += ux * push;
+        b.vy += uy * push;
+      }
+    }
+  }
+
+  // Link spring attraction
+  for (const edge of edges) {
+    const s = byId.get(edge.source);
+    const t = byId.get(edge.target);
+    if (!s || !t) continue;
+    const dx = t.x - s.x;
+    const dy = t.y - s.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const ideal = (edge.kind === 'link' ? 172 : 212) + (s.radius + t.radius) * 0.5;
+    const spring = (dist - ideal) * 0.044 * Math.max(alpha, 0.15);
+    const fx = (dx / dist) * spring;
+    const fy = (dy / dist) * spring;
+    s.vx += fx;
+    s.vy += fy;
+    t.vx -= fx;
+    t.vy -= fy;
+  }
+
+  // Gentle aspect-aware centering + velocity damping
+  const gx = portraitMode ? 0.022 : 0.015;
+  const gy = portraitMode ? 0.015 : 0.02;
+  for (const n of simNodes) {
+    if (n.fx !== null && n.fy !== null) {
+      n.x = n.fx;
+      n.y = n.fy;
+      n.vx = 0;
+      n.vy = 0;
+      continue;
+    }
+    n.vx -= n.x * gx * alpha;
+    n.vy -= n.y * gy * alpha;
+    n.vx *= 0.76;
+    n.vy *= 0.76;
+    n.x = Math.max(-580, Math.min(580, n.x + n.vx));
+    n.y = Math.max(-580, Math.min(580, n.y + n.vy));
+  }
+}
+
+function buildCurvedEdges(
+  simNodes: PositionedGraphNode[],
+  edges: OpenwikiGraphEdge[],
+): PositionedGraphEdge[] {
+  const posLookup = new Map(simNodes.map((pn) => [pn.node.id, pn]));
+  const pairSet = new Set(edges.map((e) => `${e.source}->${e.target}`));
+  const result: PositionedGraphEdge[] = [];
+
+  edges.forEach((edge, index) => {
+    const s = posLookup.get(edge.source);
+    const t = posLookup.get(edge.target);
+    if (!s || !t) return;
+    const dx = t.x - s.x;
+    const dy = t.y - s.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const nx = -uy;
+    const ny = ux;
+
+    const hasReverse = pairSet.has(`${edge.target}->${edge.source}`);
+    const curveSign = hasReverse ? (edge.source < edge.target ? 1 : -1) : edge.kind === 'related' ? -1 : 1;
+    const curveOffset = dist * (edge.kind === 'related' ? 0.11 : 0.13) * curveSign;
+
+    const cx = round1((s.x + t.x) / 2 + nx * curveOffset);
+    const cy = round1((s.y + t.y) / 2 + ny * curveOffset);
+
+    const startTrim = Math.min(s.radius + 2, dist * 0.28);
+    const sx = round1(s.x + ux * startTrim);
+    const sy = round1(s.y + uy * startTrim);
+
+    const tx = t.x - cx;
+    const ty = t.y - cy;
+    const tDist = Math.hypot(tx, ty) || 1;
+    const endTrim = Math.min(t.radius + 4, tDist * 0.45);
+    const ex = round1(t.x - (tx / tDist) * endTrim);
+    const ey = round1(t.y - (ty / tDist) * endTrim);
+
+    result.push({
+      id: `${edge.source}->${edge.target}`,
+      sourceId: edge.source,
+      targetId: edge.target,
+      kind: edge.kind,
+      x1: sx,
+      y1: sy,
+      cx,
+      cy,
+      x2: ex,
+      y2: ey,
+      pathD: `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`,
+      phaseOffset: ((index * 0.37) % 1),
+    });
+  });
+
+  return result;
+}
+
+function quadBezierPoint(
+  x1: number,
+  y1: number,
+  cx: number,
+  cy: number,
+  x2: number,
+  y2: number,
+  t: number,
+): { x: number; y: number } {
+  const mt = 1 - t;
+  return {
+    x: mt * mt * x1 + 2 * mt * t * cx + t * t * x2,
+    y: mt * mt * y1 + 2 * mt * t * cy + t * t * y2,
+  };
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-openwiki-modal',
+  imports: [OpenwikiInlineSpans],
+  template: `
+    @if (ui.activePanel() === 'openwiki') {
+      <div
+        id="openwiki"
+        class="full-page-overlay full-page-overlay-modal openwiki-shell"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-openwiki"
+        tabindex="-1"
+      >
+        <div class="barra ow-header-bar">
+          <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">
+            ×
+          </button>
+          <h2 id="titulo-openwiki" class="barra-titulo">Mapa OpenWiki</h2>
+          @if (graph(); as g) {
+            <span class="ow-header-summary" aria-label="Estadísticas del grafo">
+              {{ g.stats.pages }} páginas · {{ g.stats.claims }} claims · {{ g.stats.edges }} enlaces
+            </span>
+          }
+        </div>
+
+        <div class="ow-mobile-tabs-wrap">
+          <div class="vista-toggle-bar ow-mobile-tabs" role="tablist" aria-label="Vistas OpenWiki">
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="mobileTab() === 'graph'"
+              [class.active]="mobileTab() === 'graph'"
+              [class.vista-btn-activo]="mobileTab() === 'graph'"
+              [class.vista-btn-inactivo]="mobileTab() !== 'graph'"
+              (click)="mobileTab.set('graph')"
+            >
+              Grafo
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="mobileTab() === 'reader'"
+              [class.active]="mobileTab() === 'reader'"
+              [class.vista-btn-activo]="mobileTab() === 'reader'"
+              [class.vista-btn-inactivo]="mobileTab() !== 'reader'"
+              (click)="mobileTab.set('reader')"
+            >
+              Documento
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="mobileTab() === 'pages'"
+              [class.active]="mobileTab() === 'pages'"
+              [class.vista-btn-activo]="mobileTab() === 'pages'"
+              [class.vista-btn-inactivo]="mobileTab() !== 'pages'"
+              (click)="mobileTab.set('pages')"
+            >
+              Páginas
+            </button>
+          </div>
+        </div>
+
+        @if (cargando()) {
+          <div class="ow-state-box">
+            <span class="material-symbols-outlined ow-spin" aria-hidden="true">progress_activity</span>
+            <p>Cargando base de conocimiento OpenWiki…</p>
+          </div>
+        } @else if (errorCarga(); as errorMsg) {
+          <div class="ow-state-box">
+            <span class="material-symbols-outlined ow-error-icon" aria-hidden="true">error_outline</span>
+            <p>{{ errorMsg }}</p>
+            <button type="button" class="btn-secundario" (click)="reintentarCarga()">Reintentar</button>
+          </div>
+        } @else if (graph(); as g) {
+          <div class="ow-workspace" [attr.data-mobile-tab]="mobileTab()">
+            <aside class="ow-sidebar-pane" aria-label="Índice y filtros de páginas">
+              <div class="ow-search-box">
+                <span class="material-symbols-outlined ow-search-icon" aria-hidden="true">search</span>
+                <input
+                  id="openwiki-search"
+                  type="search"
+                  class="ow-search-input"
+                  placeholder="Filtrar páginas o tags…"
+                  aria-label="Filtrar páginas OpenWiki"
+                  [value]="busqueda()"
+                  (input)="onSearchInput($event)"
+                />
+              </div>
+
+              <div class="ow-domain-filters" role="group" aria-label="Filtrar por dominio">
+                @for (dom of domainOptions(); track dom) {
+                  <button
+                    type="button"
+                    class="ow-filter-btn"
+                    [class.is-active]="dominioActivo() === dom"
+                    (click)="seleccionarDominio(dom)"
+                  >
+                    {{ labelDominio(dom) }}
+                  </button>
+                }
+              </div>
+
+              <div class="ow-page-list" role="listbox" aria-label="Páginas del OpenWiki">
+                @for (item of nodosFiltrados(); track item.id) {
+                  <button
+                    type="button"
+                    role="option"
+                    class="ow-page-item"
+                    [class.is-selected]="selectedNodeId() === item.id"
+                    [attr.aria-selected]="selectedNodeId() === item.id"
+                    (click)="seleccionarDesdeIndice(item.id)"
+                  >
+                    <span class="ow-type-dot" [class]="typeColorClass(item.type)" aria-hidden="true"></span>
+                    <span class="ow-page-item-text">
+                      <span class="ow-page-item-title">{{ item.title }}</span>
+                      <span class="ow-page-item-sub">
+                        {{ labelDominio(item.domain) }} · {{ item.claimsCount }} claims
+                      </span>
+                    </span>
+                  </button>
+                } @empty {
+                  <p class="ow-empty-note">No hay páginas que coincidan con el filtro actual.</p>
+                }
+              </div>
+            </aside>
+
+            <section class="ow-graph-pane" aria-label="Grafo interactivo de conocimiento">
+              <div class="ow-graph-toolbar">
+                <div class="ow-legend-row" aria-label="Leyenda por tipo">
+                  @for (entry of legendItems; track entry.type) {
+                    <span class="ow-legend-item">
+                      <span class="ow-type-dot" [class]="entry.colorClass" aria-hidden="true"></span>
+                      <span>{{ entry.label }}</span>
+                    </span>
+                  }
+                </div>
+                <div class="ow-zoom-controls">
+                  <button
+                    type="button"
+                    class="ow-icon-ctrl"
+                    aria-label="Alejar grafo"
+                    (click)="ajustarZoom(-0.22)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="ow-zoom-readout"
+                    aria-label="Restablecer zoom y posición del grafo"
+                    (click)="resetearVista()"
+                  >
+                    {{ zoomPercent() }}%
+                  </button>
+                  <button
+                    type="button"
+                    class="ow-icon-ctrl"
+                    aria-label="Acercar grafo"
+                    (click)="ajustarZoom(0.22)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="ow-icon-ctrl"
+                    aria-label="Centrar nodo seleccionado"
+                    (click)="centrarEnNodoSeleccionado()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">my_location</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="ow-icon-ctrl"
+                    aria-label="Restablecer vista del grafo"
+                    (click)="resetearVista()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">center_focus_strong</span>
+                  </button>
+                </div>
+              </div>
+
+              <div
+                #canvasStageEl
+                class="ow-canvas-stage"
+                (wheel)="onGraphWheel($event)"
+                (dblclick)="onStageDoubleClick($event)"
+                (pointerdown)="onCanvasPointerDown($event)"
+                (pointermove)="onCanvasPointerMove($event)"
+                (pointerup)="onCanvasPointerUp($event)"
+                (pointercancel)="onCanvasPointerUp($event)"
+              >
+                <svg
+                  #graphSvgEl
+                  class="ow-graph-svg"
+                  [attr.viewBox]="svgViewBox()"
+                  role="img"
+                  aria-label="Mapa de relaciones OpenWiki"
+                >
+                  <defs>
+                    <marker
+                      id="ow-arrow"
+                      viewBox="0 0 10 10"
+                      refX="8"
+                      refY="5"
+                      markerWidth="5"
+                      markerHeight="5"
+                      orient="auto-start-reverse"
+                    >
+                      <path d="M 0 1 L 10 5 L 0 9 z" class="ow-arrow-head"></path>
+                    </marker>
+                    <marker
+                      id="ow-arrow-active"
+                      viewBox="0 0 10 10"
+                      refX="8"
+                      refY="5"
+                      markerWidth="5.5"
+                      markerHeight="5.5"
+                      orient="auto-start-reverse"
+                    >
+                      <path d="M 0 1 L 10 5 L 0 9 z" class="ow-arrow-head-active"></path>
+                    </marker>
+                  </defs>
+
+                  <g [attr.transform]="graphTransform()">
+                    @for (edge of layout().positionedEdges; track edge.id) {
+                      <path
+                        class="ow-edge"
+                        [class.is-related]="edge.kind === 'related'"
+                        [class.is-highlighted]="isEdgeHighlighted(edge)"
+                        [class.is-dimmed]="hasFocusFilter() && !isEdgeHighlighted(edge)"
+                        [attr.d]="edge.pathD"
+                        [attr.marker-end]="isEdgeHighlighted(edge) ? 'url(#ow-arrow-active)' : 'url(#ow-arrow)'"
+                      />
+                    }
+
+                    @for (pt of edgeParticles(); track pt.id) {
+                      <circle
+                        class="ow-edge-particle"
+                        [class.is-highlighted]="pt.highlighted"
+                        [attr.cx]="pt.cx"
+                        [attr.cy]="pt.cy"
+                        [attr.r]="pt.r"
+                      />
+                    }
+
+                    @for (pn of layout().positionedNodes; track pn.node.id) {
+                      <g
+                        class="ow-node-group"
+                        [class]="pn.colorClass"
+                        [class.is-selected]="selectedNodeId() === pn.node.id"
+                        [class.is-neighbor]="isNodeNeighbor(pn.node.id)"
+                        [class.is-dimmed]="hasFocusFilter() && !isNodeVisibleInFocus(pn.node.id)"
+                        [class.is-dragging]="draggingNodeId === pn.node.id"
+                        [attr.transform]="'translate(' + roundCoord(pn.x) + ',' + roundCoord(pn.y) + ')'"
+                        role="button"
+                        tabindex="0"
+                        [attr.aria-label]="pn.node.title + ' (' + labelDominio(pn.node.domain) + ')'"
+                        (pointerdown)="onNodePointerDown(pn.node.id)"
+                        (mouseenter)="hoveredNodeId.set(pn.node.id)"
+                        (mouseleave)="hoveredNodeId.set(null)"
+                        (click)="seleccionarDesdeGrafo(pn.node.id)"
+                        (keydown.enter)="seleccionarDesdeGrafo(pn.node.id)"
+                        (keydown.space)="$event.preventDefault(); seleccionarDesdeGrafo(pn.node.id)"
+                      >
+                        <circle class="ow-node-hit" [attr.r]="pn.radius + 14" />
+                        <circle
+                          class="ow-node-glow"
+                          [attr.r]="pn.radius * (selectedNodeId() === pn.node.id ? 2.5 : isNodeNeighbor(pn.node.id) ? 2.1 : 1.7)"
+                        />
+                        @if (selectedNodeId() === pn.node.id) {
+                          <circle class="ow-node-halo" [attr.r]="pn.radius + 4" />
+                        }
+                        <circle class="ow-node-circle" [attr.r]="pn.radius" />
+                        @if (visibleLabelIds().has(pn.node.id)) {
+                          <text
+                            class="ow-node-label"
+                            [attr.y]="pn.radius + labelOffsetY()"
+                            [style.font-size.px]="labelWorldFontSize()"
+                            text-anchor="middle"
+                          >
+                            {{ pn.shortTitle }}
+                          </text>
+                        }
+                      </g>
+                    }
+                  </g>
+                </svg>
+              </div>
+
+              @if (nodoSeleccionado(); as sel) {
+                <div class="ow-graph-status-bar">
+                  <div class="ow-graph-status-info">
+                    <span class="ow-type-dot" [class]="typeColorClass(sel.type)" aria-hidden="true"></span>
+                    <strong>{{ sel.title }}</strong>
+                    <span class="ow-graph-status-meta">
+                      {{ sel.links.length }} enlaces · {{ sel.backlinks.length }} citas entrantes
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    class="ow-open-doc-mobile-btn"
+                    (click)="mobileTab.set('reader')"
+                  >
+                    <span>Leer documento</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                  </button>
+                </div>
+              }
+            </section>
+
+            <article #readerScrollEl class="ow-reader-pane" aria-label="Lector de documentación OpenWiki">
+              @if (nodoSeleccionado(); as doc) {
+                <header class="ow-doc-header">
+                  <div class="ow-doc-meta-line">
+                    <span class="ow-type-dot" [class]="typeColorClass(doc.type)" aria-hidden="true"></span>
+                    <span>{{ doc.type }}</span>
+                    <span>·</span>
+                    <span>{{ labelDominio(doc.domain) }}</span>
+                    <span>·</span>
+                    <span>{{ doc.claimsCount }} claims</span>
+                    <span>·</span>
+                    <span>Actualizado {{ doc.updated }}</span>
+                  </div>
+                  @if (doc.description) {
+                    <p class="ow-doc-desc">{{ doc.description }}</p>
+                  }
+                  @if (doc.tags.length > 0) {
+                    <div class="ow-doc-tags">
+                      @for (tag of doc.tags; track tag) {
+                        <code class="ow-tag-code">#{{ tag }}</code>
+                      }
+                    </div>
+                  }
+                </header>
+
+                <div class="ow-markdown-body">
+                  @for (block of parsedBlocks(); track $index) {
+                    @switch (block.kind) {
+                      @case ('heading') {
+                        @switch (block.level) {
+                          @case (1) {
+                            <h1 class="ow-md-h1" [attr.id]="headingDomId(block.id)">
+                              <app-openwiki-inline-spans
+                                [spans]="block.spans"
+                                (wikiNavigate)="navegarDesdeEnlace($event)"
+                                (anchorNavigate)="scrollAAncla($event)"
+                              />
+                            </h1>
+                          }
+                          @case (2) {
+                            <h2 class="ow-md-h2" [attr.id]="headingDomId(block.id)">
+                              <app-openwiki-inline-spans
+                                [spans]="block.spans"
+                                (wikiNavigate)="navegarDesdeEnlace($event)"
+                                (anchorNavigate)="scrollAAncla($event)"
+                              />
+                            </h2>
+                          }
+                          @default {
+                            <h3 class="ow-md-h3" [attr.id]="headingDomId(block.id)">
+                              <app-openwiki-inline-spans
+                                [spans]="block.spans"
+                                (wikiNavigate)="navegarDesdeEnlace($event)"
+                                (anchorNavigate)="scrollAAncla($event)"
+                              />
+                            </h3>
+                          }
+                        }
+                      }
+                      @case ('paragraph') {
+                        <p class="ow-md-p">
+                          <app-openwiki-inline-spans
+                            [spans]="block.spans"
+                            (wikiNavigate)="navegarDesdeEnlace($event)"
+                            (anchorNavigate)="scrollAAncla($event)"
+                          />
+                        </p>
+                      }
+                      @case ('list') {
+                        @if (block.ordered) {
+                          <ol class="ow-md-list ow-md-ol">
+                            @for (item of block.items; track $index) {
+                              <li>
+                                <app-openwiki-inline-spans
+                                  [spans]="item"
+                                  (wikiNavigate)="navegarDesdeEnlace($event)"
+                                  (anchorNavigate)="scrollAAncla($event)"
+                                />
+                              </li>
+                            }
+                          </ol>
+                        } @else {
+                          <ul class="ow-md-list ow-md-ul">
+                            @for (item of block.items; track $index) {
+                              <li>
+                                <app-openwiki-inline-spans
+                                  [spans]="item"
+                                  (wikiNavigate)="navegarDesdeEnlace($event)"
+                                  (anchorNavigate)="scrollAAncla($event)"
+                                />
+                              </li>
+                            }
+                          </ul>
+                        }
+                      }
+                      @case ('blockquote') {
+                        <blockquote class="ow-md-quote">
+                          @for (qline of block.lines; track $index) {
+                            <p>
+                              <app-openwiki-inline-spans
+                                [spans]="qline"
+                                (wikiNavigate)="navegarDesdeEnlace($event)"
+                                (anchorNavigate)="scrollAAncla($event)"
+                              />
+                            </p>
+                          }
+                        </blockquote>
+                      }
+                      @case ('table') {
+                        <div class="ow-table-wrap">
+                          <table class="ow-md-table">
+                            <thead>
+                              <tr>
+                                @for (hdr of block.headers; track $index) {
+                                  <th>
+                                    <app-openwiki-inline-spans
+                                      [spans]="hdr"
+                                      (wikiNavigate)="navegarDesdeEnlace($event)"
+                                      (anchorNavigate)="scrollAAncla($event)"
+                                    />
+                                  </th>
+                                }
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (row of block.rows; track $index) {
+                                <tr>
+                                  @for (cell of row; track $index) {
+                                    <td>
+                                      <app-openwiki-inline-spans
+                                        [spans]="cell"
+                                        (wikiNavigate)="navegarDesdeEnlace($event)"
+                                        (anchorNavigate)="scrollAAncla($event)"
+                                      />
+                                    </td>
+                                  }
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                      @case ('code') {
+                        <div class="ow-code-block">
+                          @if (block.lang) {
+                            <div class="ow-code-lang">{{ block.lang }}</div>
+                          }
+                          <pre><code>{{ block.code }}</code></pre>
+                        </div>
+                      }
+                      @case ('mermaid') {
+                        <div class="ow-mermaid-card">
+                          <div class="ow-mermaid-header">
+                            <span class="ow-mermaid-title">
+                              <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
+                              <span>Diagrama {{ block.diagramType }}</span>
+                            </span>
+                            <button
+                              type="button"
+                              class="ow-mermaid-toggle"
+                              (click)="toggleMermaidRaw($index)"
+                            >
+                              {{ isMermaidRawVisible($index) ? 'Ver visual' : 'Ver código' }}
+                            </button>
+                          </div>
+
+                          @if (isMermaidRawVisible($index)) {
+                            <pre class="ow-mermaid-raw"><code>{{ block.raw }}</code></pre>
+                          } @else if (block.edges.length > 0) {
+                            <ul class="ow-mermaid-flow">
+                              @for (edge of block.edges; track $index) {
+                                <li class="ow-mermaid-step">
+                                  <span class="ow-mermaid-node">{{ labelMermaidNode(block.nodes, edge.from) }}</span>
+                                  <span class="ow-mermaid-arrow" aria-hidden="true">→</span>
+                                  @if (edge.label) {
+                                    <span class="ow-mermaid-edge-label">{{ edge.label }}</span>
+                                    <span class="ow-mermaid-arrow" aria-hidden="true">→</span>
+                                  }
+                                  <span class="ow-mermaid-node">{{ labelMermaidNode(block.nodes, edge.to) }}</span>
+                                </li>
+                              }
+                            </ul>
+                          } @else {
+                            <pre class="ow-mermaid-raw"><code>{{ block.raw }}</code></pre>
+                          }
+                        </div>
+                      }
+                      @case ('hr') {
+                        <hr class="ow-md-hr" />
+                      }
+                    }
+                  }
+                </div>
+
+                <footer class="ow-doc-footer">
+                  @if (doc.links.length > 0) {
+                    <div class="ow-relations-group">
+                      <h3>Enlaces salientes ({{ doc.links.length }})</h3>
+                      <div class="ow-relations-grid">
+                        @for (targetId of doc.links; track targetId) {
+                          <button
+                            type="button"
+                            class="ow-rel-btn"
+                            (click)="navegarDesdeEnlace({ nodeId: targetId })"
+                          >
+                            <span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+                            <span>{{ titleForNode(targetId) }}</span>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  @if (doc.backlinks.length > 0) {
+                    <div class="ow-relations-group">
+                      <h3>Citado por ({{ doc.backlinks.length }})</h3>
+                      <div class="ow-relations-grid">
+                        @for (sourceId of doc.backlinks; track sourceId) {
+                          <button
+                            type="button"
+                            class="ow-rel-btn"
+                            (click)="navegarDesdeEnlace({ nodeId: sourceId })"
+                          >
+                            <span class="material-symbols-outlined" aria-hidden="true">south_west</span>
+                            <span>{{ titleForNode(sourceId) }}</span>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  @if (doc.sources.length > 0) {
+                    <div class="ow-relations-group">
+                      <h3>Evidencias verificadas ({{ doc.sources.length }})</h3>
+                      <ul class="ow-sources-list">
+                        @for (src of doc.sources; track src) {
+                          <li>
+                            <code>{{ formatRepoResource(src) }}</code>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                </footer>
+              } @else {
+                <p class="ow-empty-note">Selecciona un nodo en el grafo para leer su documentación.</p>
+              }
+            </article>
+          </div>
+        }
+      </div>
+    }
+  `,
+})
+export class OpenwikiModal {
+  readonly ui = inject(UiOverlay);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly doc = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly readerScrollRef = viewChild<ElementRef<HTMLElement>>('readerScrollEl');
+  private readonly canvasStageRef = viewChild<ElementRef<HTMLElement>>('canvasStageEl');
+  private readonly graphSvgRef = viewChild<ElementRef<SVGSVGElement>>('graphSvgEl');
+
+  readonly graph = signal<OpenwikiGraphData | null>(null);
+  readonly cargando = signal(false);
+  readonly errorCarga = signal<string | null>(null);
+
+  readonly busqueda = signal('');
+  readonly dominioActivo = signal('all');
+  readonly selectedNodeId = signal('quickstart');
+  readonly hoveredNodeId = signal<string | null>(null);
+  readonly mobileTab = signal<OpenwikiMobileTab>('graph');
+  readonly stageWidth = signal(900);
+  readonly stageHeight = signal(580);
+  readonly zoom = signal(1);
+  readonly panX = signal(0);
+  readonly panY = signal(0);
+  readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
+  readonly svgViewBox = computed(() => {
+    const w = this.stageWidth();
+    const h = this.stageHeight();
+    return `${-w / 2} ${-h / 2} ${w} ${h}`;
+  });
+  readonly labelWorldFontSize = computed(() =>
+    this.round2(Math.max(5.4, Math.min(16, 11.5 / this.zoom()))),
+  );
+  readonly labelOffsetY = computed(() =>
+    this.round2(this.labelWorldFontSize() * 0.95 + 4 / this.zoom()),
+  );
+  readonly mermaidRawSet = signal<ReadonlySet<number>>(new Set());
+
+  private readonly simNodesState = signal<PositionedGraphNode[]>([]);
+  private readonly simEdgesState = signal<PositionedGraphEdge[]>([]);
+  private readonly particlePhase = signal(0);
+
+  readonly legendItems = [
+    { type: 'Overview', label: 'Resumen', colorClass: 'ow-type-overview' },
+    { type: 'Architecture', label: 'Arquitectura', colorClass: 'ow-type-architecture' },
+    { type: 'Concept', label: 'Concepto', colorClass: 'ow-type-concept' },
+    { type: 'Workflow', label: 'Flujo', colorClass: 'ow-type-workflow' },
+    { type: 'Operations', label: 'Operación', colorClass: 'ow-type-operations' },
+    { type: 'Integration', label: 'Integración', colorClass: 'ow-type-integration' },
+    { type: 'Testing', label: 'Pruebas', colorClass: 'ow-type-testing' },
+  ];
+
+  private readonly activePointers = new Map<number, { clientX: number; clientY: number }>();
+  draggingNodeId: string | null = null;
+  private pendingNodeId: string | null = null;
+  private singlePointerStartX = 0;
+  private singlePointerStartY = 0;
+  private singlePanLastClientX = 0;
+  private singlePanLastClientY = 0;
+  private prevPinchDist = 0;
+  private prevPinchMidX = 0;
+  private prevPinchMidY = 0;
+  private gestureMoved = false;
+  private suppressNextNodeClick = false;
+  private loadStarted = false;
+  private simNodes: PositionedGraphNode[] = [];
+  private simEdgesMeta: OpenwikiGraphEdge[] = [];
+  private simAlpha = 0;
+  private rafId: number | null = null;
+  private lastRafTime = 0;
+  private resizeObserver: ResizeObserver | null = null;
+  private initialStageFitApplied = false;
+
+  readonly validNodeIds = computed(() => {
+    const g = this.graph();
+    return new Set(g ? g.nodes.map((n) => n.id) : []);
+  });
+
+  readonly nodeLookup = computed(() => {
+    const g = this.graph();
+    return new Map(g ? g.nodes.map((n) => [n.id, n]) : []);
+  });
+
+  readonly domainOptions = computed(() => {
+    const g = this.graph();
+    if (!g) return ['all'];
+    return ['all', ...g.domains];
+  });
+
+  readonly nodosFiltrados = computed(() => {
+    const g = this.graph();
+    if (!g) return [];
+    const dom = this.dominioActivo();
+    const q = this.busqueda().trim().toLowerCase();
+    return g.nodes.filter((node) => {
+      if (dom !== 'all' && node.domain !== dom) return false;
+      if (!q) return true;
+      return (
+        node.title.toLowerCase().includes(q) ||
+        node.description.toLowerCase().includes(q) ||
+        node.tags.some((t) => t.toLowerCase().includes(q)) ||
+        node.id.toLowerCase().includes(q)
+      );
+    });
+  });
+
+  readonly layout = computed(() => ({
+    positionedNodes: this.simNodesState(),
+    positionedEdges: this.simEdgesState(),
+  }));
+
+  readonly nodoSeleccionado = computed(() => {
+    return this.nodeLookup().get(this.selectedNodeId()) ?? this.graph()?.nodes[0] ?? null;
+  });
+
+  readonly parsedBlocks = computed<MarkdownBlock[]>(() => {
+    const doc = this.nodoSeleccionado();
+    if (!doc) return [];
+    return parseMarkdownDocument(doc.body, doc.id, this.validNodeIds());
+  });
+
+  readonly activeFocusNeighbors = computed(() => {
+    const focusId = this.hoveredNodeId() ?? this.selectedNodeId();
+    const g = this.graph();
+    if (!g || !focusId) return new Set<string>();
+    const neighbors = new Set<string>([focusId]);
+    for (const edge of g.edges) {
+      if (edge.source === focusId) neighbors.add(edge.target);
+      if (edge.target === focusId) neighbors.add(edge.source);
+    }
+    return neighbors;
+  });
+
+  readonly filteredIdsSet = computed(() => new Set(this.nodosFiltrados().map((n) => n.id)));
+
+  readonly visibleLabelIds = computed(() => {
+    const nodes = this.simNodesState();
+    const z = this.zoom();
+    const px = this.panX();
+    const py = this.panY();
+    const selId = this.selectedNodeId();
+    const hovId = this.hoveredNodeId();
+    const neighbors = this.activeFocusNeighbors();
+    const filtered = this.filteredIdsSet();
+    const filterActive = this.dominioActivo() !== 'all' || this.busqueda().trim().length > 0;
+    const w = this.stageWidth();
+    const h = this.stageHeight();
+
+    interface Candidate {
+      pn: PositionedGraphNode;
+      priority: number;
+    }
+
+    const candidates: Candidate[] = [];
+    for (const pn of nodes) {
+      const id = pn.node.id;
+      const isSelected = id === selId;
+      const isHovered = id === hovId;
+      const isNeighbor = neighbors.has(id);
+      const isFilteredMatch = filterActive && filtered.has(id);
+
+      let priority = 0;
+      if (isHovered) {
+        priority = 100;
+      } else if (isSelected) {
+        priority = 90;
+      } else if (isNeighbor && (!filterActive || isFilteredMatch)) {
+        priority = 65 + pn.degree;
+      } else if (isFilteredMatch) {
+        priority = 55 + pn.degree;
+      } else if (pn.isAnchor && !filterActive) {
+        priority = 52;
+      } else if (z >= 1.38 && (!filterActive || isFilteredMatch)) {
+        priority = 20 + pn.degree;
+      }
+
+      if (priority > 0) {
+        candidates.push({ pn, priority });
+      }
+    }
+
+    candidates.sort((a, b) => b.priority - a.priority);
+
+    const visible = new Set<string>();
+    const placedBoxes: LabelBox[] = [];
+    const halfWLimit = w / 2 + 60;
+    const halfHLimit = h / 2 + 40;
+
+    for (const { pn, priority } of candidates) {
+      const sx = px + pn.x * z;
+      const sy = py + pn.y * z;
+      if (priority < 90 && (Math.abs(sx) > halfWLimit || Math.abs(sy) > halfHLimit)) {
+        continue;
+      }
+
+      const estWidth = Math.min(185, pn.shortTitle.length * 6.4 + 14);
+      const estHeight = 19;
+      const labelTop = sy + pn.radius * z + 3;
+      const box: LabelBox = {
+        x1: sx - estWidth / 2 - 4,
+        y1: labelTop - 2,
+        x2: sx + estWidth / 2 + 4,
+        y2: labelTop + estHeight + 2,
+      };
+
+      const collides = placedBoxes.some(
+        (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2),
+      );
+      if (priority >= 90 || !collides) {
+        visible.add(pn.node.id);
+        placedBoxes.push(box);
+      }
+    }
+
+    return visible;
+  });
+
+  readonly edgeParticles = computed<EdgeParticle[]>(() => {
+    const edges = this.simEdgesState();
+    if (edges.length === 0 || this.prefersReducedMotion()) return [];
+    const phase = this.particlePhase();
+    const z = this.zoom();
+    const filterActive = this.hasFocusFilter();
+    const baseRadius = this.round2(Math.max(1.3, 1.8 / Math.sqrt(z)));
+    const hotRadius = this.round2(Math.max(1.8, 2.6 / Math.sqrt(z)));
+    const particles: EdgeParticle[] = [];
+
+    for (const edge of edges) {
+      const highlighted = this.isEdgeHighlighted(edge);
+      if (filterActive && !highlighted) continue;
+      const speed = highlighted ? 1.45 : 0.85;
+      const t1 = (edge.phaseOffset + phase * speed) % 1;
+      const p1 = quadBezierPoint(edge.x1, edge.y1, edge.cx, edge.cy, edge.x2, edge.y2, t1);
+      particles.push({
+        id: `${edge.id}:0`,
+        edgeId: edge.id,
+        cx: round1(p1.x),
+        cy: round1(p1.y),
+        r: highlighted ? hotRadius : baseRadius,
+        highlighted,
+      });
+
+      if (highlighted) {
+        const t2 = (t1 + 0.5) % 1;
+        const p2 = quadBezierPoint(edge.x1, edge.y1, edge.cx, edge.cy, edge.x2, edge.y2, t2);
+        particles.push({
+          id: `${edge.id}:1`,
+          edgeId: edge.id,
+          cx: round1(p2.x),
+          cy: round1(p2.y),
+          r: hotRadius,
+          highlighted: true,
+        });
+      }
+    }
+    return particles;
+  });
+
+  readonly graphTransform = computed(
+    () => `translate(${this.panX()} ${this.panY()}) scale(${this.zoom()})`,
+  );
+
+  constructor() {
+    effect(() => {
+      if (this.ui.activePanel() === 'openwiki' && !this.loadStarted && !this.graph()) {
+        void this.cargarGrafo();
+      }
+    });
+
+    effect(() => {
+      const stageEl = this.canvasStageRef()?.nativeElement;
+      const isOpen = this.ui.activePanel() === 'openwiki';
+      if (!isPlatformBrowser(this.platformId)) return;
+
+      if (this.resizeObserver) {
+        this.resizeObserver.disconnect();
+        this.resizeObserver = null;
+      }
+
+      if (!isOpen || !stageEl || typeof ResizeObserver === 'undefined') return;
+
+      const updateStage = () => {
+        const w = stageEl.clientWidth;
+        const h = stageEl.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        const changed = w !== this.stageWidth() || h !== this.stageHeight();
+        if (changed) {
+          this.stageWidth.set(w);
+          this.stageHeight.set(h);
+        }
+        if (!this.initialStageFitApplied && this.simNodes.length > 0) {
+          this.initialStageFitApplied = true;
+          this.applyInitialStageFit(w, h);
+        }
+      };
+
+      updateStage();
+      this.resizeObserver = new ResizeObserver(updateStage);
+      this.resizeObserver.observe(stageEl);
+    });
+
+    effect(() => {
+      const isOpen = this.ui.activePanel() === 'openwiki';
+      const hasGraph = this.graph() !== null;
+      const tab = this.mobileTab();
+      const visibleGraph = isOpen && hasGraph && (!this.isMobileViewport() || tab === 'graph');
+
+      if (visibleGraph) {
+        this.ensureSimulationLoop();
+      } else {
+        this.stopSimulationLoop();
+      }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.stopSimulationLoop();
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = null;
+    });
+  }
+
+  roundCoord(value: number): number {
+    return round1(value);
+  }
+
+  private prefersReducedMotion(): boolean {
+    if (!isPlatformBrowser(this.platformId)) return true;
+    return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  private fitZoomForStage(w: number, h: number): number {
+    if (w <= 0 || h <= 0 || (w === 900 && h === 580)) return 1;
+    const minDim = Math.min(w, h);
+    return this.clampZoom(Math.min(0.98, Math.max(0.46, (minDim - 48) / 560)));
+  }
+
+  private applyInitialStageFit(w: number, h: number): void {
+    this.zoom.set(this.fitZoomForStage(w, h));
+    this.panX.set(0);
+    this.panY.set(0);
+  }
+
+  private initializeSimulation(data: OpenwikiGraphData): void {
+    this.simEdgesMeta = data.edges;
+    this.simNodes = createInitialSimNodes(data.nodes, data.edges);
+    const portrait = this.stageHeight() > this.stageWidth();
+    for (let step = 0; step < 72; step += 1) {
+      const warmupAlpha = Math.max(0.15, 0.9 - step * 0.01);
+      stepForceSimulation(this.simNodes, this.simEdgesMeta, warmupAlpha, portrait);
+    }
+    this.commitSimulationFrame();
+    this.simAlpha = this.prefersReducedMotion() ? 0 : 0.24;
+    this.initialStageFitApplied = false;
+
+    const stage = this.canvasStageRef()?.nativeElement;
+    if (stage && stage.clientWidth > 0 && stage.clientHeight > 0) {
+      this.stageWidth.set(stage.clientWidth);
+      this.stageHeight.set(stage.clientHeight);
+      this.initialStageFitApplied = true;
+      this.applyInitialStageFit(stage.clientWidth, stage.clientHeight);
+    }
+  }
+
+  private commitSimulationFrame(): void {
+    this.simNodesState.set(this.simNodes.map((n) => ({ ...n })));
+    this.simEdgesState.set(buildCurvedEdges(this.simNodes, this.simEdgesMeta));
+  }
+
+  private ensureSimulationLoop(): void {
+    if (!isPlatformBrowser(this.platformId) || this.rafId !== null) return;
+    if (this.prefersReducedMotion() && this.simAlpha <= 0.004) return;
+    this.lastRafTime = performance.now();
+
+    const tick = (now: number) => {
+      this.rafId = null;
+      if (this.ui.activePanel() !== 'openwiki' || this.simNodes.length === 0) return;
+
+      const dt = Math.min(0.05, Math.max(0.008, (now - this.lastRafTime) / 1000));
+      this.lastRafTime = now;
+
+      let geometryChanged = false;
+      if (this.simAlpha > 0.004 || this.draggingNodeId !== null) {
+        const activeAlpha = Math.max(this.simAlpha, this.draggingNodeId ? 0.25 : 0);
+        const portrait = this.stageHeight() > this.stageWidth();
+        stepForceSimulation(this.simNodes, this.simEdgesMeta, activeAlpha, portrait);
+        this.simAlpha *= 0.965;
+        if (this.simAlpha < 0.004 && !this.draggingNodeId) {
+          this.simAlpha = 0;
+        }
+        geometryChanged = true;
+      }
+
+      if (geometryChanged) {
+        this.commitSimulationFrame();
+      }
+
+      if (!this.prefersReducedMotion()) {
+        this.particlePhase.update((p) => (p + dt * 0.22) % 1);
+      }
+
+      if (this.simAlpha > 0.004 || this.draggingNodeId !== null || !this.prefersReducedMotion()) {
+        this.rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  private stopSimulationLoop(): void {
+    if (this.rafId !== null && isPlatformBrowser(this.platformId)) {
+      cancelAnimationFrame(this.rafId);
+    }
+    this.rafId = null;
+  }
+
+  cerrar(): void {
+    this.stopSimulationLoop();
+    this.ui.closePanel('openwiki');
+  }
+
+  reintentarCarga(): void {
+    this.loadStarted = false;
+    void this.cargarGrafo();
+  }
+
+  private async cargarGrafo(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.loadStarted = true;
+    this.cargando.set(true);
+    this.errorCarga.set(null);
+    try {
+      const resp = await fetch('/assets/data/openwiki-graph.json');
+      if (!resp.ok) {
+        throw new Error(`No se pudo cargar el grafo OpenWiki (HTTP ${resp.status}).`);
+      }
+      const data = (await resp.json()) as OpenwikiGraphData;
+      if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) {
+        throw new Error('Formato inválido en openwiki-graph.json.');
+      }
+      this.graph.set(data);
+      this.initializeSimulation(data);
+      const hasQuickstart = data.nodes.some((n) => n.id === 'quickstart');
+      if (hasQuickstart) {
+        this.selectedNodeId.set('quickstart');
+      } else if (data.nodes[0]) {
+        this.selectedNodeId.set(data.nodes[0].id);
+      }
+    } catch (err) {
+      this.errorCarga.set(
+        err instanceof Error ? err.message : 'Error al cargar el mapa OpenWiki.',
+      );
+      this.loadStarted = false;
+    } finally {
+      this.cargando.set(false);
+    }
+  }
+
+  labelDominio(domain: string): string {
+    return DOMAIN_LABELS[domain] ?? domain;
+  }
+
+  typeColorClass(type: string): string {
+    return TYPE_COLOR_CLASS[type] ?? 'ow-type-concept';
+  }
+
+  titleForNode(nodeId: string): string {
+    return this.nodeLookup().get(nodeId)?.title ?? nodeId;
+  }
+
+  formatRepoResource(resource: string): string {
+    return resource.startsWith('repo://') ? resource.slice('repo://'.length) : resource;
+  }
+
+  headingDomId(slug: string): string {
+    return slug ? `ow-h-${slug}` : '';
+  }
+
+  onSearchInput(event: Event): void {
+    const target = event.target as HTMLInputElement | null;
+    this.busqueda.set(target?.value ?? '');
+  }
+
+  seleccionarDominio(dom: string): void {
+    this.dominioActivo.set(dom);
+    const matches = this.nodosFiltrados();
+    if (matches.length > 0 && !matches.some((m) => m.id === this.selectedNodeId())) {
+      this.selectedNodeId.set(matches[0].id);
+      this.mermaidRawSet.set(new Set());
+    }
+  }
+
+  seleccionarDesdeIndice(nodeId: string): void {
+    this.selectedNodeId.set(nodeId);
+    this.mermaidRawSet.set(new Set());
+    this.scrollReaderTop();
+    if (this.isMobileViewport()) {
+      this.mobileTab.set('reader');
+    }
+  }
+
+  seleccionarDesdeGrafo(nodeId: string): void {
+    if (this.suppressNextNodeClick) {
+      this.suppressNextNodeClick = false;
+      return;
+    }
+    const alreadySelected = this.selectedNodeId() === nodeId;
+    this.selectedNodeId.set(nodeId);
+    this.mermaidRawSet.set(new Set());
+    this.scrollReaderTop();
+    if (this.isMobileViewport() && alreadySelected) {
+      this.mobileTab.set('reader');
+    }
+  }
+
+  navegarDesdeEnlace(target: { nodeId: string; anchor?: string }): void {
+    if (!this.validNodeIds().has(target.nodeId)) return;
+    this.selectedNodeId.set(target.nodeId);
+    this.mermaidRawSet.set(new Set());
+    if (this.isMobileViewport()) {
+      this.mobileTab.set('reader');
+    }
+    if (target.anchor) {
+      setTimeout(() => this.scrollAAncla(target.anchor!), 20);
+    } else {
+      this.scrollReaderTop();
+    }
+  }
+
+  scrollAAncla(anchor: string): void {
+    if (!isPlatformBrowser(this.platformId) || !anchor) return;
+    const container = this.readerScrollRef()?.nativeElement;
+    if (!container) return;
+    let decoded = anchor;
+    try {
+      decoded = decodeURIComponent(anchor);
+    } catch {
+      decoded = anchor;
+    }
+    const target = this.doc.getElementById(`ow-h-${decoded}`);
+    if (target && container.contains(target)) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  private scrollReaderTop(): void {
+    const el = this.readerScrollRef()?.nativeElement;
+    if (el) el.scrollTop = 0;
+  }
+
+  private isMobileViewport(): boolean {
+    return isPlatformBrowser(this.platformId) && window.innerWidth < 1100;
+  }
+
+  hasFocusFilter(): boolean {
+    return (
+      this.hoveredNodeId() !== null ||
+      this.dominioActivo() !== 'all' ||
+      this.busqueda().trim().length > 0
+    );
+  }
+
+  isEdgeHighlighted(edge: PositionedGraphEdge): boolean {
+    const focusId = this.hoveredNodeId() ?? this.selectedNodeId();
+    return edge.sourceId === focusId || edge.targetId === focusId;
+  }
+
+  isNodeNeighbor(nodeId: string): boolean {
+    return nodeId !== this.selectedNodeId() && this.activeFocusNeighbors().has(nodeId);
+  }
+
+  isNodeVisibleInFocus(nodeId: string): boolean {
+    if (this.hoveredNodeId() !== null) {
+      return this.activeFocusNeighbors().has(nodeId);
+    }
+    if (this.dominioActivo() !== 'all' || this.busqueda().trim().length > 0) {
+      return this.filteredIdsSet().has(nodeId);
+    }
+    return true;
+  }
+
+  private clampZoom(value: number): number {
+    return Math.max(0.38, Math.min(3.5, Math.round(value * 1000) / 1000));
+  }
+
+  private round2(value: number): number {
+    return Math.round(value * 100) / 100;
+  }
+
+  private getSvgMetrics(): { scale: number; left: number; top: number; halfW: number; halfH: number } {
+    const w = this.stageWidth();
+    const h = this.stageHeight();
+    const svg = this.graphSvgRef()?.nativeElement;
+    if (!svg) {
+      return { scale: 1, left: 0, top: 0, halfW: w / 2, halfH: h / 2 };
+    }
+    const rect = svg.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return { scale: 1, left: rect.left, top: rect.top, halfW: 0, halfH: 0 };
+    }
+    const scale = Math.min(rect.width / w, rect.height / h) || 1;
+    return {
+      scale,
+      left: rect.left,
+      top: rect.top,
+      halfW: rect.width / 2,
+      halfH: rect.height / 2,
+    };
+  }
+
+  private clientToViewBox(clientX: number, clientY: number): { x: number; y: number } {
+    const { scale, left, top, halfW, halfH } = this.getSvgMetrics();
+    return {
+      x: (clientX - left - halfW) / scale,
+      y: (clientY - top - halfH) / scale,
+    };
+  }
+
+  private applyFocalZoom(
+    nextZoomRaw: number,
+    prevVbX: number,
+    prevVbY: number,
+    nextVbX = prevVbX,
+    nextVbY = prevVbY,
+  ): void {
+    const oldZoom = this.zoom();
+    const nextZoom = this.clampZoom(nextZoomRaw);
+    const gx = (prevVbX - this.panX()) / oldZoom;
+    const gy = (prevVbY - this.panY()) / oldZoom;
+    this.zoom.set(nextZoom);
+    this.panX.set(this.round2(nextVbX - gx * nextZoom));
+    this.panY.set(this.round2(nextVbY - gy * nextZoom));
+  }
+
+  ajustarZoom(delta: number): void {
+    this.applyFocalZoom(this.zoom() + delta, 0, 0);
+  }
+
+  centrarEnNodoSeleccionado(): void {
+    const target = this.simNodes.find((pn) => pn.node.id === this.selectedNodeId());
+    if (!target) return;
+    const targetZoom = Math.max(this.zoom(), 1.25);
+    this.zoom.set(this.clampZoom(targetZoom));
+    this.panX.set(this.round2(-target.x * this.zoom()));
+    this.panY.set(this.round2(-target.y * this.zoom()));
+  }
+
+  resetearVista(): void {
+    this.zoom.set(this.fitZoomForStage(this.stageWidth(), this.stageHeight()));
+    this.panX.set(0);
+    this.panY.set(0);
+  }
+
+  onGraphWheel(event: WheelEvent): void {
+    event.preventDefault();
+    const vb = this.clientToViewBox(event.clientX, event.clientY);
+    const factor = event.deltaY < 0 ? 1.14 : 1 / 1.14;
+    this.applyFocalZoom(this.zoom() * factor, vb.x, vb.y);
+  }
+
+  onStageDoubleClick(event: MouseEvent): void {
+    const target = event.target as Element | null;
+    if (target?.closest('.ow-node-group')) return;
+    const vb = this.clientToViewBox(event.clientX, event.clientY);
+    if (this.zoom() >= 2.2) {
+      this.resetearVista();
+    } else {
+      this.applyFocalZoom(this.zoom() * 1.45, vb.x, vb.y);
+    }
+  }
+
+  onNodePointerDown(nodeId: string): void {
+    this.pendingNodeId = nodeId;
+  }
+
+  private releaseDraggedNode(): void {
+    if (!this.draggingNodeId) return;
+    const dragged = this.simNodes.find((n) => n.node.id === this.draggingNodeId);
+    if (dragged) {
+      dragged.fx = null;
+      dragged.fy = null;
+    }
+    this.draggingNodeId = null;
+    if (!this.prefersReducedMotion()) {
+      this.simAlpha = Math.max(this.simAlpha, 0.28);
+      this.ensureSimulationLoop();
+    }
+  }
+
+  onCanvasPointerDown(event: PointerEvent): void {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    this.suppressNextNodeClick = false;
+    this.activePointers.set(event.pointerId, {
+      clientX: event.clientX,
+      clientY: event.clientY,
+    });
+
+    if (this.activePointers.size === 1) {
+      this.singlePointerStartX = event.clientX;
+      this.singlePointerStartY = event.clientY;
+      this.singlePanLastClientX = event.clientX;
+      this.singlePanLastClientY = event.clientY;
+      this.gestureMoved = false;
+      this.prevPinchDist = 0;
+    } else if (this.activePointers.size >= 2) {
+      this.pendingNodeId = null;
+      this.releaseDraggedNode();
+      const pts = Array.from(this.activePointers.values());
+      this.prevPinchDist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY);
+      this.prevPinchMidX = (pts[0].clientX + pts[1].clientX) / 2;
+      this.prevPinchMidY = (pts[0].clientY + pts[1].clientY) / 2;
+      this.gestureMoved = true;
+      this.suppressNextNodeClick = true;
+      const stage = this.canvasStageRef()?.nativeElement;
+      if (stage) {
+        try {
+          stage.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore environments without full pointer capture
+        }
+      }
+    }
+  }
+
+  onCanvasPointerMove(event: PointerEvent): void {
+    if (!this.activePointers.has(event.pointerId)) return;
+    this.activePointers.set(event.pointerId, {
+      clientX: event.clientX,
+      clientY: event.clientY,
+    });
+
+    if (this.activePointers.size >= 2) {
+      const pts = Array.from(this.activePointers.values());
+      const newDist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY);
+      const newMidX = (pts[0].clientX + pts[1].clientX) / 2;
+      const newMidY = (pts[0].clientY + pts[1].clientY) / 2;
+      if (this.prevPinchDist > 4 && newDist > 4) {
+        const prevVb = this.clientToViewBox(this.prevPinchMidX, this.prevPinchMidY);
+        const newVb = this.clientToViewBox(newMidX, newMidY);
+        const nextZoom = this.zoom() * (newDist / this.prevPinchDist);
+        this.applyFocalZoom(nextZoom, prevVb.x, prevVb.y, newVb.x, newVb.y);
+      }
+      this.prevPinchDist = newDist;
+      this.prevPinchMidX = newMidX;
+      this.prevPinchMidY = newMidY;
+      this.gestureMoved = true;
+      this.suppressNextNodeClick = true;
+      return;
+    }
+
+    const totalDist = Math.hypot(
+      event.clientX - this.singlePointerStartX,
+      event.clientY - this.singlePointerStartY,
+    );
+    if (!this.gestureMoved && totalDist > 5) {
+      this.gestureMoved = true;
+      this.suppressNextNodeClick = true;
+      if (this.pendingNodeId) {
+        this.draggingNodeId = this.pendingNodeId;
+        this.pendingNodeId = null;
+      }
+      const stage = this.canvasStageRef()?.nativeElement;
+      if (stage) {
+        try {
+          stage.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore environments without full pointer capture
+        }
+      }
+    }
+
+    if (this.gestureMoved) {
+      if (this.draggingNodeId) {
+        const node = this.simNodes.find((n) => n.node.id === this.draggingNodeId);
+        if (node) {
+          const { scale } = this.getSvgMetrics();
+          const dxWorld = (event.clientX - this.singlePanLastClientX) / (scale * this.zoom());
+          const dyWorld = (event.clientY - this.singlePanLastClientY) / (scale * this.zoom());
+          node.fx = Math.max(-580, Math.min(580, node.x + dxWorld));
+          node.fy = Math.max(-580, Math.min(580, node.y + dyWorld));
+          node.x = node.fx;
+          node.y = node.fy;
+          if (!this.prefersReducedMotion()) {
+            this.simAlpha = Math.max(this.simAlpha, 0.3);
+            this.ensureSimulationLoop();
+          } else {
+            stepForceSimulation(
+              this.simNodes,
+              this.simEdgesMeta,
+              0.25,
+              this.stageHeight() > this.stageWidth(),
+            );
+          }
+          this.commitSimulationFrame();
+        }
+      } else {
+        const { scale } = this.getSvgMetrics();
+        const dxVb = (event.clientX - this.singlePanLastClientX) / scale;
+        const dyVb = (event.clientY - this.singlePanLastClientY) / scale;
+        this.panX.update((x) => this.round2(x + dxVb));
+        this.panY.update((y) => this.round2(y + dyVb));
+      }
+    }
+    this.singlePanLastClientX = event.clientX;
+    this.singlePanLastClientY = event.clientY;
+  }
+
+  onCanvasPointerUp(event?: PointerEvent): void {
+    const stage = this.canvasStageRef()?.nativeElement;
+    if (event) {
+      if (stage) {
+        try {
+          if (stage.hasPointerCapture?.(event.pointerId)) {
+            stage.releasePointerCapture(event.pointerId);
+          }
+        } catch {
+          // Ignore release errors
+        }
+      }
+      this.activePointers.delete(event.pointerId);
+    } else {
+      this.activePointers.clear();
+    }
+
+    if (this.activePointers.size === 1) {
+      const remaining = Array.from(this.activePointers.values())[0];
+      this.singlePanLastClientX = remaining.clientX;
+      this.singlePanLastClientY = remaining.clientY;
+      this.prevPinchDist = 0;
+    } else if (this.activePointers.size === 0) {
+      this.pendingNodeId = null;
+      this.releaseDraggedNode();
+      this.prevPinchDist = 0;
+      this.gestureMoved = false;
+      if (this.suppressNextNodeClick) {
+        setTimeout(() => {
+          this.suppressNextNodeClick = false;
+        }, 0);
+      }
+    }
+  }
+
+  toggleMermaidRaw(index: number): void {
+    this.mermaidRawSet.update((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }
+
+  isMermaidRawVisible(index: number): boolean {
+    return this.mermaidRawSet().has(index);
+  }
+
+  labelMermaidNode(nodes: { id: string; label: string }[], id: string): string {
+    return nodes.find((n) => n.id === id)?.label ?? id;
+  }
+}

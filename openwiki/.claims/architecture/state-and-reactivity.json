@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:12be7a83f3e7fface6b1f55a34ac51c3ea30cdfd31d3b6199e7c19ac8e983750",
+  "claims": [
+    {
+      "id": "state-nutrition-store-cache",
+      "statement": "NutritionStore utiliza mealTotalsCache indexado por referencia de ComidaItem[] para recalcular únicamente la comida cuyo arreglo cambió.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L55-L105",
+          "version": "repo-lines-v1:e1d2adf4f5922bd1d0661df20b783ecf7ff0caefc2580515404e077f39921cfc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYzBiOWIwYWI5ODZmZjM4YTU3MDhkOGNlZTBlMmVhZmY3ZWRlYTNhZmM1ZjMxZDNjZTVkMDY4MDZlOTM5MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZDIwMjk3MjkzZTRlODI0NjM1MjgyZDBiMDI0ZjhmMGViMWJiZGRjNjJmMWFkZDVhODFlMWE2MzFkZTc3Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmYWIwMzY2YjAyZWY0ZWVjMjIyNzI3NDQxYTZjMzI1MWE4NjU4ZTZhZTRlMjM5ZWM0ZGNhM2ZjNTAxMmU0NzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "state-foods-catalog-search-index",
+      "statement": "FoodsCatalog precalcula alimentosConIndice una sola vez por cambio de catálogo y carga /assets/data/foods.json de manera perezosa con promesa deduplicada.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/foods-catalog.ts#L27-L110",
+          "version": "repo-lines-v1:e85300a47daa5e0154b329f65d3e88a7f0bbe20bcc27d9019a43998d6510048f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOTY2NTk3OGMxMGIyYzdmNDc2MzY0ZDgxMDVlMzBiYWI0OWRlZjM4ODk1YTZmZWQ2YjMyYjA1ZWFlOGZkYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhOTllMGZjZDhlNDBhNTVkOGMyN2I1OGU2M2E2MDA3MDhjOTM3ZjhkYzdkMjViMTIwMWEzZTU5ZWRjMDg4ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMTM1M2Q0NTI2NGU3NTc3ODFmOWJmYzk5NGQwZDgyMDc5NzZmMThjNzQzY2Q4YTIxZWQxZTgzODgzNDRkYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNzZiMTkyOWUxMjYyNDVkOWE4NTgwOGVlNzY0ZDc3MTMxODQ2YWRjYmM0NjVkZDc0NmM3YjU2NjBjNTdkNGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "state-ui-overlay-lifo-focus",
+      "statement": "UiOverlay implementa closeTopOverlay() en orden LIFO (confirmación, panel, página) y administra guardado/restauración automática del foco.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/ui-overlay.ts#L86-L185",
+          "version": "repo-lines-v1:29bf91c1733e2a6d84110cc9b9af100e7037ac7f0e0b752741ceef47353b02f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlM2QwOTM0N2FmZWE1YmFjZGE0MjU1YmExNjA2OWMyMTZkZmZlNTMyZTlmNjU3ZDQ2ZTY0NDBhOWYyMzczYjEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MTliZjA0MzQzOGUwN2EwMDJkMTNmYjRkMGJlZjM0NmE2NWU5N2Q4NWJjN2M4OTE0MjE5ZTFkNDVmNTBmMDk2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWYwMDc2M2JlOWZmMDdlN2MxYzU3ZGEzZjE4NGU4Y2ZiM2EzYzIwZGNiYWZjOWEyNzI3NTViMWRjNmFlOTUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZDg5NThmZTA0ODNmOWM3YzMzMjhhMmFmYWNhYThjMzRjODhhMjZhOWM1NWNiNGQzYmU4ZDAzYmU4MTZlMTcwIn0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

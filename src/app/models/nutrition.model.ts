@@ -10,8 +10,6 @@ export interface NutrientePlano extends NutrienteInfo {
   niveles: string[];
 }
 
-export type NodoNutrientes = NutrienteInfo[] | Record<string, unknown>;
-
 export interface CategoriaGrupo {
   categoria: string;
   subcategorias: string[];
@@ -35,9 +33,7 @@ export interface ComidaItem {
   peso: number;
 }
 
-export type PanelId = 'panel' | 'panel2' | 'settings' | 'custom-food';
-
-export type TotalViewMode = 'summary' | 'stats' | 'progress';
+export type PanelId = 'panel' | 'panel2' | 'settings' | 'custom-food' | 'openwiki';
 
 export type ConfirmTipo = 'guardar' | 'eliminar' | 'restaurar' | 'alerta' | 'info';
 export type ToastTipo = 'exito' | 'error' | 'info' | 'copiado';

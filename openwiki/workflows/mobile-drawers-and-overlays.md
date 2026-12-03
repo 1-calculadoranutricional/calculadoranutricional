@@ -1,0 +1,49 @@
+---
+type: "Workflow"
+title: "Drawers móviles GPU de 3 estados y capa de overlays"
+description: "Mecánica táctil de DrawerController en pantallas menores a 768 px, bloqueo de scroll, accesibilidad inert y cierre por Escape."
+language: "es"
+tags: ["drawer-controller", "mobile-gestures", "gpu-transform", "accessibility", "inert"]
+updated: "2026-12-02"
+related: ["../architecture/overview.md", "../architecture/state-and-reactivity.md", "../testing/unit-testing-and-contracts.md"]
+sources:
+  - id: "openwiki-source-6af2c48dc576476091ab7378"
+    resource: "repo://src/app/services/drawer-controller.ts"
+generated:
+  by: "openwiki/ai-studio-sync"
+  at: "2026-12-03T01:44:05.206Z"
+verified:
+  - by: "openwiki/ai-studio-sync"
+    at: "2026-12-03T01:44:05.206Z"
+---
+
+# Drawers móviles GPU de 3 estados y capa de overlays
+
+En escritorio (`>= 768 px`), los paneles laterales izquierdo (`#sidebar`) y derecho (`#rightSidebar`) permanecen visibles en columna fija. En dispositivos móviles (`< 768 px`), [`DrawerController`](../../src/app/services/drawer-controller.ts) transforma ambos paneles en drawers deslizables de alta fluidez optimizados para GPU.
+
+## Máquina de estados del drawer derecho (3 posiciones)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Cerrado: estado = 0
+  Cerrado --> Parcial: deslizar o pulsar resumen (290 px)
+  Parcial --> Completo: seguir deslizando (ancho total)
+  Completo --> Parcial: deslizar hacia derecha
+  Parcial --> Cerrado: deslizar o pulsar backdrop
+  Completo --> Cerrado: cerrar todo
+```
+
+- **Animación pura en compositor (`translateX()`):** `DrawerController` nunca modifica el `width` CSS durante el arrastre ni al alternar entre estado `1` (290 px visibles) y estado `2` (pantalla completa); desliza `#rightSidebar` y sincroniza la alineación de `.right-summary-row strong` con `transform: translateX(...)` evitando *reflows* en cada frame.
+- **Umbral direccional de 4 px y coalescencia rAF:** El listener `touchstart` es `passive: true`, mientras `touchmove` bloquea el scroll vertical únicamente una vez superado un desplazamiento horizontal neto de 4 px y agrupa actualizaciones visuales dentro de `requestAnimationFrame`.
+- **Respeto a `prefers-reduced-motion` y cierre seguro:** Al cambiar el tamaño de ventana por encima de 768 px o invocar `closeAll()`, limpia transformaciones en línea, `drawer-scroll-locked` y restaura `aria-expanded` / `aria-hidden` / `inert` correctamente.
+
+## Coordinación con `UiOverlay` y teclado
+
+1. Abrir un drawer cierra automáticamente el drawer opuesto, activa `#overlay` y sincroniza `aria-hidden`, `inert` y `drawer-scroll-locked` sobre `#sidebar` y `#rightSidebar`.
+2. Cualquier botón de navegación en `LeftSidebar` o `RightSidebar` llama a `drawer.closeAll()` antes de abrir un overlay modal para que el usuario nunca quede atrapado detrás de un backdrop móvil.
+3. Pulsar `Escape` con un drawer abierto o con overlays apilados resuelve ordenadamente desde `App.onEscapeKey()` → `UiOverlay.closeTopOverlay()`.
+
+## Enlaces relacionados
+
+- Revisa la pila completa de modales y gestión de foco en [Visión general de la arquitectura](../architecture/overview.md).
+- Consulta cómo `ManualEditor` y `CustomFoodModal` reposicionan acciones sobre teclados virtuales móviles en [Registro de comidas y editor manual](meal-logging-and-manual-editor.md).

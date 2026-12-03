@@ -14,6 +14,7 @@ import { DistributionPanel } from './components/distribution-panel/distribution-
 import { LeftSidebar } from './components/left-sidebar/left-sidebar';
 import { MealPage } from './components/meal-page/meal-page';
 import { MealSection } from './components/meal-section/meal-section';
+import { OpenwikiModal } from './components/openwiki-modal/openwiki-modal';
 import { RightSidebar } from './components/right-sidebar/right-sidebar';
 import { SettingsModal } from './components/settings-modal/settings-modal';
 import { Toast } from './components/toast/toast';
@@ -40,6 +41,7 @@ import { UiOverlay } from './services/ui-overlay';
     MealSection,
     MealPage,
     TotalPage,
+    OpenwikiModal,
     AlertModal,
     Toast,
   ],
@@ -66,7 +68,6 @@ export class App {
   private readonly overlayRef = viewChild<ElementRef<HTMLElement>>('overlayEl');
   private readonly openBtnRef = viewChild<ElementRef<HTMLElement>>('openBtnEl');
   private readonly openRightBtnRef = viewChild<ElementRef<HTMLElement>>('openRightBtnEl');
-  private readonly fabRef = viewChild<ElementRef<HTMLElement>>('fabEl');
 
   constructor() {
     afterNextRender(() => {
@@ -81,7 +82,6 @@ export class App {
         return;
       }
 
-      const fab = this.fabRef()?.nativeElement;
       this.drawer.init({
         sidebar,
         sidebarInner: this.sidebarInnerRef()?.nativeElement ?? null,
@@ -93,7 +93,6 @@ export class App {
         overlay,
         openBtn,
         openRightBtn,
-        fabs: fab ? [fab] : [],
       });
     });
   }

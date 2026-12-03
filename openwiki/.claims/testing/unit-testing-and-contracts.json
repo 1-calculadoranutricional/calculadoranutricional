@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:223bc23beaf613cdc3f9a0809059c9d15b882309e920765b43e1e85501f3f81e",
+  "claims": [
+    {
+      "id": "test-app-spec-integration",
+      "statement": "app.spec.ts verifica de extremo a extremo la migración v1->v2, paneles VDR/distribución, presets clínicos, CustomFoodModal, ManualEditor y gestos GPU de DrawerController.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/app.spec.ts#L1098-L1228",
+          "version": "repo-lines-v1:7061fdb73bbf858ff2e0cc11a1c00a91362a1e78115f50a19279798fe1a348f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODQ4YWE1ZTk5MGMxNzNjZjYwY2EzZjNhNDYxNDA3YWNmZTQ0MmFiMTViOTg2MTYwYTg2MGY5OWFjZTEyZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDI5YWUxNjYxODQ2MmMyN2IxMDkyNjk2NTEzMjAyZGJmNTliMjQ3OWRiMzZhMWYyOWU1NDg3NTRhMjJhYmM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MiwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NWExMWRhNDRjODAyNDg2YmM2ZjY1NjQwYWE0OGE3MzBmMGY2ODRjNWMwN2E0MmJhM2NkMTczNWViM2ZiMDcwIn0"
+        }
+      ]
+    },
+    {
+      "id": "test-nutrients-data-spec-70",
+      "statement": "nutrients.data.spec.ts valida la taxonomía de 70 nutrientes y la exclusión de solidos_totales en el catálogo persistido.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/data/nutrients.data.spec.ts#L1-L55",
+          "version": "repo-lines-v1:cf25da1230687edb9ff9fd661e306014edad4e1983571b4f8b2ce9489c409573:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTFhYjYzZGNkOTBlMjI3YTY5NmYyNzM3MTJhNGIxM2Y4Y2U4ZjU1ZWMyODA4ZDgxMDk1Zjk5OTA1MGM3YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YTM1M2Q0NTYxNzhjMTA0ZTk2NzMyZWZjOTQ3ZDZiNzJiYzdiZDJkZjJkOWNiM2FiOWJkZmM2YjQ2YjZjOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxZGVlYmY0NDUzYmM0OTYxYzk2NDBhODRiYWYwZDZhOGU2YTIwMDg5MjcyZTg3NjMxNzA4ZDI3YWUwMDljYTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "test-foods-catalog-spec",
+      "statement": "foods-catalog.spec.ts verifica FoodsCatalog, normalización de búsqueda y reglas bioquímicas de construirAlimentoPersonalizado.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/foods-catalog.spec.ts#L1-L55",
+          "version": "repo-lines-v1:b4f3a36cee51016544436615b29415f5db346f4210437ffa8bcfbc2aab564bc2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTFhYjYzZGNkOTBlMjI3YTY5NmYyNzM3MTJhNGIxM2Y4Y2U4ZjU1ZWMyODA4ZDgxMDk1Zjk5OTA1MGM3YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjMDg5NDVhZDk2OWE5ZjEyYjc2ZWQ0NDc4Zjg4YzE4N2E3YzBhYWIxNWE0NWVjMWM2M2ZlNTY2ZmY3ODUwNGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "test-openwiki-modal-spec",
+      "statement": "openwiki-modal.spec.ts valida apertura desde LeftSidebar, carga de openwiki-graph.json, radio mayor del nodo núcleo, arrastre individual de nodos sin paneo del lienzo, etiquetas contextuales sin solapamiento, pinch-to-zoom táctil, tablas Markdown, Mermaid y bloqueo XSS.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.spec.ts#L96-L417",
+          "version": "repo-lines-v1:c6cd4b66bebe803de07b04d6238969012b990d4273e5cd81d396f9bfa208350e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmVjZGJiNzZiNjlmNjFkMzkzNWQ1MGQyMDE1MTFkYjRkM2JhOGYwNTgxZjE1NmI5MTNiM2EzNGFlZTYwYTM1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOTQ2OTY2NWY5MWI4NDdhOGM2ZTVlNDA0ODVjYjRiYjE5ZGJjYTAyYmJlOGVhN2FiY2UwMmIzMjFmODA5YjMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MiwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NWExMWRhNDRjODAyNDg2YmM2ZjY1NjQwYWE0OGE3MzBmMGY2ODRjNWMwN2E0MmJhM2NkMTczNWViM2ZiMDcwIn0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

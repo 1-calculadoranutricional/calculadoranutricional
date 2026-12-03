@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6119fd8f6870971af28cb780ce0bc282fc2d4293fba11c94644640ec9b19b714",
+  "claims": [
+    {
+      "id": "meal-section-summary-card",
+      "statement": "MealSection resume calorías, macronutrientes y estado vacío de cada comida y abre MealPage al pulsar la tarjeta.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/meal-section/meal-section.ts#L84-L184",
+          "version": "repo-lines-v1:2d5938c246beab91cd4a26d58d6f7f09bf3a95d0735f0aff7b6f9977ba351de9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZjdlZGVkNWY4ZjYwMTE4NmRkZWMxZjUwNGY2NjFkOGFmOGY5NDhlYWZiNTVjNzEwYjJkYjEwMTYxNmJjODZlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "meal-page-catalog-filter-and-add",
+      "statement": "MealPage filtra alimentos por categoría/subcategoría y búsqueda preindexada, delegando en NutritionStore.agregarAlimento.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/meal-page/meal-page.ts#L378-L727",
+          "version": "repo-lines-v1:e998d09155b37c00e2418de163f9279a88731d1779f7f3539ae65175f944439e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2FlMzk5NzAwNGIxMzRjMDEyNzNmMTRiMDA2ODE4NTE1YTRlOTliMWQ4YzRkMjkzOWY3ZGE3NGU0ODFjMzQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "nutrition-store-weight-limit",
+      "statement": "NutritionStore aplica el límite MAX_PESO_ALIMENTO_G de 1,000,000 g al agregar o actualizar porciones de alimentos.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L19-L25",
+          "version": "repo-lines-v1:b7302e06a73da472ac227076c480c883e3fc24c344b59ee8a69bcc7e59b808d6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDA4N2I4NmZlNzBhMDkxMTZiNWI4ZTVkMmI1MzkzNWRmY2EzNDFjZDE2NTQ2ZDIzNDA4Y2NiY2U1YmUyNjQyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJjYWM3ZDQ3MWFkNmM0MmY3ZDBlNjc4MmFiNDliYmI2MmZiOGFkNDdjMWMwZTc4MmI4NjFlNWM4ODM5NWZkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzFjM2U0MjI5ZmMzM2Q2MTIxYTU5NjA4M2NkODRmNDRhNzU3N2Q1MzdlOWVhMzMwYjZhZTY2NTY2OTI1NzAwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmUwMzJhMTc3YjcxY2ZlMTNmYzJhMjQ0MGM5MTZhZWM2ZmJhZDgyZjQ5NDZkMDkwNmU5OGUzZWQyNDBjN2NjNCJ9"
+        },
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L383-L465",
+          "version": "repo-lines-v1:8927aa8e73e59876613eb375e840e621801b659e22bbaeb7046875259249c049:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZmM5MjdlOGU0MWVkNjRjNDJjZDM1OGZkYTBhNjE2MDQ2MmE0M2Y3YjllYTkzYTNhOTBmYTQ2ZGRkZjQwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMTRlNWMyNTVkNjg3ZmJkNjRiNmEyMzEyYWQ4ZDhlODEyNzI2M2Q3YWEwZThiNzc3NGYxMjVmMWJhMDAzYzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0OGVmZjg2NzM2NDQ1NWFkMDA0NTRiNDk1ODdlYWZjMWU5MGMwNzFiM2JkMjNiMTU0ZmRiOTcyOWU3ZmMzZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMGMzZjY2MGZiY2JlOWJjODhmZTg0MWE4OGM2NmJkYjAzNjFjMDFhODU2MDdiZDg0YjVkN2UwNDk2ZTk2ZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "manual-editor-visual-viewport-dock",
+      "statement": "ManualEditor y CustomFoodModal escuchan eventos passive en window.visualViewport para reposicionar su barra de acciones sobre el teclado virtual móvil.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L363-L376",
+          "version": "repo-lines-v1:57f78161c66215b9d4bca46af5d4697ca2c073377dff579385ff44ae5ba2d311:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMTI3YmNjYjNmY2I1YTY0NWZkNmM1NjZkZGJmMTAyNjg3NDc1MjQ5YmExMTgxZDkyYTJkN2M4YjJjYjQ2YTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMjVlODUxOGE0N2M2MjY3ZjFlY2RmZTE0MjY3MjZhYmNjYThlYmMwZDc2YWYzNTYyYmU5ZTFiYzRjN2VjNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNTNmOWIwZWM0M2NjZGY2NDIwMDNiY2FiZDExZTA2ZGI1MTkxMWIwZDRmNGQyNWNkMmRiMDNiMGIyOWJlNjEifQ"
+        },
+        {
+          "resource": "repo://src/app/components/custom-food-modal/custom-food-modal.ts#L618-L632",
+          "version": "repo-lines-v1:9871a5ea0912f4a0c02d04c0b35ceacf0fb389d55b8dc08d41f31eb3a9277b31:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NGIzM2QwZjI1YmQ5NDQ3ZjQyNDVjZmI4MTFhNTY4YTc4ZDRlNGMzMWJhMTg4OGU0Y2UyNmMzMWM0ZjBiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNzA2ZTc4MjUyYmRjOTAxMDE3YjkyNTk4ODJiMjk5OThhYzY0N2FlZTk1NjlhMjI1OGU2ZWU0MGE1ZWYyZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiMmMzNjRkOWQyNGIxODYxOGI5ODM0NTE0YWE0YWIyMTA4ODYwM2ExNjI4MTQ2MDlmMDRkZmViNzBmOWFkNmEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

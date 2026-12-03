@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3348343aede7bd6db36e63722214c6939ba03e73c0c2b02145683b7e4ff7f27a",
+  "claims": [
+    {
+      "id": "foods-json-reference-catalog",
+      "statement": "public/assets/data/foods.json provee el catálogo base de 16 alimentos de referencia sin almacenar Sólidos totales.",
+      "evidence": [
+        {
+          "resource": "repo://public/assets/data/foods.json",
+          "version": "repo-file-v1:sha256:e4c58a9d9c9bdb039af667f63d4b12036c2e37e2c23a4f46fc382a2f6576644d"
+        }
+      ]
+    },
+    {
+      "id": "foods-normalizer-prototype-safe",
+      "statement": "normalizarAlimento normaliza claves por ID o nombre, excluye Sólidos totales y filtra claves peligrosas de prototipo en foods.data.ts.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/data/foods.data.ts#L46-L119",
+          "version": "repo-lines-v1:23dc53e411533e5c28cff0eb26ff3779abc4cbedb381f7bacb81f8bc261dd2be:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZmM1ZDRjYjNkOTA2ZDU0NTNhNTQ4MWMxNmY0Nzk5NDQxYWM0NDcwNjZlOTE1NThjM2IyNDMyNzUyZWViZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4OTk5OTRkOWQxYjU1MTIwZGU3YjI1Mzk4NDc3MWE0YTM4ZWQ2NTgxYWJmMzYyYTcwNWIyYTE2MDQ0NGMxNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNDhmYTU2MjYwN2E1OWRkOTdlN2MxN2Q1NzE2NjM4Yzk3NGNlMDgyMzdmYjYwODc5YzllYWMzZTc1ODU1NWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "foods-biochemical-validation-100g",
+      "statement": "construirAlimentoPersonalizado normaliza las porciones a 100 g y valida topes de agua, balance de masa, subfracciones de proteínas/carbohidratos/grasas/PUFA y fórmula Atwater.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/data/foods.data.ts#L141-L358",
+          "version": "repo-lines-v1:885b937f3ec1d3d25a3d6aeb943117ceaf26c193749dfa0461384d3ec22e2547:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzYzE2NmMyNGJiNWViZTU5NDNjMWM4MjNiNTUwNTdkY2M3NzY1MjZjOTUyYjhmMzI0NmMwMGM4YmNhYTMzNDJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMWU5NzRkYzc5MmJmMDA3MmIyZTFiYTJkN2RlMjdiMmJmNzc1NWU0MTRhN2E5MTU2MDgzMTllOWY2YjQ3YTYyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "foods-manual-editor-atwater",
+      "statement": "ManualEditor.calcularEnergiaManualKcal calcula la energía automática con factores 4/4/9/7 sobre proteínas, carbohidratos totales, grasas y alcohol.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L654-L679",
+          "version": "repo-lines-v1:d0dc214f629ec42445a2f20ac964e62fcc7b805632dc2061f92aaa917f41f248:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMzQyZDkxNTgyZWUxYjhhM2U0YjU2MjU2MjM2NDE4NzY5OTA3ZGUzMDlhNGE1MGE4NzI2MTU5MmQ3ZGVhZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZGJlNDgzMGU4ZmU3MDU3NGZmYzc5OTQ3ZTVhNzViMTUwOTZkNTJlNmY3ZjUxZDJkMzE3NTA4NDA2NzRiMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNjcwMGU4YmQ5YWM5MmQ3OGRiY2NiYWMyNTZkZWRiYmM1YmQ4ODVlM2UwYTIyYTZjYjEzNzJmOTJiZjI3YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MTg1ZTA0ODk1MzEzYTA1MDA4OGIyYmEzODY3ZGRlNjZlNmMxMWUwZjRlOWM0OTBkNTdlNGM2ODMxMGQwNjkifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

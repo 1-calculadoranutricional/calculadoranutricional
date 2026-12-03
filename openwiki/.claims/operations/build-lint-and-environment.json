@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:eb4398d5c564b8ae6f26e98ef2ed27232ba8cb57082de28109bdc45f78429ee0",
+  "claims": [
+    {
+      "id": "ops-angular-build-budgets",
+      "statement": "angular.json configura @angular/build:application con presupuestos initial de 500kB/1MB y anyComponentStyle de 4kB/8kB.",
+      "evidence": [
+        {
+          "resource": "repo://angular.json#L15-L68",
+          "version": "repo-lines-v1:75bb8119442ae192cf4f472f83fd5a6cb9d64967193f32478d5d715d7197486c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZmVmZjc1OGMxZWNiYWI0ZTIyZTFmNmJiMjRlOWM4NTcxYzE2ZDhhZDU4Zjk4YmVmZDY5YmE0ODZjZmY4MWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMTI3NGZiY2JmMWI4NzgzMzY5NGEyZTU1NWU1YzFmM2MwZjU5NDc3MDJmZTU0ZDgxYTk3NjBlNTU3YWU0NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZTViNDdjZTBhY2U5ZmI4YjhjNDA1NGRlZTU5MWMxMDIwOWZmOWFjY2MxZmFiMjliMDRhZTFkMWI1ZWE0NGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NjU4OTJmMjJmNDliZTNlMmNiMTA5YWQwM2Y2YTI1MDZhYjk2MWVkNWM5NzgwMTJjYjUxODdmMmU5ODg2NWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "ops-dev-port-3000",
+      "statement": "package.json configura el script dev en puerto 3000 con host 0.0.0.0 y allowed-hosts=true.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L4-L12",
+          "version": "repo-lines-v1:f9065fe3054aa9ed39cb5471a34db30a342280e104c851d8063ca2db9fff38df:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ4MzNkNTk0OWMwM2E0MGNhOTUyNDkxNjEwYTY2NTk2NDRiM2FhNDY2MzYyZjc5OTAyMGRiZjE5ODE1NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzgzYjhhZmYwMDVlY2E2ZThiNWMxNDNlZjAyNjYwNzRjYmNkOTY0NjhjNjUxYzlhZGQwOTk3YzE1ZWRhZTRjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUzYTQ3NTdhMTllM2RkNjUyMzQyZmIxNGJhMjI1MTA3MjBlNWFlOGUwMGNlM2UxZWQ5MzdlNzBhNmRjODQ3NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "ops-metadata-and-ignore",
+      "statement": "metadata.json mantiene el nombre Calculadora Nutricional y .openwikiignore excluye salidas generadas y adjuntos pesados del cálculo de sourceFingerprint.",
+      "evidence": [
+        {
+          "resource": "repo://metadata.json#L1-L6",
+          "version": "repo-lines-v1:f5c9a5efa61038e8bac11dd8495f1dc8fcbeb0983ce1ce1660950c43644f89df:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://.openwikiignore#L1-L21",
+          "version": "repo-lines-v1:cac243ece585197b03e3d3ef00bae991613075b076f73df420e7eb78a919ab97:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMGRiYTU5OTMwNGNkZTYyMDBiMDI4YTUwNzI0NWRhMGRhY2I3YjU2MjEwNTA4ZDMxZTc5YjMwMTMxYTU4ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyZDFiNWU3NzUxODU2ZGZhNWQ3ZDlmYjI4OTk2ZTFlMzJiNDcyMjNmMDA5OGVhNjE2OWM0OTg0YWQwZDI2NDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YzdmZDkyOGY4NzE4ZWIxYWNjOTU1MTA0MDQ1NmVlZDRhM2RiOTlmZDI0ZDkyMGEwZDNjZjY2MTlhMjM5N2QifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

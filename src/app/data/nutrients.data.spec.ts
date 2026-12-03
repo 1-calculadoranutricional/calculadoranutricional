@@ -220,7 +220,9 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(huevo.composicion['Molibdeno (Mo)']).toBeUndefined();
     expect(huevo.composicion['L-Carnitina']).toBeUndefined();
 
-    const totales = calcularTotalesComida([{ alimento: huevo, peso: 100 }], false);
+    const totales = calcularTotalesComida([{ alimento: huevo, peso: 100 }]);
+    expect(totales['pH (alimento)']).toBeUndefined();
+    expect(totales['pH estimado en estómago']).toBeUndefined();
     expect(totales['Agua']).toBeCloseTo(76.15, 2);
     expect(totales['Sólidos totales']).toBeCloseTo(23.85, 2);
     expect(totales['Proteínas']).toBeCloseTo(12.56, 2);
@@ -255,7 +257,7 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(huevoCocido?.composicion['Molibdeno (Mo)']).toBeUndefined();
     expect(huevoCocido?.composicion['L-Carnitina']).toBeUndefined();
 
-    const totalesHuevoCocido = calcularTotalesComida([{ alimento: huevoCocido!, peso: 100 }], false);
+    const totalesHuevoCocido = calcularTotalesComida([{ alimento: huevoCocido!, peso: 100 }]);
     expect(totalesHuevoCocido['Sólidos totales']).toBeCloseTo(25.38, 2);
     expect(totalesHuevoCocido['Energía']).toBeCloseTo(155, 2);
     expect(totalesHuevoCocido['Colesterol']).toBeCloseTo(373, 2);
@@ -277,7 +279,7 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(arroz?.composicion['L-Carnitina']).toBeUndefined();
     expect(arroz?.composicion['Mioinositol']).toBeUndefined();
 
-    const totalesArroz = calcularTotalesComida([{ alimento: arroz!, peso: 100 }], false);
+    const totalesArroz = calcularTotalesComida([{ alimento: arroz!, peso: 100 }]);
     expect(totalesArroz['Sólidos totales']).toBeCloseTo(31.56, 2);
     expect(totalesArroz['Energía']).toBeCloseTo(130, 2);
     expect(totalesArroz['Glutamina']).toBeCloseTo(299, 2);
@@ -299,7 +301,7 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(arrozCrudo?.composicion['L-Carnitina']).toBeUndefined();
     expect(arrozCrudo?.composicion['Mioinositol']).toBeUndefined();
 
-    const totalesArrozCrudo = calcularTotalesComida([{ alimento: arrozCrudo!, peso: 100 }], false);
+    const totalesArrozCrudo = calcularTotalesComida([{ alimento: arrozCrudo!, peso: 100 }]);
     expect(totalesArrozCrudo['Sólidos totales']).toBeCloseTo(88.81, 2);
     expect(totalesArrozCrudo['Energía']).toBeCloseTo(365, 2);
     expect(totalesArrozCrudo['Molibdeno (Mo)']).toBeCloseTo(64.18, 2);
@@ -323,7 +325,7 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(sojaTexturizada?.composicion['L-Carnitina']).toBeUndefined();
     expect(sojaTexturizada?.composicion['Mioinositol']).toBeUndefined();
 
-    const totalesSoja = calcularTotalesComida([{ alimento: sojaTexturizada!, peso: 100 }], false);
+    const totalesSoja = calcularTotalesComida([{ alimento: sojaTexturizada!, peso: 100 }]);
     expect(totalesSoja['Sólidos totales']).toBeCloseTo(92.75, 2);
     expect(totalesSoja['Energía']).toBeCloseTo(327, 2);
     expect(totalesSoja['Glutamina']).toBeCloseTo(4687, 2);
@@ -355,18 +357,15 @@ describe('NUTRIENTES & JSON migration', () => {
     expect(pureManzana?.composicion['Yodo (I)']).toBe(0);
 
     // Raw id-keyed food composition is also resolved inside calcularTotalesComida
-    const totalesRaw = calcularTotalesComida(
-      [
-        {
-          alimento: {
-            nombre: 'Raw ID food',
-            composicion: { agua: 80, energia: 50, proteinas: 5 },
-          },
-          peso: 100,
+    const totalesRaw = calcularTotalesComida([
+      {
+        alimento: {
+          nombre: 'Raw ID food',
+          composicion: { agua: 80, energia: 50, proteinas: 5 },
         },
-      ],
-      false,
-    );
+        peso: 100,
+      },
+    ]);
     expect(totalesRaw['Agua']).toBeCloseTo(80, 2);
     expect(totalesRaw['Sólidos totales']).toBeCloseTo(20, 2);
     expect(totalesRaw['Energía']).toBeCloseTo(50, 2);

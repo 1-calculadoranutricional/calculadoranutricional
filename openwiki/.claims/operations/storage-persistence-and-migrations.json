@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:2b4506cab6407f5e9621b3e97d836f39c6c2b3aecd23bfd9e0851bd736e08c78",
+  "claims": [
+    {
+      "id": "storage-v2-v1-keys",
+      "statement": "NutritionStore define STORAGE_KEY='calculadora_nutricional_state_v2' y LEGACY_STORAGE_KEY='calculadora_nutricional_state_v1'.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L17-L22",
+          "version": "repo-lines-v1:2bb711c3bc36c7ff29ba405d94bcf119f5eaf566f40c616c9fde76ed8b1a00e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1OGU2YjlmNTRlY2IyY2FkMmM4MjAzZWJlZWRjOTJkNDVkYTZiNmU5ZDY3ZThkZjdiMTI1Y2FhNzc3NjhhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ3N2FiM2E2Y2Q2MjM0Y2QyYzk0Mjc2NDc3NWU5ZjMyMDc3NDM3MTY2ZjhiMTQ5YzFiZWEyOTllMTEzNDJkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZkMjgzZGYyYjk2ZjgwYzVhZTU1MDgyODI4OGQyZjU3ZDQ3ODA1ODdkMWYzZWQ5ZmQ0NWFjNWVjNTRjMGY4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjEzYTAxY2E3OWE2MzY4OGJkZTVkYjAxMDY4YTRmOWY5NDY3NjU5MzFlYTBiZjkwOTAzYzg0YjY3ZjhjNTA4NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "storage-v1-migration-and-save",
+      "statement": "NutritionStore hidrata el estado desde localStorage v2 o migra automáticamente usuarioActivo desde v1 al inicializar, persistiendo cambios reactivamente.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L185-L370",
+          "version": "repo-lines-v1:a970a790f02d90150c1ff5d6f6f5b50583e20c4117a3495dc8aa0b33608b0b19:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmQwOWQzODMwNDAyOTMyZDMwYzVjODVlYTRmN2Y2YWQxMGFhMmM5M2NkMDYyNGQyZWE0YzczZGY3ZTZiNmQ3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ODUyZGUyMTE5M2YyNzJjYzRlZjJiYmIzNTg3MWM1MmVhNWEzN2VhNmQ0NjM1OTcwNDA2NmYwZDAwNTVkY2M2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiYjJmOGQ0M2JmZTRiN2JkZDJlZjhjNDM5YjVhM2VhNGJjODAxOWZmN2EzMDY0NmVjYjBiZTZkNGY5MDYzZTU5In0"
+        }
+      ]
+    },
+    {
+      "id": "storage-custom-foods-key",
+      "statement": "FoodsCatalog persiste y normaliza los alimentos personalizados bajo la clave calculadora_nutricional_custom_foods_v1.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/foods-catalog.ts#L13-L25",
+          "version": "repo-lines-v1:547b352928e608da62d4d908de3087dc0ecfbf7b50066472459b9d662afc7d1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2M2RjYWY1NWI0ZjMxN2E5MTQzZTAzNGEwNjU3NjdiNTY1ZWIzNTkzMjI4MWNjOTE2ZjNjMmMzNWE2ZTc1NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMzE3ZTNjMjBiMDliNWJlMWY3ZjEyMjc3ZGIyZDkzMTQxMGE2MWRkZmFkZTdjZWZkZTViOWRhZmE5NDcyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1M2YxMjkzMTkwZGRjNDgzNGNlZWQ1ZDA3M2VjMTM2YWM0NTQzMzczMTg2MWFjNWVhYmEzMDE0N2JiZTM0ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwYTZmODhmYjgzNDg0NzU4MTg0NjFkMjgyMjQxOTMwN2EyODk5OTBmN2Y5NGIxNTQwOTlhMDRhODc3MGUxNzQifQ"
+        },
+        {
+          "resource": "repo://src/app/services/foods-catalog.ts#L200-L242",
+          "version": "repo-lines-v1:567ed5cd9f578b0fc0d32454261e19c6973304130b67ce67fc307ba5b5a4f05c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliODA4MzI1MWQwNTBkNDQ0OWM0ZWY4MjNiNmEwOWQ3ZmZmZjA5ZDU1MTE3NDUzN2FiNjZkMTZiZjY0NDQ4ODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}

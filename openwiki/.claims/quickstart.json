@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:dba577b534ee7a5e7a87850dd6e6db2d775439619f8025ea8721a3251b778cc3",
+  "claims": [
+    {
+      "id": "quickstart-zoneless-app-config",
+      "statement": "La aplicación arranca sin zone.js configurando únicamente provideBrowserGlobalErrorListeners() y provideRouter(routes) en appConfig.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/app.config.ts#L1-L14",
+          "version": "repo-lines-v1:6c35b6e70f101e97dce0c7e60bc134d4a8ccd4a13ce91722cbea5e91ef129b70:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjAwOTY0YTk3ODYzNTUyMmIyYWIwOTBjNjUwNjVkOGVmOGU4NWM0NzMwYmIyZWIwNDYwZDM0YzY3N2RkYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "quickstart-npm-scripts",
+      "statement": "package.json expone los scripts dev (puerto 3000, host 0.0.0.0), build, test y lint utilizando Angular CLI 21, Vitest y angular-eslint.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L4-L12",
+          "version": "repo-lines-v1:f9065fe3054aa9ed39cb5471a34db30a342280e104c851d8063ca2db9fff38df:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ4MzNkNTk0OWMwM2E0MGNhOTUyNDkxNjEwYTY2NTk2NDRiM2FhNDY2MzYyZjc5OTAyMGRiZjE5ODE1NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzgzYjhhZmYwMDVlY2E2ZThiNWMxNDNlZjAyNjYwNzRjYmNkOTY0NjhjNjUxYzlhZGQwOTk3YzE1ZWRhZTRjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUzYTQ3NTdhMTllM2RkNjUyMzQyZmIxNGJhMjI1MTA3MjBlNWFlOGUwMGNlM2UxZWQ5MzdlNzBhNmRjODQ3NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "quickstart-fixed-meals",
+      "statement": "El sistema define cuatro tiempos de comida fijos: Desayuno, Almuerzo, Merienda y Cena.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/data/nutrients.data.ts#L4-L5",
+          "version": "repo-lines-v1:8c99b4b9678f2305268f3adbff0fd26b21440f8cb55f3fc91ee79e7ecb48d39e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUyYzUzNTc5NjNmZmQ4ODU5NWFiNmFkMDI5YzAxOThkNTNhN2VhNjk4M2IxZmJlYzVkMDlhNGJhYmI3OTUyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThkOTY0YzM3YjAyNmFjZWRiNWVmZjJmYTE3MzE3ZjNlYzgxYTZhMTk2YmQ1ODhkOTBjYTNhMmMxNGM3OGY1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWZkZDBjYWVmYmI5M2JhYjI0YzkwNjM1MWIzM2U5YjgxYWI1NDI3ZmI2YjdiMWJlNmNmZGQxOTQ2ODUzYmZiZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "quickstart-invariants-agents",
+      "statement": "AGENTS.md documenta la regla de los 70 nutrientes, la protección de prototipos, la restricción de hidden=\"until-found\" sobre filas <tr> y la política Zoneless.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L23-L34",
+          "version": "repo-lines-v1:86206699c9f48237b9c19adf68f76a53104908917b845a734b4c4ed1d759672b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmOTkwMWU5OWE0Y2EzZTQwZjdkNWIzN2ViZmUwNWZlMmU3ODFiNzcwYmQ4MjIyZjcwOTk5OGQ0MTBkNzBmMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNmQ5YWM5ZGU2MmVmMjU0ZDk0MGRmMjNiZTNmYTg4Y2ZhMTRiMWU1ZWMxZDhiNTY1ZDg1NWZlZjM3ZmFkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZDY1NjhiY2YwNzkxYTMyN2ZhNDc2MzM3MTU2ZmJiYWVlZGUyZjU1NzY0ZGI1MDM0YWI3MzQyOWI1ODhjOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYWM0MGYxYzBmZTA5ZjhlMzg2MzVkZTc0ZmNmNGQxYzg5MTI1MzhlNmY3M2M3NDQ5ODlmYjRmMjQ4NzE5YjQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/ai-studio-sync",
+    "at": "2026-12-03T01:44:05.206Z"
+  }
+}
