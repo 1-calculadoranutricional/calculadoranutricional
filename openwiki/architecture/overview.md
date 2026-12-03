@@ -25,10 +25,10 @@ sources:
     resource: "repo://src/app/components/right-sidebar/right-sidebar.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:10:53.478Z"
+  at: "2026-12-03T21:23:46.879Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:10:53.478Z"
+    at: "2026-12-03T21:23:46.879Z"
 ---
 
 # Visión general de la arquitectura

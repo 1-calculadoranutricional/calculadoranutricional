@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/app/directives/editable-input.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:10:53.478Z"
+  at: "2026-12-03T21:23:46.879Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:10:53.478Z"
+    at: "2026-12-03T21:23:46.879Z"
 ---
 
 # Configuración VDR, perfiles clínicos y distribución por comidas

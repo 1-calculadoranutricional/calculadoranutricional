@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:55be7ef62f48bc9d83c242fca0e4689295d00c515514c5755d0a8ab5f18b4f15",
+  "pageVersion": "sha256:76f95b014b9a3101552474cad49425476977446a2ff3a5d827c8181ee4c3487b",
   "claims": [
     {
       "id": "meal-section-summary-card",
@@ -17,8 +17,8 @@
       "statement": "MealPage filtra alimentos por categoría/subcategoría y searchIndex precalculado, expone .divisor-box y .btn-compartir-perfiles y delega en NutritionStore.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/meal-page/meal-page.ts#L423-L796",
-          "version": "repo-lines-v1:1afaca45f435ee52f65b6af820918cb5df5a216ecc5a63b0f2fba38305ea572e:eyJzZWxlY3RlZExpbmVDb3VudCI6Mzc0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2FlMzk5NzAwNGIxMzRjMDEyNzNmMTRiMDA2ODE4NTE1YTRlOTliMWQ4YzRkMjkzOWY3ZGE3NGU0ODFjMzQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/meal-page/meal-page.ts#L425-L819",
+          "version": "repo-lines-v1:2888535485050645401069242e3632a70b1e4bb4c75d6c5309551cb69704ffec:eyJzZWxlY3RlZExpbmVDb3VudCI6Mzk1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2FlMzk5NzAwNGIxMzRjMDEyNzNmMTRiMDA2ODE4NTE1YTRlOTliMWQ4YzRkMjkzOWY3ZGE3NGU0ODFjMzQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -67,6 +67,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:10:53.478Z"
+    "at": "2026-12-03T21:23:46.879Z"
   }
 }

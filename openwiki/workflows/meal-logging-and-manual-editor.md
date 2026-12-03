@@ -19,10 +19,10 @@ sources:
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:10:53.478Z"
+  at: "2026-12-03T21:23:46.879Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:10:53.478Z"
+    at: "2026-12-03T21:23:46.879Z"
 ---
 
 # Registro de comidas, buscador, división y perfiles
@@ -40,7 +40,7 @@ flowchart LR
   Search --> Match
   Match --> Store["NutritionStore.agregarAlimento"]
   Page --> Split["Dividir entre N / Revertir"]
-  Page --> ShareP["Compartir alimentos con perfiles"]
+  Page --> ShareP["Compartir"]
   Page --> Manual["ManualEditor"]
   Manual --> StoreMan["NutritionStore.agregarItemManual"]
 ```

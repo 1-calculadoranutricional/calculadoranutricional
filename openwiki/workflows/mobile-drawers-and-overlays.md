@@ -11,10 +11,10 @@ sources:
     resource: "repo://src/app/services/drawer-controller.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:10:53.478Z"
+  at: "2026-12-03T21:23:46.879Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:10:53.478Z"
+    at: "2026-12-03T21:23:46.879Z"
 ---
 
 # Drawers móviles GPU de 3 estados y capa de overlays
