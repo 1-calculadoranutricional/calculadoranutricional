@@ -47,6 +47,13 @@ type DocumentWithAriaNotify = Document & {
             @if (ui.toastSubtitulo()) {
               <span class="toast-subtitulo">{{ ui.toastSubtitulo() }}</span>
             }
+            @if (ui.toastItems().length > 0) {
+              <ul class="toast-lista">
+                @for (item of ui.toastItems(); track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            }
           </div>
           <button
             type="button"
@@ -84,6 +91,7 @@ export class Toast {
       const visible = this.ui.toastVisible();
       const mensaje = this.ui.toastMensaje();
       const subtitulo = this.ui.toastSubtitulo();
+      const items = this.ui.toastItems();
       if (!isPlatformBrowser(this.platformId)) return;
 
       const el = this.toastRef()?.nativeElement;
@@ -112,7 +120,7 @@ export class Toast {
       }
 
       if (visible && mensaje) {
-        const texto = subtitulo ? `${mensaje} ${subtitulo}` : mensaje;
+        const texto = [mensaje, subtitulo, ...items].filter(Boolean).join('. ');
         const docWithNotify = this.doc as DocumentWithAriaNotify;
         if (typeof docWithNotify.ariaNotify === 'function') {
           docWithNotify.ariaNotify(texto, { priority: 'normal' });

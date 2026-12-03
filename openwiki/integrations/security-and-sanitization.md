@@ -1,46 +1,48 @@
 ---
 type: "Integration"
 title: "Seguridad cliente, sanitización DOM y prevención de prototipos"
-description: "Defensas XSS sin innerHTML, bloqueo de esquemas peligrosos, validación de claves Object.hasOwn y límites numéricos en Calculadora Nutricional."
+description: "Defensas XSS sin innerHTML, bloqueo de esquemas peligrosos, validación de claves Object.hasOwn y límites numéricos en perfiles, emojis y alimentos."
 language: "es"
 tags: ["security", "xss-prevention", "prototype-pollution", "input-bounds", "sanitization"]
-updated: "2026-12-02"
+updated: "2026-12-03"
 related: ["../operations/storage-persistence-and-migrations.md", "../concepts/food-catalog-and-custom-foods.md", "agent-skills-and-tooling.md"]
 sources:
   - id: "openwiki-source-8037e2358a2c4f9b2c722a11"
     resource: "repo://AGENTS.md"
   - id: "openwiki-source-753a9033cc8a2230e703a4b8"
     resource: "repo://src/app/data/foods.data.ts"
+  - id: "openwiki-source-860cf95c0989e479dfa2821f"
+    resource: "repo://src/app/services/emoji-catalog.ts"
   - id: "openwiki-source-92eebe4c3495870e38d3f242"
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T01:44:05.206Z"
+  at: "2026-12-03T21:10:53.478Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T01:44:05.206Z"
+    at: "2026-12-03T21:10:53.478Z"
 ---
 
 # Seguridad cliente, sanitización DOM y prevención de prototipos
 
-Aunque la calculadora opera enteramente en el navegador sin exponer secretos de servidor ni base de datos remota, maneja entrada libre del usuario, persistencia en `localStorage`, JSON estático y renderizado Markdown en el visualizador OpenWiki, aplicando defensa en profundidad por capas.
+Aunque la calculadora opera enteramente en el navegador sin exponer secretos de servidor ni base de datos remota, maneja entrada libre del usuario (nombres de perfiles y alimentos), persistencia en `localStorage`, JSON estático (`foods.json` y `emojibase-data/es`), renderizado del selector de emojis y reader Markdown en OpenWiki, aplicando defensa en profundidad por capas.
 
 ## Eliminación de sinks DOM peligrosos (`innerHTML` prohibido)
 
-- Ningún componente de la aplicación utiliza `innerHTML`, `outerHTML`, `[innerHTML]` ni `bypassSecurityTrust*`; todo marcado se proyecta mediante interpolación declarativa de Angular (`@if`, `@for`, enlaces de atributos y bindings seguros).
-- Para cualquier formato visual complejo (incluyendo el futuro lector Markdown de OpenWiki y las tablas de nutrientes), se utilizan estructuras tipadas AST/arrays de componentes en lugar de cadenas HTML concatenadas.
+- Ningún componente de la aplicación utiliza `innerHTML`, `outerHTML`, `[innerHTML]` ni `bypassSecurityTrust*`; todo marcado se proyecta mediante interpolación declarativa de Angular (`@if`, `@for`) o construcción explícita de nodos seguros con `document.createElement`, `document.createTextNode`, `textContent` y `replaceChildren()` (como ocurre en `EmojiPicker`, `EmojiRain` y `ProfilesPanel`).
+- Para cualquier formato visual complejo (incluyendo el lector Markdown de OpenWiki, la checklist de `AlertModal`, las listas de `Toast` y las tablas de nutrientes), se utilizan estructuras tipadas AST/arrays de componentes en lugar de cadenas HTML concatenadas.
 
 ## Prevención de contaminación de prototipos y JSON malicioso
 
-Toda hidratación de estructuras clave-valor en [`NutritionStore`](../../src/app/services/nutrition-store.ts) y [`foods.data.ts`](../../src/app/data/foods.data.ts) implementa tres barreras consistentes:
+Toda hidratación de estructuras clave-valor en [`NutritionStore`](../../src/app/services/nutrition-store.ts), [`EmojiCatalog`](../../src/app/services/emoji-catalog.ts) y [`foods.data.ts`](../../src/app/data/foods.data.ts) implementa tres barreras consistentes:
 
-1. **Lista explícita de bloqueo (`FORBIDDEN_KEYS`):** Rechaza sistemáticamente las claves `__proto__`, `constructor` y `prototype` antes de asignar propiedades en diccionarios nutricionales o composiciones de alimentos.
-2. **Verificación de propiedad propia (`Object.hasOwn`):** Evita iterar o copiar propiedades heredadas de `Object.prototype` al normalizar nutrientes o migrar desde `calculadora_nutricional_state_v1`.
-3. **Validación de tipo y rango numérico:** Descarta valores `NaN`, `Infinity`, negativos o cadenas inesperadas al restaurar `alimentosComidas`, `vdr`, `distribucion`, `unidades` y `alimentosPersonalizados`.
+1. **Lista explícita de bloqueo (`FORBIDDEN_KEYS`):** Rechaza sistemáticamente las claves `__proto__`, `constructor` y `prototype` antes de asignar propiedades en `usuariosMap`, `ordenUsuarios`, `usuarioActivo`, `datosComidas`, mapas numéricos `groups`/`subgroups` de emojis o composiciones de alimentos. Al crear un perfil cuya clave coincida con una palabra reservada, `guardarPerfil` aplica prefijo seguro (`perfil_${nombreLimpio}`).
+2. **Verificación de propiedad propia (`Object.hasOwn`):** Evita iterar o copiar propiedades heredadas de `Object.prototype` al normalizar nutrientes, resolver destinatarios de alimentos compartidos o migrar desde `calculadora_nutricional_state_v1`.
+3. **Validación de tipo y rango numérico:** Descarta objetos no planos (`isPlainRecord`), valores `NaN`, `Infinity`, negativos o fuera de cota al restaurar perfiles (`edad` 0–150, `peso`/`altura` 0–999), `datosComidas`, `datosOriginales`, `vdr`, `distribucionVDR` y caché de Emojibase.
 
 ## Reglas de seguridad en entorno y pruebas
 
-- **Límites anti-desbordamiento:** Topes de 1 tonelada (`1_000_000` g) por alimento, límites diarios en agregación y validación de porción positiva (`> 0`) en alimentos personalizados evitan valores astronómicos o divisiones entre cero.
+- **Límites anti-desbordamiento:** Topes de 1 tonelada (`1_000_000` g) por alimento, tope estricto de 7 dígitos enteros (`MAX_NUTRIENTE_TOTAL = 9_999_999`) validado tanto al agregar ítems como antes de clonar comidas compartidas hacia otros perfiles, y validación de porción positiva (`> 0`).
 - **Sin diálogos nativos bloqueantes:** Queda prohibido el uso de `window.alert`, `window.confirm` o `window.open` (reemplazados por `AlertModal` y `Toast` dentro del flujo accesible `UiOverlay`), garantizando compatibilidad en iFrames embebidos.
 
 ## Enlaces relacionados

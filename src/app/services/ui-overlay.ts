@@ -14,12 +14,14 @@ interface ToastItem {
   duracion: number;
   tipo: ToastTipo;
   subtitulo: string;
+  items: string[];
 }
 
 const BASE_TITLE = 'Calculadora Nutricional';
 
 const PANEL_TITLES: Record<PanelId, string> = {
   panel: 'Personalizar VDR%',
+  panel1: 'Perfiles',
   panel2: 'Distribución VDR%',
   settings: 'Ajustes',
   'custom-food': 'Alimentos personalizados',
@@ -45,6 +47,7 @@ export class UiOverlay {
   readonly toastVisible = signal(false);
   readonly toastMensaje = signal('');
   readonly toastSubtitulo = signal('');
+  readonly toastItems = signal<string[]>([]);
   readonly toastTipo = signal<ToastTipo>('info');
 
   readonly confirmacion = signal<ConfirmacionState>({
@@ -127,6 +130,10 @@ export class UiOverlay {
       const overlayEl = this.doc.getElementById(targetId);
       if (!overlayEl) return;
       overlayEl.scrollTop = 0;
+      if (panel === 'panel1') {
+        const listaUsuariosDiv = this.doc.getElementById('lista-usuarios');
+        if (listaUsuariosDiv) listaUsuariosDiv.scrollLeft = 0;
+      }
       if (!overlayEl.contains(this.doc.activeElement)) {
         overlayEl.focus({ preventScroll: true });
       }
@@ -189,6 +196,10 @@ export class UiOverlay {
       requestAnimationFrame(() => {
         const panelEl = this.doc.getElementById(activePanel);
         if (panelEl) panelEl.scrollTop = 0;
+        if (activePanel === 'panel1') {
+          const listaUsuariosDiv = this.doc.getElementById('lista-usuarios');
+          if (listaUsuariosDiv) listaUsuariosDiv.scrollLeft = 0;
+        }
       });
     } else if (activePage) {
       requestAnimationFrame(() => {
@@ -203,9 +214,10 @@ export class UiOverlay {
     duracion = 1800,
     tipo?: ToastTipo,
     subtitulo = '',
+    items: string[] = [],
   ): void {
     const tipoResuelto = tipo ?? this.inferirToastTipo(mensaje);
-    this.toastQueue.push({ mensaje, duracion, tipo: tipoResuelto, subtitulo });
+    this.toastQueue.push({ mensaje, duracion, tipo: tipoResuelto, subtitulo, items });
     this.procesarToast();
   }
 
@@ -217,6 +229,7 @@ export class UiOverlay {
       lower.includes('superaría') ||
       lower.includes('debe ser 100') ||
       lower.includes('debe dar 100') ||
+      lower.includes('no se pudo') ||
       lower.includes('error')
     ) {
       return 'error';
@@ -224,7 +237,9 @@ export class UiOverlay {
     if (
       lower.includes('guardad') ||
       lower.includes('vaciadas') ||
-      lower.includes('restaurad')
+      lower.includes('restaurad') ||
+      lower.includes('eliminad') ||
+      lower.includes('compartid')
     ) {
       return 'exito';
     }
@@ -266,6 +281,7 @@ export class UiOverlay {
     const item = this.toastQueue.shift()!;
     this.toastMensaje.set(item.mensaje);
     this.toastSubtitulo.set(item.subtitulo);
+    this.toastItems.set(item.items);
     this.toastTipo.set(item.tipo);
     this.toastVisible.set(true);
     this.toastActivo = true;
@@ -305,7 +321,9 @@ export class UiOverlay {
       textoAceptar: opcionesBoton.textoAceptar ?? 'Aceptar',
       colorAceptar: opcionesBoton.colorAceptar ?? '',
       colorTexto: opcionesBoton.colorTexto ?? '',
+      checkboxOpciones: opcionesBoton.checkboxOpciones?.map((opt) => ({ ...opt })),
       onAceptar,
+      onAceptarSeleccion: opcionesBoton.onAceptarSeleccion,
       onCancelar,
     });
 
@@ -314,13 +332,27 @@ export class UiOverlay {
     }, 0);
   }
 
+  toggleConfirmCheckbox(value: string): void {
+    this.confirmacion.update((s) => {
+      if (!s.checkboxOpciones) return s;
+      return {
+        ...s,
+        checkboxOpciones: s.checkboxOpciones.map((opt) =>
+          opt.value === value ? { ...opt, checked: !opt.checked } : opt,
+        ),
+      };
+    });
+  }
+
   cerrarConfirmacion(): void {
     this.confirmacion.update((s) => ({ ...s, mostrar: false }));
     setTimeout(() => {
       this.confirmacion.update((s) => ({
         ...s,
         visible: false,
+        checkboxOpciones: undefined,
         onAceptar: undefined,
+        onAceptarSeleccion: undefined,
         onCancelar: undefined,
       }));
       this.procesarToast();
@@ -328,10 +360,19 @@ export class UiOverlay {
   }
 
   aceptarConfirmacion(): void {
-    const cb = this.confirmacion().onAceptar;
+    const current = this.confirmacion();
+    const cb = current.onAceptar;
+    const cbSeleccion = current.onAceptarSeleccion;
+    const seleccionados =
+      current.checkboxOpciones?.filter((o) => o.checked).map((o) => o.value) ?? [];
+
     setTimeout(() => {
       this.cerrarConfirmacion();
-      if (cb) cb();
+      if (cbSeleccion) {
+        cbSeleccion(seleccionados);
+      } else if (cb) {
+        cb();
+      }
     }, 100);
   }
 

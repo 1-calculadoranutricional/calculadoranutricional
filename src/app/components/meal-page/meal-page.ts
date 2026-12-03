@@ -222,6 +222,42 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
             }
           </div>
           @if (items().length > 0) {
+            <div class="divisor-box">
+              <button
+                type="button"
+                class="btn-divisor-revertir"
+                [disabled]="!tieneDivisionRevertible()"
+                title="Revertir última división"
+                (click)="revertirDivision()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">undo</span>
+                <span>Revertir</span>
+              </button>
+              <label class="visually-hidden" [attr.for]="'divisor-' + comida()">
+                Dividir comida entre
+              </label>
+              <input
+                #divisorEl
+                type="text"
+                inputmode="decimal"
+                appEditableInput
+                [soloEnteros]="true"
+                [maxDigitos]="3"
+                [id]="'divisor-' + comida()"
+                class="input-dividir"
+                placeholder="Dividir entre..."
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                class="btn-divisor-aplicar"
+                (click)="dividirAlimentos()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">call_split</span>
+                <span>Aplicar</span>
+              </button>
+            </div>
+
             <div class="vista-toggle-bar">
               <button
                 type="button"
@@ -263,6 +299,15 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 <span class="btn-label">Tablas</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              class="btn-secundario btn-compartir-perfiles"
+              (click)="compartirAlimentos()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+              <span>Compartir alimentos con perfiles</span>
+            </button>
           }
         </section>
 
@@ -386,6 +431,7 @@ export class MealPage {
   private readonly buscarRef = viewChild<ElementRef<HTMLInputElement>>('buscarEl');
   private readonly sugerenciasRef = viewChild<ElementRef<HTMLUListElement>>('sugerenciasEl');
   private readonly pesoRef = viewChild<ElementRef<HTMLInputElement>>('pesoEl');
+  private readonly divisorRef = viewChild<ElementRef<HTMLInputElement>>('divisorEl');
   private readonly manualEditorRef = viewChild<ManualEditor>('manualEditor');
 
   readonly gruposCategorias = computed<CategoriaGrupo[]>(() => {
@@ -498,6 +544,10 @@ export class MealPage {
 
   readonly mostrarTodos = computed(() => {
     return !!this.store.mostrarTodosLosNutrientes()[this.comida()];
+  });
+
+  readonly tieneDivisionRevertible = computed(() => {
+    return (this.store.datosOriginalesActivo()[this.comida()]?.length ?? 0) > 0;
   });
 
   cerrar(): void {
@@ -719,6 +769,25 @@ export class MealPage {
     if (!this.modoManual()) return;
     this.manualEditorRef()?.aplicarManual();
     this.modoManual.set(false);
+  }
+
+  dividirAlimentos(): void {
+    const divisorEl = this.divisorRef()?.nativeElement;
+    if (!divisorEl) return;
+    const res = this.store.dividirAlimentos(this.comida(), divisorEl.value || '');
+    if (!res.ok) {
+      setTimeout(() => divisorEl.focus(), 1001);
+    } else {
+      divisorEl.value = '';
+    }
+  }
+
+  revertirDivision(): void {
+    this.store.revertirDivision(this.comida());
+  }
+
+  compartirAlimentos(): void {
+    this.store.compartirAlimentos(this.comida());
   }
 
   compartirResultados(): void {

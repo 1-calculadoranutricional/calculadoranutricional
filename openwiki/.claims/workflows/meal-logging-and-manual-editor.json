@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6119fd8f6870971af28cb780ce0bc282fc2d4293fba11c94644640ec9b19b714",
+  "pageVersion": "sha256:55be7ef62f48bc9d83c242fca0e4689295d00c515514c5755d0a8ab5f18b4f15",
   "claims": [
     {
       "id": "meal-section-summary-card",
@@ -14,25 +14,39 @@
     },
     {
       "id": "meal-page-catalog-filter-and-add",
-      "statement": "MealPage filtra alimentos por categoría/subcategoría y búsqueda preindexada, delegando en NutritionStore.agregarAlimento.",
+      "statement": "MealPage filtra alimentos por categoría/subcategoría y searchIndex precalculado, expone .divisor-box y .btn-compartir-perfiles y delega en NutritionStore.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/meal-page/meal-page.ts#L378-L727",
-          "version": "repo-lines-v1:e998d09155b37c00e2418de163f9279a88731d1779f7f3539ae65175f944439e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2FlMzk5NzAwNGIxMzRjMDEyNzNmMTRiMDA2ODE4NTE1YTRlOTliMWQ4YzRkMjkzOWY3ZGE3NGU0ODFjMzQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/meal-page/meal-page.ts#L423-L796",
+          "version": "repo-lines-v1:1afaca45f435ee52f65b6af820918cb5df5a216ecc5a63b0f2fba38305ea572e:eyJzZWxlY3RlZExpbmVDb3VudCI6Mzc0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2FlMzk5NzAwNGIxMzRjMDEyNzNmMTRiMDA2ODE4NTE1YTRlOTliMWQ4YzRkMjkzOWY3ZGE3NGU0ODFjMzQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
     {
       "id": "nutrition-store-weight-limit",
-      "statement": "NutritionStore aplica el límite MAX_PESO_ALIMENTO_G de 1,000,000 g al agregar o actualizar porciones de alimentos.",
+      "statement": "NutritionStore aplica el límite MAX_PESO_ALIMENTO_G de 1,000,000 g y valida límites de 7 dígitos al agregar alimentos.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L19-L25",
-          "version": "repo-lines-v1:b7302e06a73da472ac227076c480c883e3fc24c344b59ee8a69bcc7e59b808d6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDA4N2I4NmZlNzBhMDkxMTZiNWI4ZTVkMmI1MzkzNWRmY2EzNDFjZDE2NTQ2ZDIzNDA4Y2NiY2U1YmUyNjQyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJjYWM3ZDQ3MWFkNmM0MmY3ZDBlNjc4MmFiNDliYmI2MmZiOGFkNDdjMWMwZTc4MmI4NjFlNWM4ODM5NWZkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzFjM2U0MjI5ZmMzM2Q2MTIxYTU5NjA4M2NkODRmNDRhNzU3N2Q1MzdlOWVhMzMwYjZhZTY2NTY2OTI1NzAwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmUwMzJhMTc3YjcxY2ZlMTNmYzJhMjQ0MGM5MTZhZWM2ZmJhZDgyZjQ5NDZkMDkwNmU5OGUzZWQyNDBjN2NjNCJ9"
+          "resource": "repo://src/app/services/nutrition-store.ts#L24-L31",
+          "version": "repo-lines-v1:44d052df34d038686c1f2fc4c3e1790ec6f3a99df3d4bca5cf46151b07ae34ac:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1OGU2YjlmNTRlY2IyY2FkMmM4MjAzZWJlZWRjOTJkNDVkYTZiNmU5ZDY3ZThkZjdiMTI1Y2FhNzc3NjhhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZkMjgzZGYyYjk2ZjgwYzVhZTU1MDgyODI4OGQyZjU3ZDQ3ODA1ODdkMWYzZWQ5ZmQ0NWFjNWVjNTRjMGY4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWViZGJmNjA5ZDRlNzZkYjVjMTczODgwZTIwYWRhZmY5MWM2NjNhNWVlNjFiMmM3ZDA5YThjMDg1NDdiYTk0ZSJ9"
         },
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L383-L465",
-          "version": "repo-lines-v1:8927aa8e73e59876613eb375e840e621801b659e22bbaeb7046875259249c049:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZmM5MjdlOGU0MWVkNjRjNDJjZDM1OGZkYTBhNjE2MDQ2MmE0M2Y3YjllYTkzYTNhOTBmYTQ2ZGRkZjQwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMTRlNWMyNTVkNjg3ZmJkNjRiNmEyMzEyYWQ4ZDhlODEyNzI2M2Q3YWEwZThiNzc3NGYxMjVmMWJhMDAzYzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0OGVmZjg2NzM2NDQ1NWFkMDA0NTRiNDk1ODdlYWZjMWU5MGMwNzFiM2JkMjNiMTU0ZmRiOTcyOWU3ZmMzZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMGMzZjY2MGZiY2JlOWJjODhmZTg0MWE4OGM2NmJkYjAzNjFjMDFhODU2MDdiZDg0YjVkN2UwNDk2ZTk2ZmYifQ"
+          "resource": "repo://src/app/services/nutrition-store.ts#L651-L720",
+          "version": "repo-lines-v1:9811d59fb2bb527cb313b63171edfd1c0d3bb4ecc0458081d88ab56dcb2c353f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZmM5MjdlOGU0MWVkNjRjNDJjZDM1OGZkYTBhNjE2MDQ2MmE0M2Y3YjllYTkzYTNhOTBmYTQ2ZGRkZjQwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1MWRmNWFmODk3Y2FjYTU2MzQzM2NlNjdjYTc0Y2VhYmM1NjNjM2E4NjI0NzhjYTIzZjE5NjBhYWQ0ZTA1YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmZGQ2MjQ2M2QwNDdkZGUzY2VjM2YzN2Q3NDI0YjljOGYzOWU5ZDRlZGM1MjdjOTE3MmY0YTQxMmQxNzNkODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "meal-split-and-share-profiles",
+      "statement": "NutritionStore.dividirAlimentos y revertirDivision escalan porciones con respaldo en datosOriginales, mientras compartirAlimentos clona comidas hacia otros perfiles verificando límites de 7 dígitos.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L776-L865",
+          "version": "repo-lines-v1:1518b950c1fbc2d6ada4b2a9f3fa72d2733d3c7d701d7174e97c332d27c929bb:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MGI1MzNjMTg4N2Y1NTYwODFlNjdjYWFjZDAzOGI3NTUzYWFkZjI5MTU0NTAzNGM1ZjUzOThkM2U4ZGYyMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNTU2MGNmZDBhYTBlZjBlODE5NmJlYmUzNTE2NWNlZGFmNGUxMWU5YTU5ZWJiZDYzMzNkMjVmNjNjZDllYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwOGM0NmNmOWE2ZDEyODI5OGQ1MGNhODMyYjZiMjEyNTFiYzdiNjA0OTYyODgzNmY4YmFjMTg4NGUwYzg4MDAifQ"
+        },
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L1210-L1356",
+          "version": "repo-lines-v1:7af143cc2c3e127497bbd5ccd66146968000ee227c5632c45c7fe6bd9fa989dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNjI5MTczYThkMTExN2ZlODQwMmI1M2Q3MDBlNTY3NjlmZDIyZTQ4MjY1OThhNTg4YWIyZDE4NDJhMjNkZTk2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3ZDY5NTZlNTQzNWRmZmQ3NjUwMDEzZTYxOTAwYjBiMDc4NjE2MjRiYzg2MzUyNmM4OTFlODQ5ZTg3MzA5MjM0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhM2JkOTkwN2MwNTY5OWQxMzIzMzA3YjhhY2VjZmJiMmU0YzJmZGVlZDIyNDIxNWQwZDMyNzQxZmU4N2FlZjAxIn0"
         }
       ]
     },
@@ -53,6 +67,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T01:44:05.206Z"
+    "at": "2026-12-03T21:10:53.478Z"
   }
 }

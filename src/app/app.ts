@@ -15,6 +15,7 @@ import { LeftSidebar } from './components/left-sidebar/left-sidebar';
 import { MealPage } from './components/meal-page/meal-page';
 import { MealSection } from './components/meal-section/meal-section';
 import { OpenwikiModal } from './components/openwiki-modal/openwiki-modal';
+import { ProfilesPanel } from './components/profiles-panel/profiles-panel';
 import { RightSidebar } from './components/right-sidebar/right-sidebar';
 import { SettingsModal } from './components/settings-modal/settings-modal';
 import { Toast } from './components/toast/toast';
@@ -42,6 +43,7 @@ import { UiOverlay } from './services/ui-overlay';
     MealPage,
     TotalPage,
     OpenwikiModal,
+    ProfilesPanel,
     AlertModal,
     Toast,
   ],
@@ -95,5 +97,9 @@ export class App {
         openRightBtn,
       });
     });
+  }
+
+  abrirPerfiles(): void {
+    this.ui.openPanel('panel1');
   }
 }

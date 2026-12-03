@@ -1,12 +1,14 @@
 ---
 type: "Architecture"
 title: "Estado y reactividad con Signals"
-description: "Flujo de datos unidireccional sin zone.js entre NutritionStore, FoodsCatalog, UiOverlay y los componentes OnPush."
+description: "Flujo de datos unidireccional sin zone.js entre NutritionStore multi-perfil, EmojiCatalog, FoodsCatalog, UiOverlay y los componentes OnPush."
 language: "es"
-tags: ["angular-signals", "state-management", "nutrition-store", "computed", "caching"]
-updated: "2026-12-02"
+tags: ["angular-signals", "state-management", "nutrition-store", "emoji-catalog", "caching"]
+updated: "2026-12-03"
 related: ["overview.md", "../concepts/nutrients-and-composition-model.md", "../operations/storage-persistence-and-migrations.md"]
 sources:
+  - id: "openwiki-source-860cf95c0989e479dfa2821f"
+    resource: "repo://src/app/services/emoji-catalog.ts"
   - id: "openwiki-source-8c13e5d5681431e5b1384498"
     resource: "repo://src/app/services/foods-catalog.ts"
   - id: "openwiki-source-92eebe4c3495870e38d3f242"
@@ -15,10 +17,10 @@ sources:
     resource: "repo://src/app/services/ui-overlay.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T01:44:05.206Z"
+  at: "2026-12-03T21:10:53.478Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T01:44:05.206Z"
+    at: "2026-12-03T21:10:53.478Z"
 ---
 
 # Estado y reactividad con Signals
@@ -29,45 +31,54 @@ Al prescindir de `zone.js`, toda actualización de la interfaz en **Calculadora 
 
 ```mermaid
 flowchart LR
-  Store["NutritionStore"] --> TotalesComida["totalesPorComida computed + cache"]
+  Store["NutritionStore Multi-Perfil"] --> ActiveUser["usuarioActualObj y perfilesHumanos"]
+  Store --> TotalesComida["totalesPorComida computed + cache"]
   Store --> TotalItems["totalItemsActivo computed"]
   TotalItems --> TotalActivo["totalesTotalActivo computed"]
   Store --> MostrarTotal["mostrarResumenTotal computed"]
   Foods["FoodsCatalog"] --> SearchIdx["alimentosConIndice precalculado"]
+  Emojis["EmojiCatalog"] --> CanvasProbe["Sonda Canvas2D y FE0F heal"]
   Overlay["UiOverlay"] --> TopClose["closeTopOverlay LIFO"]
 ```
 
 ### `NutritionStore`
 
-[`NutritionStore`](../../src/app/services/nutrition-store.ts) centraliza el estado nutricional del usuario único (esquema v2):
+[`NutritionStore`](../../src/app/services/nutrition-store.ts) centraliza el estado nutricional multi-perfil sobre un usuario fantasma base (`GHOST_USER_KEY = 'Calculadora Nutricional'`) más todos los perfiles humanos creados:
 
 - **Signals núcleo:**
-  - `datosComidas`: `Record<string, ComidaItem[]>` por cada comida (`Desayuno`, `Almuerzo`, `Merienda`, `Cena`).
-  - `vdr`: metas y límites diarios para los 70 nutrientes, inicializadas desde `VDR_BASE`.
-  - `distribucionVDR`: porcentaje objetivo por comida (`25`, `35`, `15`, `25` por defecto), más `distribucionTemp` para edición en curso.
-  - `datosManuales` y `datosManualesUnidades`: estado persistido en memoria del editor manual por comida.
-- **Caché por identidad de arreglo (`mealTotalsCache`):** Como las comidas sin modificaciones conservan la misma referencia `ComidaItem[]` al actualizar otra comida con `.update(...)`, `totalesPorComida` compara `cached?.items === items` antes de invocar `calcularTotalesComida(items)`. De este modo, agregar un alimento en `Desayuno` no recalcula `Almuerzo`, `Merienda` ni `Cena`.
+  - `usuariosMap`: diccionario clave-valor de `UsuarioPerfil` (incluye perfil activo, `emoji`, `fechaNacimiento`, `edad`, `peso`, `altura`, metas `vdr` y `distribucionVDR` por usuario).
+  - `ordenUsuarios` y `usuarioActivo`: orden personalizado del carrusel horizontal y clave del perfil seleccionado actualmente.
+  - `datosComidasMap` y `datosOriginales`: mapas indexados por `${usuario}-${comida}` que almacenan los ítems actuales y la copia previa a la última división para permitir revertirla.
+  - `editorUsuario`: estado compartido de apertura, título, modo edición y `editandoKey` entre `ProfilesPanel` y `ProfileEditor`.
+  - `datosManualesMap` y `datosManualesUnidadesMap`: estado persistido en memoria del editor manual aislado por `${usuario}-${comida}`.
+- **Proyecciones `computed` compatibles para el perfil activo:** `usuarioActualObj`, `tituloCalculadora`, `esPerfilHumanoActivo`, `perfilesHumanos`, `vdr`, `distribucionVDR`, `datosComidas` y `datosOriginalesActivo` derivan automáticamente al cambiar `usuarioActivo()`.
+- **Caché por identidad de arreglo (`mealTotalsCache`):** Como las comidas sin modificaciones conservan la misma referencia `ComidaItem[]` al actualizar otra comida o perfil con `.update(...)`, `totalesPorComida` indexa por `${userKey}-${comida}` y compara `cached?.items === items` antes de invocar `calcularTotalesComida(items)`.
 - **Signals derivados del día (`computed`):**
-  - `totalItemsActivo`: concatena los ítems de las 4 comidas (`COMIDAS`).
+  - `totalItemsActivo`: concatena los ítems de las 4 comidas (`COMIDAS`) del usuario activo.
   - `totalesTotalActivo`: calcula los totales diarios agregados invocando `calcularTotalesComida(this.totalItemsActivo())`.
   - `comidasConAlimentosCount` y `mostrarResumenTotal`: habilitan el acceso a `Resumen total` en `LeftSidebar` cuando 2 o más comidas registran alimentos.
-- **Mutación reactiva sincronizada con la UI:** `agregarAlimento`, `agregarItemManual`, `eliminarItem`, `actualizarVDR`, `actualizarDistribucion`, `vaciarComidas` y `restaurarMetas` producen referencias inmutables nuevas y persisten el esquema v2 en `localStorage`.
+- **Mutación reactiva sincronizada con la UI:** `agregarAlimento`, `agregarItemManual`, `eliminarItem`, `dividirAlimentos`, `revertirDivision`, `compartirAlimentos`, `guardarPerfil`, `eliminarUsuario`, `seleccionarUsuario`, `actualizarOrdenUsuarios`, `actualizarVDR`, `actualizarDistribucion`, `vaciarComidas` y `restaurarMetas` producen referencias inmutables nuevas y persisten en `localStorage`.
+
+### `EmojiCatalog` y `EmojiRain`
+
+- [`EmojiCatalog`](../../src/app/services/emoji-catalog.ts) carga de forma perezosa y deduplicada los archivos locales `/assets/emojibase/es/{data.json,messages.json}` (cacheando bajo `emojibase_es_18_0_0_local_v1`), combina `couple` y `face-hat-glasses`, excluye `1F46A`, repara secuencias sin `\uFE0F` (`normalizarEmojiGuardado`) y filtra emojis no soportados mediante una sonda Canvas2D dual (`initProbe` + `checkEmojiOnCanvas`).
+- [`EmojiRain`](../../src/app/services/emoji-rain.ts) proyecta una lluvia interactiva de emojis alimentarios cuando el perfil activo tiene las 4 comidas completas y no hay overlays abiertos (`UiOverlay.hasOpenOverlay() === false`).
 
 ### `FoodsCatalog`
 
 [`FoodsCatalog`](../../src/app/services/foods-catalog.ts) gestiona el catálogo base y los alimentos creados por el usuario:
 
-- **Carga asíncrona y deduplicación:** Inicia `cargarSiNecesario()` de forma perezosa con caché de promesa compartida (`cargaEnCurso`), descargando `/assets/data/foods.json` con `fetch` y normalizando cada registro mediante `parseFoodsJson`.
-- **Fusión reactiva e índice de búsqueda (`alimentosConIndice`):** Combina `alimentosBase()` + `alimentosPersonalizados()` en un `computed` y precalcula `nombreNormalizado`, `categoriaNormalizada` y `subcategoriaNormalizada` con `normalizarTextoBusqueda()` una sola vez al cambiar el catálogo, eliminando el coste de normalización Unicode NFD en cada pulsación de búsqueda.
-- **Acciones CRUD de catálogo propio:** `agregarAlimentoPersonalizado`, `actualizarAlimentoPersonalizado` y `eliminarAlimentoPersonalizado` devuelven una unión discriminada tipada (`CustomFoodActionResult`) con `ok: true` o `errores: string[]`, persistiendo automáticamente en `calculadora_nutricional_custom_foods_v1`.
+- **Carga asíncrona y deduplicación:** Inicia `cargarAlimentos()` de forma perezosa con caché de promesa compartida, descargando `/assets/data/foods.json` y normalizando cada registro mediante `parseFoodsJson`.
+- **Fusión reactiva e índice de búsqueda (`searchIndex`):** Combina alimentos base y personalizados en un `computed` y precalcula cadenas normalizadas con `normalizarTextoBusqueda()` una sola vez al cambiar el catálogo.
+- **Acciones CRUD de catálogo propio:** `agregarAlimentoPersonalizado`, `actualizarAlimentoPersonalizado` y `eliminarAlimentoPersonalizado` devuelven `CustomFoodActionResult`, persistiendo en `calculadora_nutricional_custom_foods_v1`.
 
 ### `UiOverlay`
 
 [`UiOverlay`](../../src/app/services/ui-overlay.ts) coordina pila de visibilidad, foco y notificaciones efímeras:
 
 - **Pila LIFO de cierre (`closeTopOverlay()`):** Al pulsar `Escape`, cierra en estricto orden descendente: `confirmacion` → `activePanel` → `activePage`.
-- **Gestión automática de foco y título:** Un `effect` actualiza el `<title>` del documento según la capa activa y otro `effect` guarda `document.activeElement` antes de abrir un overlay, enfocando el diálogo activo y devolviendo el foco al disparador (o botón de menú correspondiente) al cerrarse.
-- **Toast con cola y pausa:** `ToastState` / `mostrarToast()` encola notificaciones no bloqueantes (`info`, `exito`, `error`, `copiado`) con temporizador pausable en interacción.
+- **Gestión automática de foco y título:** Un `effect` actualiza el `<title>` del documento según la capa activa (incluyendo `panel1: 'Perfiles'`) y otro `effect` guarda `document.activeElement` antes de abrir un overlay, enfocando el diálogo activo, reiniciando `#lista-usuarios.scrollLeft = 0` al abrir `'panel1'`, y devolviendo el foco al disparador al cerrarse.
+- **Confirmaciones con checklist y Toast con listas:** `AlertModal` soporta `checkboxOpciones` + `toggleConfirmCheckbox(value)` + `onAceptarSeleccion` para compartir comidas entre perfiles, y `Toast` soporta `toastItems` para enumerar destinatarios exitosos o bloqueados.
 
 ## Enlaces relacionados
 

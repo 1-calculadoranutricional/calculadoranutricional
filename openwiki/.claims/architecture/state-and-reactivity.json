@@ -1,20 +1,30 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:12be7a83f3e7fface6b1f55a34ac51c3ea30cdfd31d3b6199e7c19ac8e983750",
+  "pageVersion": "sha256:44325bf4893fddc4a00d0335b73efbf7ce98bd1bbd2882e2050ccb766003e4e9",
   "claims": [
     {
       "id": "state-nutrition-store-cache",
-      "statement": "NutritionStore utiliza mealTotalsCache indexado por referencia de ComidaItem[] para recalcular únicamente la comida cuyo arreglo cambió.",
+      "statement": "NutritionStore mantiene señales multi-perfil (usuariosMap, ordenUsuarios, usuarioActivo, datosComidasMap, datosOriginales) y usa mealTotalsCache indexado por ${userKey}-${comida} y referencia de ComidaItem[].",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L55-L105",
-          "version": "repo-lines-v1:e1d2adf4f5922bd1d0661df20b783ecf7ff0caefc2580515404e077f39921cfc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYzBiOWIwYWI5ODZmZjM4YTU3MDhkOGNlZTBlMmVhZmY3ZWRlYTNhZmM1ZjMxZDNjZTVkMDY4MDZlOTM5MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZDIwMjk3MjkzZTRlODI0NjM1MjgyZDBiMDI0ZjhmMGViMWJiZGRjNjJmMWFkZDVhODFlMWE2MzFkZTc3Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmYWIwMzY2YjAyZWY0ZWVjMjIyNzI3NDQxYTZjMzI1MWE4NjU4ZTZhZTRlMjM5ZWM0ZGNhM2ZjNTAxMmU0NzgifQ"
+          "resource": "repo://src/app/services/nutrition-store.ts#L64-L216",
+          "version": "repo-lines-v1:d88f28cff729aa1e611c15fa3556175828c33c96780a7fec8b531071144b2379:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzIyOGE2YTgzNzJhMTVhZmFhYzc5MjY4ZTFkODFhNTE1MzUzZWMxZjRhZjc0NWM4YzU3YjZhMDQxMjRkYzM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMWM4NzI1NzQ5OGJkNmI0NTYwODdkYzdjYjRmNGRjNTExZDFlYjMxNWNmY2RhNGZlOWY5NGQ1M2YwMzliYmMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NWU5NDJmMTYzZWZkOTNhMThmYzI4ZDk1Y2U4NmU4NWM2Yzk3MDIxZWMzM2Y2OTlmMzM0ZTc2OTg5MWQwOWRiIn0"
+        }
+      ]
+    },
+    {
+      "id": "state-emoji-catalog-probe",
+      "statement": "EmojiCatalog carga /assets/emojibase/es/{data.json,messages.json} con deduplicación, valida soporte en Canvas2D y normaliza secuencias FE0F.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/emoji-catalog.ts#L206-L297",
+          "version": "repo-lines-v1:188d62dfdab1964a1c1178f374c244ca01d06c920deacd28279def5804b7eb84:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5OWRmNTY3MzZlZTc2M2NhNDljOTdiZjY1ZWE1NmY3YzlmODFmYWE0YjI2ZDM3Zjg2Y2Y0Yzk3MWI2NzYyMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzMzU4N2Y0Y2ExZDNmMGZmYTE0ZDY1MGIzNmM3M2M4MjBjMDY0Y2NiYjc0OWEwOGY4MTdmYzMyMDQ0MzIwMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4YWFlOTg5MmU5YmE4ZWQ4ZWUwZTdiY2IzMzRiMGVkODY4OGM4Y2VkZGIxOWM3ZmY0NDcwZDEzMGIwMmI4MjAifQ"
         }
       ]
     },
     {
       "id": "state-foods-catalog-search-index",
-      "statement": "FoodsCatalog precalcula alimentosConIndice una sola vez por cambio de catálogo y carga /assets/data/foods.json de manera perezosa con promesa deduplicada.",
+      "statement": "FoodsCatalog precalcula searchIndex una sola vez por cambio de catálogo y carga /assets/data/foods.json de manera perezosa con promesa deduplicada.",
       "evidence": [
         {
           "resource": "repo://src/app/services/foods-catalog.ts#L27-L110",
@@ -24,17 +34,17 @@
     },
     {
       "id": "state-ui-overlay-lifo-focus",
-      "statement": "UiOverlay implementa closeTopOverlay() en orden LIFO (confirmación, panel, página) y administra guardado/restauración automática del foco.",
+      "statement": "UiOverlay implementa closeTopOverlay() en orden LIFO (confirmación, panel, página), reinicia #lista-usuarios.scrollLeft al abrir panel1 y restaura el foco.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/ui-overlay.ts#L86-L185",
-          "version": "repo-lines-v1:29bf91c1733e2a6d84110cc9b9af100e7037ac7f0e0b752741ceef47353b02f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlM2QwOTM0N2FmZWE1YmFjZGE0MjU1YmExNjA2OWMyMTZkZmZlNTMyZTlmNjU3ZDQ2ZTY0NDBhOWYyMzczYjEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MTliZjA0MzQzOGUwN2EwMDJkMTNmYjRkMGJlZjM0NmE2NWU5N2Q4NWJjN2M4OTE0MjE5ZTFkNDVmNTBmMDk2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWYwMDc2M2JlOWZmMDdlN2MxYzU3ZGEzZjE4NGU4Y2ZiM2EzYzIwZGNiYWZjOWEyNzI3NTViMWRjNmFlOTUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZDg5NThmZTA0ODNmOWM3YzMzMjhhMmFmYWNhYThjMzRjODhhMjZhOWM1NWNiNGQzYmU4ZDAzYmU4MTZlMTcwIn0"
+          "resource": "repo://src/app/services/ui-overlay.ts#L89-L210",
+          "version": "repo-lines-v1:566741b4b212dfc4f8d0984ea2a472ef2af51c55c80989f6a1b7d787f5f83dc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlM2QwOTM0N2FmZWE1YmFjZGE0MjU1YmExNjA2OWMyMTZkZmZlNTMyZTlmNjU3ZDQ2ZTY0NDBhOWYyMzczYjEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWYwMDc2M2JlOWZmMDdlN2MxYzU3ZGEzZjE4NGU4Y2ZiM2EzYzIwZGNiYWZjOWEyNzI3NTViMWRjNmFlOTUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OWVmNWJlMDY0MTFjY2VhMzVjODIxNWFlMmJjZGNjMTFlODdkZTYzYmM1NDBmMzk1MDE1NzU5OWI5OWUwNGM4In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T01:44:05.206Z"
+    "at": "2026-12-03T21:10:53.478Z"
   }
 }

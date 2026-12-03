@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2b4506cab6407f5e9621b3e97d836f39c6c2b3aecd23bfd9e0851bd736e08c78",
+  "pageVersion": "sha256:149b6334ba67f26ee08681051692f262fe2882ba3e97f4d1c66caec6149c49ac",
   "claims": [
     {
       "id": "storage-v2-v1-keys",
-      "statement": "NutritionStore define STORAGE_KEY='calculadora_nutricional_state_v2' y LEGACY_STORAGE_KEY='calculadora_nutricional_state_v1'.",
+      "statement": "NutritionStore define STORAGE_KEY='calculadora_nutricional_state_v2', LEGACY_STORAGE_KEY='calculadora_nutricional_state_v1' y GHOST_USER_KEY='Calculadora Nutricional'.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L17-L22",
-          "version": "repo-lines-v1:2bb711c3bc36c7ff29ba405d94bcf119f5eaf566f40c616c9fde76ed8b1a00e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1OGU2YjlmNTRlY2IyY2FkMmM4MjAzZWJlZWRjOTJkNDVkYTZiNmU5ZDY3ZThkZjdiMTI1Y2FhNzc3NjhhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ3N2FiM2E2Y2Q2MjM0Y2QyYzk0Mjc2NDc3NWU5ZjMyMDc3NDM3MTY2ZjhiMTQ5YzFiZWEyOTllMTEzNDJkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZkMjgzZGYyYjk2ZjgwYzVhZTU1MDgyODI4OGQyZjU3ZDQ3ODA1ODdkMWYzZWQ5ZmQ0NWFjNWVjNTRjMGY4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjEzYTAxY2E3OWE2MzY4OGJkZTVkYjAxMDY4YTRmOWY5NDY3NjU5MzFlYTBiZjkwOTAzYzg0YjY3ZjhjNTA4NyJ9"
+          "resource": "repo://src/app/services/nutrition-store.ts#L24-L31",
+          "version": "repo-lines-v1:44d052df34d038686c1f2fc4c3e1790ec6f3a99df3d4bca5cf46151b07ae34ac:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1OGU2YjlmNTRlY2IyY2FkMmM4MjAzZWJlZWRjOTJkNDVkYTZiNmU5ZDY3ZThkZjdiMTI1Y2FhNzc3NjhhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZkMjgzZGYyYjk2ZjgwYzVhZTU1MDgyODI4OGQyZjU3ZDQ3ODA1ODdkMWYzZWQ5ZmQ0NWFjNWVjNTRjMGY4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWViZGJmNjA5ZDRlNzZkYjVjMTczODgwZTIwYWRhZmY5MWM2NjNhNWVlNjFiMmM3ZDA5YThjMDg1NDdiYTk0ZSJ9"
         }
       ]
     },
     {
       "id": "storage-v1-migration-and-save",
-      "statement": "NutritionStore hidrata el estado desde localStorage v2 o migra automáticamente usuarioActivo desde v1 al inicializar, persistiendo cambios reactivamente.",
+      "statement": "NutritionStore hidrata esquemas multi-perfil desde v2 o v1 mediante hidratarMultiPerfil y migra payloads v2 de usuario único hacia el perfil fantasma base.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L185-L370",
-          "version": "repo-lines-v1:a970a790f02d90150c1ff5d6f6f5b50583e20c4117a3495dc8aa0b33608b0b19:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmQwOWQzODMwNDAyOTMyZDMwYzVjODVlYTRmN2Y2YWQxMGFhMmM5M2NkMDYyNGQyZWE0YzczZGY3ZTZiNmQ3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ODUyZGUyMTE5M2YyNzJjYzRlZjJiYmIzNTg3MWM1MmVhNWEzN2VhNmQ0NjM1OTcwNDA2NmYwZDAwNTVkY2M2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiYjJmOGQ0M2JmZTRiN2JkZDJlZjhjNDM5YjVhM2VhNGJjODAxOWZmN2EzMDY0NmVjYjBiZTZkNGY5MDYzZTU5In0"
+          "resource": "repo://src/app/services/nutrition-store.ts#L402-L620",
+          "version": "repo-lines-v1:6c816d864af41b8ca16615dea2d22cb1f438695056b364df08f0dfcf3a53825d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmZmJkZDQzYjI0MTljNTc5MjEzM2UyNDU0MWJjMDkwNzY1NTgzMTIyYjI4MDVhODU2MzhiYzRlYjI4NDM1NTYxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNjI2ZTk4ZWUzZGVhNDJlZWUyMzU3NzRjOTMwNjhlMjVhNjNiMjg4MDhmYzU4MWRhODZkNTVjOGU3NDU5M2M3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NWY3OTU0MWNkYjA2NTdmYTdlMjYxNWY4OWMzNGIwODFkOWFiMzEwODY0ZjE2YjE0MWI5YTY0ZGEwNGM1ZDlmIn0"
         }
       ]
     },
@@ -39,6 +39,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T01:44:05.206Z"
+    "at": "2026-12-03T21:10:53.478Z"
   }
 }

@@ -4230,4 +4230,584 @@ table.custom-food-table td:nth-child(3) {
   }
 }
 
+/* =====================================
+   15. PERFILES, EMOJIS, DIVISOR Y COMPARTIR
+   ================================== */
+.header-profile-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 auto;
+  padding: 4px 10px;
+  max-width: calc(100% - 88px);
+  min-width: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--app-title-color);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.header-profile-trigger:hover,
+.header-profile-trigger:focus-visible {
+  background: var(--hover-bg);
+}
+
+.header-profile-trigger h1 {
+  margin: 0;
+}
+
+.header-profile-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.header-profile-emoji,
+.menu-item-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  font-size: 18px;
+  line-height: 1;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#panel1 {
+  display: none;
+}
+
+#panel1.abierto {
+  display: block;
+}
+
+.perfiles-panel-body {
+  padding-top: 10px;
+}
+
+#lista-usuarios {
+  display: flex;
+  overflow-x: auto;
+  justify-content: center;
+  align-items: stretch;
+  gap: 10px;
+  padding: 6px 4px 10px 4px;
+  margin-bottom: 0.25rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#lista-usuarios.con-perfiles {
+  justify-content: flex-start;
+}
+
+.perfil-card {
+  flex: 0 0 auto;
+  width: 112px;
+  min-height: 116px;
+  padding: 12px 8px 10px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--card-control-bg);
+  color: var(--title-color);
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.perfil-card:hover,
+.perfil-card:focus-visible {
+  background: var(--hover-bg);
+}
+
+.perfil-card.active {
+  border-color: var(--blue);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.perfil-card.add {
+  border-style: dashed;
+  color: var(--text-secondary);
+}
+
+.perfil-avatar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.perfil-avatar .emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  font-size: 3.45rem;
+  line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.perfil-avatar.add .emoji {
+  font-family: "Google Sans Flex", sans-serif;
+  font-weight: 400;
+  font-size: 2.6rem;
+  color: var(--text-secondary);
+}
+
+.perfil-nombre {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--title-color);
+  line-height: 1.2;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.perfil-avatar.add .perfil-nombre {
+  color: var(--text-secondary);
+}
+
+.drag-ghost {
+  opacity: 0;
+}
+
+.drag-fallback {
+  opacity: 1 !important;
+  transition: none !important;
+}
+
+.drag-fallback .perfil-avatar {
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.7));
+}
+
+#editor-usuario {
+  position: relative;
+}
+
+#editor-usuario.editor-foco-activo {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--bg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.editor-usuario-body {
+  padding-top: 10px;
+}
+
+.barra button.barra-btn-danger,
+.barra button.barra-btn-danger .icon {
+  color: var(--red);
+}
+
+.editor-avatar-preview {
+  margin: 4px auto 14px auto;
+  width: 88px;
+  height: 88px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  justify-content: center;
+}
+
+.editor-avatar-preview .emoji {
+  font-size: 3.2rem;
+  line-height: 1;
+}
+
+.datos-usuario {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.campo-nombre {
+  width: 100%;
+  max-width: 280px;
+}
+
+.campo-nombre .custom-food-label {
+  text-align: center;
+}
+
+.input-nombre-centrado {
+  text-align: center;
+  font-weight: 600;
+}
+
+.fila-campos {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 420px) {
+  .fila-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#lista-emojis,
+.tone-picker,
+#lluvia-emojis,
+#trash-bin {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+}
+
+.emoji-picker-card {
+  margin-top: 12px;
+}
+
+.lista-emojis-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 4px;
+}
+
+.emoji-picker-status {
+  font-family: "Google Sans Flex", sans-serif;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  text-align: center;
+  margin: 14px 0;
+}
+
+.emoji-grupo-titulo {
+  font-family: "Google Sans Flex", sans-serif;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--title-color);
+  text-align: center;
+  margin: 12px 0 4px 0;
+  padding: 0;
+}
+
+.emoji-subcategoria-titulo {
+  font-family: "Google Sans Flex", sans-serif;
+  font-weight: 600;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  text-align: center;
+  margin: 0 0 4px 0;
+  padding: 0;
+}
+
+.fila-emoji {
+  height: 64px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-bottom: 10px;
+  padding: 0 4px;
+  gap: 2px;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x;
+}
+
+#lista-emojis span {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 2.55rem;
+  line-height: 1.1;
+  position: relative;
+  cursor: pointer;
+  border-radius: 12px;
+  scroll-snap-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease;
+}
+
+#lista-emojis span:hover,
+#lista-emojis span:focus-visible {
+  background: var(--hover-bg);
+}
+
+#lista-emojis span.emoji-item-activo {
+  transform: scale(1.08);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+#lista-emojis span .emoji-triangulo {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid var(--text-secondary);
+  opacity: 0.55;
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
+
+.tone-picker {
+  position: fixed;
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: 45vh;
+  overflow-y: auto;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+  z-index: 1700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.tone-btn {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.tone-btn:hover,
+.tone-btn:focus-visible {
+  background: var(--hover-bg);
+  transform: scale(1.08);
+}
+
+.divisor-box {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+  margin-top: 0.75rem;
+  width: 100%;
+}
+
+.divisor-box .input-dividir {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.5;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-control-bg);
+  color: var(--title-color);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.divisor-box .input-dividir::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.divisor-box .input-dividir:focus {
+  border-color: var(--focus-border);
+  box-shadow: var(--focus-ring);
+}
+
+.divisor-box button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 6px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--toggle-btn-bg);
+  color: var(--title-color);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.divisor-box button:hover:not(:disabled) {
+  background-color: var(--hover-bg);
+}
+
+.divisor-box button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.divisor-box .material-symbols-outlined {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.compartir-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 40vh;
+  overflow-y: auto;
+  margin: 0 0 14px 0;
+  padding: 2px 0;
+}
+
+.compartir-opcion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--title-color);
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.compartir-opcion:hover {
+  background: var(--hover-bg);
+}
+
+.compartir-opcion input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  margin: 0;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+.compartir-opcion input[type='checkbox']:checked {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.compartir-opcion input[type='checkbox']:checked::before {
+  content: '';
+  width: 8px;
+  height: 5px;
+  border-left: 2px solid var(--bg);
+  border-bottom: 2px solid var(--bg);
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+.compartir-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.compartir-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.toast-lista {
+  margin: 4px 0 0 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  list-style: disc;
+}
+
+.toast-lista li + li {
+  margin-top: 2px;
+}
+
+@media (pointer: coarse) {
+  .compartir-opcion,
+  .tone-btn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perfil-card,
+  #lista-emojis span,
+  .tone-btn,
+  .divisor-box .input-dividir,
+  .divisor-box button,
+  .compartir-opcion,
+  .header-profile-trigger {
+    transition: none;
+  }
+}
 

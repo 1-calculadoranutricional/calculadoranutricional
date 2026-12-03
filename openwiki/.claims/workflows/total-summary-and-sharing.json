@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b8262d61f2573f5f52f1566a92fb4b8d505232a068519f03b7336892686d93e7",
+  "pageVersion": "sha256:40dff02697678eeedae1dd3d381eff0061fa68388ae09502a13387bd217c0065",
   "claims": [
     {
       "id": "left-sidebar-total-summary-gate",
       "statement": "LeftSidebar habilita el acceso Resumen total según store.mostrarResumenTotal() (>= 2 comidas con alimentos) y dispara ui.requestTotalView().",
       "evidence": [
         {
-          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L31-L76",
-          "version": "repo-lines-v1:d39299817e2deed6058aa6cbd4edbde9c1cedf113c08b2e92bc7b213431317e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0OWFhM2ZhODVkMmM5YzQ4MzhkN2E1YTZiOWEwMTBmMzRiMjRjODhiZjVkMzllMTlmN2RiMGJjNzc5ODAzYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ZmExNmNkNzQ5YjBkNTdhNGY4Y2UwNGMzNTQ1MjhjNmUxMDE2ZDJmM2FmMzQ2NDdiN2I5NTdhNGYyMTFkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwN2JhOTA1YTE2M2EyYjI4NGIyM2VkNzI1ZTIyNDJjZjUzNmMzOTM4YTkyNmFhYmM4ZWExMDA2YzNhZjg4NjAifQ"
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L48-L98",
+          "version": "repo-lines-v1:12959012be11933caf5747f18f6208f7e9f2cdb8b7a24363e882541d5ac38983:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0OWFhM2ZhODVkMmM5YzQ4MzhkN2E1YTZiOWEwMTBmMzRiMjRjODhiZjVkMzllMTlmN2RiMGJjNzc5ODAzYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ZmExNmNkNzQ5YjBkNTdhNGY4Y2UwNGMzNTQ1MjhjNmUxMDE2ZDJmM2FmMzQ2NDdiN2I5NTdhNGYyMTFkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwN2JhOTA1YTE2M2EyYjI4NGIyM2VkNzI1ZTIyNDJjZjUzNmMzOTM4YTkyNmFhYmM4ZWExMDA2YzNhZjg4NjAifQ"
         }
       ]
     },
@@ -24,17 +24,17 @@
     },
     {
       "id": "total-compartir-clipboard-formatter",
-      "statement": "NutritionStore.compartirResultados genera el informe textual con indicadores ✔️, ⚠️, ❌ e ℹ️ y lo copia usando navigator.clipboard.writeText.",
+      "statement": "NutritionStore.compartirResultados incluye el nombre del perfil activo si no es fantasma, añade indicadores ✔️, ⚠️, ❌ e ℹ️ y copia el reporte al portapapeles.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L582-L627",
-          "version": "repo-lines-v1:b2fcb442c9aed1da098f646a039df870765efe9aa3c07aa7baa061cb902707df:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiYjJmYmU1ZjJmZTgzYzRmMGQ1NjZlZjMwNzA4YTU4YjZiYWYxYWQyZmNjMzBlNzUxZmI0YWQ1YzVjYWQxYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZDMwMzdmODliMmYxODI3YmJmYmIyYmEwMGEzMTAwYTU1NjNkMjhjN2UyODFhYzA0MWMwMTRjZjc5YTEzYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/app/services/nutrition-store.ts#L1358-L1417",
+          "version": "repo-lines-v1:55a14d96341f5f1e96c24e9a4da1a548de033fdef71c0f5ed367c81330691ea7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiY2Y5ZTc3NjY3OTNhODgyMTE1ODdjOWVhMjRjOGUwNzZjNmU0NGU2NThkODk4NzJhMmZkNTg3Y2UzOGUyYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T01:44:05.206Z"
+    "at": "2026-12-03T21:10:53.478Z"
   }
 }

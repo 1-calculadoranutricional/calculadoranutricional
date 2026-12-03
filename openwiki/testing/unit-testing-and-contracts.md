@@ -1,10 +1,10 @@
 ---
 type: "Testing"
-title: "Pruebas unitarias con Vitest y contratos DOM"
-description: "Cobertura de app.spec.ts, nutrients.data.spec.ts y foods-catalog.spec.ts, junto con los contratos DOM síncronos y de renderizado."
+title: "Pruebas unitarias con Vitest, node:test y contratos DOM"
+description: "Cobertura de app.spec.ts, profile-logic.spec.ts, nutrition.utils.test.ts, nutrients.data.spec.ts y foods-catalog.spec.ts, junto con los contratos DOM síncronos."
 language: "es"
-tags: ["vitest", "unit-tests", "jsdom", "dom-contracts", "regression-suite"]
-updated: "2026-12-02"
+tags: ["vitest", "node-test", "unit-tests", "jsdom", "dom-contracts", "regression-suite"]
+updated: "2026-12-03"
 related: ["../architecture/overview.md", "../concepts/nutrients-and-composition-model.md", "../workflows/mobile-drawers-and-overlays.md"]
 sources:
   - id: "openwiki-source-46765014c454f37f94d95d13"
@@ -15,35 +15,42 @@ sources:
     resource: "repo://src/app/data/nutrients.data.spec.ts"
   - id: "openwiki-source-19ea3758fcbd95401fbb3cfe"
     resource: "repo://src/app/services/foods-catalog.spec.ts"
+  - id: "openwiki-source-68d444f7bd925a0fadeb5ebc"
+    resource: "repo://src/app/utils/profile-logic.spec.ts"
+  - id: "openwiki-source-b60166ff20ddfb5bd61d2c57"
+    resource: "repo://tests/nutrition-utils.test.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T01:44:05.206Z"
+  at: "2026-12-03T21:10:53.478Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T01:44:05.206Z"
+    at: "2026-12-03T21:10:53.478Z"
 ---
 
-# Pruebas unitarias con Vitest y contratos DOM
+# Pruebas unitarias con Vitest, `node:test` y contratos DOM
 
-La suite de pruebas ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false`, cubriendo desde integridad bioquímica de datos hasta interacciones completas del DOM sin `zone.js`.
+La suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false`, complementada por pruebas puras con **`node:test`** (`npx --yes tsx --test tests/nutrition-utils.test.ts`), cubriendo desde integridad bioquímica de datos hasta interacciones multi-perfil completas en el DOM sin `zone.js`.
 
 ## Mapa de archivos de prueba
 
-| Archivo de spec | Alcance principal | Verificaciones destacadas |
+| Archivo de pruebas | Alcance principal | Verificaciones destacadas |
 | --- | --- | --- |
-| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Migración `v1 -> v2`, edición en `VdrPanel`/`DistributionPanel`, `ManualEditor`, `CustomFoodModal`, límites no esenciales, presets clínicos, gestos táctiles `DrawerController` y portapapeles |
+| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor` y `DrawerController` |
+| [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |
+| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, derivación en runtime de `Sólidos totales` y límites VDR |
 | [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes y `foods.json` | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas y presets clínicos |
 | [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | Servicio `FoodsCatalog` y `foods.data.ts` | Carga asíncrona de catálogo, normalización de búsqueda NFD, validaciones bioquímicas de `construirAlimentoPersonalizado` y persistencia |
-| [`openwiki-modal.spec.ts`](../../src/app/components/openwiki-modal/openwiki-modal.spec.ts) | Visualizador `OpenwikiModal` y parser AST | Apertura desde `#btn-abrir-openwiki`, carga de `openwiki-graph.json`, radio mayor para el nodo núcleo, arrastre de nodos sin paneo de lienzo, etiquetas contextuales sin solapamiento, pinch-to-zoom táctil, tablas Markdown, Mermaid y bloqueo XSS |
+| [`openwiki-modal.spec.ts`](../../src/app/components/openwiki-modal/openwiki-modal.spec.ts) | Visualizador `OpenwikiModal` y parser AST | Apertura desde `#btn-abrir-openwiki`, carga de `openwiki-graph.json`, radio mayor del nodo núcleo, arrastre sin paneo, pinch-to-zoom, tablas Markdown, Mermaid y bloqueo XSS |
 
 ## Contratos DOM críticos protegidos por `app.spec.ts`
 
 Cualquier refactorización visual o de ciclo de vida debe respetar estos contratos verificados por aserciones síncronas:
 
 1. **Botones de guardado síncronos en `#panel` y `#panel2`:** Tras crear `App` y llamar a `fixture.detectChanges()`, `app.spec.ts` consulta directamente `#panel .btn-guardar-icono` y `#panel2 .btn-guardar-icono`; por ello `VdrPanel` y `DistributionPanel` permanecen montados en [`app.html`](../../src/app/app.html).
-2. **Índices del menú derecho (`#rightSidebar .menu-item`):** Las pruebas acceden por posición a los elementos de resumen del panel derecho para inspeccionar calorías, macros y `% VDR` y abrir `#panel` / `#panel2`.
+2. **Índices y resumen del menú derecho (`#rightSidebar`):** Las pruebas inspeccionan los accesos y filas de `Metas activas` (incluyendo la fila `Perfil`, energía diaria y reparto por comida).
 3. **Drawer táctil GPU sin cambio de `width`:** Las pruebas simulan eventos `touchstart`/`touchmove`/`touchend` sobre `#rightSidebar` en viewport móvil validando desplazamiento continuo con `translateX()` entre los estados `0`, `1` (290 px) y `2` (pantalla completa).
 4. **Tabla de nutrientes no esenciales y `Lím. 0`:** Se comprueba explícitamente que la cuarta `.seccion-card` corresponda a `Nutrientes no esenciales`, muestre `Límite%` o `VDR%` según `esLimite`, y marque `Excedido` en `--red` cuando un límite `0` es superado.
+5. **Flujo multi-perfil en `#panel1` y `#meal-page`:** Valida apertura desde `#btn-header-perfiles`, autocalculado de `#input-edad` desde `#input-fecha`, aislamiento de comidas entre perfiles, `.divisor-box` / `.btn-divisor-revertir` y `.btn-compartir-perfiles` con checklist `AlertModal`.
 
 ## Enlaces relacionados
 

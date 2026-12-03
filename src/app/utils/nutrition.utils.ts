@@ -283,3 +283,27 @@ export function formatMacroValor(val: number): string {
   if (rounded1 < 100) return rounded1.toFixed(1);
   return String(Math.round(val));
 }
+
+export function calcularEdadDesdeTexto(texto: string): number | null {
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(texto)) return null;
+  const [d, m, y] = texto.split('/').map((n) => parseInt(n, 10));
+  const fecha = new Date(y, m - 1, d);
+  if (
+    isNaN(fecha.getTime()) ||
+    fecha.getFullYear() !== y ||
+    fecha.getMonth() !== m - 1 ||
+    fecha.getDate() !== d
+  ) {
+    return null;
+  }
+  const hoy = new Date();
+  let edad = hoy.getFullYear() - y;
+  if (hoy.getMonth() < m - 1 || (hoy.getMonth() === m - 1 && hoy.getDate() < d)) {
+    edad--;
+  }
+  return edad >= 0 ? edad : null;
+}
+
+export function soloLetras(str: string): string {
+  return str.replace(/[^\p{L}\s]/gu, '');
+}
