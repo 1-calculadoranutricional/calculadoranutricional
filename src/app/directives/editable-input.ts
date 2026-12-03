@@ -95,7 +95,8 @@ export class EditableInput implements OnInit {
     if (e.key === 'Enter') {
       e.preventDefault();
       const contenedor =
-        this.inputEl.closest('#panel, #panel2, #meal-page') || this.doc.body;
+        this.inputEl.closest('#editor-usuario, #panel1, #panel, #panel2, #meal-page') ||
+        this.doc.body;
       const visibles = Array.from(
         contenedor.querySelectorAll<HTMLInputElement>('input[data-input-activado="true"]'),
       ).filter((x) => !x.disabled && x.offsetParent !== null);

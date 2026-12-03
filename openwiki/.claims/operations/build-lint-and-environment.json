@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eb4398d5c564b8ae6f26e98ef2ed27232ba8cb57082de28109bdc45f78429ee0",
+  "pageVersion": "sha256:75154cb9fc82a97ba37fb2042fea90c830739edf89735808b03071d127ce2296",
   "claims": [
     {
       "id": "ops-angular-build-budgets",
-      "statement": "angular.json configura @angular/build:application con presupuestos initial de 500kB/1MB y anyComponentStyle de 4kB/8kB.",
+      "statement": "angular.json configura @angular/build:application copiando emojibase-data/es hacia /assets/emojibase/es con presupuestos initial de 1MB/2MB y anyComponentStyle de 4kB/8kB.",
       "evidence": [
         {
-          "resource": "repo://angular.json#L15-L68",
-          "version": "repo-lines-v1:75bb8119442ae192cf4f472f83fd5a6cb9d64967193f32478d5d715d7197486c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZmVmZjc1OGMxZWNiYWI0ZTIyZTFmNmJiMjRlOWM4NTcxYzE2ZDhhZDU4Zjk4YmVmZDY5YmE0ODZjZmY4MWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMTI3NGZiY2JmMWI4NzgzMzY5NGEyZTU1NWU1YzFmM2MwZjU5NDc3MDJmZTU0ZDgxYTk3NjBlNTU3YWU0NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZTViNDdjZTBhY2U5ZmI4YjhjNDA1NGRlZTU5MWMxMDIwOWZmOWFjY2MxZmFiMjliMDRhZTFkMWI1ZWE0NGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NjU4OTJmMjJmNDliZTNlMmNiMTA5YWQwM2Y2YTI1MDZhYjk2MWVkNWM5NzgwMTJjYjUxODdmMmU5ODg2NWYifQ"
+          "resource": "repo://angular.json#L19-L67",
+          "version": "repo-lines-v1:b41d07ea0a0fc3f0b3ac6eb74c64a67fd152209f4729de028bb9e73ab1eb4710:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlYWU1ODliMWM4YWJmYjMxOTU4NDQ3MTg3YjI2ODczZDFiYzI1NTdhYTFhNzJmYTI1MWE3OWI1OTY4ZTA3YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxOTEwNTFlZGRiYjBkZTc1N2UwNjkyZDVjMTQ2Nzg5ZDhmNTdlM2Q1MWUyZTI5ZWU5MGU1NDY0ZGYyYzNmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5NzkzYTllMGM3MGZkNWRiYjg3NmIxYTdjOTgxNWMyM2Q5YmI3YzdiYTQxNDg1NTdjYjEwNDg2MWZhMDdkYzAifQ"
         }
       ]
     },
@@ -39,6 +39,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T01:44:05.206Z"
+    "at": "2026-12-03T21:10:53.478Z"
   }
 }

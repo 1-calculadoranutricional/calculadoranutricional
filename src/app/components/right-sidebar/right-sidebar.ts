@@ -37,6 +37,15 @@ import { UiOverlay } from '../../services/ui-overlay';
       <div class="menu-section right-summary-box">
         <div class="menu-section-title right-summary-title">Metas activas</div>
         <div class="right-summary-row">
+          <span>Perfil</span>
+          <strong>
+            @if (store.esPerfilHumanoActivo() && store.usuarioActualObj()?.emoji; as emoji) {
+              {{ emoji }}
+            }
+            {{ store.tituloCalculadora() }}
+          </strong>
+        </div>
+        <div class="right-summary-row">
           <span>Energía diaria</span>
           <strong>{{ metaEnergia() }} kcal</strong>
         </div>
@@ -56,7 +65,7 @@ import { UiOverlay } from '../../services/ui-overlay';
 })
 export class RightSidebar {
   private readonly ui = inject(UiOverlay);
-  private readonly store = inject(NutritionStore);
+  readonly store = inject(NutritionStore);
   private readonly drawer = inject(DrawerController);
 
   readonly comidas = COMIDAS;

@@ -53,7 +53,23 @@
             {{ drawer.leftOpen() ? 'left_panel_close' : 'left_panel_open' }}
           </span>
         </button>
-        <h1>Calculadora Nutricional</h1>
+        <button
+          type="button"
+          id="btn-header-perfiles"
+          class="header-profile-trigger"
+          aria-label="Abrir perfiles"
+          title="Perfiles"
+          (click)="abrirPerfiles()"
+        >
+          @if (store.esPerfilHumanoActivo() && store.usuarioActualObj()?.emoji; as emoji) {
+            <span class="header-profile-emoji" aria-hidden="true">{{ emoji }}</span>
+          } @else {
+            <span class="material-symbols-outlined header-profile-icon" aria-hidden="true">
+              account_circle
+            </span>
+          }
+          <h1>{{ store.tituloCalculadora() }}</h1>
+        </button>
         <button
           #openRightBtnEl
           type="button"
@@ -86,6 +102,8 @@
     <app-meal-page [comida]="activePage" />
   }
 }
+
+<app-profiles-panel />
 
 <app-vdr-panel />
 

@@ -1,10 +1,10 @@
 ---
 type: "Workflow"
 title: "Resumen diario, tablas VDR y exportación compartida"
-description: "Flujo de consolidación en TotalPage desde LeftSidebar, alternancia de gráfico/tablas, gráficas DonutChart y exportación al portapapeles en NutritionStore."
+description: "Flujo de consolidación en TotalPage desde LeftSidebar, alternancia de gráfico/tablas, gráficas DonutChart y exportación al portapapeles por perfil."
 language: "es"
 tags: ["total-summary", "sharing", "nutrient-table", "donut-chart", "vdr-progress"]
-updated: "2026-12-02"
+updated: "2026-12-03"
 related: ["meal-logging-and-manual-editor.md", "../concepts/conversions-and-vdr-evaluation.md", "../concepts/theming-and-chart-rendering.md"]
 sources:
   - id: "openwiki-source-3631d58e41a7edde431b567c"
@@ -15,15 +15,15 @@ sources:
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T01:44:05.206Z"
+  at: "2026-12-03T21:10:53.478Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T01:44:05.206Z"
+    at: "2026-12-03T21:10:53.478Z"
 ---
 
 # Resumen diario, tablas VDR y exportación compartida
 
-El consolidado diario reúne las ingestas de `Desayuno`, `Almuerzo`, `Merienda` y `Cena` en el overlay detallado [`TotalPage`](../../src/app/components/total-page/total-page.ts), accesible desde el acceso **Resumen total** en [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) cuando al menos dos comidas contienen alimentos (`store.mostrarResumenTotal()`).
+El consolidado diario reúne las ingestas de `Desayuno`, `Almuerzo`, `Merienda` y `Cena` del perfil activo en el overlay detallado [`TotalPage`](../../src/app/components/total-page/total-page.ts), accesible desde el acceso **Resumen total** en [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) cuando al menos dos comidas contienen alimentos (`store.mostrarResumenTotal()`).
 
 ## Vista completa (`TotalPage`) y alternancia Gráfico / Tablas
 
@@ -37,13 +37,10 @@ El consolidado diario reúne las ingestas de `Desayuno`, `Almuerzo`, `Merienda` 
 
 Tanto [`MealPage`](../../src/app/components/meal-page/meal-page.ts) como [`TotalPage`](../../src/app/components/total-page/total-page.ts) exponen un botón **Compartir** que invoca `NutritionStore.compartirResultados(comida)` ([`nutrition-store.ts`](../../src/app/services/nutrition-store.ts)):
 
-1. Reúne los 70 nutrientes formateados con su unidad activa y prefijo de cumplimiento:
-   - `✔️` cuando un nutriente esencial alcanza su meta o un nutriente límite (`esLimite`) se mantiene dentro del máximo permitido.
-   - `⚠️` cuando requiere atención parcial.
-   - `❌` cuando un nutriente límite supera su tope (`Excedido`).
-   - `ℹ️` para valores informativos o metas en `0` sin restricción estricta.
-2. Incluye `Sólidos totales` con su VDR% derivado cuando corresponde.
-3. Copia el reporte en texto plano mediante `navigator.clipboard.writeText(texto)` y dispara un `Toast` de confirmación (`tipo: 'copiado'`).
+1. Si el usuario activo es un perfil humano (`usuario !== GHOST_USER_KEY`), incluye su nombre filtrado con `soloLetras` tanto en el encabezado del reporte (`📊 Resultados Totales de <Nombre>` / `🍽️ <Comida> de <Nombre>`) como en el mensaje del `Toast`.
+2. Reúne los 70 nutrientes formateados con su unidad activa y prefijo de cumplimiento (`✔️`, `⚠️`, `❌`, `ℹ️`), incluyendo límites en `0`.
+3. Incluye `Sólidos totales` con su VDR% derivado cuando corresponde.
+4. Copia el reporte en texto plano mediante `navigator.clipboard.writeText(texto)` y dispara un `Toast` de confirmación (`tipo: 'copiado'`).
 
 ## Enlaces relacionados
 

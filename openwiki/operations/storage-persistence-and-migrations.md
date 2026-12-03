@@ -1,10 +1,10 @@
 ---
 type: "Operations"
-title: "Persistencia en localStorage y migración v1 a v2"
-description: "Esquema de claves calculadora_nutricional_state_v2, calculadora_nutricional_custom_foods_v1, hidratación defensiva y migración automática desde v1."
+title: "Persistencia en localStorage y migración v1/v2"
+description: "Esquema multi-perfil calculadora_nutricional_state_v2, compatibilidad con v2 usuario único y v1 heredado, caché de Emojibase y alimentos personalizados."
 language: "es"
-tags: ["localstorage", "persistence", "state-migration", "hydration", "custom-foods"]
-updated: "2026-12-02"
+tags: ["localstorage", "persistence", "state-migration", "multi-profile", "custom-foods"]
+updated: "2026-12-03"
 related: ["../architecture/state-and-reactivity.md", "../integrations/security-and-sanitization.md", "build-lint-and-environment.md"]
 sources:
   - id: "openwiki-source-8c13e5d5681431e5b1384498"
@@ -13,50 +13,52 @@ sources:
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T01:44:05.206Z"
+  at: "2026-12-03T21:10:53.478Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T01:44:05.206Z"
+    at: "2026-12-03T21:10:53.478Z"
 ---
 
-# Persistencia en `localStorage` y migración v1 a v2
+# Persistencia en `localStorage` y migración v1/v2
 
-La aplicación funciona completamente sin servidor de base de datos, persistiendo el estado del usuario, sus metas VDR, preferencias de tema y catálogo personalizado en `localStorage` bajo un esquema de usuario único (`v2`) con migración automática y transparente desde la versión multiusuario heredada (`v1`).
+La aplicación funciona completamente sin servidor de base de datos, persistiendo el estado multi-perfil (usuarios, metas VDR, distribución por comidas, ingestas y copias previas a división), catálogo personalizado y caché del selector de emojis en `localStorage` con hidratación defensiva y migración automática desde formatos anteriores.
 
 ## Claves de almacenamiento persistente
 
 | Clave `localStorage` | Propietario | Contenido persistido |
 | --- | --- | --- |
-| `calculadora_nutricional_state_v2` | `NutritionStore` | Comidas (`alimentosComidas`), `vdr`, `distribucion` y `unidades` activas |
-| `calculadora_nutricional_state_v1` | `NutritionStore` (solo lectura migratoria) | Esquema heredado con `usuariosMap` y `usuarioActivo` |
+| `calculadora_nutricional_state_v2` | `NutritionStore` | Estado multi-perfil (`usuariosMap`, `ordenUsuarios`, `usuarioActivo`, `datosComidas` indexado por `${usuario}-${comida}`, `datosOriginales`) |
+| `calculadora_nutricional_state_v1` | `NutritionStore` (solo lectura migratoria) | Esquema multiusuario heredado compatible con `hidratarMultiPerfil` |
 | `calculadora_nutricional_custom_foods_v1` | `FoodsCatalog` | Arreglo JSON de alimentos creados por el usuario |
-| Preferencia de tema | `UiOverlay` | Modo `'auto' \| 'light' \| 'dark'` restaurado al arrancar |
+| `emojibase_es_18_0_0_local_v1` | `EmojiCatalog` | Caché local compacto de Emojibase ES v18.0.0 |
+| Preferencia de tema | `UiOverlay` / `SettingsModal` | Modo `'auto' \| 'light' \| 'dark'` restaurado al arrancar |
 
-## Flujo de hidratación y migración `v1 → v2`
+## Flujo de hidratación y migración (`v2` y `v1`)
 
 ```mermaid
 flowchart TB
   Start["Inicio de NutritionStore"] --> CheckV2{"Existe clave v2?"}
-  CheckV2 -- Si --> ParseV2["Hidratar desde v2 con guardas"]
-  CheckV2 -- No --> CheckV1{"Existe clave v1?"}
-  CheckV1 -- Si --> PickActive["Extraer usuarioActivo de usuariosMap"]
-  PickActive --> Migrate["Normalizar registros a esquema v2"]
-  Migrate --> SaveV2["Guardar en v2 y eliminar v1"]
-  CheckV1 -- No --> Defaults["Cargar VDR_BASE y DISTRIBUCION_VDR_BASE"]
+  CheckV2 -- Si --> CheckMulti{"Tiene usuariosMap?"}
+  CheckMulti -- Si --> HydrateMulti["hidratarMultiPerfil con guardas"]
+  CheckMulti -- No --> MigrateSingle["Migrar v2 usuario unico al perfil Calculadora Nutricional"]
+  CheckV2 -- No --> CheckV1{"Existe clave v1 con usuariosMap?"}
+  CheckV1 -- Si --> HydrateLegacy["hidratarMultiPerfil desde v1"]
+  CheckV1 -- No --> Defaults["Inicializar perfil fantasma base"]
 ```
 
 Durante la carga inicial en navegador (`isPlatformBrowser`), [`NutritionStore`](../../src/app/services/nutrition-store.ts) aplica hidratación estricta:
 
-1. Si existe `calculadora_nutricional_state_v2`, valida la estructura JSON con `Object.hasOwn`, rechazando objetos planos manipulados y valores no numéricos/infinitos o negativos.
-2. Si `v2` no existe pero sí `calculadora_nutricional_state_v1`, localiza `usuarioActivo` (o la primera entrada válida disponible) dentro de `usuariosMap`, migra sus comidas, metas, distribución y unidades al formato `v2`, guarda el resultado y limpia la clave legada `v1`.
-3. Ante JSON corrupto o fallo de cuota en `localStorage`, captura la excepción sin interrumpir el arranque y conserva el estado funcional en memoria.
+1. Si existe `calculadora_nutricional_state_v2` con `usuariosMap`, ejecuta `hidratarMultiPerfil()`, reconstruyendo el perfil fantasma base (`GHOST_USER_KEY = 'Calculadora Nutricional'`), sanitizando cada perfil humano (`sanitizarUsuarioPerfil`), validando `ordenUsuarios` y `usuarioActivo` con `Object.hasOwn`, y cargando `datosComidas` y `datosOriginales` para cada clave `${usuario}-${comida}`.
+2. Si existe `v2` en formato antiguo de usuario único (`datosComidas` indexado por comida sin `usuariosMap`), migra automáticamente sus metas `vdr`, `distribucionVDR` e ítems al perfil fantasma base.
+3. Si no existe `v2` pero sí `calculadora_nutricional_state_v1` con `usuariosMap`, hidrata íntegramente los perfiles e ingestas desde `v1`.
+4. Ante JSON corrupto o fallo de cuota en `localStorage`, captura la excepción sin interrumpir el arranque y conserva el estado funcional en memoria.
 
 ## Límites de saneamiento en persistencia
 
-- Los pesos por alimento se acotan hasta `1_000_000` g (1 tonelada) y los valores nutricionales diarios/por ítem están acotados para evitar desbordamientos numéricos al sumar o formatear.
-- Las claves de nutrientes desconocidas o de prototipo (`__proto__`, `constructor`, `prototype`) son descartadas durante la hidratación tanto en `NutritionStore` como en `FoodsCatalog`.
+- Los pesos por alimento se acotan hasta `1_000_000` g (1 tonelada), las ingestas por comida hasta `MAX_ITEMS_POR_COMIDA = 500`, y cada nutriente total hasta `MAX_NUTRIENTE_TOTAL = 9_999_999`.
+- Las claves desconocidas o de prototipo (`__proto__`, `constructor`, `prototype`) son descartadas durante la hidratación en `NutritionStore`, `FoodsCatalog` y `EmojiCatalog`.
 
 ## Enlaces relacionados
 
 - Revisa las reglas de seguridad de deserialización en [Seguridad y sanitización](../integrations/security-and-sanitization.md).
-- Consulta cómo se disparan efectos de guardado en [Estado y reactividad](../architecture/state-and-reactivity.md).
+- Consulta cómo se disparan señales al cambiar de perfil en [Estado y reactividad](../architecture/state-and-reactivity.md).

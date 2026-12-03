@@ -9,6 +9,23 @@ import { UiOverlay } from '../../services/ui-overlay';
   template: `
     <div class="sidebar-content">
       <div class="menu-section">
+        <div class="menu-section-title">Perfiles</div>
+        <button
+          type="button"
+          id="btn-abrir-perfiles"
+          class="menu-item"
+          (click)="abrirPerfiles()"
+        >
+          @if (store.esPerfilHumanoActivo() && store.usuarioActualObj()?.emoji; as emoji) {
+            <span class="menu-item-emoji" aria-hidden="true">{{ emoji }}</span>
+          } @else {
+            <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          }
+          <span>{{ store.esPerfilHumanoActivo() ? store.tituloCalculadora() : 'Perfiles' }}</span>
+        </button>
+      </div>
+
+      <div class="menu-section">
         <div class="menu-section-title">Comidas</div>
         <button type="button" class="menu-item" (click)="irAComida('Desayuno')">
           <span class="material-symbols-outlined" aria-hidden="true">bakery_dining</span>
@@ -64,6 +81,11 @@ export class LeftSidebar {
   private readonly ui = inject(UiOverlay);
   private readonly drawer = inject(DrawerController);
   readonly store = inject(NutritionStore);
+
+  abrirPerfiles(): void {
+    this.drawer.closeAll();
+    this.ui.openPanel('panel1');
+  }
 
   irAComida(comida: string): void {
     this.drawer.closeAll();

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "okfVersion": "0.2",
-  "generatedAt": "2026-12-03T01:44:05.206Z",
+  "generatedAt": "2026-12-03T21:10:53.478Z",
   "language": "es",
   "stats": {
     "pages": 16,
     "edges": 61,
-    "claims": 57,
+    "claims": 62,
     "domains": 7
   },
   "domains": [
@@ -25,25 +25,28 @@
       "domain": "architecture",
       "title": "Visión general de la arquitectura",
       "type": "Overview",
-      "description": "Topología de componentes standalone, capa de overlays apilados, barra lateral izquierda/derecha y organización de módulos en Angular 21.",
+      "description": "Topología de componentes standalone, capa de overlays apilados, sistema multiusuario de perfiles, barra lateral izquierda/derecha y organización de módulos en Angular 21.",
       "language": "es",
       "tags": [
         "architecture",
         "angular-components",
         "ui-overlays",
-        "sidebar",
-        "routing"
+        "profiles",
+        "sidebar"
       ],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "sources": [
         "repo://src/app/app.html",
         "repo://src/app/app.routes.ts",
         "repo://src/app/app.ts",
+        "repo://src/app/components/emoji-picker/emoji-picker.ts",
         "repo://src/app/components/left-sidebar/left-sidebar.ts",
+        "repo://src/app/components/profile-editor/profile-editor.ts",
+        "repo://src/app/components/profiles-panel/profiles-panel.ts",
         "repo://src/app/components/right-sidebar/right-sidebar.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
-      "claimsCount": 5,
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "claimsCount": 6,
       "headings": [
         {
           "level": 1,
@@ -91,7 +94,7 @@
         "workflows/mobile-drawers-and-overlays",
         "workflows/vdr-and-distribution-settings"
       ],
-      "body": "# Visión general de la arquitectura\n\n**Calculadora Nutricional** adopta una arquitectura de página única (`App` sin rutas hijas activas en [`routes`](../../src/app/app.routes.ts)) donde el resumen diario y las cuatro comidas conviven en la vista principal, mientras que el detalle de cada comida, el resumen total, las configuraciones, el editor manual, los alimentos personalizados y el mapa OpenWiki se presentan mediante **overlays apilados a pantalla completa**.\n\n## Topología de componentes y capas\n\n```mermaid\nflowchart TB\n  App[\"App Root\"] --> TopBar[\"Header + Iconos Drawer\"]\n  App --> Left[\"LeftSidebar Nav y Resumen Total\"]\n  App --> Main[\"Main Workspace\"]\n  App --> Right[\"RightSidebar Metas VDR y Alimentos\"]\n  Main --> Meals[\"4x MealSection\"]\n  App --> Overlays[\"Capa de Overlays\"]\n  Overlays --> MealPg[\"MealPage\"]\n  Overlays --> TotalPg[\"TotalPage\"]\n  Overlays --> Vdr[\"VdrPanel (#panel)\"]\n  Overlays --> Dist[\"DistributionPanel (#panel2)\"]\n  Overlays --> Editor[\"ManualEditor\"]\n  Overlays --> Custom[\"CustomFoodModal\"]\n  Overlays --> Settings[\"SettingsModal\"]\n  Overlays --> OpenWiki[\"OpenwikiModal (#openwiki)\"]\n  Overlays --> Alert[\"AlertModal + Toast\"]\n```\n\n### Contenedor principal (`App` y barras laterales)\n\n- **`App`** ([`src/app/app.ts`](../../src/app/app.ts), [`src/app/app.html`](../../src/app/app.html)) coordina las referencias `@ViewChild` de `#sidebar`, `#rightSidebar`, `#envoltorio`, botones de cabecera y `#overlay` para inicializar `DrawerController` tras el render (`afterNextRender`) y responde a `document:keydown.escape` cerrando el overlay superior activo mediante `UiOverlay.closeTopOverlay()`.\n- **`LeftSidebar`** ([`left-sidebar.ts`](../../src/app/components/left-sidebar/left-sidebar.ts)) expone navegación rápida hacia las 4 secciones de comida, el botón condicional `Resumen total` (visible cuando hay al menos 2 comidas con alimentos para abrir `TotalPage`), configuración (`Objetivos`, `Ajustes`) y el botón `Mapa OpenWiki`, cerrando los drawers móviles antes de activar la vista destino.\n- **`RightSidebar`** ([`right-sidebar.ts`](../../src/app/components/right-sidebar/right-sidebar.ts)) muestra `Distribución VDR%` (`panel2`), `Personalizar VDR%` (`panel`), acceso a `Crear alimento` (`custom-food`) y el bloque `Metas activas` con la meta energética diaria y el reparto porcentual vivo de `NutritionStore`.\n- **`[inert]=\"ui.hasOpenOverlay()\"`:** Cuando existe una página (`activePage()`) o un panel (`activePanel()`) abierto, el contenedor `.app-container` principal recibe el atributo nativo `inert` para impedir navegación por teclado o lectores de pantalla fuera del diálogo activo.\n\n### Jerarquía de overlays y `z-index`\n\n`UiOverlay` ([`ui-overlay.ts`](../../src/app/services/ui-overlay.ts)) administra niveles independientes con transferencia y restauración automática del foco (`document.activeElement`):\n\n| Capa | Estado en `UiOverlay` | Uso en plantilla | Propósito |\n| --- | --- | --- | --- |\n| 1. Página activa | `activePage()` (`comida` \\| `'total'` \\| `null`) | `MealPage`, `TotalPage` | Desglose tabular de los 70 nutrientes y gráficos |\n| 2. Panel lateral/modal | `activePanel()` (`'panel'` \\| `'panel2'` \\| `'settings'` \\| `'custom-food'` \\| `'openwiki'`) | `VdrPanel`, `DistributionPanel`, `SettingsModal`, `CustomFoodModal`, `OpenwikiModal` | Configuración VDR, porcentajes, gestión de datos, catálogo propio y grafo OpenWiki |\n| 3. Confirmación / Aviso | `confirmacion().visible` | `AlertModal` | Confirmaciones destructivas, restauraciones y alertas |\n\nUn contrato fundamental heredado por las pruebas es que **`VdrPanel` (`#panel`) y `DistributionPanel` (`#panel2`) siempre permanecen montados en el DOM** (ocultos visualmente cuando están cerrados) para permitir consultas síncronas inmediatas, mientras que `MealPage` y `TotalPage` se montan condicionalmente con `@if`.\n\n## Separación de responsabilidades por carpeta\n\n- **`src/app/models/`** — Interfaces estrictas (`Alimento`, `ComidaItem`, `NutrientePlano`, `PanelId`, `ConfirmacionState`, `ToastTipo`).\n- **`src/app/data/`** — Definición de nutrientes (`nutrients.json` + `nutrients.data.ts`), perfiles clínicos de límites y normalización/validación bioquímica de alimentos (`foods.data.ts`).\n- **`src/app/utils/`** — Funciones puras de conversión de unidades, agregación por comida y evaluación de semáforos VDR/Límite (`nutrition.utils.ts`).\n- **`src/app/services/`** — Estado reactivo (`NutritionStore`, `FoodsCatalog`, `UiOverlay`) y controlador táctil GPU (`DrawerController`).\n- **`src/app/components/`** — Componentes standalone `OnPush` encapsulados por dominio funcional (`MealSection`, `MealPage`, `TotalPage`, `NutrientTable`, `DonutChart`, `ManualEditor`, `OpenwikiModal`, etc.).\n- **`src/app/directives/`** — Directiva `EditableInput` para edición inline limpia de porciones y metas VDR.\n\n## Enlaces relacionados\n\n- Profundiza en el grafo de señales en [Estado y reactividad con Signals](state-and-reactivity.md).\n- Revisa el ciclo de vida móvil en [Drawers móviles y capa de overlays](../workflows/mobile-drawers-and-overlays.md)."
+      "body": "# Visión general de la arquitectura\n\n**Calculadora Nutricional** adopta una arquitectura de página única (`App` sin rutas hijas activas en [`routes`](../../src/app/app.routes.ts)) donde el tablero diario y las cuatro comidas conviven en la vista principal, mientras que el detalle de cada comida, el resumen total, la gestión multi-perfil, las configuraciones, el editor manual, los alimentos personalizados y el mapa OpenWiki se presentan mediante **overlays apilados a pantalla completa**.\n\n## Topología de componentes y capas\n\n```mermaid\nflowchart TB\n  App[\"App Root\"] --> TopBar[\"Header + Selector Perfiles + Drawers\"]\n  App --> Left[\"LeftSidebar Nav, Perfiles y Resumen Total\"]\n  App --> Main[\"Main Workspace\"]\n  App --> Right[\"RightSidebar Metas VDR y Alimentos\"]\n  Main --> Meals[\"4x MealSection\"]\n  App --> Overlays[\"Capa de Overlays\"]\n  Overlays --> MealPg[\"MealPage\"]\n  Overlays --> TotalPg[\"TotalPage\"]\n  Overlays --> Profiles[\"ProfilesPanel (#panel1)\"]\n  Profiles --> ProfEd[\"ProfileEditor (#editor-usuario)\"]\n  ProfEd --> EmoPicker[\"EmojiPicker\"]\n  Overlays --> Vdr[\"VdrPanel (#panel)\"]\n  Overlays --> Dist[\"DistributionPanel (#panel2)\"]\n  Overlays --> Editor[\"ManualEditor\"]\n  Overlays --> Custom[\"CustomFoodModal\"]\n  Overlays --> Settings[\"SettingsModal\"]\n  Overlays --> OpenWiki[\"OpenwikiModal (#openwiki)\"]\n  Overlays --> Alert[\"AlertModal + Toast\"]\n```\n\n### Contenedor principal (`App` y barras laterales)\n\n- **`App`** ([`src/app/app.ts`](../../src/app/app.ts), [`src/app/app.html`](../../src/app/app.html)) coordina las referencias `@ViewChild` de `#sidebar`, `#rightSidebar`, `#envoltorio`, botones de cabecera y `#overlay` para inicializar `DrawerController` tras el render (`afterNextRender`), expone el disparador central `#btn-header-perfiles` con el emoji y nombre del perfil activo (`store.tituloCalculadora()`), y responde a `document:keydown.escape` cerrando el overlay superior activo mediante `UiOverlay.closeTopOverlay()`.\n- **`LeftSidebar`** ([`left-sidebar.ts`](../../src/app/components/left-sidebar/left-sidebar.ts)) expone la sección superior `Perfiles` (`#btn-abrir-perfiles`), navegación rápida hacia las 4 secciones de comida, el botón condicional `Resumen total` (visible cuando hay al menos 2 comidas con alimentos para abrir `TotalPage`), configuración (`Objetivos`, `Ajustes`) y `Mapa OpenWiki`, cerrando los drawers móviles antes de activar la vista destino.\n- **`RightSidebar`** ([`right-sidebar.ts`](../../src/app/components/right-sidebar/right-sidebar.ts)) muestra `Distribución VDR%` (`panel2`), `Personalizar VDR%` (`panel`), acceso a `Crear alimento` (`custom-food`) y el bloque `Metas activas` incluyendo la fila `Perfil`, la meta energética diaria y el reparto porcentual vivo de `NutritionStore`.\n- **`[inert]=\"ui.hasOpenOverlay()\"`:** Cuando existe una página (`activePage()`) o un panel (`activePanel()`) abierto, el contenedor `.app-container` principal recibe el atributo nativo `inert` para impedir navegación por teclado o lectores de pantalla fuera del diálogo activo.\n\n### Jerarquía de overlays y `z-index`\n\n`UiOverlay` ([`ui-overlay.ts`](../../src/app/services/ui-overlay.ts)) administra niveles independientes con transferencia y restauración automática del foco (`document.activeElement`):\n\n| Capa | Estado en `UiOverlay` | Uso en plantilla | Propósito |\n| --- | --- | --- | --- |\n| 1. Página activa | `activePage()` (`comida` \\| `'total'` \\| `null`) | `MealPage`, `TotalPage` | Desglose tabular de los 70 nutrientes, gráficos, división y envío entre perfiles |\n| 2. Panel lateral/modal | `activePanel()` (`'panel1'` \\| `'panel'` \\| `'panel2'` \\| `'settings'` \\| `'custom-food'` \\| `'openwiki'`) | `ProfilesPanel`, `VdrPanel`, `DistributionPanel`, `SettingsModal`, `CustomFoodModal`, `OpenwikiModal` | Perfiles y selector emoji, metas VDR, porcentajes, datos, catálogo propio y grafo OpenWiki |\n| 3. Confirmación / Aviso | `confirmacion().visible` | `AlertModal` | Confirmaciones, checklist de perfiles destino al compartir, restauraciones y alertas |\n\nUn contrato fundamental heredado por las pruebas es que **`VdrPanel` (`#panel`) y `DistributionPanel` (`#panel2`) siempre permanecen montados en el DOM** (ocultos visualmente cuando están cerrados) para permitir consultas síncronas inmediatas, mientras que `MealPage` y `TotalPage` se montan condicionalmente con `@if`. `ProfilesPanel` (`#panel1`) también permanece montado junto con `ProfileEditor` (`#editor-usuario`) para sostener el carrusel horizontal con `SortableJS` y el receptor de arrastre `#trash-bin`.\n\n## Separación de responsabilidades por carpeta\n\n- **`src/app/models/`** — Interfaces estrictas (`Alimento`, `ComidaItem`, `UsuarioPerfil`, `NutrientePlano`, `PanelId`, `ConfirmacionState`, `ConfirmCheckboxOption`, `ToastTipo`).\n- **`src/app/data/`** — Definición de nutrientes (`nutrients.json` + `nutrients.data.ts`), perfiles clínicos de límites y normalización/validación bioquímica de alimentos (`foods.data.ts`).\n- **`src/app/utils/`** — Funciones puras de conversión de unidades, agregación por comida, evaluación de semáforos VDR/Límite, cálculo de edad (`calcularEdadDesdeTexto`) y filtrado de nombres (`soloLetras`) (`nutrition.utils.ts`).\n- **`src/app/services/`** — Estado reactivo multi-perfil (`NutritionStore`), catálogo de alimentos (`FoodsCatalog`), catálogo local Emojibase ES (`EmojiCatalog`), lluvia de emojis (`EmojiRain`), overlays/toast (`UiOverlay`) y controlador táctil GPU (`DrawerController`).\n- **`src/app/components/`** — Componentes standalone `OnPush` encapsulados por dominio funcional (`ProfilesPanel`, `ProfileEditor`, `EmojiPicker`, `MealSection`, `MealPage`, `TotalPage`, `NutrientTable`, `DonutChart`, `ManualEditor`, `OpenwikiModal`, etc.).\n- **`src/app/directives/`** — Directiva `EditableInput` para edición inline limpia de porciones, metas VDR y campos numéricos de perfil.\n\n## Enlaces relacionados\n\n- Profundiza en el grafo de señales en [Estado y reactividad con Signals](state-and-reactivity.md).\n- Revisa el ciclo de vida móvil en [Drawers móviles y capa de overlays](../workflows/mobile-drawers-and-overlays.md)."
     },
     {
       "id": "architecture/state-and-reactivity",
@@ -99,23 +102,24 @@
       "domain": "architecture",
       "title": "Estado y reactividad con Signals",
       "type": "Architecture",
-      "description": "Flujo de datos unidireccional sin zone.js entre NutritionStore, FoodsCatalog, UiOverlay y los componentes OnPush.",
+      "description": "Flujo de datos unidireccional sin zone.js entre NutritionStore multi-perfil, EmojiCatalog, FoodsCatalog, UiOverlay y los componentes OnPush.",
       "language": "es",
       "tags": [
         "angular-signals",
         "state-management",
         "nutrition-store",
-        "computed",
+        "emoji-catalog",
         "caching"
       ],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "sources": [
+        "repo://src/app/services/emoji-catalog.ts",
         "repo://src/app/services/foods-catalog.ts",
         "repo://src/app/services/nutrition-store.ts",
         "repo://src/app/services/ui-overlay.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
-      "claimsCount": 3,
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "claimsCount": 4,
       "headings": [
         {
           "level": 1,
@@ -131,6 +135,11 @@
           "level": 3,
           "text": "`NutritionStore`",
           "id": "nutritionstore"
+        },
+        {
+          "level": 3,
+          "text": "`EmojiCatalog` y `EmojiRain`",
+          "id": "emojicatalog-y-emojirain"
         },
         {
           "level": 3,
@@ -162,7 +171,7 @@
         "concepts/food-catalog-and-custom-foods",
         "operations/storage-persistence-and-migrations"
       ],
-      "body": "# Estado y reactividad con Signals\n\nAl prescindir de `zone.js`, toda actualización de la interfaz en **Calculadora Nutricional** depende de **Angular Signals** (`signal`, `computed`, `effect`) combinados con `ChangeDetectionStrategy.OnPush` en cada componente.\n\n## Servicios singleton (`providedIn: 'root'`)\n\n```mermaid\nflowchart LR\n  Store[\"NutritionStore\"] --> TotalesComida[\"totalesPorComida computed + cache\"]\n  Store --> TotalItems[\"totalItemsActivo computed\"]\n  TotalItems --> TotalActivo[\"totalesTotalActivo computed\"]\n  Store --> MostrarTotal[\"mostrarResumenTotal computed\"]\n  Foods[\"FoodsCatalog\"] --> SearchIdx[\"alimentosConIndice precalculado\"]\n  Overlay[\"UiOverlay\"] --> TopClose[\"closeTopOverlay LIFO\"]\n```\n\n### `NutritionStore`\n\n[`NutritionStore`](../../src/app/services/nutrition-store.ts) centraliza el estado nutricional del usuario único (esquema v2):\n\n- **Signals núcleo:**\n  - `datosComidas`: `Record<string, ComidaItem[]>` por cada comida (`Desayuno`, `Almuerzo`, `Merienda`, `Cena`).\n  - `vdr`: metas y límites diarios para los 70 nutrientes, inicializadas desde `VDR_BASE`.\n  - `distribucionVDR`: porcentaje objetivo por comida (`25`, `35`, `15`, `25` por defecto), más `distribucionTemp` para edición en curso.\n  - `datosManuales` y `datosManualesUnidades`: estado persistido en memoria del editor manual por comida.\n- **Caché por identidad de arreglo (`mealTotalsCache`):** Como las comidas sin modificaciones conservan la misma referencia `ComidaItem[]` al actualizar otra comida con `.update(...)`, `totalesPorComida` compara `cached?.items === items` antes de invocar `calcularTotalesComida(items)`. De este modo, agregar un alimento en `Desayuno` no recalcula `Almuerzo`, `Merienda` ni `Cena`.\n- **Signals derivados del día (`computed`):**\n  - `totalItemsActivo`: concatena los ítems de las 4 comidas (`COMIDAS`).\n  - `totalesTotalActivo`: calcula los totales diarios agregados invocando `calcularTotalesComida(this.totalItemsActivo())`.\n  - `comidasConAlimentosCount` y `mostrarResumenTotal`: habilitan el acceso a `Resumen total` en `LeftSidebar` cuando 2 o más comidas registran alimentos.\n- **Mutación reactiva sincronizada con la UI:** `agregarAlimento`, `agregarItemManual`, `eliminarItem`, `actualizarVDR`, `actualizarDistribucion`, `vaciarComidas` y `restaurarMetas` producen referencias inmutables nuevas y persisten el esquema v2 en `localStorage`.\n\n### `FoodsCatalog`\n\n[`FoodsCatalog`](../../src/app/services/foods-catalog.ts) gestiona el catálogo base y los alimentos creados por el usuario:\n\n- **Carga asíncrona y deduplicación:** Inicia `cargarSiNecesario()` de forma perezosa con caché de promesa compartida (`cargaEnCurso`), descargando `/assets/data/foods.json` con `fetch` y normalizando cada registro mediante `parseFoodsJson`.\n- **Fusión reactiva e índice de búsqueda (`alimentosConIndice`):** Combina `alimentosBase()` + `alimentosPersonalizados()` en un `computed` y precalcula `nombreNormalizado`, `categoriaNormalizada` y `subcategoriaNormalizada` con `normalizarTextoBusqueda()` una sola vez al cambiar el catálogo, eliminando el coste de normalización Unicode NFD en cada pulsación de búsqueda.\n- **Acciones CRUD de catálogo propio:** `agregarAlimentoPersonalizado`, `actualizarAlimentoPersonalizado` y `eliminarAlimentoPersonalizado` devuelven una unión discriminada tipada (`CustomFoodActionResult`) con `ok: true` o `errores: string[]`, persistiendo automáticamente en `calculadora_nutricional_custom_foods_v1`.\n\n### `UiOverlay`\n\n[`UiOverlay`](../../src/app/services/ui-overlay.ts) coordina pila de visibilidad, foco y notificaciones efímeras:\n\n- **Pila LIFO de cierre (`closeTopOverlay()`):** Al pulsar `Escape`, cierra en estricto orden descendente: `confirmacion` → `activePanel` → `activePage`.\n- **Gestión automática de foco y título:** Un `effect` actualiza el `<title>` del documento según la capa activa y otro `effect` guarda `document.activeElement` antes de abrir un overlay, enfocando el diálogo activo y devolviendo el foco al disparador (o botón de menú correspondiente) al cerrarse.\n- **Toast con cola y pausa:** `ToastState` / `mostrarToast()` encola notificaciones no bloqueantes (`info`, `exito`, `error`, `copiado`) con temporizador pausable en interacción.\n\n## Enlaces relacionados\n\n- Revisa las reglas de mutación e hidratación en [Almacenamiento y migraciones](../operations/storage-persistence-and-migrations.md).\n- Consulta cómo se optimizó el cálculo en [Conversiones de unidades y evaluación VDR](../concepts/conversions-and-vdr-evaluation.md)."
+      "body": "# Estado y reactividad con Signals\n\nAl prescindir de `zone.js`, toda actualización de la interfaz en **Calculadora Nutricional** depende de **Angular Signals** (`signal`, `computed`, `effect`) combinados con `ChangeDetectionStrategy.OnPush` en cada componente.\n\n## Servicios singleton (`providedIn: 'root'`)\n\n```mermaid\nflowchart LR\n  Store[\"NutritionStore Multi-Perfil\"] --> ActiveUser[\"usuarioActualObj y perfilesHumanos\"]\n  Store --> TotalesComida[\"totalesPorComida computed + cache\"]\n  Store --> TotalItems[\"totalItemsActivo computed\"]\n  TotalItems --> TotalActivo[\"totalesTotalActivo computed\"]\n  Store --> MostrarTotal[\"mostrarResumenTotal computed\"]\n  Foods[\"FoodsCatalog\"] --> SearchIdx[\"alimentosConIndice precalculado\"]\n  Emojis[\"EmojiCatalog\"] --> CanvasProbe[\"Sonda Canvas2D y FE0F heal\"]\n  Overlay[\"UiOverlay\"] --> TopClose[\"closeTopOverlay LIFO\"]\n```\n\n### `NutritionStore`\n\n[`NutritionStore`](../../src/app/services/nutrition-store.ts) centraliza el estado nutricional multi-perfil sobre un usuario fantasma base (`GHOST_USER_KEY = 'Calculadora Nutricional'`) más todos los perfiles humanos creados:\n\n- **Signals núcleo:**\n  - `usuariosMap`: diccionario clave-valor de `UsuarioPerfil` (incluye perfil activo, `emoji`, `fechaNacimiento`, `edad`, `peso`, `altura`, metas `vdr` y `distribucionVDR` por usuario).\n  - `ordenUsuarios` y `usuarioActivo`: orden personalizado del carrusel horizontal y clave del perfil seleccionado actualmente.\n  - `datosComidasMap` y `datosOriginales`: mapas indexados por `${usuario}-${comida}` que almacenan los ítems actuales y la copia previa a la última división para permitir revertirla.\n  - `editorUsuario`: estado compartido de apertura, título, modo edición y `editandoKey` entre `ProfilesPanel` y `ProfileEditor`.\n  - `datosManualesMap` y `datosManualesUnidadesMap`: estado persistido en memoria del editor manual aislado por `${usuario}-${comida}`.\n- **Proyecciones `computed` compatibles para el perfil activo:** `usuarioActualObj`, `tituloCalculadora`, `esPerfilHumanoActivo`, `perfilesHumanos`, `vdr`, `distribucionVDR`, `datosComidas` y `datosOriginalesActivo` derivan automáticamente al cambiar `usuarioActivo()`.\n- **Caché por identidad de arreglo (`mealTotalsCache`):** Como las comidas sin modificaciones conservan la misma referencia `ComidaItem[]` al actualizar otra comida o perfil con `.update(...)`, `totalesPorComida` indexa por `${userKey}-${comida}` y compara `cached?.items === items` antes de invocar `calcularTotalesComida(items)`.\n- **Signals derivados del día (`computed`):**\n  - `totalItemsActivo`: concatena los ítems de las 4 comidas (`COMIDAS`) del usuario activo.\n  - `totalesTotalActivo`: calcula los totales diarios agregados invocando `calcularTotalesComida(this.totalItemsActivo())`.\n  - `comidasConAlimentosCount` y `mostrarResumenTotal`: habilitan el acceso a `Resumen total` en `LeftSidebar` cuando 2 o más comidas registran alimentos.\n- **Mutación reactiva sincronizada con la UI:** `agregarAlimento`, `agregarItemManual`, `eliminarItem`, `dividirAlimentos`, `revertirDivision`, `compartirAlimentos`, `guardarPerfil`, `eliminarUsuario`, `seleccionarUsuario`, `actualizarOrdenUsuarios`, `actualizarVDR`, `actualizarDistribucion`, `vaciarComidas` y `restaurarMetas` producen referencias inmutables nuevas y persisten en `localStorage`.\n\n### `EmojiCatalog` y `EmojiRain`\n\n- [`EmojiCatalog`](../../src/app/services/emoji-catalog.ts) carga de forma perezosa y deduplicada los archivos locales `/assets/emojibase/es/{data.json,messages.json}` (cacheando bajo `emojibase_es_18_0_0_local_v1`), combina `couple` y `face-hat-glasses`, excluye `1F46A`, repara secuencias sin `\\uFE0F` (`normalizarEmojiGuardado`) y filtra emojis no soportados mediante una sonda Canvas2D dual (`initProbe` + `checkEmojiOnCanvas`).\n- [`EmojiRain`](../../src/app/services/emoji-rain.ts) proyecta una lluvia interactiva de emojis alimentarios cuando el perfil activo tiene las 4 comidas completas y no hay overlays abiertos (`UiOverlay.hasOpenOverlay() === false`).\n\n### `FoodsCatalog`\n\n[`FoodsCatalog`](../../src/app/services/foods-catalog.ts) gestiona el catálogo base y los alimentos creados por el usuario:\n\n- **Carga asíncrona y deduplicación:** Inicia `cargarAlimentos()` de forma perezosa con caché de promesa compartida, descargando `/assets/data/foods.json` y normalizando cada registro mediante `parseFoodsJson`.\n- **Fusión reactiva e índice de búsqueda (`searchIndex`):** Combina alimentos base y personalizados en un `computed` y precalcula cadenas normalizadas con `normalizarTextoBusqueda()` una sola vez al cambiar el catálogo.\n- **Acciones CRUD de catálogo propio:** `agregarAlimentoPersonalizado`, `actualizarAlimentoPersonalizado` y `eliminarAlimentoPersonalizado` devuelven `CustomFoodActionResult`, persistiendo en `calculadora_nutricional_custom_foods_v1`.\n\n### `UiOverlay`\n\n[`UiOverlay`](../../src/app/services/ui-overlay.ts) coordina pila de visibilidad, foco y notificaciones efímeras:\n\n- **Pila LIFO de cierre (`closeTopOverlay()`):** Al pulsar `Escape`, cierra en estricto orden descendente: `confirmacion` → `activePanel` → `activePage`.\n- **Gestión automática de foco y título:** Un `effect` actualiza el `<title>` del documento según la capa activa (incluyendo `panel1: 'Perfiles'`) y otro `effect` guarda `document.activeElement` antes de abrir un overlay, enfocando el diálogo activo, reiniciando `#lista-usuarios.scrollLeft = 0` al abrir `'panel1'`, y devolviendo el foco al disparador al cerrarse.\n- **Confirmaciones con checklist y Toast con listas:** `AlertModal` soporta `checkboxOpciones` + `toggleConfirmCheckbox(value)` + `onAceptarSeleccion` para compartir comidas entre perfiles, y `Toast` soporta `toastItems` para enumerar destinatarios exitosos o bloqueados.\n\n## Enlaces relacionados\n\n- Revisa las reglas de mutación e hidratación en [Almacenamiento y migraciones](../operations/storage-persistence-and-migrations.md).\n- Consulta cómo se optimizó el cálculo en [Conversiones de unidades y evaluación VDR](../concepts/conversions-and-vdr-evaluation.md)."
     },
     {
       "id": "concepts/conversions-and-vdr-evaluation",
@@ -181,7 +190,7 @@
       "sources": [
         "repo://src/app/utils/nutrition.utils.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -247,7 +256,7 @@
         "repo://src/app/components/manual-editor/manual-editor.ts",
         "repo://src/app/data/foods.data.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -316,7 +325,7 @@
         "repo://src/app/data/nutrients.json",
         "repo://src/app/utils/nutrition.utils.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -383,7 +392,7 @@
         "repo://src/index.html",
         "repo://src/styles.css"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -451,7 +460,7 @@
         "repo://src/app/components/openwiki-modal/openwiki-markdown.ts",
         "repo://src/app/components/openwiki-modal/openwiki-modal.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -501,7 +510,7 @@
       "domain": "integrations",
       "title": "Seguridad cliente, sanitización DOM y prevención de prototipos",
       "type": "Integration",
-      "description": "Defensas XSS sin innerHTML, bloqueo de esquemas peligrosos, validación de claves Object.hasOwn y límites numéricos en Calculadora Nutricional.",
+      "description": "Defensas XSS sin innerHTML, bloqueo de esquemas peligrosos, validación de claves Object.hasOwn y límites numéricos en perfiles, emojis y alimentos.",
       "language": "es",
       "tags": [
         "security",
@@ -510,14 +519,15 @@
         "input-bounds",
         "sanitization"
       ],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "sources": [
         "repo://AGENTS.md",
         "repo://src/app/data/foods.data.ts",
+        "repo://src/app/services/emoji-catalog.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
-      "claimsCount": 3,
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "claimsCount": 4,
       "headings": [
         {
           "level": 1,
@@ -559,7 +569,7 @@
         "operations/storage-persistence-and-migrations",
         "quickstart"
       ],
-      "body": "# Seguridad cliente, sanitización DOM y prevención de prototipos\n\nAunque la calculadora opera enteramente en el navegador sin exponer secretos de servidor ni base de datos remota, maneja entrada libre del usuario, persistencia en `localStorage`, JSON estático y renderizado Markdown en el visualizador OpenWiki, aplicando defensa en profundidad por capas.\n\n## Eliminación de sinks DOM peligrosos (`innerHTML` prohibido)\n\n- Ningún componente de la aplicación utiliza `innerHTML`, `outerHTML`, `[innerHTML]` ni `bypassSecurityTrust*`; todo marcado se proyecta mediante interpolación declarativa de Angular (`@if`, `@for`, enlaces de atributos y bindings seguros).\n- Para cualquier formato visual complejo (incluyendo el futuro lector Markdown de OpenWiki y las tablas de nutrientes), se utilizan estructuras tipadas AST/arrays de componentes en lugar de cadenas HTML concatenadas.\n\n## Prevención de contaminación de prototipos y JSON malicioso\n\nToda hidratación de estructuras clave-valor en [`NutritionStore`](../../src/app/services/nutrition-store.ts) y [`foods.data.ts`](../../src/app/data/foods.data.ts) implementa tres barreras consistentes:\n\n1. **Lista explícita de bloqueo (`FORBIDDEN_KEYS`):** Rechaza sistemáticamente las claves `__proto__`, `constructor` y `prototype` antes de asignar propiedades en diccionarios nutricionales o composiciones de alimentos.\n2. **Verificación de propiedad propia (`Object.hasOwn`):** Evita iterar o copiar propiedades heredadas de `Object.prototype` al normalizar nutrientes o migrar desde `calculadora_nutricional_state_v1`.\n3. **Validación de tipo y rango numérico:** Descarta valores `NaN`, `Infinity`, negativos o cadenas inesperadas al restaurar `alimentosComidas`, `vdr`, `distribucion`, `unidades` y `alimentosPersonalizados`.\n\n## Reglas de seguridad en entorno y pruebas\n\n- **Límites anti-desbordamiento:** Topes de 1 tonelada (`1_000_000` g) por alimento, límites diarios en agregación y validación de porción positiva (`> 0`) en alimentos personalizados evitan valores astronómicos o divisiones entre cero.\n- **Sin diálogos nativos bloqueantes:** Queda prohibido el uso de `window.alert`, `window.confirm` o `window.open` (reemplazados por `AlertModal` y `Toast` dentro del flujo accesible `UiOverlay`), garantizando compatibilidad en iFrames embebidos.\n\n## Enlaces relacionados\n\n- Consulta el flujo de migración de `localStorage` en [Persistencia y migraciones](../operations/storage-persistence-and-migrations.md).\n- Revisa el catálogo de skills de auditoría en [Skills de agentes y herramientas](agent-skills-and-tooling.md)."
+      "body": "# Seguridad cliente, sanitización DOM y prevención de prototipos\n\nAunque la calculadora opera enteramente en el navegador sin exponer secretos de servidor ni base de datos remota, maneja entrada libre del usuario (nombres de perfiles y alimentos), persistencia en `localStorage`, JSON estático (`foods.json` y `emojibase-data/es`), renderizado del selector de emojis y reader Markdown en OpenWiki, aplicando defensa en profundidad por capas.\n\n## Eliminación de sinks DOM peligrosos (`innerHTML` prohibido)\n\n- Ningún componente de la aplicación utiliza `innerHTML`, `outerHTML`, `[innerHTML]` ni `bypassSecurityTrust*`; todo marcado se proyecta mediante interpolación declarativa de Angular (`@if`, `@for`) o construcción explícita de nodos seguros con `document.createElement`, `document.createTextNode`, `textContent` y `replaceChildren()` (como ocurre en `EmojiPicker`, `EmojiRain` y `ProfilesPanel`).\n- Para cualquier formato visual complejo (incluyendo el lector Markdown de OpenWiki, la checklist de `AlertModal`, las listas de `Toast` y las tablas de nutrientes), se utilizan estructuras tipadas AST/arrays de componentes en lugar de cadenas HTML concatenadas.\n\n## Prevención de contaminación de prototipos y JSON malicioso\n\nToda hidratación de estructuras clave-valor en [`NutritionStore`](../../src/app/services/nutrition-store.ts), [`EmojiCatalog`](../../src/app/services/emoji-catalog.ts) y [`foods.data.ts`](../../src/app/data/foods.data.ts) implementa tres barreras consistentes:\n\n1. **Lista explícita de bloqueo (`FORBIDDEN_KEYS`):** Rechaza sistemáticamente las claves `__proto__`, `constructor` y `prototype` antes de asignar propiedades en `usuariosMap`, `ordenUsuarios`, `usuarioActivo`, `datosComidas`, mapas numéricos `groups`/`subgroups` de emojis o composiciones de alimentos. Al crear un perfil cuya clave coincida con una palabra reservada, `guardarPerfil` aplica prefijo seguro (`perfil_${nombreLimpio}`).\n2. **Verificación de propiedad propia (`Object.hasOwn`):** Evita iterar o copiar propiedades heredadas de `Object.prototype` al normalizar nutrientes, resolver destinatarios de alimentos compartidos o migrar desde `calculadora_nutricional_state_v1`.\n3. **Validación de tipo y rango numérico:** Descarta objetos no planos (`isPlainRecord`), valores `NaN`, `Infinity`, negativos o fuera de cota al restaurar perfiles (`edad` 0–150, `peso`/`altura` 0–999), `datosComidas`, `datosOriginales`, `vdr`, `distribucionVDR` y caché de Emojibase.\n\n## Reglas de seguridad en entorno y pruebas\n\n- **Límites anti-desbordamiento:** Topes de 1 tonelada (`1_000_000` g) por alimento, tope estricto de 7 dígitos enteros (`MAX_NUTRIENTE_TOTAL = 9_999_999`) validado tanto al agregar ítems como antes de clonar comidas compartidas hacia otros perfiles, y validación de porción positiva (`> 0`).\n- **Sin diálogos nativos bloqueantes:** Queda prohibido el uso de `window.alert`, `window.confirm` o `window.open` (reemplazados por `AlertModal` y `Toast` dentro del flujo accesible `UiOverlay`), garantizando compatibilidad en iFrames embebidos.\n\n## Enlaces relacionados\n\n- Consulta el flujo de migración de `localStorage` en [Persistencia y migraciones](../operations/storage-persistence-and-migrations.md).\n- Revisa el catálogo de skills de auditoría en [Skills de agentes y herramientas](agent-skills-and-tooling.md)."
     },
     {
       "id": "operations/build-lint-and-environment",
@@ -567,23 +577,23 @@
       "domain": "operations",
       "title": "Compilación, linting y restricciones de entorno",
       "type": "Operations",
-      "description": "Configuración de Angular CLI (@angular/build), presupuestos CSS, puerto 3000, variables de entorno y exclusiones .openwikiignore.",
+      "description": "Configuración de Angular CLI (@angular/build), activos de Emojibase ES, presupuestos CSS/JS, puerto 3000 y exclusiones .openwikiignore.",
       "language": "es",
       "tags": [
         "build",
         "angular-cli",
         "eslint",
         "budgets",
-        "environment"
+        "emojibase"
       ],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "sources": [
         "repo://.openwikiignore",
         "repo://angular.json",
         "repo://metadata.json",
         "repo://package.json"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -624,35 +634,35 @@
       "backlinks": [
         "integrations/agent-skills-and-tooling"
       ],
-      "body": "# Compilación, linting y restricciones de entorno\n\nLa aplicación utiliza el toolchain oficial de **Angular CLI 21** (`@angular/build:application`), **Tailwind CSS v4** (vía `.postcssrc.json`) y **`angular-eslint`** sin servidor SSR personalizado requerido para la lógica nutricional del navegador.\n\n## Configuración de build y presupuestos (`angular.json`)\n\n[`angular.json`](../../angular.json) define los siguientes parámetros clave en el objetivo `build`:\n\n- **Builder moderno:** `@angular/build:application` con `browser: \"src/main.ts\"`, `styles: [\"src/styles.css\"]` y publicación estática de `public/` (donde residen `assets/data/foods.json` y `assets/data/openwiki-graph.json`).\n- **Presupuestos de tamaño en producción:**\n  - Bundle `initial`: advertencia en `500 kB`, error en `1 MB`.\n  - `anyComponentStyle`: advertencia en `4 kB`, error en `8 kB`. Por esta razón los estilos compartidos y extensos se centralizan en [`src/styles.css`](../../src/styles.css) en lugar de inflar hojas por componente.\n- **Servidor de desarrollo:** [`package.json`](../../package.json) fija `npm run dev` sobre `--port=3000 --host=0.0.0.0 --allowed-hosts=true` con soporte condicional `DISABLE_HMR` para entornos iFrame sin HMR activo.\n\n## Linting estático y tipos estrictos\n\n- `npm run lint` invoca `ng lint` respaldado por `eslint` + `typescript-eslint` + `angular-eslint`.\n- `npm test -- --watch=false` ejecuta Vitest con entorno `jsdom` sobre todos los archivos `*.spec.ts`.\n- El documento [`metadata.json`](../../metadata.json) conserva el nombre oficial `\"Calculadora Nutricional\"` y la capacidad declarada `\"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API\"`, sincronizados con `<title>` y metaetiquetas OpenGraph en [`src/index.html`](../../src/index.html).\n\n## Control de alcance en OpenWiki (`.openwikiignore`)\n\n[`.openwikiignore`](../../.openwikiignore) excluye `node_modules/`, `dist/`, `.angular/`, `coverage/`, `openwiki/`, `public/assets/data/openwiki-graph.json`, adjuntos pesados de usuario en `public/assets/aistudio/` y las guías masivas externas en `.agents/skills/modern-web-guidance/guides/` para evitar auto-contaminación del `sourceFingerprint`.\n\n## Enlaces relacionados\n\n- Revisa las instrucciones de despliegue y pruebas en [Guía rápida](../quickstart.md).\n- Consulta las suites automatizadas en [Pruebas unitarias y contratos DOM](../testing/unit-testing-and-contracts.md)."
+      "body": "# Compilación, linting y restricciones de entorno\n\nLa aplicación utiliza el toolchain oficial de **Angular CLI 21** (`@angular/build:application`), **Tailwind CSS v4** (vía `.postcssrc.json`) y **`angular-eslint`** sin servidor SSR personalizado requerido para la lógica nutricional del navegador.\n\n## Configuración de build y presupuestos (`angular.json`)\n\n[`angular.json`](../../angular.json) define los siguientes parámetros clave en el objetivo `build`:\n\n- **Builder moderno:** `@angular/build:application` con `browser: \"src/main.ts\"`, `styles: [\"src/styles.css\"]`, publicación estática de `public/` (donde residen `assets/data/foods.json` y `assets/data/openwiki-graph.json`) y copia directa de `data.json` y `messages.json` de `node_modules/emojibase-data/es` hacia `/assets/emojibase/es` para mantener los datos de emojis fuera del bundle principal.\n- **Presupuestos de tamaño en producción:**\n  - Bundle `initial`: advertencia en `1MB`, error en `2MB`.\n  - `anyComponentStyle`: advertencia en `4kB`, error en `8kB`. Por esta razón los estilos compartidos y extensos (incluyendo el selector de perfiles, tarjetas de carrusel y filas de emojis) se centralizan en [`src/styles.css`](../../src/styles.css) en lugar de inflar hojas por componente.\n- **Servidor de desarrollo:** [`package.json`](../../package.json) fija `npm run dev` sobre `--port=3000 --host=0.0.0.0 --allowed-hosts=true` con soporte condicional `DISABLE_HMR` para entornos iFrame sin HMR activo.\n\n## Linting estático y tipos estrictos\n\n- `npm run lint` invoca `ng lint` respaldado por `eslint` + `typescript-eslint` + `angular-eslint`.\n- `npm test -- --watch=false` ejecuta Vitest con entorno `jsdom` sobre todos los archivos `*.spec.ts`, mientras que `npx --yes tsx --test src/app/utils/nutrition.utils.test.ts` valida utilidades puras con `node:test`.\n- El documento [`metadata.json`](../../metadata.json) conserva el nombre oficial `\"Calculadora Nutricional\"` y la capacidad declarada `\"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API\"`, sincronizados con `<title>` y metaetiquetas OpenGraph en [`src/index.html`](../../src/index.html).\n\n## Control de alcance en OpenWiki (`.openwikiignore`)\n\n[`.openwikiignore`](../../.openwikiignore) excluye `node_modules/`, `dist/`, `.angular/`, `coverage/`, `openwiki/`, `public/assets/data/openwiki-graph.json`, adjuntos pesados de usuario en `public/assets/aistudio/` y las guías masivas externas en `.agents/skills/modern-web-guidance/guides/` para evitar auto-contaminación del `sourceFingerprint`.\n\n## Enlaces relacionados\n\n- Revisa las instrucciones de despliegue y pruebas en [Guía rápida](../quickstart.md).\n- Consulta las suites automatizadas en [Pruebas unitarias y contratos DOM](../testing/unit-testing-and-contracts.md)."
     },
     {
       "id": "operations/storage-persistence-and-migrations",
       "path": "openwiki/operations/storage-persistence-and-migrations.md",
       "domain": "operations",
-      "title": "Persistencia en localStorage y migración v1 a v2",
+      "title": "Persistencia en localStorage y migración v1/v2",
       "type": "Operations",
-      "description": "Esquema de claves calculadora_nutricional_state_v2, calculadora_nutricional_custom_foods_v1, hidratación defensiva y migración automática desde v1.",
+      "description": "Esquema multi-perfil calculadora_nutricional_state_v2, compatibilidad con v2 usuario único y v1 heredado, caché de Emojibase y alimentos personalizados.",
       "language": "es",
       "tags": [
         "localstorage",
         "persistence",
         "state-migration",
-        "hydration",
+        "multi-profile",
         "custom-foods"
       ],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "sources": [
         "repo://src/app/services/foods-catalog.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 3,
       "headings": [
         {
           "level": 1,
-          "text": "Persistencia en `localStorage` y migración v1 a v2",
-          "id": "persistencia-en-localstorage-y-migración-v1-a-v2"
+          "text": "Persistencia en `localStorage` y migración v1/v2",
+          "id": "persistencia-en-localstorage-y-migración-v1v2"
         },
         {
           "level": 2,
@@ -661,8 +671,8 @@
         },
         {
           "level": 2,
-          "text": "Flujo de hidratación y migración `v1 → v2`",
-          "id": "flujo-de-hidratación-y-migración-v1--v2"
+          "text": "Flujo de hidratación y migración (`v2` y `v1`)",
+          "id": "flujo-de-hidratación-y-migración-v2-y-v1"
         },
         {
           "level": 2,
@@ -689,7 +699,7 @@
         "integrations/security-and-sanitization",
         "quickstart"
       ],
-      "body": "# Persistencia en `localStorage` y migración v1 a v2\n\nLa aplicación funciona completamente sin servidor de base de datos, persistiendo el estado del usuario, sus metas VDR, preferencias de tema y catálogo personalizado en `localStorage` bajo un esquema de usuario único (`v2`) con migración automática y transparente desde la versión multiusuario heredada (`v1`).\n\n## Claves de almacenamiento persistente\n\n| Clave `localStorage` | Propietario | Contenido persistido |\n| --- | --- | --- |\n| `calculadora_nutricional_state_v2` | `NutritionStore` | Comidas (`alimentosComidas`), `vdr`, `distribucion` y `unidades` activas |\n| `calculadora_nutricional_state_v1` | `NutritionStore` (solo lectura migratoria) | Esquema heredado con `usuariosMap` y `usuarioActivo` |\n| `calculadora_nutricional_custom_foods_v1` | `FoodsCatalog` | Arreglo JSON de alimentos creados por el usuario |\n| Preferencia de tema | `UiOverlay` | Modo `'auto' \\| 'light' \\| 'dark'` restaurado al arrancar |\n\n## Flujo de hidratación y migración `v1 → v2`\n\n```mermaid\nflowchart TB\n  Start[\"Inicio de NutritionStore\"] --> CheckV2{\"Existe clave v2?\"}\n  CheckV2 -- Si --> ParseV2[\"Hidratar desde v2 con guardas\"]\n  CheckV2 -- No --> CheckV1{\"Existe clave v1?\"}\n  CheckV1 -- Si --> PickActive[\"Extraer usuarioActivo de usuariosMap\"]\n  PickActive --> Migrate[\"Normalizar registros a esquema v2\"]\n  Migrate --> SaveV2[\"Guardar en v2 y eliminar v1\"]\n  CheckV1 -- No --> Defaults[\"Cargar VDR_BASE y DISTRIBUCION_VDR_BASE\"]\n```\n\nDurante la carga inicial en navegador (`isPlatformBrowser`), [`NutritionStore`](../../src/app/services/nutrition-store.ts) aplica hidratación estricta:\n\n1. Si existe `calculadora_nutricional_state_v2`, valida la estructura JSON con `Object.hasOwn`, rechazando objetos planos manipulados y valores no numéricos/infinitos o negativos.\n2. Si `v2` no existe pero sí `calculadora_nutricional_state_v1`, localiza `usuarioActivo` (o la primera entrada válida disponible) dentro de `usuariosMap`, migra sus comidas, metas, distribución y unidades al formato `v2`, guarda el resultado y limpia la clave legada `v1`.\n3. Ante JSON corrupto o fallo de cuota en `localStorage`, captura la excepción sin interrumpir el arranque y conserva el estado funcional en memoria.\n\n## Límites de saneamiento en persistencia\n\n- Los pesos por alimento se acotan hasta `1_000_000` g (1 tonelada) y los valores nutricionales diarios/por ítem están acotados para evitar desbordamientos numéricos al sumar o formatear.\n- Las claves de nutrientes desconocidas o de prototipo (`__proto__`, `constructor`, `prototype`) son descartadas durante la hidratación tanto en `NutritionStore` como en `FoodsCatalog`.\n\n## Enlaces relacionados\n\n- Revisa las reglas de seguridad de deserialización en [Seguridad y sanitización](../integrations/security-and-sanitization.md).\n- Consulta cómo se disparan efectos de guardado en [Estado y reactividad](../architecture/state-and-reactivity.md)."
+      "body": "# Persistencia en `localStorage` y migración v1/v2\n\nLa aplicación funciona completamente sin servidor de base de datos, persistiendo el estado multi-perfil (usuarios, metas VDR, distribución por comidas, ingestas y copias previas a división), catálogo personalizado y caché del selector de emojis en `localStorage` con hidratación defensiva y migración automática desde formatos anteriores.\n\n## Claves de almacenamiento persistente\n\n| Clave `localStorage` | Propietario | Contenido persistido |\n| --- | --- | --- |\n| `calculadora_nutricional_state_v2` | `NutritionStore` | Estado multi-perfil (`usuariosMap`, `ordenUsuarios`, `usuarioActivo`, `datosComidas` indexado por `${usuario}-${comida}`, `datosOriginales`) |\n| `calculadora_nutricional_state_v1` | `NutritionStore` (solo lectura migratoria) | Esquema multiusuario heredado compatible con `hidratarMultiPerfil` |\n| `calculadora_nutricional_custom_foods_v1` | `FoodsCatalog` | Arreglo JSON de alimentos creados por el usuario |\n| `emojibase_es_18_0_0_local_v1` | `EmojiCatalog` | Caché local compacto de Emojibase ES v18.0.0 |\n| Preferencia de tema | `UiOverlay` / `SettingsModal` | Modo `'auto' \\| 'light' \\| 'dark'` restaurado al arrancar |\n\n## Flujo de hidratación y migración (`v2` y `v1`)\n\n```mermaid\nflowchart TB\n  Start[\"Inicio de NutritionStore\"] --> CheckV2{\"Existe clave v2?\"}\n  CheckV2 -- Si --> CheckMulti{\"Tiene usuariosMap?\"}\n  CheckMulti -- Si --> HydrateMulti[\"hidratarMultiPerfil con guardas\"]\n  CheckMulti -- No --> MigrateSingle[\"Migrar v2 usuario unico al perfil Calculadora Nutricional\"]\n  CheckV2 -- No --> CheckV1{\"Existe clave v1 con usuariosMap?\"}\n  CheckV1 -- Si --> HydrateLegacy[\"hidratarMultiPerfil desde v1\"]\n  CheckV1 -- No --> Defaults[\"Inicializar perfil fantasma base\"]\n```\n\nDurante la carga inicial en navegador (`isPlatformBrowser`), [`NutritionStore`](../../src/app/services/nutrition-store.ts) aplica hidratación estricta:\n\n1. Si existe `calculadora_nutricional_state_v2` con `usuariosMap`, ejecuta `hidratarMultiPerfil()`, reconstruyendo el perfil fantasma base (`GHOST_USER_KEY = 'Calculadora Nutricional'`), sanitizando cada perfil humano (`sanitizarUsuarioPerfil`), validando `ordenUsuarios` y `usuarioActivo` con `Object.hasOwn`, y cargando `datosComidas` y `datosOriginales` para cada clave `${usuario}-${comida}`.\n2. Si existe `v2` en formato antiguo de usuario único (`datosComidas` indexado por comida sin `usuariosMap`), migra automáticamente sus metas `vdr`, `distribucionVDR` e ítems al perfil fantasma base.\n3. Si no existe `v2` pero sí `calculadora_nutricional_state_v1` con `usuariosMap`, hidrata íntegramente los perfiles e ingestas desde `v1`.\n4. Ante JSON corrupto o fallo de cuota en `localStorage`, captura la excepción sin interrumpir el arranque y conserva el estado funcional en memoria.\n\n## Límites de saneamiento en persistencia\n\n- Los pesos por alimento se acotan hasta `1_000_000` g (1 tonelada), las ingestas por comida hasta `MAX_ITEMS_POR_COMIDA = 500`, y cada nutriente total hasta `MAX_NUTRIENTE_TOTAL = 9_999_999`.\n- Las claves desconocidas o de prototipo (`__proto__`, `constructor`, `prototype`) son descartadas durante la hidratación en `NutritionStore`, `FoodsCatalog` y `EmojiCatalog`.\n\n## Enlaces relacionados\n\n- Revisa las reglas de seguridad de deserialización en [Seguridad y sanitización](../integrations/security-and-sanitization.md).\n- Consulta cómo se disparan señales al cambiar de perfil en [Estado y reactividad](../architecture/state-and-reactivity.md)."
     },
     {
       "id": "quickstart",
@@ -713,7 +723,7 @@
         "repo://src/app/app.config.ts",
         "repo://src/app/data/nutrients.data.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -765,31 +775,34 @@
       "id": "testing/unit-testing-and-contracts",
       "path": "openwiki/testing/unit-testing-and-contracts.md",
       "domain": "testing",
-      "title": "Pruebas unitarias con Vitest y contratos DOM",
+      "title": "Pruebas unitarias con Vitest, node:test y contratos DOM",
       "type": "Testing",
-      "description": "Cobertura de app.spec.ts, nutrients.data.spec.ts y foods-catalog.spec.ts, junto con los contratos DOM síncronos y de renderizado.",
+      "description": "Cobertura de app.spec.ts, profile-logic.spec.ts, nutrition.utils.test.ts, nutrients.data.spec.ts y foods-catalog.spec.ts, junto con los contratos DOM síncronos.",
       "language": "es",
       "tags": [
         "vitest",
+        "node-test",
         "unit-tests",
         "jsdom",
         "dom-contracts",
         "regression-suite"
       ],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "sources": [
         "repo://src/app/app.spec.ts",
         "repo://src/app/components/openwiki-modal/openwiki-modal.spec.ts",
         "repo://src/app/data/nutrients.data.spec.ts",
-        "repo://src/app/services/foods-catalog.spec.ts"
+        "repo://src/app/services/foods-catalog.spec.ts",
+        "repo://src/app/utils/profile-logic.spec.ts",
+        "repo://tests/nutrition-utils.test.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
-      "claimsCount": 4,
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "claimsCount": 5,
       "headings": [
         {
           "level": 1,
-          "text": "Pruebas unitarias con Vitest y contratos DOM",
-          "id": "pruebas-unitarias-con-vitest-y-contratos-dom"
+          "text": "Pruebas unitarias con Vitest, `node:test` y contratos DOM",
+          "id": "pruebas-unitarias-con-vitest-nodetest-y-contratos-dom"
         },
         {
           "level": 2,
@@ -822,24 +835,24 @@
         "operations/build-lint-and-environment",
         "quickstart"
       ],
-      "body": "# Pruebas unitarias con Vitest y contratos DOM\n\nLa suite de pruebas ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false`, cubriendo desde integridad bioquímica de datos hasta interacciones completas del DOM sin `zone.js`.\n\n## Mapa de archivos de prueba\n\n| Archivo de spec | Alcance principal | Verificaciones destacadas |\n| --- | --- | --- |\n| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Migración `v1 -> v2`, edición en `VdrPanel`/`DistributionPanel`, `ManualEditor`, `CustomFoodModal`, límites no esenciales, presets clínicos, gestos táctiles `DrawerController` y portapapeles |\n| [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes y `foods.json` | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas y presets clínicos |\n| [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | Servicio `FoodsCatalog` y `foods.data.ts` | Carga asíncrona de catálogo, normalización de búsqueda NFD, validaciones bioquímicas de `construirAlimentoPersonalizado` y persistencia |\n| [`openwiki-modal.spec.ts`](../../src/app/components/openwiki-modal/openwiki-modal.spec.ts) | Visualizador `OpenwikiModal` y parser AST | Apertura desde `#btn-abrir-openwiki`, carga de `openwiki-graph.json`, radio mayor para el nodo núcleo, arrastre de nodos sin paneo de lienzo, etiquetas contextuales sin solapamiento, pinch-to-zoom táctil, tablas Markdown, Mermaid y bloqueo XSS |\n\n## Contratos DOM críticos protegidos por `app.spec.ts`\n\nCualquier refactorización visual o de ciclo de vida debe respetar estos contratos verificados por aserciones síncronas:\n\n1. **Botones de guardado síncronos en `#panel` y `#panel2`:** Tras crear `App` y llamar a `fixture.detectChanges()`, `app.spec.ts` consulta directamente `#panel .btn-guardar-icono` y `#panel2 .btn-guardar-icono`; por ello `VdrPanel` y `DistributionPanel` permanecen montados en [`app.html`](../../src/app/app.html).\n2. **Índices del menú derecho (`#rightSidebar .menu-item`):** Las pruebas acceden por posición a los elementos de resumen del panel derecho para inspeccionar calorías, macros y `% VDR` y abrir `#panel` / `#panel2`.\n3. **Drawer táctil GPU sin cambio de `width`:** Las pruebas simulan eventos `touchstart`/`touchmove`/`touchend` sobre `#rightSidebar` en viewport móvil validando desplazamiento continuo con `translateX()` entre los estados `0`, `1` (290 px) y `2` (pantalla completa).\n4. **Tabla de nutrientes no esenciales y `Lím. 0`:** Se comprueba explícitamente que la cuarta `.seccion-card` corresponda a `Nutrientes no esenciales`, muestre `Límite%` o `VDR%` según `esLimite`, y marque `Excedido` en `--red` cuando un límite `0` es superado.\n\n## Enlaces relacionados\n\n- Consulta por qué `#panel` y `#panel2` no usan `@if` en [Visión general de la arquitectura](../architecture/overview.md).\n- Revisa los presets y fórmulas probadas en [Modelo de 70 nutrientes](../concepts/nutrients-and-composition-model.md)."
+      "body": "# Pruebas unitarias con Vitest, `node:test` y contratos DOM\n\nLa suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false`, complementada por pruebas puras con **`node:test`** (`npx --yes tsx --test tests/nutrition-utils.test.ts`), cubriendo desde integridad bioquímica de datos hasta interacciones multi-perfil completas en el DOM sin `zone.js`.\n\n## Mapa de archivos de prueba\n\n| Archivo de pruebas | Alcance principal | Verificaciones destacadas |\n| --- | --- | --- |\n| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor` y `DrawerController` |\n| [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |\n| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, derivación en runtime de `Sólidos totales` y límites VDR |\n| [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes y `foods.json` | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas y presets clínicos |\n| [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | Servicio `FoodsCatalog` y `foods.data.ts` | Carga asíncrona de catálogo, normalización de búsqueda NFD, validaciones bioquímicas de `construirAlimentoPersonalizado` y persistencia |\n| [`openwiki-modal.spec.ts`](../../src/app/components/openwiki-modal/openwiki-modal.spec.ts) | Visualizador `OpenwikiModal` y parser AST | Apertura desde `#btn-abrir-openwiki`, carga de `openwiki-graph.json`, radio mayor del nodo núcleo, arrastre sin paneo, pinch-to-zoom, tablas Markdown, Mermaid y bloqueo XSS |\n\n## Contratos DOM críticos protegidos por `app.spec.ts`\n\nCualquier refactorización visual o de ciclo de vida debe respetar estos contratos verificados por aserciones síncronas:\n\n1. **Botones de guardado síncronos en `#panel` y `#panel2`:** Tras crear `App` y llamar a `fixture.detectChanges()`, `app.spec.ts` consulta directamente `#panel .btn-guardar-icono` y `#panel2 .btn-guardar-icono`; por ello `VdrPanel` y `DistributionPanel` permanecen montados en [`app.html`](../../src/app/app.html).\n2. **Índices y resumen del menú derecho (`#rightSidebar`):** Las pruebas inspeccionan los accesos y filas de `Metas activas` (incluyendo la fila `Perfil`, energía diaria y reparto por comida).\n3. **Drawer táctil GPU sin cambio de `width`:** Las pruebas simulan eventos `touchstart`/`touchmove`/`touchend` sobre `#rightSidebar` en viewport móvil validando desplazamiento continuo con `translateX()` entre los estados `0`, `1` (290 px) y `2` (pantalla completa).\n4. **Tabla de nutrientes no esenciales y `Lím. 0`:** Se comprueba explícitamente que la cuarta `.seccion-card` corresponda a `Nutrientes no esenciales`, muestre `Límite%` o `VDR%` según `esLimite`, y marque `Excedido` en `--red` cuando un límite `0` es superado.\n5. **Flujo multi-perfil en `#panel1` y `#meal-page`:** Valida apertura desde `#btn-header-perfiles`, autocalculado de `#input-edad` desde `#input-fecha`, aislamiento de comidas entre perfiles, `.divisor-box` / `.btn-divisor-revertir` y `.btn-compartir-perfiles` con checklist `AlertModal`.\n\n## Enlaces relacionados\n\n- Consulta por qué `#panel` y `#panel2` no usan `@if` en [Visión general de la arquitectura](../architecture/overview.md).\n- Revisa los presets y fórmulas probadas en [Modelo de 70 nutrientes](../concepts/nutrients-and-composition-model.md)."
     },
     {
       "id": "workflows/meal-logging-and-manual-editor",
       "path": "openwiki/workflows/meal-logging-and-manual-editor.md",
       "domain": "workflows",
-      "title": "Registro de comidas, buscador de alimentos y editor manual",
+      "title": "Registro de comidas, buscador, división y perfiles",
       "type": "Workflow",
-      "description": "Flujo completo en MealSection, MealPage, ManualEditor (dock adaptativo visualViewport) y CustomFoodModal.",
+      "description": "Flujo completo en MealSection, MealPage (dividir comida y compartir entre perfiles), ManualEditor y CustomFoodModal.",
       "language": "es",
       "tags": [
         "meal-logging",
+        "meal-splitting",
+        "profile-sharing",
         "manual-editor",
-        "food-search",
-        "visual-viewport",
         "custom-food-modal"
       ],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "sources": [
         "repo://src/app/components/custom-food-modal/custom-food-modal.ts",
         "repo://src/app/components/manual-editor/manual-editor.ts",
@@ -847,13 +860,13 @@
         "repo://src/app/components/meal-section/meal-section.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
-      "claimsCount": 4,
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
+      "claimsCount": 5,
       "headings": [
         {
           "level": 1,
-          "text": "Registro de comidas, buscador de alimentos y editor manual",
-          "id": "registro-de-comidas-buscador-de-alimentos-y-editor-manual"
+          "text": "Registro de comidas, buscador, división y perfiles",
+          "id": "registro-de-comidas-buscador-división-y-perfiles"
         },
         {
           "level": 2,
@@ -889,7 +902,7 @@
         "quickstart",
         "workflows/mobile-drawers-and-overlays"
       ],
-      "body": "# Registro de comidas, buscador de alimentos y editor manual\n\nCada una de las cuatro comidas (`Desayuno`, `Almuerzo`, `Merienda`, `Cena`) dispone de una tarjeta resumen [`MealSection`](../../src/app/components/meal-section/meal-section.ts) en el tablero principal y un panel completo [`MealPage`](../../src/app/components/meal-page/meal-page.ts) para añadir, ajustar o eliminar ingestas.\n\n## Flujo de registro por catálogo y porción\n\n```mermaid\nflowchart LR\n  Card[\"MealSection\"] --> Page[\"MealPage\"]\n  Page --> Filter[\"Filtro Categoria y Subcategoria\"]\n  Page --> Search[\"Buscador sobre alimentosConIndice\"]\n  Filter --> Match[\"Lista de sugerencias\"]\n  Search --> Match\n  Match --> Store[\"NutritionStore.agregarAlimento\"]\n  Page --> Manual[\"ManualEditor\"]\n  Manual --> StoreMan[\"NutritionStore.agregarItemManual\"]\n```\n\n1. **Carga bajo demanda:** Al entrar en `MealPage`, se invoca `catalog.cargarSiNecesario()` de [`FoodsCatalog`](../../src/app/services/foods-catalog.ts).\n2. **Filtrado jerárquico y búsqueda instantánea:** El usuario puede filtrar por categoría y subcategoría (`Lácteos` → `Leches`) y escribir consultas que se comparan contra los índices NFD precalculados en `alimentosConIndice`.\n3. **Topes numéricos de seguridad:** `NutritionStore.agregarAlimento` y `actualizarCantidadAlimento` acotan la masa por ítem hasta `MAX_PESO_ALIMENTO_G = 1_000_000` g (1 tonelada), evitando desbordamientos de sumatoria en los 70 nutrientes.\n4. **Edición de porciones y limpieza:** Las filas registradas muestran controles inline con `EditableInput`, botón de eliminación por ítem y opción de vaciar la comida desde `MealSection` o `MealPage` previa confirmación en `AlertModal`.\n\n## Editor manual de nutrientes (`ManualEditor`)\n\n[`ManualEditor`](../../src/app/components/manual-editor/manual-editor.ts) se abre desde `#btn-aplicar-<Comida>` para registrar aportes aislados (por ejemplo suplementos, dosis clínicas o bebidas no catalogadas):\n\n- Exposición de **69 entradas editables** organizadas en las 4 secciones de `NUTRIENTES`, con cálculo vivo en pantalla de `Energía` (`4 * prot + 4 * carb + 9 * gras + 7 * alcohol`) y `Sólidos totales`.\n- **Dock adaptativo al teclado virtual móvil:** Suscribe eventos pasivos `resize` y `scroll` sobre `window.visualViewport` para elevar la barra flotante de acciones (`Guardar` / `Cancelar`) justo por encima del teclado virtual en dispositivos táctiles.\n\n## Creación y edición de alimentos propios (`CustomFoodModal`)\n\n[`CustomFoodModal`](../../src/app/components/custom-food-modal/custom-food-modal.ts) comparte la misma adaptación `visualViewport` y permite capturar valores por porción declarada (en gramos) mostrando la conversión automática a 100 g y la estimación calórica Atwater (fibra a 2 kcal/g) antes de validar con `construirAlimentoPersonalizado`.\n\n## Enlaces relacionados\n\n- Revisa las reglas bioquímicas detalladas en [Catálogo de alimentos y validación bioquímica](../concepts/food-catalog-and-custom-foods.md).\n- Consulta cómo se consolidan los totales del día en [Resumen diario y exportación compartida](total-summary-and-sharing.md)."
+      "body": "# Registro de comidas, buscador, división y perfiles\n\nCada una de las cuatro comidas (`Desayuno`, `Almuerzo`, `Merienda`, `Cena`) dispone de una tarjeta resumen [`MealSection`](../../src/app/components/meal-section/meal-section.ts) en el tablero principal y un panel completo [`MealPage`](../../src/app/components/meal-page/meal-page.ts) para añadir, dividir, compartir entre perfiles o eliminar ingestas.\n\n## Flujo de registro por catálogo y porción\n\n```mermaid\nflowchart LR\n  Card[\"MealSection\"] --> Page[\"MealPage\"]\n  Page --> Filter[\"Filtro Categoria y Subcategoria\"]\n  Page --> Search[\"Buscador sobre searchIndex\"]\n  Filter --> Match[\"Lista de sugerencias\"]\n  Search --> Match\n  Match --> Store[\"NutritionStore.agregarAlimento\"]\n  Page --> Split[\"Dividir entre N / Revertir\"]\n  Page --> ShareP[\"Compartir alimentos con perfiles\"]\n  Page --> Manual[\"ManualEditor\"]\n  Manual --> StoreMan[\"NutritionStore.agregarItemManual\"]\n```\n\n1. **Carga bajo demanda:** Al entrar en `MealPage`, se invoca `foodsCatalog.cargarAlimentos()` de [`FoodsCatalog`](../../src/app/services/foods-catalog.ts).\n2. **Filtrado jerárquico y búsqueda instantánea:** El usuario puede filtrar por categoría y subcategoría (`Lácteos` → `Leches`) y escribir consultas que se comparan contra `searchIndex()` precalculado sin asignaciones Unicode repetidas.\n3. **Topes numéricos de seguridad:** `NutritionStore.agregarAlimento` acota la masa por ítem hasta `MAX_PESO_ALIMENTO_G = 1_000_000` g (1 tonelada) y evita desbordar `MAX_NUTRIENTE_TOTAL` en la comida ni en el acumulado diario.\n4. **División de porciones (`.divisor-box`):** Permite dividir toda la comida entre un divisor positivo (ajustando pesos de alimentos normales o cantidades y `displayManual` en ítems manuales), resguardando una copia en `datosOriginales` para restaurarla con el botón **Revertir**.\n5. **Compartir alimentos entre perfiles (`.btn-compartir-perfiles`):** Abre `AlertModal` con la lista interactiva de checkboxes de los otros perfiles humanos (`perfilesHumanos`), clona las ingestas al destinatario si ningún nutriente (incluyendo `Sólidos totales`) supera los 7 dígitos enteros (`MAX_NUTRIENTE_TOTAL`), y notifica destinatarios aceptados y bloqueados mediante `Toast` con viñetas.\n\n## Editor manual de nutrientes (`ManualEditor`)\n\n[`ManualEditor`](../../src/app/components/manual-editor/manual-editor.ts) se abre desde `#btn-aplicar-<Comida>` para registrar aportes aislados (por ejemplo suplementos, dosis clínicas o bebidas no catalogadas):\n\n- Exposición de **69 entradas editables** organizadas en las 4 secciones de `NUTRIENTES`, con cálculo vivo en pantalla de `Energía` (`4 * prot + 4 * carb + 9 * gras + 7 * alcohol`) y `Sólidos totales`.\n- **Dock adaptativo al teclado virtual móvil:** Suscribe eventos pasivos `resize` y `scroll` sobre `window.visualViewport` para elevar la barra flotante de acciones (`Guardar` / `Cancelar`) justo por encima del teclado virtual en dispositivos táctiles.\n\n## Creación y edición de alimentos propios (`CustomFoodModal`)\n\n[`CustomFoodModal`](../../src/app/components/custom-food-modal/custom-food-modal.ts) comparte la misma adaptación `visualViewport` y permite capturar valores por porción declarada (en gramos) mostrando la conversión automática a 100 g y la estimación calórica Atwater (fibra a 2 kcal/g) antes de validar con `construirAlimentoPersonalizado`.\n\n## Enlaces relacionados\n\n- Revisa las reglas bioquímicas detalladas en [Catálogo de alimentos y validación bioquímica](../concepts/food-catalog-and-custom-foods.md).\n- Consulta cómo se consolidan los totales del día en [Resumen diario y exportación compartida](total-summary-and-sharing.md)."
     },
     {
       "id": "workflows/mobile-drawers-and-overlays",
@@ -910,7 +923,7 @@
       "sources": [
         "repo://src/app/services/drawer-controller.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 2,
       "headings": [
         {
@@ -955,7 +968,7 @@
       "domain": "workflows",
       "title": "Resumen diario, tablas VDR y exportación compartida",
       "type": "Workflow",
-      "description": "Flujo de consolidación en TotalPage desde LeftSidebar, alternancia de gráfico/tablas, gráficas DonutChart y exportación al portapapeles en NutritionStore.",
+      "description": "Flujo de consolidación en TotalPage desde LeftSidebar, alternancia de gráfico/tablas, gráficas DonutChart y exportación al portapapeles por perfil.",
       "language": "es",
       "tags": [
         "total-summary",
@@ -964,13 +977,13 @@
         "donut-chart",
         "vdr-progress"
       ],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "sources": [
         "repo://src/app/components/left-sidebar/left-sidebar.ts",
         "repo://src/app/components/total-page/total-page.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -1008,7 +1021,7 @@
         "concepts/theming-and-chart-rendering",
         "workflows/meal-logging-and-manual-editor"
       ],
-      "body": "# Resumen diario, tablas VDR y exportación compartida\n\nEl consolidado diario reúne las ingestas de `Desayuno`, `Almuerzo`, `Merienda` y `Cena` en el overlay detallado [`TotalPage`](../../src/app/components/total-page/total-page.ts), accesible desde el acceso **Resumen total** en [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) cuando al menos dos comidas contienen alimentos (`store.mostrarResumenTotal()`).\n\n## Vista completa (`TotalPage`) y alternancia Gráfico / Tablas\n\n- **Activación y foco (`requestTotalView`):** Al pulsar **Resumen total**, `LeftSidebar` cierra los drawers móviles y llama a `ui.requestTotalView()`, que incrementa `totalFocusRequest()` y abre `#total-page` mostrando tanto el gráfico como las tablas.\n- **`TotalPage`:** Reutiliza [`NutrientTable`](../../src/app/components/nutrient-table/nutrient-table.ts) pasando `comida=\"total\"` (donde el factor de distribución equivale a `1` y el umbral verde VDR cambia a `>= 80 %`) y [`DonutChart`](../../src/app/components/donut-chart/donut-chart.ts) para comparar:\n  - Distribución energética de macronutrientes (`Proteínas`, `Carbohidratos`, `Grasas totales`, `Alcohol`).\n  - Calidad lipídica (`Grasas saturadas`, `Monoinsaturadas`, `Poliinsaturadas`, `Trans`) con cálculo automático de ratios `SFA:MUFA:PUFA` y relación `ω-6 : ω-3`.\n- **Barra de visibilidad:** Los botones `Gráfico` (`#btn-grafico-total`), `Todo` (`#btn-seccion-total`) y `Tablas` (`#btn-tabla-total`) alternan `graficoVisible` y `tablaVisible` sin recalcular `totalesTotalActivo()`.\n\n## Exportación estructurada al portapapeles (`compartirResultados`)\n\nTanto [`MealPage`](../../src/app/components/meal-page/meal-page.ts) como [`TotalPage`](../../src/app/components/total-page/total-page.ts) exponen un botón **Compartir** que invoca `NutritionStore.compartirResultados(comida)` ([`nutrition-store.ts`](../../src/app/services/nutrition-store.ts)):\n\n1. Reúne los 70 nutrientes formateados con su unidad activa y prefijo de cumplimiento:\n   - `✔️` cuando un nutriente esencial alcanza su meta o un nutriente límite (`esLimite`) se mantiene dentro del máximo permitido.\n   - `⚠️` cuando requiere atención parcial.\n   - `❌` cuando un nutriente límite supera su tope (`Excedido`).\n   - `ℹ️` para valores informativos o metas en `0` sin restricción estricta.\n2. Incluye `Sólidos totales` con su VDR% derivado cuando corresponde.\n3. Copia el reporte en texto plano mediante `navigator.clipboard.writeText(texto)` y dispara un `Toast` de confirmación (`tipo: 'copiado'`).\n\n## Enlaces relacionados\n\n- Revisa las fórmulas de coloración y límites en [Conversiones de unidades y evaluación VDR](../concepts/conversions-and-vdr-evaluation.md).\n- Consulta cómo `DonutChart` resuelve colores claro/oscuro en [Tematización y renderizado de gráficos](../concepts/theming-and-chart-rendering.md)."
+      "body": "# Resumen diario, tablas VDR y exportación compartida\n\nEl consolidado diario reúne las ingestas de `Desayuno`, `Almuerzo`, `Merienda` y `Cena` del perfil activo en el overlay detallado [`TotalPage`](../../src/app/components/total-page/total-page.ts), accesible desde el acceso **Resumen total** en [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) cuando al menos dos comidas contienen alimentos (`store.mostrarResumenTotal()`).\n\n## Vista completa (`TotalPage`) y alternancia Gráfico / Tablas\n\n- **Activación y foco (`requestTotalView`):** Al pulsar **Resumen total**, `LeftSidebar` cierra los drawers móviles y llama a `ui.requestTotalView()`, que incrementa `totalFocusRequest()` y abre `#total-page` mostrando tanto el gráfico como las tablas.\n- **`TotalPage`:** Reutiliza [`NutrientTable`](../../src/app/components/nutrient-table/nutrient-table.ts) pasando `comida=\"total\"` (donde el factor de distribución equivale a `1` y el umbral verde VDR cambia a `>= 80 %`) y [`DonutChart`](../../src/app/components/donut-chart/donut-chart.ts) para comparar:\n  - Distribución energética de macronutrientes (`Proteínas`, `Carbohidratos`, `Grasas totales`, `Alcohol`).\n  - Calidad lipídica (`Grasas saturadas`, `Monoinsaturadas`, `Poliinsaturadas`, `Trans`) con cálculo automático de ratios `SFA:MUFA:PUFA` y relación `ω-6 : ω-3`.\n- **Barra de visibilidad:** Los botones `Gráfico` (`#btn-grafico-total`), `Todo` (`#btn-seccion-total`) y `Tablas` (`#btn-tabla-total`) alternan `graficoVisible` y `tablaVisible` sin recalcular `totalesTotalActivo()`.\n\n## Exportación estructurada al portapapeles (`compartirResultados`)\n\nTanto [`MealPage`](../../src/app/components/meal-page/meal-page.ts) como [`TotalPage`](../../src/app/components/total-page/total-page.ts) exponen un botón **Compartir** que invoca `NutritionStore.compartirResultados(comida)` ([`nutrition-store.ts`](../../src/app/services/nutrition-store.ts)):\n\n1. Si el usuario activo es un perfil humano (`usuario !== GHOST_USER_KEY`), incluye su nombre filtrado con `soloLetras` tanto en el encabezado del reporte (`📊 Resultados Totales de <Nombre>` / `🍽️ <Comida> de <Nombre>`) como en el mensaje del `Toast`.\n2. Reúne los 70 nutrientes formateados con su unidad activa y prefijo de cumplimiento (`✔️`, `⚠️`, `❌`, `ℹ️`), incluyendo límites en `0`.\n3. Incluye `Sólidos totales` con su VDR% derivado cuando corresponde.\n4. Copia el reporte en texto plano mediante `navigator.clipboard.writeText(texto)` y dispara un `Toast` de confirmación (`tipo: 'copiado'`).\n\n## Enlaces relacionados\n\n- Revisa las fórmulas de coloración y límites en [Conversiones de unidades y evaluación VDR](../concepts/conversions-and-vdr-evaluation.md).\n- Consulta cómo `DonutChart` resuelve colores claro/oscuro en [Tematización y renderizado de gráficos](../concepts/theming-and-chart-rendering.md)."
     },
     {
       "id": "workflows/vdr-and-distribution-settings",
@@ -1016,7 +1029,7 @@
       "domain": "workflows",
       "title": "Configuración VDR, perfiles clínicos y distribución por comidas",
       "type": "Workflow",
-      "description": "Flujo de edición de metas y límites diarios en VdrPanel (#panel) y porcentajes por comida en DistributionPanel (#panel2).",
+      "description": "Flujo de edición de metas y límites diarios por perfil en VdrPanel (#panel) y porcentajes por comida en DistributionPanel (#panel2).",
       "language": "es",
       "tags": [
         "vdr-panel",
@@ -1024,13 +1037,13 @@
         "clinical-presets",
         "editable-input"
       ],
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "sources": [
         "repo://src/app/components/distribution-panel/distribution-panel.ts",
         "repo://src/app/components/vdr-panel/vdr-panel.ts",
         "repo://src/app/directives/editable-input.ts"
       ],
-      "verifiedAt": "2026-12-03T01:44:05.206Z",
+      "verifiedAt": "2026-12-03T21:10:53.478Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -1064,7 +1077,7 @@
         "workflows/mobile-drawers-and-overlays"
       ],
       "backlinks": [],
-      "body": "# Configuración VDR, perfiles clínicos y distribución por comidas\n\nLas metas diarias individuales (`vdr`) y el reparto porcentual entre las cuatro comidas (`distribucion`) se configuran desde dos paneles persistentes en el DOM ([`VdrPanel`](../../src/app/components/vdr-panel/vdr-panel.ts) y [`DistributionPanel`](../../src/app/components/distribution-panel/distribution-panel.ts)) accesibles desde `LeftSidebar` y `RightSidebar`.\n\n## Panel VDR y límites (`VdrPanel` / `#panel`)\n\n```mermaid\nsequenceDiagram\n  actor Usuario\n  participant Panel as VdrPanel\n  participant Alert as AlertModal\n  participant Store as NutritionStore\n  Usuario->>Panel: Elige preset o edita metas VDR\n  Panel->>Panel: Recalcula VDR% o Límite% en borrador local\n  Usuario->>Panel: Pulsa Guardar (.btn-guardar-icono)\n  Panel->>Alert: Solicita confirmación de guardado\n  Alert-->>Store: Confirma -> actualizarVDR(borrador)\n  Store-->>Panel: Persiste en localStorage v2 y dispara Toast\n```\n\n- **Borrador aislado con detección de cambios:** Al abrirse `#panel`, `VdrPanel` copia los valores vigentes de `store.vdr()` a un estado local editable mediante `EditableInput` ([`editable-input.ts`](../../src/app/directives/editable-input.ts)).\n- **Presets clínicos escalados (`data-preset`):** Los botones `Adulto sano` (`adulto_sano`), `Control lipídico` (`control_lipidico`) y `Estricto cero` (`estricto_cero`) invocan `calcularLimitesPreset()` usando la meta actual de `Energía` para ajustar en bloque los 10 nutrientes con `esLimite: true`.\n- **Tolerancia cero (`Lím. 0`):** Fijar `0` en nutrientes límite (`Colesterol`, `Grasas trans`, `Alcohol`) muestra el indicador explícito `Lím. 0` en lugar de tratarlo como meta vacía, manteniendo el control activo al evaluar comidas.\n- **Restauración a `VDR_BASE`:** El botón de restaurar pide confirmación mediante `UiOverlay.pedirConfirmacion` antes de restablecer valores predeterminados.\n\n## Distribución por comidas (`DistributionPanel` / `#panel2`)\n\n[`DistributionPanel`](../../src/app/components/distribution-panel/distribution-panel.ts) edita los pesos relativos de `Desayuno` (25 %), `Almuerzo` (35 %), `Merienda` (15 %) y `Cena` (25 %):\n\n- Valida en tiempo real que las cuatro comidas sumen **100 %** antes de guardar (`guardarDistribucion`).\n- Si la suma difiere de 100 %, bloquea el guardado mostrando una alerta descriptiva y ofrece restauración directa a `DISTRIBUCION_VDR_BASE`.\n- Cada modificación aprobada actualiza de inmediato la fracción objetivo utilizada por `MealSection`, `MealPage` y `NutrientTable`.\n\n## Enlaces relacionados\n\n- Revisa las fórmulas de cada perfil en [Modelo de 70 nutrientes](../concepts/nutrients-and-composition-model.md).\n- Consulta por qué `#panel` y `#panel2` permanecen siempre en el DOM en [Visión general de la arquitectura](../architecture/overview.md)."
+      "body": "# Configuración VDR, perfiles clínicos y distribución por comidas\n\nLas metas diarias individuales (`vdr`) y el reparto porcentual entre las cuatro comidas (`distribucionVDR`) pertenecen a cada perfil activo y se configuran desde dos paneles persistentes en el DOM ([`VdrPanel`](../../src/app/components/vdr-panel/vdr-panel.ts) y [`DistributionPanel`](../../src/app/components/distribution-panel/distribution-panel.ts)) accesibles desde `LeftSidebar`, `RightSidebar` y la barra superior de `ProfilesPanel`.\n\n## Panel VDR y límites (`VdrPanel` / `#panel`)\n\n```mermaid\nsequenceDiagram\n  actor Usuario\n  participant Panel as VdrPanel\n  participant Alert as AlertModal\n  participant Store as NutritionStore\n  Usuario->>Panel: Elige preset o edita metas VDR\n  Panel->>Panel: Recalcula VDR% o Límite% en borrador local\n  Usuario->>Panel: Pulsa Guardar (.btn-guardar-icono)\n  Panel->>Alert: Solicita confirmación de guardado\n  Alert-->>Store: Confirma -> actualizarVDR(borrador)\n  Store-->>Panel: Persiste perfil activo en localStorage y dispara Toast\n```\n\n- **Borrador aislado con detección de cambios:** Al abrirse `#panel`, `VdrPanel` copia los valores vigentes de `store.vdr()` a un estado local editable mediante `EditableInput` ([`editable-input.ts`](../../src/app/directives/editable-input.ts)), que también gestiona el avance por `Enter`/`Shift+Enter` dentro de `#editor-usuario, #panel1, #panel, #panel2, #meal-page`.\n- **Presets clínicos escalados (`data-preset`):** Los botones `Adulto sano` (`adulto_sano`), `Control lipídico` (`control_lipidico`) y `Estricto cero` (`estricto_cero`) invocan `calcularLimitesPreset()` usando la meta actual de `Energía` para ajustar en bloque los 10 nutrientes con `esLimite: true`.\n- **Tolerancia cero (`Lím. 0`):** Fijar `0` en nutrientes límite (`Colesterol`, `Grasas trans`, `Alcohol`) muestra el indicador explícito `Lím. 0` en lugar de tratarlo como meta vacía, manteniendo el control activo al evaluar comidas.\n- **Restauración a `VDR_BASE`:** El botón de restaurar pide confirmación mediante `UiOverlay.mostrarConfirmacion` antes de restablecer valores predeterminados en el perfil activo.\n\n## Distribución por comidas (`DistributionPanel` / `#panel2`)\n\n[`DistributionPanel`](../../src/app/components/distribution-panel/distribution-panel.ts) edita los pesos relativos de `Desayuno` (25 %), `Almuerzo` (35 %), `Merienda` (15 %) y `Cena` (25 %):\n\n- Valida en tiempo real que las cuatro comidas sumen **100 %** antes de guardar (`guardar`).\n- Si la suma difiere de 100 %, bloquea el guardado mostrando una alerta descriptiva y ofrece restauración directa a `DISTRIBUCION_VDR_BASE`.\n- Cada modificación aprobada actualiza de inmediato la fracción objetivo utilizada por `MealSection`, `MealPage` y `NutrientTable`.\n\n## Enlaces relacionados\n\n- Revisa las fórmulas de cada perfil en [Modelo de 70 nutrientes](../concepts/nutrients-and-composition-model.md).\n- Consulta por qué `#panel` y `#panel2` permanecen siempre en el DOM en [Visión general de la arquitectura](../architecture/overview.md)."
     }
   ],
   "edges": [

@@ -42,9 +42,7 @@ describe('App', () => {
     expect(host.querySelector('#meal-page')).toBeTruthy();
     expect(host.querySelector('#meal-page .card')).toBeNull();
     expect(host.querySelector('#meal-page .divisor-box')).toBeNull();
-    expect(host.querySelector('#meal-page .btn-compartir')?.textContent?.trim()).not.toContain(
-      'Compartir alimentos con perfiles',
-    );
+    expect(host.querySelector('#meal-page .btn-compartir-perfiles')).toBeNull();
     expect(desayunoCard.querySelector('#meal-page')).toBeNull();
 
     const backBtn = host.querySelector('#meal-page .cerrar') as HTMLButtonElement;
@@ -71,13 +69,14 @@ describe('App', () => {
     expect(host.querySelector('#total-page app-body-systems')).toBeNull();
   });
 
-  it('should not render user profile list or profile editor', () => {
+  it('should render profile carousel and profile editor inside panel1', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
 
     const host: HTMLElement = fixture.nativeElement;
-    expect(host.querySelector('#lista-usuarios')).toBeNull();
-    expect(host.querySelector('#editor-usuario')).toBeNull();
+    expect(host.querySelector('#panel1')).toBeTruthy();
+    expect(host.querySelector('#lista-usuarios')).toBeTruthy();
+    expect(host.querySelector('#editor-usuario')).toBeTruthy();
   });
 
   it('should render floppy disk save icon buttons in VDR and distribution panels', () => {
@@ -1225,6 +1224,243 @@ describe('App', () => {
     ) as HTMLElement;
     expect(celdaEnergia.textContent?.trim()).toBe('70');
   });
+
+  it('should create, switch, reorder, edit, delete profiles, split/revert meals, and share foods across profiles', async () => {
+    const fixture = TestBed.createComponent(App);
+    const ui = TestBed.inject(UiOverlay);
+    const store = TestBed.inject(NutritionStore);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(store.tituloCalculadora()).toBe('Calculadora Nutricional');
+    expect(store.esPerfilHumanoActivo()).toBe(false);
+
+    // Seed a meal in ghost mode first; creating the first human profile clears ghost meals
+    store.agregarAlimento('Desayuno', ALIMENTOS[0], 100);
+    expect(store.obtenerItemsComida('Desayuno').length).toBe(1);
+
+    // Open Profiles panel from header trigger
+    (host.querySelector('#btn-header-perfiles') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(ui.activePanel()).toBe('panel1');
+
+    // Click "+ Crear perfil" card
+    (host.querySelector('#lista-usuarios .perfil-card.add') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+    expect(store.editorUsuario().abierto).toBe(true);
+
+    // Fill Nombre + Fecha de nacimiento (auto-computes Edad) + Peso + Altura
+    const nombreInput = host.querySelector('#input-nombre-usuario') as HTMLInputElement;
+    const fechaInput = host.querySelector('#input-fecha') as HTMLInputElement;
+    const edadInput = host.querySelector('#input-edad') as HTMLInputElement;
+    const pesoInput = host.querySelector('#input-peso') as HTMLInputElement;
+    const alturaInput = host.querySelector('#input-altura') as HTMLInputElement;
+
+    const birthYear = new Date().getFullYear() - 30;
+    nombreInput.value = 'Ana';
+    fechaInput.value = `01/01/${birthYear}`;
+    fechaInput.dispatchEvent(new Event('input'));
+    pesoInput.value = '60';
+    alturaInput.value = '165';
+    fixture.detectChanges();
+    expect(edadInput.value).toBe('30');
+
+    // Save profile + confirm AlertModal
+    (host.querySelector('#btn-guardar-usuario') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 220));
+    fixture.detectChanges();
+    expect(ui.confirmacion().visible).toBe(true);
+    (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+
+    expect(store.esPerfilHumanoActivo()).toBe(true);
+    expect(store.tituloCalculadora()).toBe('Ana');
+    expect(store.perfilesHumanos().length).toBe(1);
+    expect(store.usuarioActualObj()?.edad).toBe(30);
+    expect(store.obtenerItemsComida('Desayuno', 'Calculadora Nutricional').length).toBe(0);
+
+    // Create a second profile "Beto" via store
+    store.abrirMenuNuevoUsuario();
+    store.guardarPerfil({
+      nombreInput: 'Beto',
+      emoji: '🥗',
+      fechaNacimiento: '',
+      edad: 25,
+      peso: 72,
+      altura: 175,
+    });
+    fixture.detectChanges();
+
+    expect(store.tituloCalculadora()).toBe('Beto');
+    expect(store.perfilesHumanos().map((p) => p.nombre)).toEqual(['Ana', 'Beto']);
+
+    // Verify div.perfil-card[role="button"] structure and scrollLeft stability on reorder while #panel1 is open
+    ui.openPanel('panel1');
+    fixture.detectChanges();
+    const listaUsuarios = host.querySelector('#lista-usuarios') as HTMLElement;
+    const firstCard = listaUsuarios.querySelector('.perfil-card:not(.add)') as HTMLElement;
+    expect(firstCard.tagName).toBe('DIV');
+    expect(firstCard.getAttribute('role')).toBe('button');
+    listaUsuarios.scrollLeft = 48;
+
+    // Reorder profiles [Beto, Ana]
+    store.actualizarOrdenUsuarios(['Beto', 'Ana']);
+    fixture.detectChanges();
+    expect(store.perfilesHumanos().map((p) => p.nombre)).toEqual(['Beto', 'Ana']);
+    expect(listaUsuarios.scrollLeft).toBe(48);
+    ui.closePanel('panel1');
+    fixture.detectChanges();
+
+    // Add normal + manual food to Beto's Desayuno, open Desayuno page, split by 2 and revert
+    const arroz = ALIMENTOS.find((a) => a.id === 'arroz_blanco_cocido')!;
+    store.agregarAlimento('Desayuno', arroz, 200);
+    store.agregarItemManual('Desayuno', 'Vitamina C', 100, 'mg', 100);
+    fixture.detectChanges();
+
+    (host.querySelector('#card-Desayuno') as HTMLElement).click();
+    fixture.detectChanges();
+
+    const divisorInput = host.querySelector('#divisor-Desayuno') as HTMLInputElement;
+    expect(divisorInput).toBeTruthy();
+    expect(host.querySelector('#meal-page .btn-compartir-perfiles')).toBeTruthy();
+
+    divisorInput.value = '2';
+    (host.querySelector('#meal-page .btn-divisor-aplicar') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(store.obtenerItemsComida('Desayuno')[0].peso).toBe(100);
+    expect(store.obtenerItemsComida('Desayuno')[1].alimento.displayManual).toBe('Vitamina C 50 mg');
+
+    (host.querySelector('#meal-page .btn-divisor-revertir') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(store.obtenerItemsComida('Desayuno')[0].peso).toBe(200);
+    expect(store.obtenerItemsComida('Desayuno')[1].alimento.displayManual).toBe('Vitamina C 100 mg');
+
+    // Flush profile creation toasts before asserting share toasts
+    ui.cerrarToastActual();
+    await new Promise((r) => setTimeout(r, 220));
+    ui.cerrarToastActual();
+    await new Promise((r) => setTimeout(r, 220));
+
+    // Share Beto's Desayuno with Ana via AlertModal checkboxes
+    (host.querySelector('#meal-page .btn-compartir-perfiles') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(ui.confirmacion().visible).toBe(true);
+    expect(ui.confirmacion().checkboxOpciones?.length).toBe(1);
+    expect(ui.confirmacion().checkboxOpciones?.[0].value).toBe('Ana');
+
+    (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+
+    expect(store.obtenerItemsComida('Desayuno', 'Ana').length).toBe(2);
+    expect(ui.toastMensaje()).toBe('Alimentos compartidos con:');
+    expect(ui.toastItems()).toEqual(['Ana']);
+
+    // Exceeding 7 digits blocks sharing to Ana
+    store.agregarAlimento('Almuerzo', { nombre: 'Concentrado A', composicion: { Energía: 500000 } }, 400, 'Ana');
+    store.agregarAlimento('Almuerzo', { nombre: 'Concentrado B', composicion: { Energía: 900000 } }, 900, 'Beto');
+
+    store.compartirAlimentos('Almuerzo', 'Beto');
+    fixture.detectChanges();
+    (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    ui.cerrarToastActual();
+    await new Promise((r) => setTimeout(r, 220));
+    fixture.detectChanges();
+
+    expect(store.obtenerItemsComida('Almuerzo', 'Ana').length).toBe(1);
+    expect(ui.toastMensaje()).toBe('No se pudo compartir alimentos con:');
+    expect(ui.toastItems()[0]).toContain('Ana');
+
+    // Switch to Ana and edit profile name, then delete Ana and Beto -> returns to Ghost
+    store.seleccionarUsuario('Ana');
+    expect(store.tituloCalculadora()).toBe('Ana');
+    store.abrirEditorPerfilActivo();
+    store.guardarPerfil({
+      nombreInput: 'Ana Editada',
+      emoji: '🥑',
+      fechaNacimiento: '',
+      edad: 31,
+      peso: 59,
+      altura: 165,
+    });
+    expect(store.tituloCalculadora()).toBe('Ana Editada');
+
+    store.eliminarUsuario('Ana');
+    await new Promise((r) => setTimeout(r, 20));
+    (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+
+    expect(store.perfilesHumanos().map((p) => p.nombre)).toEqual(['Beto']);
+
+    store.eliminarUsuario('Beto');
+    await new Promise((r) => setTimeout(r, 20));
+    (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+
+    expect(store.perfilesHumanos().length).toBe(0);
+    expect(store.usuarioActivo()).toBe('Calculadora Nutricional');
+    expect(store.tituloCalculadora()).toBe('Calculadora Nutricional');
+  });
+
+  it('should migrate single-user v2 and legacy v1 multi-profile storage safely and ignore prototype-pollution keys', () => {
+    const arroz = ALIMENTOS.find((a) => a.id === 'arroz_blanco_cocido')!;
+
+    // 1. Migrate legacy single-user v2 state into ghost profile
+    localStorage.setItem(
+      'calculadora_nutricional_state_v2',
+      JSON.stringify({
+        vdr: { Energía: 2500 },
+        distribucionVDR: { Desayuno: 40, Almuerzo: 20, Merienda: 20, Cena: 20, Total: 100 },
+        datosComidas: { Desayuno: [{ alimento: arroz, peso: 120 }] },
+      }),
+    );
+
+    const storeV2 = TestBed.inject(NutritionStore);
+    expect(storeV2.usuarioActivo()).toBe('Calculadora Nutricional');
+    expect(storeV2.vdr()['Energía']).toBe(2500);
+    expect(storeV2.obtenerItemsComida('Desayuno').length).toBe(1);
+
+    // 2. Test v1 multi-profile payload with malicious __proto__ keys rejected
+    TestBed.resetTestingModule();
+    localStorage.clear();
+    localStorage.setItem(
+      'calculadora_nutricional_state_v1',
+      JSON.stringify({
+        usuariosMap: {
+          __proto__: { polluted: true },
+          Lucia: {
+            nombre: 'Lucia',
+            nombreVisual: 'Lucía',
+            emoji: '🍊',
+            fantasma: false,
+            vdr: { Energía: 1900 },
+            distribucionVDR: { Desayuno: 25, Almuerzo: 25, Merienda: 25, Cena: 25, Total: 100 },
+          },
+        },
+        ordenUsuarios: ['__proto__', 'Lucia'],
+        usuarioActivo: 'Lucia',
+        datosComidas: {
+          'Lucia-Desayuno': [{ alimento: arroz, peso: 80 }],
+          '__proto__-Desayuno': [{ alimento: arroz, peso: 50 }],
+        },
+        datosOriginales: {},
+      }),
+    );
+
+    TestBed.configureTestingModule({ imports: [App] });
+    const storeV1 = TestBed.inject(NutritionStore);
+    expect(storeV1.usuarioActivo()).toBe('Lucia');
+    expect(storeV1.tituloCalculadora()).toBe('Lucía');
+    expect(Object.hasOwn(storeV1.usuariosMap(), '__proto__')).toBe(false);
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+    expect(storeV1.obtenerItemsComida('Desayuno').length).toBe(1);
+    expect(storeV1.obtenerItemsComida('Desayuno')[0].peso).toBe(80);
+  });
 });
+
 
 

@@ -33,10 +33,31 @@ export interface ComidaItem {
   peso: number;
 }
 
-export type PanelId = 'panel' | 'panel2' | 'settings' | 'custom-food' | 'openwiki';
+export interface UsuarioPerfil {
+  nombre: string;
+  nombreVisual: string;
+  fantasma?: boolean;
+  emoji?: string;
+  fechaNacimiento?: string;
+  edad?: number | null;
+  peso?: number | null;
+  altura?: number | null;
+  vdr: Record<string, number>;
+  distribucionVDR: Record<string, number>;
+  distribucionTemp?: Record<string, number>;
+}
+
+export type PanelId = 'panel' | 'panel1' | 'panel2' | 'settings' | 'custom-food' | 'openwiki';
 
 export type ConfirmTipo = 'guardar' | 'eliminar' | 'restaurar' | 'alerta' | 'info';
 export type ToastTipo = 'exito' | 'error' | 'info' | 'copiado';
+
+export interface ConfirmCheckboxOption {
+  value: string;
+  label: string;
+  emoji?: string;
+  checked: boolean;
+}
 
 export interface ConfirmOpcionesBoton {
   titulo?: string;
@@ -45,6 +66,8 @@ export interface ConfirmOpcionesBoton {
   textoAceptar?: string;
   colorAceptar?: string;
   colorTexto?: string;
+  checkboxOpciones?: ConfirmCheckboxOption[];
+  onAceptarSeleccion?: (seleccionados: string[]) => void;
 }
 
 export interface ConfirmacionState {
@@ -57,6 +80,8 @@ export interface ConfirmacionState {
   textoAceptar: string;
   colorAceptar: string;
   colorTexto: string;
+  checkboxOpciones?: ConfirmCheckboxOption[];
   onAceptar?: () => void;
+  onAceptarSeleccion?: (seleccionados: string[]) => void;
   onCancelar?: () => void;
 }

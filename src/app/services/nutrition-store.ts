@@ -9,13 +9,21 @@ import {
   resolverNombreNutriente,
   VDR_BASE,
 } from '../data/nutrients.data';
-import { Alimento, ComidaItem } from '../models/nutrition.model';
-import { calcularTotalesComida, evaluarMetaOLimite } from '../utils/nutrition.utils';
+import { Alimento, ComidaItem, UsuarioPerfil } from '../models/nutrition.model';
+import {
+  calcularTotalesComida,
+  convertir,
+  evaluarMetaOLimite,
+  soloLetras,
+} from '../utils/nutrition.utils';
+import { EmojiCatalog } from './emoji-catalog';
+import { EmojiRain } from './emoji-rain';
 import { FoodsCatalog } from './foods-catalog';
 import { UiOverlay } from './ui-overlay';
 
 const STORAGE_KEY = 'calculadora_nutricional_state_v2';
 const LEGACY_STORAGE_KEY = 'calculadora_nutricional_state_v1';
+const GHOST_USER_KEY = 'Calculadora Nutricional';
 const MAX_PESO_ALIMENTO_G = 1000000;
 const MAX_NUTRIENTE_TOTAL = 9999999;
 const MAX_ITEMS_POR_COMIDA = 500;
@@ -25,16 +33,21 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-interface PersistedState {
-  vdr: Record<string, number>;
-  distribucionVDR: Record<string, number>;
-  datosComidas: Record<string, ComidaItem[]>;
+export interface EditorUsuarioState {
+  abierto: boolean;
+  titulo: string;
+  nombreInicial: string;
+  emojiInicial: string;
+  esEditar: boolean;
+  editandoKey: string | null;
 }
 
-interface LegacyPersistedState {
-  usuariosMap?: Record<string, { vdr?: Record<string, number>; distribucionVDR?: Record<string, number> }>;
-  usuarioActivo?: string;
-  datosComidas?: Record<string, ComidaItem[]>;
+interface PersistedMultiProfileState {
+  usuariosMap: Record<string, UsuarioPerfil>;
+  ordenUsuarios: string[];
+  usuarioActivo: string;
+  datosComidas: Record<string, ComidaItem[]>;
+  datosOriginales: Record<string, ComidaItem[]>;
 }
 
 @Injectable({
@@ -44,22 +57,119 @@ export class NutritionStore {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly doc = inject(DOCUMENT);
   private readonly ui = inject(UiOverlay);
+  private readonly rain = inject(EmojiRain);
+  private readonly emojiCatalog = inject(EmojiCatalog);
   private readonly foodsCatalog = inject(FoodsCatalog);
 
-  readonly vdr = signal<Record<string, number>>({ ...VDR_BASE });
-  readonly distribucionVDR = signal<Record<string, number>>({ ...DISTRIBUCION_VDR_BASE });
-  readonly distribucionTemp = signal<Record<string, number> | undefined>(undefined);
+  readonly usuariosMap = signal<Record<string, UsuarioPerfil>>({});
+  readonly ordenUsuarios = signal<string[]>([]);
+  readonly usuarioActivo = signal<string>(GHOST_USER_KEY);
 
-  readonly datosComidas = signal<Record<string, ComidaItem[]>>({});
-  readonly mostrarTodosLosNutrientes = signal<Record<string, boolean>>({});
-  readonly datosManuales = signal<Record<string, Record<string, number>>>({});
-  readonly datosManualesUnidades = signal<Record<string, Record<string, string>>>({});
+  readonly datosComidasMap = signal<Record<string, ComidaItem[]>>({});
+  readonly datosOriginales = signal<Record<string, ComidaItem[]>>({});
+  private readonly mostrarTodosMap = signal<Record<string, boolean>>({});
+  private readonly datosManualesMap = signal<Record<string, Record<string, number>>>({});
+  private readonly datosManualesUnidadesMap = signal<Record<string, Record<string, string>>>({});
+
+  readonly editorUsuario = signal<EditorUsuarioState>({
+    abierto: false,
+    titulo: 'Nuevo perfil',
+    nombreInicial: '',
+    emojiInicial: '🙂',
+    esEditar: false,
+    editandoKey: null,
+  });
 
   // Cache each meal's totals by array reference so editing one meal only recomputes that meal.
   private readonly mealTotalsCache = new Map<
     string,
     { items: ComidaItem[]; totales: Record<string, number | null> }
   >();
+
+  readonly usuarioActualObj = computed<UsuarioPerfil | undefined>(() => {
+    return this.usuariosMap()[this.usuarioActivo()];
+  });
+
+  readonly tituloCalculadora = computed<string>(() => {
+    return this.usuarioActualObj()?.nombreVisual || GHOST_USER_KEY;
+  });
+
+  readonly esPerfilHumanoActivo = computed<boolean>(() => {
+    const activo = this.usuarioActivo();
+    return activo !== GHOST_USER_KEY && Boolean(this.usuariosMap()[activo]);
+  });
+
+  readonly perfilesHumanos = computed<UsuarioPerfil[]>(() => {
+    const mapa = this.usuariosMap();
+    const todos = Object.keys(mapa).filter((u) => u !== GHOST_USER_KEY);
+    let orden = this.ordenUsuarios().filter((u) => todos.includes(u));
+    todos.forEach((u) => {
+      if (!orden.includes(u)) orden = [...orden, u];
+    });
+    return orden.map((k) => mapa[k]).filter((u): u is UsuarioPerfil => !!u);
+  });
+
+  readonly vdr = computed<Record<string, number>>(() => {
+    return this.usuarioActualObj()?.vdr ?? { ...VDR_BASE };
+  });
+
+  readonly distribucionVDR = computed<Record<string, number>>(() => {
+    return this.usuarioActualObj()?.distribucionVDR ?? { ...DISTRIBUCION_VDR_BASE };
+  });
+
+  readonly distribucionTemp = computed<Record<string, number> | undefined>(() => {
+    return this.usuarioActualObj()?.distribucionTemp;
+  });
+
+  readonly datosComidas = computed<Record<string, ComidaItem[]>>(() => {
+    const userKey = this.usuarioActivo();
+    const map = this.datosComidasMap();
+    const res: Record<string, ComidaItem[]> = {};
+    for (const c of COMIDAS) {
+      res[c] = map[`${userKey}-${c}`] || [];
+    }
+    return res;
+  });
+
+  readonly datosOriginalesActivo = computed<Record<string, ComidaItem[]>>(() => {
+    const userKey = this.usuarioActivo();
+    const map = this.datosOriginales();
+    const res: Record<string, ComidaItem[]> = {};
+    for (const c of COMIDAS) {
+      res[c] = map[`${userKey}-${c}`] || [];
+    }
+    return res;
+  });
+
+  readonly mostrarTodosLosNutrientes = computed<Record<string, boolean>>(() => {
+    const userKey = this.usuarioActivo();
+    const map = this.mostrarTodosMap();
+    const res: Record<string, boolean> = {};
+    for (const c of COMIDAS) {
+      res[c] = !!map[`${userKey}-${c}`];
+    }
+    return res;
+  });
+
+  readonly datosManuales = computed<Record<string, Record<string, number>>>(() => {
+    const userKey = this.usuarioActivo();
+    const map = this.datosManualesMap();
+    const res: Record<string, Record<string, number>> = {};
+    for (const c of COMIDAS) {
+      res[c] = map[`${userKey}-${c}`] || {};
+    }
+    return res;
+  });
+
+  readonly datosManualesUnidades = computed<Record<string, Record<string, string>>>(() => {
+    const userKey = this.usuarioActivo();
+    const map = this.datosManualesUnidadesMap();
+    const res: Record<string, Record<string, string>> = {};
+    for (const c of COMIDAS) {
+      res[c] = map[`${userKey}-${c}`] || {};
+    }
+    return res;
+  });
 
   readonly totalItemsActivo = computed<ComidaItem[]>(() => {
     const comidasMap = this.datosComidas();
@@ -74,16 +184,18 @@ export class NutritionStore {
   });
 
   readonly totalesPorComida = computed<Record<string, Record<string, number | null>>>(() => {
+    const userKey = this.usuarioActivo();
     const comidasMap = this.datosComidas();
     const result: Record<string, Record<string, number | null>> = {};
     for (const c of COMIDAS) {
       const items = comidasMap[c] || [];
-      const cached = this.mealTotalsCache.get(c);
+      const cacheKey = `${userKey}-${c}`;
+      const cached = this.mealTotalsCache.get(cacheKey);
       if (cached && cached.items === items) {
         result[c] = cached.totales;
       } else {
         const totales = calcularTotalesComida(items);
-        this.mealTotalsCache.set(c, { items, totales });
+        this.mealTotalsCache.set(cacheKey, { items, totales });
         result[c] = totales;
       }
     }
@@ -106,12 +218,60 @@ export class NutritionStore {
   constructor() {
     this.inicializarEstado();
     this.cargarDesdeStorage();
+
+    if (isPlatformBrowser(this.platformId)) {
+      void this.emojiCatalog.ensureLoaded().then(() => this.normalizarEmojisPerfiles());
+    }
+
     effect(() => {
       const cargado = this.foodsCatalog.cargado();
       const catalogo = this.foodsCatalog.alimentos();
       if (!cargado || catalogo.length === 0) return;
       untracked(() => this.sincronizarAlimentosDesdeCatalogo(catalogo));
     });
+
+    effect(() => {
+      const hasOverlay = this.ui.hasOpenOverlay();
+      if (!isPlatformBrowser(this.platformId)) return;
+      if (hasOverlay) {
+        untracked(() => this.rain.detenerLluvia());
+      } else {
+        untracked(() => this.verificarLluvia());
+      }
+    });
+  }
+
+  private crearUsuarioObjeto(nombre: string, nombreVisual?: string, fantasma = false): UsuarioPerfil {
+    return {
+      nombre,
+      nombreVisual: nombreVisual ?? nombre,
+      fantasma,
+      vdr: { ...VDR_BASE },
+      distribucionVDR: { ...DISTRIBUCION_VDR_BASE },
+    };
+  }
+
+  private normalizarEmojisPerfiles(): void {
+    let changed = false;
+    const map = this.usuariosMap();
+    const nextMap: Record<string, UsuarioPerfil> = { ...map };
+
+    for (const [key, perfil] of Object.entries(map)) {
+      if (!perfil.emoji) continue;
+      let targetEmoji = this.emojiCatalog.normalizarEmojiGuardado(perfil.emoji);
+      if (!this.emojiCatalog.isEmojiSupported(targetEmoji)) {
+        targetEmoji = '🙂';
+      }
+      if (targetEmoji !== perfil.emoji) {
+        nextMap[key] = { ...perfil, emoji: targetEmoji };
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      this.usuariosMap.set(nextMap);
+      this.guardarEnStorage();
+    }
   }
 
   private sincronizarAlimentosDesdeCatalogo(catalogo: Alimento[]): void {
@@ -124,13 +284,12 @@ export class NutritionStore {
       }
     }
 
-    const actuales = this.datosComidas();
+    const actuales = this.datosComidasMap();
     let cambio = false;
     const siguientes: Record<string, ComidaItem[]> = {};
 
-    for (const comida of COMIDAS) {
-      const lista = actuales[comida] || [];
-      siguientes[comida] = lista.map((entry) => {
+    for (const [key, lista] of Object.entries(actuales)) {
+      siguientes[key] = lista.map((entry) => {
         if (entry.alimento.esManual) return entry;
         const actualizado =
           (entry.alimento.id ? porId.get(entry.alimento.id) : undefined) ??
@@ -152,7 +311,7 @@ export class NutritionStore {
     }
 
     if (cambio) {
-      this.datosComidas.set(siguientes);
+      this.datosComidasMap.set(siguientes);
       this.guardarEnStorage();
     }
   }
@@ -171,19 +330,136 @@ export class NutritionStore {
   }
 
   private inicializarEstado(): void {
+    const defaultFantasma = this.crearUsuarioObjeto(GHOST_USER_KEY, GHOST_USER_KEY, true);
+    const defaultMap: Record<string, UsuarioPerfil> = {
+      [GHOST_USER_KEY]: defaultFantasma,
+    };
     const defaultComidas: Record<string, ComidaItem[]> = {};
-    const defaultMostrar: Record<string, boolean> = {};
+    const defaultOriginales: Record<string, ComidaItem[]> = {};
 
     COMIDAS.forEach((c) => {
-      defaultComidas[c] = [];
-      defaultMostrar[c] = false;
+      defaultComidas[`${GHOST_USER_KEY}-${c}`] = [];
+      defaultOriginales[`${GHOST_USER_KEY}-${c}`] = [];
     });
 
-    this.vdr.set({ ...VDR_BASE });
-    this.distribucionVDR.set({ ...DISTRIBUCION_VDR_BASE });
-    this.distribucionTemp.set(undefined);
-    this.datosComidas.set(defaultComidas);
-    this.mostrarTodosLosNutrientes.set(defaultMostrar);
+    this.usuariosMap.set(defaultMap);
+    this.ordenUsuarios.set([]);
+    this.usuarioActivo.set(GHOST_USER_KEY);
+    this.datosComidasMap.set(defaultComidas);
+    this.datosOriginales.set(defaultOriginales);
+    this.mostrarTodosMap.set({});
+    this.datosManualesMap.set({});
+    this.datosManualesUnidadesMap.set({});
+  }
+
+  private sanitizarUsuarioPerfil(key: string, raw: unknown): UsuarioPerfil | null {
+    if (FORBIDDEN_KEYS.has(key) || !key.trim() || !isPlainRecord(raw)) return null;
+    const nombreVisualRaw =
+      typeof raw['nombreVisual'] === 'string' && raw['nombreVisual'].trim()
+        ? raw['nombreVisual'].trim().slice(0, 60)
+        : key.trim().slice(0, 60);
+    const fantasma = key === GHOST_USER_KEY || raw['fantasma'] === true;
+
+    const perfil: UsuarioPerfil = {
+      nombre: key,
+      nombreVisual: nombreVisualRaw,
+      fantasma,
+      vdr: {
+        ...VDR_BASE,
+        ...this.sanitizarMapaNumerico(raw['vdr'], false),
+      },
+      distribucionVDR: {
+        ...DISTRIBUCION_VDR_BASE,
+        ...this.sanitizarMapaNumerico(raw['distribucionVDR'], true),
+      },
+    };
+
+    if (typeof raw['emoji'] === 'string' && raw['emoji'].trim()) {
+      perfil.emoji = raw['emoji'].trim().slice(0, 32);
+    }
+    if (typeof raw['fechaNacimiento'] === 'string' && raw['fechaNacimiento'].trim()) {
+      perfil.fechaNacimiento = raw['fechaNacimiento'].trim().slice(0, 16);
+    }
+    if (typeof raw['edad'] === 'number' && Number.isFinite(raw['edad']) && raw['edad'] >= 0 && raw['edad'] <= 150) {
+      perfil.edad = Math.round(raw['edad']);
+    } else if (raw['edad'] === null) {
+      perfil.edad = null;
+    }
+    if (typeof raw['peso'] === 'number' && Number.isFinite(raw['peso']) && raw['peso'] >= 0 && raw['peso'] <= 999) {
+      perfil.peso = raw['peso'];
+    } else if (raw['peso'] === null) {
+      perfil.peso = null;
+    }
+    if (typeof raw['altura'] === 'number' && Number.isFinite(raw['altura']) && raw['altura'] >= 0 && raw['altura'] <= 999) {
+      perfil.altura = raw['altura'];
+    } else if (raw['altura'] === null) {
+      perfil.altura = null;
+    }
+
+    return perfil;
+  }
+
+  private hidratarMultiPerfil(parsed: Record<string, unknown>): boolean {
+    const rawUsuarios = parsed['usuariosMap'];
+    if (!isPlainRecord(rawUsuarios)) return false;
+
+    const usuariosSanitizados: Record<string, UsuarioPerfil> = {
+      [GHOST_USER_KEY]: this.crearUsuarioObjeto(GHOST_USER_KEY, GHOST_USER_KEY, true),
+    };
+
+    for (const [key, rawUser] of Object.entries(rawUsuarios)) {
+      if (FORBIDDEN_KEYS.has(key)) continue;
+      const perfil = this.sanitizarUsuarioPerfil(key, rawUser);
+      if (perfil) {
+        usuariosSanitizados[key] = perfil;
+      }
+    }
+
+    const rawOrden = parsed['ordenUsuarios'];
+    const ordenSanitizada = Array.isArray(rawOrden)
+      ? rawOrden.filter(
+          (k): k is string =>
+            typeof k === 'string' &&
+            !FORBIDDEN_KEYS.has(k) &&
+            k !== GHOST_USER_KEY &&
+            Object.hasOwn(usuariosSanitizados, k),
+        )
+      : [];
+
+    const rawActivo = parsed['usuarioActivo'];
+    const activo =
+      typeof rawActivo === 'string' &&
+      !FORBIDDEN_KEYS.has(rawActivo) &&
+      Object.hasOwn(usuariosSanitizados, rawActivo)
+        ? rawActivo
+        : GHOST_USER_KEY;
+
+    const nextComidas: Record<string, ComidaItem[]> = {};
+    const nextOriginales: Record<string, ComidaItem[]> = {};
+
+    const rawComidas = isPlainRecord(parsed['datosComidas']) ? parsed['datosComidas'] : null;
+    const rawOriginales = isPlainRecord(parsed['datosOriginales']) ? parsed['datosOriginales'] : null;
+
+    for (const userKey of Object.keys(usuariosSanitizados)) {
+      for (const c of COMIDAS) {
+        const clave = `${userKey}-${c}`;
+        nextComidas[clave] =
+          rawComidas && Object.hasOwn(rawComidas, clave)
+            ? this.sanitizarItemsComida(rawComidas[clave])
+            : [];
+        nextOriginales[clave] =
+          rawOriginales && Object.hasOwn(rawOriginales, clave)
+            ? this.sanitizarItemsComida(rawOriginales[clave])
+            : [];
+      }
+    }
+
+    this.usuariosMap.set(usuariosSanitizados);
+    this.ordenUsuarios.set(ordenSanitizada);
+    this.usuarioActivo.set(activo);
+    this.datosComidasMap.set(nextComidas);
+    this.datosOriginales.set(nextOriginales);
+    return true;
   }
 
   private cargarDesdeStorage(): void {
@@ -192,74 +468,53 @@ export class NutritionStore {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
-        if (isPlainRecord(parsed) && isPlainRecord(parsed['datosComidas'])) {
-          if (isPlainRecord(parsed['vdr'])) {
-            this.vdr.set({ ...VDR_BASE, ...this.sanitizarMapaNumerico(parsed['vdr'], false) });
+        if (isPlainRecord(parsed)) {
+          if (isPlainRecord(parsed['usuariosMap']) && this.hidratarMultiPerfil(parsed)) {
+            this.verificarLluvia();
+            return;
           }
-          if (isPlainRecord(parsed['distribucionVDR'])) {
-            this.distribucionVDR.set({
-              ...DISTRIBUCION_VDR_BASE,
-              ...this.sanitizarMapaNumerico(parsed['distribucionVDR'], true),
+
+          // Migrate existing single-user v2 state into Ghost profile
+          if (isPlainRecord(parsed['datosComidas'])) {
+            const fantasma = this.crearUsuarioObjeto(GHOST_USER_KEY, GHOST_USER_KEY, true);
+            if (isPlainRecord(parsed['vdr'])) {
+              fantasma.vdr = { ...VDR_BASE, ...this.sanitizarMapaNumerico(parsed['vdr'], false) };
+            }
+            if (isPlainRecord(parsed['distribucionVDR'])) {
+              fantasma.distribucionVDR = {
+                ...DISTRIBUCION_VDR_BASE,
+                ...this.sanitizarMapaNumerico(parsed['distribucionVDR'], true),
+              };
+            }
+            const rawComidas = parsed['datosComidas'];
+            const nextComidas: Record<string, ComidaItem[]> = {};
+            const nextOriginales: Record<string, ComidaItem[]> = {};
+            COMIDAS.forEach((c) => {
+              const items = Object.hasOwn(rawComidas, c)
+                ? this.sanitizarItemsComida(rawComidas[c])
+                : [];
+              nextComidas[`${GHOST_USER_KEY}-${c}`] = items;
+              nextOriginales[`${GHOST_USER_KEY}-${c}`] = [];
             });
+            this.usuariosMap.set({ [GHOST_USER_KEY]: fantasma });
+            this.ordenUsuarios.set([]);
+            this.usuarioActivo.set(GHOST_USER_KEY);
+            this.datosComidasMap.set(nextComidas);
+            this.datosOriginales.set(nextOriginales);
+            this.verificarLluvia();
+            return;
           }
-          const rawComidas = parsed['datosComidas'];
-          const nextComidas: Record<string, ComidaItem[]> = {};
-          COMIDAS.forEach((c) => {
-            nextComidas[c] = this.sanitizarItemsComida(rawComidas[c]);
-          });
-          this.datosComidas.set(nextComidas);
-          return;
         }
       }
 
       const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
       if (legacyRaw) {
         const legacy: unknown = JSON.parse(legacyRaw);
-        if (!isPlainRecord(legacy)) return;
-        const legacyTyped = legacy as LegacyPersistedState;
-        const activo =
-          typeof legacyTyped.usuarioActivo === 'string' &&
-          !FORBIDDEN_KEYS.has(legacyTyped.usuarioActivo) &&
-          legacyTyped.usuarioActivo.trim()
-            ? legacyTyped.usuarioActivo.trim()
-            : 'Calculadora Nutricional';
-        const usuariosMap = isPlainRecord(legacyTyped.usuariosMap) ? legacyTyped.usuariosMap : null;
-        const userObj =
-          usuariosMap && Object.hasOwn(usuariosMap, activo) && isPlainRecord(usuariosMap[activo])
-            ? (usuariosMap[activo] as {
-                vdr?: Record<string, number>;
-                distribucionVDR?: Record<string, number>;
-              })
-            : usuariosMap &&
-                Object.hasOwn(usuariosMap, 'Calculadora Nutricional') &&
-                isPlainRecord(usuariosMap['Calculadora Nutricional'])
-              ? (usuariosMap['Calculadora Nutricional'] as {
-                  vdr?: Record<string, number>;
-                  distribucionVDR?: Record<string, number>;
-                })
-              : undefined;
-
-        if (userObj?.vdr) {
-          this.vdr.set({ ...VDR_BASE, ...this.sanitizarMapaNumerico(userObj.vdr, false) });
+        if (isPlainRecord(legacy) && isPlainRecord(legacy['usuariosMap'])) {
+          if (this.hidratarMultiPerfil(legacy)) {
+            this.verificarLluvia();
+          }
         }
-        if (userObj?.distribucionVDR) {
-          this.distribucionVDR.set({
-            ...DISTRIBUCION_VDR_BASE,
-            ...this.sanitizarMapaNumerico(userObj.distribucionVDR, true),
-          });
-        }
-        const legacyComidas = isPlainRecord(legacyTyped.datosComidas)
-          ? legacyTyped.datosComidas
-          : null;
-        const nextComidas: Record<string, ComidaItem[]> = {};
-        COMIDAS.forEach((c) => {
-          const clave = `${activo}-${c}`;
-          nextComidas[c] =
-            legacyComidas && Object.hasOwn(legacyComidas, clave)
-              ? this.sanitizarItemsComida(legacyComidas[clave])
-              : [];
-        });
-        this.datosComidas.set(nextComidas);
       }
     } catch {
       // fallback a valores por defecto
@@ -351,10 +606,12 @@ export class NutritionStore {
   private guardarEnStorage(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     try {
-      const payload: PersistedState = {
-        vdr: this.vdr(),
-        distribucionVDR: this.distribucionVDR(),
-        datosComidas: this.datosComidas(),
+      const payload: PersistedMultiProfileState = {
+        usuariosMap: this.usuariosMap(),
+        ordenUsuarios: this.ordenUsuarios(),
+        usuarioActivo: this.usuarioActivo(),
+        datosComidas: this.datosComidasMap(),
+        datosOriginales: this.datosOriginales(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
@@ -362,28 +619,40 @@ export class NutritionStore {
     }
   }
 
-  obtenerItemsComida(comida: string): ComidaItem[] {
+  obtenerItemsComida(comida: string, usuario = this.usuarioActivo()): ComidaItem[] {
     if (comida === 'total') {
-      return this.totalItemsActivo();
+      if (usuario === this.usuarioActivo()) {
+        return this.totalItemsActivo();
+      }
+      const map = this.datosComidasMap();
+      const result: ComidaItem[] = [];
+      for (const c of COMIDAS) {
+        const lista = map[`${usuario}-${c}`];
+        if (lista && lista.length > 0) result.push(...lista);
+      }
+      return result;
     }
-    return this.datosComidas()[comida] || [];
+    return this.datosComidasMap()[`${usuario}-${comida}`] || [];
   }
 
-  calcularComida(comida: string): Record<string, number | null> {
-    if (comida === 'total') {
-      return this.totalesTotalActivo();
+  calcularComida(comida: string, usuario = this.usuarioActivo()): Record<string, number | null> {
+    if (usuario === this.usuarioActivo()) {
+      if (comida === 'total') {
+        return this.totalesTotalActivo();
+      }
+      const cached = this.totalesPorComida()[comida];
+      if (cached) {
+        return cached;
+      }
     }
-    const cached = this.totalesPorComida()[comida];
-    if (cached) {
-      return cached;
-    }
-    return calcularTotalesComida(this.obtenerItemsComida(comida));
+    return calcularTotalesComida(this.obtenerItemsComida(comida, usuario));
   }
 
   agregarAlimento(
     comida: string,
     alimento: Alimento,
     peso: number,
+    usuario = this.usuarioActivo(),
   ): { ok: boolean; focusPeso?: boolean } {
     if (!peso || isNaN(peso) || peso <= 0) {
       this.ui.mostrarToast('Peso inválido. Ingresá un valor mayor a 0.', 2000, 'error');
@@ -399,8 +668,8 @@ export class NutritionStore {
       return { ok: false, focusPeso: true };
     }
 
-    const totalesActuales = this.calcularComida(comida);
-    const totalesDia = this.totalesTotalActivo();
+    const totalesActuales = this.calcularComida(comida, usuario);
+    const totalesDia = this.calcularComida('total', usuario);
 
     let aguaPor100 = 0;
     let tieneSolidosExplicito = false;
@@ -438,12 +707,14 @@ export class NutritionStore {
       }
     }
 
-    this.datosComidas.update((map) => ({
+    const key = `${usuario}-${comida}`;
+    this.datosComidasMap.update((map) => ({
       ...map,
-      [comida]: [...(map[comida] || []), { alimento, peso }],
+      [key]: [...(map[key] || []), { alimento, peso }],
     }));
 
     this.guardarEnStorage();
+    this.verificarLluvia();
     return { ok: true };
   }
 
@@ -453,9 +724,10 @@ export class NutritionStore {
     cantidadIngresada: number,
     unidadIngresada: string,
     cantidadConvertida: number,
+    usuario = this.usuarioActivo(),
   ): boolean {
-    const totalesActuales = this.calcularComida(comida);
-    const totalesDia = this.totalesTotalActivo();
+    const totalesActuales = this.calcularComida(comida, usuario);
+    const totalesDia = this.calcularComida('total', usuario);
     const actualEnBase = (totalesActuales[nombre] as number) || 0;
     const actualEnDia = (totalesDia[nombre] as number) || 0;
     if (
@@ -465,6 +737,7 @@ export class NutritionStore {
       return false;
     }
 
+    const key = `${usuario}-${comida}`;
     const nuevoItem: ComidaItem = {
       alimento: {
         nombre,
@@ -476,97 +749,440 @@ export class NutritionStore {
       peso: 100,
     };
 
-    this.datosComidas.update((map) => ({
+    this.datosComidasMap.update((map) => ({
       ...map,
-      [comida]: [...(map[comida] || []), nuevoItem],
+      [key]: [...(map[key] || []), nuevoItem],
     }));
 
     this.guardarEnStorage();
+    this.verificarLluvia();
     return true;
   }
 
-  eliminarItem(comida: string, index: number): void {
-    this.datosComidas.update((map) => {
-      const actuales = [...(map[comida] || [])];
+  eliminarItem(comida: string, index: number, usuario = this.usuarioActivo()): void {
+    const key = `${usuario}-${comida}`;
+    this.datosComidasMap.update((map) => {
+      const actuales = [...(map[key] || [])];
       if (index >= 0 && index < actuales.length) {
         actuales.splice(index, 1);
       }
-      return { ...map, [comida]: actuales };
+      return { ...map, [key]: actuales };
     });
 
     this.guardarEnStorage();
+    this.verificarLluvia();
   }
 
-  toggleMostrarTodosNutrientes(comida: string): void {
-    this.mostrarTodosLosNutrientes.update((map) => ({
+  dividirAlimentos(
+    comida: string,
+    divisorTexto: string,
+    usuario = this.usuarioActivo(),
+  ): { ok: boolean } {
+    const key = `${usuario}-${comida}`;
+    const items = this.datosComidasMap()[key] || [];
+    if (items.length === 0) return { ok: true };
+
+    const divisor = parseFloat(divisorTexto.replace(',', '.'));
+    if (isNaN(divisor) || !Number.isFinite(divisor) || divisor <= 0) {
+      this.ui.mostrarToast('Ingresá un número válido mayor a 0 para dividir.', 2000, 'error');
+      return { ok: false };
+    }
+
+    const actualesOrig = this.datosOriginales()[key];
+    if (!actualesOrig || actualesOrig.length === 0) {
+      this.datosOriginales.update((orig) => ({
+        ...orig,
+        [key]: items.map((item) => ({
+          alimento: {
+            ...item.alimento,
+            composicion: item.alimento?.composicion
+              ? { ...item.alimento.composicion }
+              : {},
+          },
+          peso: item.peso,
+        })),
+      }));
+    }
+
+    const divididos = items.map((item) => {
+      const nuevo: ComidaItem = { ...item };
+      if (item.alimento?.esManual) {
+        const nuevaCompo: Record<string, number> = {};
+        for (const [nutriente, valor] of Object.entries(item.alimento.composicion)) {
+          nuevaCompo[nutriente] = Math.round((valor / divisor) * 100) / 100;
+        }
+        nuevo.alimento = { ...item.alimento, composicion: nuevaCompo };
+
+        const clave = Object.keys(nuevaCompo)[0];
+        const valorBase = nuevaCompo[clave] ?? 0;
+        const unidadBase =
+          NUTRIENTES_PLANOS.find((n) => n.nombre === clave)?.unidad ||
+          item.alimento.unidad ||
+          'g';
+        const unidadDestino = item.alimento.unidad || unidadBase;
+        const valorConvertido = convertir(valorBase, unidadBase, unidadDestino, clave);
+        nuevo.alimento.displayManual = `${clave} ${Math.round(valorConvertido * 100) / 100} ${unidadDestino}`;
+      } else {
+        nuevo.peso = Math.max(0.01, Math.round((item.peso / divisor) * 100) / 100);
+      }
+      return nuevo;
+    });
+
+    this.datosComidasMap.update((map) => ({ ...map, [key]: divididos }));
+    this.guardarEnStorage();
+    return { ok: true };
+  }
+
+  revertirDivision(comida: string, usuario = this.usuarioActivo()): void {
+    const key = `${usuario}-${comida}`;
+    const originales = this.datosOriginales()[key];
+    if (!originales || originales.length === 0) return;
+
+    const items = this.datosComidasMap()[key] || [];
+    const revertidos = items.map((item, idx) => {
+      const exactMatch =
+        originales[idx]?.alimento?.nombre === item.alimento?.nombre ? originales[idx] : undefined;
+      const original =
+        exactMatch || originales.find((o) => o.alimento?.nombre === item.alimento?.nombre);
+      if (original) {
+        return {
+          alimento: {
+            ...original.alimento,
+            composicion: original.alimento.composicion
+              ? { ...original.alimento.composicion }
+              : {},
+            displayManual: original.alimento.displayManual || item.alimento.displayManual,
+          },
+          peso: original.peso,
+        };
+      }
+      return item;
+    });
+
+    this.datosComidasMap.update((map) => ({ ...map, [key]: revertidos }));
+    this.datosOriginales.update((orig) => ({ ...orig, [key]: [] }));
+    this.guardarEnStorage();
+  }
+
+  toggleMostrarTodosNutrientes(comida: string, usuario = this.usuarioActivo()): void {
+    const key = `${usuario}-${comida}`;
+    this.mostrarTodosMap.update((map) => ({
       ...map,
-      [comida]: !map[comida],
+      [key]: !map[key],
     }));
   }
 
   setDatoManual(comida: string, nutriente: string, valor: number): void {
-    this.datosManuales.update((map) => ({
+    const key = `${this.usuarioActivo()}-${comida}`;
+    this.datosManualesMap.update((map) => ({
       ...map,
-      [comida]: { ...(map[comida] || {}), [nutriente]: valor },
+      [key]: { ...(map[key] || {}), [nutriente]: valor },
     }));
   }
 
   setUnidadManual(comida: string, nutriente: string, unidad: string): void {
-    this.datosManualesUnidades.update((map) => ({
+    const key = `${this.usuarioActivo()}-${comida}`;
+    this.datosManualesUnidadesMap.update((map) => ({
       ...map,
-      [comida]: { ...(map[comida] || {}), [nutriente]: unidad },
+      [key]: { ...(map[key] || {}), [nutriente]: unidad },
     }));
   }
 
   limpiarManual(comida: string): void {
-    this.datosManuales.update((map) => {
-      const current = { ...(map[comida] || {}) };
+    const key = `${this.usuarioActivo()}-${comida}`;
+    this.datosManualesMap.update((map) => {
+      const current = { ...(map[key] || {}) };
       Object.keys(current).forEach((k) => (current[k] = 0));
-      return { ...map, [comida]: current };
+      return { ...map, [key]: current };
     });
-    this.datosManualesUnidades.update((map) => ({
+    this.datosManualesUnidadesMap.update((map) => ({
       ...map,
-      [comida]: {},
+      [key]: {},
     }));
   }
 
+  // Perfiles
+  seleccionarUsuario(clave: string): void {
+    if (!Object.hasOwn(this.usuariosMap(), clave)) return;
+    this.usuarioActivo.set(clave);
+    this.cerrarEditorUsuario();
+    this.ui.closePanel('panel1');
+    this.guardarEnStorage();
+    this.verificarLluvia();
+  }
+
+  abrirMenuNuevoUsuario(): void {
+    this.editorUsuario.set({
+      abierto: true,
+      titulo: 'Nuevo perfil',
+      nombreInicial: '',
+      emojiInicial: '🙂',
+      esEditar: false,
+      editandoKey: null,
+    });
+  }
+
+  abrirEditorPerfilActivo(): void {
+    const activo = this.usuarioActivo();
+    const usuario = this.usuariosMap()[activo];
+    if (!usuario || activo === GHOST_USER_KEY) return;
+    const emojiCandidato = usuario.emoji
+      ? this.emojiCatalog.normalizarEmojiGuardado(usuario.emoji)
+      : '🙂';
+    const emojiInicial = this.emojiCatalog.isEmojiSupported(emojiCandidato) ? emojiCandidato : '🙂';
+    this.editorUsuario.set({
+      abierto: true,
+      titulo: 'Editar perfil',
+      nombreInicial: usuario.nombreVisual,
+      emojiInicial,
+      esEditar: true,
+      editandoKey: activo,
+    });
+  }
+
+  cerrarEditorUsuario(): void {
+    this.editorUsuario.update((s) => ({ ...s, abierto: false }));
+  }
+
+  actualizarOrdenUsuarios(nuevoOrden: string[]): void {
+    const map = this.usuariosMap();
+    const limpio = nuevoOrden.filter(
+      (n) => !FORBIDDEN_KEYS.has(n) && n !== GHOST_USER_KEY && Object.hasOwn(map, n),
+    );
+    this.ordenUsuarios.set(limpio);
+    this.guardarEnStorage();
+  }
+
+  guardarPerfil(datos: {
+    nombreInput: string;
+    emoji: string;
+    fechaNacimiento: string;
+    edad: number | null;
+    peso: number | null;
+    altura: number | null;
+  }): void {
+    const editKey = this.editorUsuario().editandoKey;
+    const emojiCandidato = datos.emoji
+      ? this.emojiCatalog.normalizarEmojiGuardado(datos.emoji)
+      : '🙂';
+    const emojiSeguro = this.emojiCatalog.isEmojiSupported(emojiCandidato) ? emojiCandidato : '🙂';
+    const nombreLimpio = datos.nombreInput.trim().slice(0, 60);
+
+    if (editKey && Object.hasOwn(this.usuariosMap(), editKey)) {
+      this.usuariosMap.update((map) => ({
+        ...map,
+        [editKey]: {
+          ...map[editKey],
+          nombreVisual: nombreLimpio,
+          emoji: emojiSeguro,
+          fechaNacimiento: datos.fechaNacimiento,
+          edad: datos.edad,
+          peso: datos.peso,
+          altura: datos.altura,
+        },
+      }));
+      this.usuarioActivo.set(editKey);
+    } else {
+      const claveBase = FORBIDDEN_KEYS.has(nombreLimpio) ? `perfil_${nombreLimpio}` : nombreLimpio;
+      let clave = claveBase;
+      let contador = 1;
+      const actualMap = this.usuariosMap();
+      while (
+        FORBIDDEN_KEYS.has(clave) ||
+        clave === GHOST_USER_KEY ||
+        Object.hasOwn(actualMap, clave)
+      ) {
+        clave = `${claveBase}_${contador++}`;
+      }
+
+      const nuevo = this.crearUsuarioObjeto(clave, nombreLimpio, false);
+      nuevo.emoji = emojiSeguro;
+      nuevo.fechaNacimiento = datos.fechaNacimiento;
+      nuevo.edad = datos.edad;
+      nuevo.peso = datos.peso;
+      nuevo.altura = datos.altura;
+
+      this.usuariosMap.update((map) => ({ ...map, [clave]: nuevo }));
+      this.ordenUsuarios.update((ord) => [...ord, clave]);
+
+      // Inicializar comidas vacías para el nuevo usuario y limpiar Calculadora Nutricional
+      this.datosComidasMap.update((comMap) => {
+        const next = { ...comMap };
+        COMIDAS.forEach((c) => {
+          next[`${clave}-${c}`] = [];
+          if (Object.hasOwn(next, `${GHOST_USER_KEY}-${c}`)) {
+            next[`${GHOST_USER_KEY}-${c}`] = [];
+          }
+        });
+        return next;
+      });
+      this.datosOriginales.update((origMap) => {
+        const next = { ...origMap };
+        COMIDAS.forEach((c) => {
+          next[`${clave}-${c}`] = [];
+          if (Object.hasOwn(next, `${GHOST_USER_KEY}-${c}`)) {
+            next[`${GHOST_USER_KEY}-${c}`] = [];
+          }
+        });
+        return next;
+      });
+      this.usuarioActivo.set(clave);
+    }
+
+    this.cerrarEditorUsuario();
+    this.ui.closePanel('panel1');
+    this.guardarEnStorage();
+    this.verificarLluvia();
+    this.ui.mostrarToast('Perfil guardado correctamente', 2000, 'exito');
+    this.enfocarPrimerPeso();
+  }
+
+  eliminarUsuario(nombreOpcional?: string): void {
+    const editKey = this.editorUsuario().editandoKey;
+    const usuarioAEliminar = nombreOpcional || editKey || this.usuarioActivo();
+    if (!usuarioAEliminar || usuarioAEliminar === GHOST_USER_KEY) return;
+
+    const u = this.usuariosMap()[usuarioAEliminar];
+    if (!u) return;
+
+    this.ui.mostrarConfirmacion(
+      `¿Eliminar usuario ${u.nombreVisual}?`,
+      () => {
+        this.datosComidasMap.update((comMap) => {
+          const next = { ...comMap };
+          COMIDAS.forEach((c) => {
+            delete next[`${usuarioAEliminar}-${c}`];
+          });
+          return next;
+        });
+
+        this.datosOriginales.update((origMap) => {
+          const next = { ...origMap };
+          COMIDAS.forEach((c) => {
+            delete next[`${usuarioAEliminar}-${c}`];
+          });
+          return next;
+        });
+
+        this.usuariosMap.update((map) => {
+          const next = { ...map };
+          delete next[usuarioAEliminar];
+          return next;
+        });
+
+        this.ordenUsuarios.update((ord) => ord.filter((x) => x !== usuarioAEliminar));
+
+        const restantes = this.ordenUsuarios().filter(
+          (k) => k !== GHOST_USER_KEY && Object.hasOwn(this.usuariosMap(), k),
+        );
+        const fallbackRestantes = Object.keys(this.usuariosMap()).filter(
+          (k) => k !== GHOST_USER_KEY,
+        );
+        const siguiente = restantes[0] || fallbackRestantes[0] || GHOST_USER_KEY;
+        this.usuarioActivo.set(siguiente);
+
+        this.cerrarEditorUsuario();
+        if (!nombreOpcional) {
+          this.ui.closePanel('panel1');
+        }
+        this.guardarEnStorage();
+        this.verificarLluvia();
+        this.ui.mostrarToast('Usuario eliminado correctamente', 2000, 'exito');
+        this.enfocarPrimerPeso();
+      },
+      () => {
+        this.ui.mostrarToast('Operación cancelada', 1600, 'info');
+      },
+      {
+        titulo: 'Eliminar perfil',
+        tipo: 'eliminar',
+        textoAceptar: 'Eliminar',
+      },
+    );
+  }
+
   actualizarVDR(nuevoVdr: Record<string, number>): void {
-    this.vdr.set({ ...nuevoVdr });
+    const activo = this.usuarioActivo();
+    if (!this.usuariosMap()[activo]) return;
+    this.usuariosMap.update((map) => ({
+      ...map,
+      [activo]: {
+        ...map[activo],
+        vdr: { ...nuevoVdr },
+      },
+    }));
     this.guardarEnStorage();
   }
 
   actualizarDistribucion(nuevaDist: Record<string, number>): void {
-    this.distribucionVDR.set({ ...nuevaDist });
-    this.distribucionTemp.set(undefined);
+    const activo = this.usuarioActivo();
+    if (!this.usuariosMap()[activo]) return;
+    this.usuariosMap.update((map) => ({
+      ...map,
+      [activo]: {
+        ...map[activo],
+        distribucionVDR: { ...nuevaDist },
+        distribucionTemp: undefined,
+      },
+    }));
     this.guardarEnStorage();
   }
 
   setDistribucionTemp(comida: string, valor: number): void {
-    const base = this.distribucionTemp()
-      ? { ...this.distribucionTemp() }
-      : { ...this.distribucionVDR() };
+    const activo = this.usuarioActivo();
+    const u = this.usuariosMap()[activo];
+    if (!u) return;
+    const base = u.distribucionTemp ? { ...u.distribucionTemp } : { ...u.distribucionVDR };
     base[comida] = valor;
-    this.distribucionTemp.set(base);
+    this.usuariosMap.update((map) => ({
+      ...map,
+      [activo]: { ...map[activo], distribucionTemp: base },
+    }));
   }
 
   descartarDistribucionTemp(): void {
-    this.distribucionTemp.set(undefined);
+    const activo = this.usuarioActivo();
+    const u = this.usuariosMap()[activo];
+    if (!u || !u.distribucionTemp) return;
+    this.usuariosMap.update((map) => ({
+      ...map,
+      [activo]: { ...map[activo], distribucionTemp: undefined },
+    }));
   }
 
   vaciarComidas(): void {
-    const next: Record<string, ComidaItem[]> = {};
-    COMIDAS.forEach((c) => {
-      next[c] = [];
+    const activo = this.usuarioActivo();
+    this.datosComidasMap.update((map) => {
+      const next = { ...map };
+      COMIDAS.forEach((c) => {
+        next[`${activo}-${c}`] = [];
+      });
+      return next;
     });
-    this.datosComidas.set(next);
+    this.datosOriginales.update((map) => {
+      const next = { ...map };
+      COMIDAS.forEach((c) => {
+        next[`${activo}-${c}`] = [];
+      });
+      return next;
+    });
     this.guardarEnStorage();
+    this.verificarLluvia();
     this.ui.mostrarToast('Comidas vaciadas correctamente.', 2000, 'exito');
   }
 
   restaurarMetas(): void {
-    this.vdr.set({ ...VDR_BASE });
-    this.distribucionVDR.set({ ...DISTRIBUCION_VDR_BASE });
-    this.distribucionTemp.set(undefined);
+    const activo = this.usuarioActivo();
+    if (!this.usuariosMap()[activo]) return;
+    this.usuariosMap.update((map) => ({
+      ...map,
+      [activo]: {
+        ...map[activo],
+        vdr: { ...VDR_BASE },
+        distribucionVDR: { ...DISTRIBUCION_VDR_BASE },
+        distribucionTemp: undefined,
+      },
+    }));
     this.guardarEnStorage();
     this.ui.mostrarToast('Metas VDR% restauradas a los valores iniciales.', 2000, 'exito');
   }
@@ -579,12 +1195,182 @@ export class NutritionStore {
     }, 1001);
   }
 
-  compartirResultados(comida: string): string {
-    const totales = this.calcularComida(comida);
-    const vdrMap = this.vdr();
-    const distMap = this.distribucionVDR();
+  verificarLluvia(): void {
+    const activo = this.usuarioActivo();
+    const u = this.usuariosMap()[activo];
+    if (!u || this.ui.hasOpenOverlay()) {
+      this.rain.detenerLluvia();
+      return;
+    }
+    const comMap = this.datosComidasMap();
+    const activar = COMIDAS.every((c) => (comMap[`${activo}-${c}`]?.length ?? 0) >= 1);
+    this.rain.verificarLluvia(activar);
+  }
 
-    const titulo = comida === 'total' ? '📊 Resultados Totales' : `🍽️ ${comida}`;
+  compartirAlimentos(comida: string, usuarioOrigen = this.usuarioActivo()): void {
+    const otrosUsuarios = this.perfilesHumanos()
+      .map((u) => u.nombre)
+      .filter((u) => u !== usuarioOrigen && u !== GHOST_USER_KEY);
+
+    if (otrosUsuarios.length === 0) {
+      this.ui.mostrarToast('No hay otros usuarios para compartir', 2000, 'info');
+      return;
+    }
+
+    const items = this.datosComidasMap()[`${usuarioOrigen}-${comida}`] || [];
+    if (items.length === 0) {
+      this.ui.mostrarToast('No hay alimentos para compartir', 2000, 'info');
+      return;
+    }
+
+    const mapa = this.usuariosMap();
+    const opciones = otrosUsuarios.map((u) => {
+      const nombreOriginal = mapa[u]?.nombreVisual || u;
+      const nombreSoloLetras = soloLetras(nombreOriginal).trim() || nombreOriginal;
+      return {
+        value: u,
+        label: nombreSoloLetras,
+        emoji: mapa[u]?.emoji || '🙂',
+        checked: true,
+      };
+    });
+
+    this.ui.mostrarConfirmacion(
+      'Compartir alimentos con:',
+      undefined,
+      undefined,
+      {
+        titulo: 'Compartir alimentos',
+        tipo: 'info',
+        textoAceptar: 'Compartir',
+        checkboxOpciones: opciones,
+        onAceptarSeleccion: (seleccionados) => {
+          if (seleccionados.length === 0) {
+            this.ui.mostrarToast('No seleccionaste ningún usuario', 1800, 'info');
+            return;
+          }
+
+          const itemsActuales = this.datosComidasMap()[`${usuarioOrigen}-${comida}`] || [];
+          if (itemsActuales.length === 0) {
+            this.ui.mostrarToast('No hay alimentos para compartir', 1800, 'info');
+            return;
+          }
+
+          const exitos: string[] = [];
+          const bloqueados: { usuario: string; motivos: string[] }[] = [];
+
+          for (const destUser of seleccionados) {
+            if (!Object.hasOwn(mapa, destUser)) continue;
+            const totalesDestino = this.calcularComida(comida, destUser) || {};
+            const totalesDestinoDia = this.calcularComida('total', destUser) || {};
+            let falla = false;
+            const motivos = new Set<string>();
+
+            for (const i of itemsActuales) {
+              const peso = i.peso || 0;
+              const compos = i.alimento?.composicion || {};
+              let aguaPor100 = 0;
+              let tieneSolidosExplicito = false;
+
+              for (const [clave, valorPor100] of Object.entries(compos)) {
+                const nutriente = resolverNombreNutriente(clave);
+                if (nutriente === 'Agua') aguaPor100 = valorPor100;
+                if (nutriente === 'Sólidos totales') tieneSolidosExplicito = true;
+
+                const incremento = valorPor100 * (peso / 100);
+                const actualComida = (totalesDestino[nutriente] as number) || 0;
+                const actualDia = (totalesDestinoDia[nutriente] as number) || 0;
+                if (
+                  actualComida + incremento > MAX_NUTRIENTE_TOTAL ||
+                  actualDia + incremento > MAX_NUTRIENTE_TOTAL
+                ) {
+                  falla = true;
+                  motivos.add(nutriente);
+                }
+              }
+
+              if (!i.alimento?.esManual && !tieneSolidosExplicito) {
+                const aguaItem = (aguaPor100 * peso) / 100;
+                const solidosItem = Math.max(0, peso - aguaItem);
+                const actualSolComida = (totalesDestino['Sólidos totales'] as number) || 0;
+                const actualSolDia = (totalesDestinoDia['Sólidos totales'] as number) || 0;
+                if (
+                  actualSolComida + solidosItem > MAX_NUTRIENTE_TOTAL ||
+                  actualSolDia + solidosItem > MAX_NUTRIENTE_TOTAL
+                ) {
+                  falla = true;
+                  motivos.add('Sólidos totales');
+                }
+              }
+            }
+
+            if (falla) {
+              bloqueados.push({ usuario: destUser, motivos: Array.from(motivos) });
+            } else {
+              const keyDestino = `${destUser}-${comida}`;
+              const clonados = itemsActuales.map((i) => ({
+                alimento: {
+                  ...i.alimento,
+                  composicion: i.alimento?.composicion ? { ...i.alimento.composicion } : {},
+                },
+                peso: i.peso,
+              }));
+              this.datosComidasMap.update((map) => ({
+                ...map,
+                [keyDestino]: [...(map[keyDestino] || []), ...clonados],
+              }));
+              exitos.push(destUser);
+            }
+          }
+
+          if (exitos.length > 0) {
+            this.guardarEnStorage();
+            const nombresExitos = exitos.map(
+              (u) => soloLetras(mapa[u]?.nombreVisual || u).trim() || u,
+            );
+            this.ui.mostrarToast(
+              'Alimentos compartidos con:',
+              2400,
+              'exito',
+              '',
+              nombresExitos,
+            );
+          }
+
+          if (bloqueados.length > 0) {
+            const detallesBloqueados = bloqueados.map((b) => {
+              const nombre = soloLetras(mapa[b.usuario]?.nombreVisual || b.usuario).trim() || b.usuario;
+              return `${nombre} (superaría 7 dígitos en ${b.motivos.slice(0, 2).join(', ')})`;
+            });
+            this.ui.mostrarToast(
+              'No se pudo compartir alimentos con:',
+              3200,
+              'error',
+              '',
+              detallesBloqueados,
+            );
+          }
+        },
+      },
+    );
+  }
+
+  compartirResultados(comida: string, usuario = this.usuarioActivo()): string {
+    const totales = this.calcularComida(comida, usuario);
+    const uObj = this.usuariosMap()[usuario];
+    const vdrMap = uObj?.vdr ?? this.vdr();
+    const distMap = uObj?.distribucionVDR ?? this.distribucionVDR();
+    const nombreUsuario =
+      usuario !== GHOST_USER_KEY ? soloLetras(uObj?.nombreVisual || usuario).trim() : '';
+
+    const titulo =
+      comida === 'total'
+        ? nombreUsuario
+          ? `📊 Resultados Totales de ${nombreUsuario}`
+          : '📊 Resultados Totales'
+        : nombreUsuario
+          ? `🍽️ ${comida} de ${nombreUsuario}`
+          : `🍽️ ${comida}`;
     let texto = `${titulo}\n\n`;
 
     NUTRIENTES_PLANOS.forEach((n) => {
@@ -614,8 +1400,12 @@ export class NutritionStore {
 
     const mensajeToast =
       comida === 'total'
-        ? 'Resumen total copiado al portapapeles.'
-        : `${comida.charAt(0).toUpperCase() + comida.slice(1)} copiado al portapapeles.`;
+        ? nombreUsuario
+          ? `Total de ${nombreUsuario} copiado al portapapeles.`
+          : 'Resumen total copiado al portapapeles.'
+        : nombreUsuario
+          ? `${comida.charAt(0).toUpperCase() + comida.slice(1)} de ${nombreUsuario} copiado al portapapeles.`
+          : `${comida.charAt(0).toUpperCase() + comida.slice(1)} copiado al portapapeles.`;
 
     this.ui.mostrarToast(
       mensajeToast,
