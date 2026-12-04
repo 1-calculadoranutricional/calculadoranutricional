@@ -960,8 +960,10 @@ export class NutritionStore {
     edad: number | null;
     peso: number | null;
     altura: number | null;
+    editandoKey?: string | null;
   }): void {
-    const editKey = this.editorUsuario().editandoKey;
+    const editKey =
+      datos.editandoKey !== undefined ? datos.editandoKey : this.editorUsuario().editandoKey;
     const emojiCandidato = datos.emoji
       ? this.emojiCatalog.normalizarEmojiGuardado(datos.emoji)
       : '🙂';

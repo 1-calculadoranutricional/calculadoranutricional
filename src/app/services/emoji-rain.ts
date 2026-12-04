@@ -5,6 +5,8 @@ import { EmojiCatalog } from './emoji-catalog';
 const BITE_AUDIO_DATA_URI =
   'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
+export const MAX_EMOJIS_LLUVIA = 20;
+
 interface EmojiParticula {
   el: HTMLSpanElement;
   y: number;
@@ -20,6 +22,8 @@ export class EmojiRain {
   private readonly catalog = inject(EmojiCatalog);
 
   private lluviaActiva = false;
+  private lluviaFinalizada = false;
+  private emojisGenerados = 0;
   private audioBite: HTMLAudioElement | null = null;
   private emojisActivos: EmojiParticula[] = [];
   private lluviaContainer: HTMLDivElement | null = null;
@@ -27,14 +31,14 @@ export class EmojiRain {
   private animFrameId: number | null = null;
 
   iniciarLluvia(): void {
-    if (!isPlatformBrowser(this.platformId) || this.lluviaActiva) return;
+    if (!isPlatformBrowser(this.platformId) || this.lluviaActiva || this.lluviaFinalizada) return;
     this.lluviaActiva = true;
     void this.arrancarLluviaAsync();
   }
 
   private async arrancarLluviaAsync(): Promise<void> {
     await this.catalog.ensureLoaded();
-    if (!this.lluviaActiva) return;
+    if (!this.lluviaActiva || this.lluviaFinalizada) return;
 
     const pool = this.catalog.getFoodEmojis();
     if (pool.length === 0) {
@@ -60,7 +64,13 @@ export class EmojiRain {
     this.doc.body.appendChild(this.lluviaContainer);
 
     const crearEmoji = () => {
-      if (!this.lluviaContainer) return;
+      if (!this.lluviaContainer || !this.lluviaActiva) return;
+      if (this.emojisGenerados >= MAX_EMOJIS_LLUVIA) {
+        this.lluviaFinalizada = true;
+        this.detenerSpawn();
+        return;
+      }
+
       const span = this.doc.createElement('span');
       const fontSize = 48;
       span.innerText = pool[Math.floor(Math.random() * pool.length)];
@@ -80,10 +90,13 @@ export class EmojiRain {
             this.audioBite.pause();
             this.audioBite.currentTime = 0;
           }
-          this.audioBite.play().catch(() => undefined);
+          this.audioBite.play()?.catch(() => undefined);
         }
         span.remove();
         this.emojisActivos = this.emojisActivos.filter((e) => e.el !== span);
+        if (this.lluviaFinalizada && this.emojisActivos.length === 0) {
+          this.detenerLluvia();
+        }
       };
 
       this.lluviaContainer.appendChild(span);
@@ -92,6 +105,12 @@ export class EmojiRain {
         y: -fontSize,
         velocidad: 1 + Math.random() * 1,
       });
+
+      this.emojisGenerados += 1;
+      if (this.emojisGenerados >= MAX_EMOJIS_LLUVIA) {
+        this.lluviaFinalizada = true;
+        this.detenerSpawn();
+      }
     };
 
     const animar = () => {
@@ -107,6 +126,10 @@ export class EmojiRain {
           this.emojisActivos.splice(i, 1);
         }
       }
+      if (this.lluviaFinalizada && this.emojisActivos.length === 0) {
+        this.detenerLluvia();
+        return;
+      }
       this.animFrameId = requestAnimationFrame(animar);
     };
 
@@ -114,12 +137,16 @@ export class EmojiRain {
     animar();
   }
 
-  detenerLluvia(): void {
-    if (!this.lluviaActiva) return;
+  private detenerSpawn(): void {
     if (this.spawnInterval !== null) {
       clearInterval(this.spawnInterval);
       this.spawnInterval = null;
     }
+  }
+
+  detenerLluvia(): void {
+    if (!this.lluviaActiva) return;
+    this.detenerSpawn();
     if (this.animFrameId !== null) {
       cancelAnimationFrame(this.animFrameId);
       this.animFrameId = null;
@@ -135,8 +162,12 @@ export class EmojiRain {
 
   verificarLluvia(activar: boolean): void {
     if (activar) {
-      this.iniciarLluvia();
+      if (!this.lluviaFinalizada) {
+        this.iniciarLluvia();
+      }
     } else {
+      this.lluviaFinalizada = false;
+      this.emojisGenerados = 0;
       this.detenerLluvia();
     }
   }

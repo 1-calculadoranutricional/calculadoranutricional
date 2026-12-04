@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:746d89bccee95c7802e6bffdf77be6877b427d543180240aca5decb1ee5854d9",
+  "pageVersion": "sha256:e2e3185d57cfe1e8b45edb18208a611830a1c1067e081d853138488ccb218d1a",
   "claims": [
     {
       "id": "quickstart-zoneless-app-config",
@@ -33,6 +33,20 @@
       ]
     },
     {
+      "id": "quickstart-total-card-gate",
+      "statement": "La quinta tarjeta multicolor TotalSection (#card-total) aparece únicamente cuando al menos dos comidas tienen alimentos cargados (store.mostrarResumenTotal()).",
+      "evidence": [
+        {
+          "resource": "repo://src/app/app.html#L86-L93",
+          "version": "repo-lines-v1:91ba6954165ee585b7b39396e2db4ac1d123714076ce230d4830f34f99217c8f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmZkMDg4ZmRjYTJlMDhjOGU5ODA1NjQ0YWNhOGZmODY3NDRhOTI2ZjRhOTU3YWZkOTc5MjgyOGIzOTcwNTM0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTUyMGEwYWVjNWNlMDg5MWY3MWZhOTNhZGQ5ZThkNzg1ZGU2ODc3ZmM0ZjUyYTZiNTBkMDJhMWM0ZjkxMTdlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGVkMTI5YjYzNWQxMjI1MWIxZDZlMDlkMzAyNmE4ZjE3MmQyODI4MmVmYWVkMDA1M2UzMjJjNjAxMzIzYjMxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjQ5ODFlNjI3NDEwNjg5MGI0NDJhODIzNzhmNmU2ZjhiY2IyMTNiNmU3ZTAyYWJkNzYzNjJhNjQyNGM0ZDM5MiJ9"
+        },
+        {
+          "resource": "repo://src/app/components/total-section/total-section.ts#L11-L32",
+          "version": "repo-lines-v1:5680a6fdc87f9f54043c7f3fe25f5c2adcf1b065c177f3f84203456a2ff8acc8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NTM3YWYwZTQ0MGIzMjVkNjc5NWU1YzdiNjJhNjE0MDJlZTRlZTQ1MzdmNzA0YWYxOWU2NTFjMDk5N2UyNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMTI1ZWMwNGNlMjY0YTM5MTNiYmEzOGQyMTUzNzc5ZWRmYjRjNjliOTljMTg4MjZhNzU3ZDg4N2Y0OTYwN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwMTcxYmVlNmYxZWZkMDUzYzYxNzkzNzRiY2RkNjM4NGFkNDE1YjZmMDU1YjFkZjc2MjZjZGE0MDkzODczZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkMWI1M2U2OWZjOGVhMmFjMDZlNDNiZmRhNzlhYWQ2OTRiNTBkNDU3OWQ2MjlmYjNkYTQ4NmJhZWRkNzA4NjUifQ"
+        }
+      ]
+    },
+    {
       "id": "quickstart-invariants-agents",
       "statement": "AGENTS.md documenta la regla de los 70 nutrientes, la protección de prototipos, la restricción de hidden=\"until-found\" sobre filas <tr> y la política Zoneless.",
       "evidence": [
@@ -45,6 +59,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:23:46.879Z"
+    "at": "2026-12-04T20:32:26.931Z"
   }
 }

@@ -15,15 +15,15 @@ sources:
     resource: "repo://src/styles.css"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Tematización claro/oscuro y renderizado en Chart.js
 
-La interfaz visual de **Calculadora Nutricional** está diseñada sobre un sistema unificado de variables CSS en [`src/styles.css`](../../src/styles.css) con soporte nativo para modo claro, modo oscuro automático del sistema y selección manual (`auto`, `light`, `dark`).
+La interfaz visual de **Calculadora Nutricional** está diseñada sobre un sistema unificado de variables CSS en [`src/styles.css`](../../src/styles.css) con soporte automático para modo claro y modo oscuro según las preferencias del sistema operativo y navegador (`color-scheme: light dark` y `prefers-color-scheme`).
 
 ## Sistema dual de tokens (`light-dark()` + `prefers-color-scheme`)
 
@@ -49,7 +49,7 @@ Canvas2D (y por extensión `Chart.js`) **no evalúa expresiones `light-dark(...)
 - Lee el esquema efectivo combinando `window.matchMedia('(prefers-color-scheme: dark)')` para seleccionar la clave de caché (`'light'` | `'dark'`).
 - Mantiene un caché de colores resueltos por esquema de color (`cachedColors` / `cachedSchemeKey`), evitando crear nodos DOM en cada render de gráfico.
 - Cuando falta la entrada en caché, inserta brevemente un elemento sonda oculto conectado al DOM con `style.color = 'var(--token)'` y lee `getComputedStyle(probe).color` en formato `rgb(...)` válido para Canvas2D.
-- Escucha cambios del sistema operativo mediante `matchMedia(...).addEventListener('change', ...)` y re-renderiza el gráfico cuando cambian las porciones, el esquema claro/oscuro del navegador o las proporciones de ácidos grasos / macronutrientes.
+- Escucha cambios del sistema operativo mediante `matchMedia(...).addEventListener('change', ...)` y re-renderiza el gráfico cuando cambian las porciones, el esquema claro/oscuro del navegador o la visibilidad de las porciones de `Energía`, `Proteínas`, `Grasas totales` y `Carbohidratos`.
 
 ## Rendimiento de tablas extensas y renderizado diferido
 

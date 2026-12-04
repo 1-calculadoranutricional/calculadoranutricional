@@ -12,3 +12,7 @@
 **Learning:** Because `calculadora_nutricional_state_v2` and `calculadora_nutricional_custom_foods_v1` hydrate reactive signals immediately on boot (`sincronizarAlimentosDesdeCatalogo`), malformed array items (`null`, missing `alimento`, non-finite weights) crash initialization, and unguarded JSON object keys can write/resolve prototype properties.
 **Prevention:** Always validate persisted items through `sanitizarItemsComida` + `isPlainRecord`, reject `__proto__`/`constructor`/`prototype`, and use `Object.hasOwn` on lookup dictionaries.
 
+## 2026-12-04 - Adversarial Source→Sink Validation & Full Client Surface Coverage
+**Vulnerability:** Static `grep`-only audits risk both false-positive noise on safe Angular bindings and blind spots on newer client parsers/caches (`OpenwikiModal` Markdown AST, `EmojiCatalog` localStorage cache, and multi-profile meal sharing).
+**Learning:** Adopting lightweight adversarial falsification (`Source → Sink → Trust Boundary`, adapted from Cloudflare's client-side audit discipline) together with an exhaustive surface table in `references/angular-security-checklist.md` catches real boundary gaps without multi-agent report bloat or duplicating `securecoder-persona`.
+**Prevention:** Walk every surface row in `angular-security-checklist.md` during audits and explicitly falsify candidate findings against Angular `{{ }}` escaping, `isDangerousScheme`, `FORBIDDEN_KEYS`, and 7-digit bounds before patching.

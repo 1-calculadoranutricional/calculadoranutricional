@@ -13,34 +13,39 @@ sources:
     resource: "repo://src/app/components/openwiki-modal/openwiki-modal.spec.ts"
   - id: "openwiki-source-f9e1fe6e841854fb576fc7c9"
     resource: "repo://src/app/data/nutrients.data.spec.ts"
+  - id: "openwiki-source-8db97acf19f0ef89cc4a5833"
+    resource: "repo://src/app/services/emoji-rain.spec.ts"
   - id: "openwiki-source-19ea3758fcbd95401fbb3cfe"
     resource: "repo://src/app/services/foods-catalog.spec.ts"
   - id: "openwiki-source-68d444f7bd925a0fadeb5ebc"
     resource: "repo://src/app/utils/profile-logic.spec.ts"
   - id: "openwiki-source-b60166ff20ddfb5bd61d2c57"
     resource: "repo://tests/nutrition-utils.test.ts"
+  - id: "openwiki-source-d39d7918c0109b52ba82ae96"
+    resource: "repo://tests/openwiki-graph-fit.test.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Pruebas unitarias con Vitest, `node:test` y contratos DOM
 
-La suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false`, complementada por pruebas puras con **`node:test`** (`npx --yes tsx --test tests/nutrition-utils.test.ts`), cubriendo desde integridad bioquímica de datos hasta interacciones multi-perfil completas en el DOM sin `zone.js`.
+La suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false`, complementada por pruebas puras con **`node:test`** (`npx --yes tsx --test tests/*.test.ts`), cubriendo desde integridad bioquímica de datos hasta interacciones multi-perfil completas en el DOM sin `zone.js`.
 
 ## Mapa de archivos de prueba
 
 | Archivo de pruebas | Alcance principal | Verificaciones destacadas |
 | --- | --- | --- |
-| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor` y `DrawerController` |
+| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor` y `DrawerController` |
 | [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |
-| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, derivación en runtime de `Sólidos totales` y límites VDR |
-| [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes y `foods.json` | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas y presets clínicos |
-| [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | Servicio `FoodsCatalog` y `foods.data.ts` | Carga asíncrona de catálogo, normalización de búsqueda NFD, validaciones bioquímicas de `construirAlimentoPersonalizado` y persistencia |
-| [`openwiki-modal.spec.ts`](../../src/app/components/openwiki-modal/openwiki-modal.spec.ts) | Visualizador `OpenwikiModal` y parser AST | Apertura desde `#btn-abrir-openwiki`, carga de `openwiki-graph.json`, radio mayor del nodo núcleo, arrastre sin paneo, pinch-to-zoom, tablas Markdown, Mermaid y bloqueo XSS |
+| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts) y [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, derivación en runtime de `Sólidos totales`, límites VDR y centrado/ajuste por caja delimitadora del grafo (`computeGraphFitView`) |
+| [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes, `foods.json` y carga de catálogo | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas, presets clínicos y carga asíncrona/reintento de `FoodsCatalog.cargarAlimentos()` |
+| [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | `construirAlimentoPersonalizado`, CRUD propio y endurecimiento | Validaciones bioquímicas y fórmula Atwater por 100 g, CRUD de alimentos personalizados con recarga en `localStorage` y bloqueo anti-prototipos en `normalizarAlimento` y `NutritionStore` |
+| [`emoji-rain.spec.ts`](../../src/app/services/emoji-rain.spec.ts) | Servicio `EmojiRain` | Tope estricto `MAX_EMOJIS_LLUVIA = 20`, auto-desactivación al caer o hacer clic en el 20.º emoji y reinicio de ciclo tras bajar de 4 comidas |
+| [`openwiki-modal.spec.ts`](../../src/app/components/openwiki-modal/openwiki-modal.spec.ts) | Visualizador `OpenwikiModal` y parser AST | Apertura desde `#btn-abrir-openwiki`, carga de `openwiki-graph.json`, radio mayor y seguimiento de satélites tras soltar el núcleo, centrado/ajuste móvil con `center_focus_strong`, pantalla completa con `Escape`, carrusel horizontal de dominios, reinicio de scroll al inicio al cambiar de página en escritorio/móvil preservando saltos `#ancla`, `data-label` con escape `\|` en tablas, pinch-to-zoom, Mermaid y bloqueo XSS |
 
 ## Contratos DOM críticos protegidos por `app.spec.ts`
 

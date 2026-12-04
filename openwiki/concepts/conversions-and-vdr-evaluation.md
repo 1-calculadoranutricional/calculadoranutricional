@@ -11,10 +11,10 @@ sources:
     resource: "repo://src/app/utils/nutrition.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Conversiones de unidades y evaluación VDR
@@ -26,24 +26,24 @@ Toda la aritmética nutricional reutilizable reside en funciones puras dentro de
 [`CONVERSIONES`](../../src/app/utils/nutrition.utils.ts) y [`convertir`](../../src/app/utils/nutrition.utils.ts) soportan tres dominios dimensionales independientes:
 
 - **Energía:** `kcal` (`1`) ↔ `kJ` (`4.184`).
-- **Masa:** `g` (`1`), `mg` (`0.001`), `µg` (`0.000001`).
-- **Volumen:** `L` (`1`), `ml` (`0.001`).
+- **Masa:** `1 g = 1000 mg = 1 000 000 µg` (`CONVERSIONES`: `g: 1`, `mg: 1000`, `µg: 1_000_000`).
+- **Volumen:** `1 L = 1000 ml` (`CONVERSIONES`: `L: 1`, `ml: 1000`).
 - **Puente masa ↔ volumen exclusivo para `Agua`:** Dado que la densidad estándar del agua es `1 g/ml` (`1000 g/L`), convertir `Agua` entre `g`/`mg`/`µg` y `L`/`ml` convierte primero a gramos/mililitros equivalentes; para cualquier otro nutriente, la conversión cruzada entre masa y volumen está deshabilitada y retorna el valor original.
 
 ## Semáforo VDR% vs. Límite% (`evaluarMetaOLimite`)
 
-[`evaluarMetaOLimite`](../../src/app/utils/nutrition.utils.ts) distingue entre metas nutricionales positivas y límites máximos tolerables (`esLimite = true`):
+[`evaluarMetaOLimite`](../../src/app/utils/nutrition.utils.ts) distingue entre metas nutricionales positivas (`colorPorcentajeVDR`) y límites máximos tolerables (`esLimite = true`, `colorPorcentajeLimite`), devolviendo verde (`--green`), amarillo (`--yellow`), rojo (`--red`) o neutro (`--text-secondary`) cuando el consumo es `0`:
 
 | Modo | Regla de evaluación | Verde (`--green`) | Amarillo (`--yellow`) | Rojo (`--red`) |
 | --- | --- | --- | --- | --- |
-| **Meta VDR estándar** | Cumplimiento por comida (`factorDist`) o total (`esTotal = true`) | `>= 100 %` (en comida) o `>= 80 %` (en total) | `50 % – 99.9 %` (comida) o `< 80 %` (total) | `< 50 %` (solo por comida) |
-| **Límite máximo (`esLimite`)** | Porcentaje respecto al máximo diario o por comida | `<= 90 %` del límite | `> 90 %` hasta `<= 100 %` | `> 100 %` (texto `Excedido` cuando el límite es `0` y valor `> 0`) |
+| **Meta VDR estándar (`colorPorcentajeVDR`)** | Banda centrada en `obj` (`100` en total; `% distribución` por comida, margen `m = obj * 0.05`) | Total: `95 % – 105 %`; Comida: `[obj - m, obj + m]` | Total: `90 % – <95 %` o `>105 % – 110 %`; Comida: `[obj - 2m, obj - m)` o `(obj + m, obj + 2m]` | Total: `< 90 %` o `> 110 %`; Comida: `< obj - 2m` o `> obj + 2m` |
+| **Límite máximo (`colorPorcentajeLimite`)** | Contra `umbral = esTotal ? 100 : obj` | `<= umbral * 0.9` (o `0` si límite `0` con consumo `0`) | `> umbral * 0.9` hasta `<= umbral` | `> umbral` (texto `Excedido` cuando el límite es `0` y valor `> 0`) |
 
-- Para **límite estricto `0`** (como `Grasas trans` o `Colesterol = 0` en perfil `Control lipídico` o `Estricto cero`): si el consumo es `0`, muestra `0.0%` en verde (`--green`); si el consumo supera `0`, muestra **`Excedido`** en rojo (`--red`).
+- Para **límite estricto `0`** (como `Grasas trans`, `Colesterol` o `Alcohol = 0` en perfil `Control lipídico` o `Sin colesterol / Estricto`): si el consumo es `0`, muestra `0.0%` en verde (`--green`, icono `✔️`); si el consumo supera `0`, muestra **`Excedido`** en rojo (`--red`, icono `❌`).
 
-## Proporciones calóricas de macronutrientes
+## Porcentajes VDR de macronutrientes y barra segmentada
 
-[`calcularPorcentajesMacrosVDR`](../../src/app/utils/nutrition.utils.ts) calcula qué porcentaje de la meta energética diaria representa cada macronutriente calórico (usando `4 kcal/g` en proteínas y carbohidratos, `9 kcal/g` en grasas totales), mientras que [`calcularProporcionesBarraVDR`](../../src/app/utils/nutrition.utils.ts) acota la suma visual a `100 %` cuando el total excede el 100 % energético para que las barras segmentadas de resumen no desborden.
+[`calcularPorcentajesMacrosVDR`](../../src/app/utils/nutrition.utils.ts) calcula el `% VDR` alcanzado de `Energía`, `Proteínas`, `Carbohidratos` y `Grasas totales` (`(valor / vdr[clave]) * 100`), mientras que [`calcularProporcionesBarraVDR`](../../src/app/utils/nutrition.utils.ts) determina el llenado total `min(100, (kcal / kcalObjetivo) * 100)` (recurriendo a `prot * 4 + carb * 4 + gras * 9` solo si `Energía <= 0`) y reparte ese ancho proporcionalmente entre los cuatro segmentos (`blue`, `red`, `yellow`, `green`) para que las barras de resumen nunca desborden el `100 %`.
 
 ## Enlaces relacionados
 

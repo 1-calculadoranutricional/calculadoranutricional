@@ -300,8 +300,28 @@ export function parseMermaidDiagram(raw: string): {
 }
 
 function parseTableCells(rowLine: string): string[] {
-  const trimmed = rowLine.trim().replace(/^\|/u, '').replace(/\|$/u, '');
-  return trimmed.split('|').map((cell) => cell.trim());
+  let line = rowLine.trim();
+  if (line.startsWith('|')) line = line.slice(1);
+  if (line.endsWith('|') && !line.endsWith('\\|')) line = line.slice(0, -1);
+
+  const cells: string[] = [];
+  let current = '';
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (ch === '\\' && line[i + 1] === '|') {
+      current += '|';
+      i += 1;
+      continue;
+    }
+    if (ch === '|') {
+      cells.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  cells.push(current.trim());
+  return cells;
 }
 
 function isTableSeparatorLine(line: string): boolean {
@@ -388,9 +408,10 @@ export function parseMarkdownDocument(
       i += 2;
       const rows: MarkdownInlineSpan[][][] = [];
       while (i < lines.length && lines[i].trim().includes('|') && !lines[i].trim().startsWith('```')) {
+        const rawCells = parseTableCells(lines[i]);
         rows.push(
-          parseTableCells(lines[i]).map((cell) =>
-            parseInlineMarkdown(cell, currentNodeId, validNodeIds),
+          headers.map((_, colIdx) =>
+            parseInlineMarkdown(rawCells[colIdx] ?? '', currentNodeId, validNodeIds),
           ),
         );
         i += 1;

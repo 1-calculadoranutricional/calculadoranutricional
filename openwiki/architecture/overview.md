@@ -23,12 +23,14 @@ sources:
     resource: "repo://src/app/components/profiles-panel/profiles-panel.ts"
   - id: "openwiki-source-89b33196532cce8a4e1568fb"
     resource: "repo://src/app/components/right-sidebar/right-sidebar.ts"
+  - id: "openwiki-source-90557abc3fcd113a1b1fe7ed"
+    resource: "repo://src/app/components/total-section/total-section.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Visión general de la arquitectura
@@ -44,6 +46,7 @@ flowchart TB
   App --> Main["Main Workspace"]
   App --> Right["RightSidebar Metas VDR y Alimentos"]
   Main --> Meals["4x MealSection"]
+  Main --> TotalCard["TotalSection si 2 o mas comidas"]
   App --> Overlays["Capa de Overlays"]
   Overlays --> MealPg["MealPage"]
   Overlays --> TotalPg["TotalPage"]
@@ -61,20 +64,20 @@ flowchart TB
 
 ### Contenedor principal (`App` y barras laterales)
 
-- **`App`** ([`src/app/app.ts`](../../src/app/app.ts), [`src/app/app.html`](../../src/app/app.html)) coordina las referencias `@ViewChild` de `#sidebar`, `#rightSidebar`, `#envoltorio`, botones de cabecera y `#overlay` para inicializar `DrawerController` tras el render (`afterNextRender`), expone el disparador central `#btn-header-perfiles` con el emoji y nombre del perfil activo (`store.tituloCalculadora()`), y responde a `document:keydown.escape` cerrando el overlay superior activo mediante `UiOverlay.closeTopOverlay()`.
+- **`App`** ([`src/app/app.ts`](../../src/app/app.ts), [`src/app/app.html`](../../src/app/app.html)) coordina las consultas signal `viewChild(...)` hacia `#sidebar`, `#rightSidebar`, `#envoltorio`, botones de cabecera y `#overlay` para inicializar `DrawerController` tras el render (`afterNextRender`), expone el disparador central `#btn-header-perfiles` mostrando únicamente el título `store.tituloCalculadora()` para el perfil base (y anteponiendo el emoji solo cuando `store.esPerfilHumanoActivo()` es verdadero), y responde a `document:keydown.escape` cerrando el overlay superior activo mediante `UiOverlay.closeTopOverlay()`.
 - **`LeftSidebar`** ([`left-sidebar.ts`](../../src/app/components/left-sidebar/left-sidebar.ts)) expone la sección superior `Perfiles` (`#btn-abrir-perfiles`), navegación rápida hacia las 4 secciones de comida, el botón condicional `Resumen total` (visible cuando hay al menos 2 comidas con alimentos para abrir `TotalPage`), configuración (`Objetivos`, `Ajustes`) y `Mapa OpenWiki`, cerrando los drawers móviles antes de activar la vista destino.
 - **`RightSidebar`** ([`right-sidebar.ts`](../../src/app/components/right-sidebar/right-sidebar.ts)) muestra `Distribución VDR%` (`panel2`), `Personalizar VDR%` (`panel`), acceso a `Crear alimento` (`custom-food`) y el bloque `Metas activas` incluyendo la fila `Perfil`, la meta energética diaria y el reparto porcentual vivo de `NutritionStore`.
 - **`[inert]="ui.hasOpenOverlay()"`:** Cuando existe una página (`activePage()`) o un panel (`activePanel()`) abierto, el contenedor `.app-container` principal recibe el atributo nativo `inert` para impedir navegación por teclado o lectores de pantalla fuera del diálogo activo.
 
 ### Jerarquía de overlays y `z-index`
 
-`UiOverlay` ([`ui-overlay.ts`](../../src/app/services/ui-overlay.ts)) administra niveles independientes con transferencia y restauración automática del foco (`document.activeElement`):
+`UiOverlay` ([`ui-overlay.ts`](../../src/app/services/ui-overlay.ts)) administra niveles independientes con transferencia y restauración automática del foco (`document.activeElement`), apoyados sobre capas CSS ordenadas en [`src/styles.css`](../../src/styles.css) (por encima de `#lluvia-emojis` en `1300`, `#overlay` en `1350` y los drawers laterales en `1400`):
 
-| Capa | Estado en `UiOverlay` | Uso en plantilla | Propósito |
-| --- | --- | --- | --- |
-| 1. Página activa | `activePage()` (`comida` \| `'total'` \| `null`) | `MealPage`, `TotalPage` | Desglose tabular de los 70 nutrientes, gráficos, división y envío entre perfiles |
-| 2. Panel lateral/modal | `activePanel()` (`'panel1'` \| `'panel'` \| `'panel2'` \| `'settings'` \| `'custom-food'` \| `'openwiki'`) | `ProfilesPanel`, `VdrPanel`, `DistributionPanel`, `SettingsModal`, `CustomFoodModal`, `OpenwikiModal` | Perfiles y selector emoji, metas VDR, porcentajes, datos, catálogo propio y grafo OpenWiki |
-| 3. Confirmación / Aviso | `confirmacion().visible` | `AlertModal` | Confirmaciones, checklist de perfiles destino al compartir, restauraciones y alertas |
+| Capa | `z-index` | Estado en `UiOverlay` | Uso en plantilla | Propósito |
+| --- | --- | --- | --- | --- |
+| 1. Página activa | `1550` | `activePage()` (`comida` \| `'total'` \| `null`) | `MealPage`, `TotalPage` | Desglose tabular de los 70 nutrientes, gráficos, división y envío entre perfiles |
+| 2. Panel lateral/modal | `1600` (dock `1620`, popover emoji `1700`) | `activePanel()` (`'panel1'` \| `'panel'` \| `'panel2'` \| `'settings'` \| `'custom-food'` \| `'openwiki'`) | `ProfilesPanel`, `VdrPanel`, `DistributionPanel`, `SettingsModal`, `CustomFoodModal`, `OpenwikiModal` | Perfiles y selector emoji, metas VDR, porcentajes, datos, catálogo propio y grafo OpenWiki |
+| 3. Confirmación / Aviso y Toast | `2000` (`Toast`: `2050`) | `confirmacion().visible` / `toast()` | `AlertModal`, `Toast` | Confirmaciones, checklist de perfiles destino al compartir, restauraciones, alertas y avisos efímeros |
 
 Un contrato fundamental heredado por las pruebas es que **`VdrPanel` (`#panel`) y `DistributionPanel` (`#panel2`) siempre permanecen montados en el DOM** (ocultos visualmente cuando están cerrados) para permitir consultas síncronas inmediatas, mientras que `MealPage` y `TotalPage` se montan condicionalmente con `@if`. `ProfilesPanel` (`#panel1`) también permanece montado junto con `ProfileEditor` (`#editor-usuario`) para sostener el carrusel horizontal con `SortableJS` y el receptor de arrastre `#trash-bin`.
 
@@ -84,7 +87,7 @@ Un contrato fundamental heredado por las pruebas es que **`VdrPanel` (`#panel`) 
 - **`src/app/data/`** — Definición de nutrientes (`nutrients.json` + `nutrients.data.ts`), perfiles clínicos de límites y normalización/validación bioquímica de alimentos (`foods.data.ts`).
 - **`src/app/utils/`** — Funciones puras de conversión de unidades, agregación por comida, evaluación de semáforos VDR/Límite, cálculo de edad (`calcularEdadDesdeTexto`) y filtrado de nombres (`soloLetras`) (`nutrition.utils.ts`).
 - **`src/app/services/`** — Estado reactivo multi-perfil (`NutritionStore`), catálogo de alimentos (`FoodsCatalog`), catálogo local Emojibase ES (`EmojiCatalog`), lluvia de emojis (`EmojiRain`), overlays/toast (`UiOverlay`) y controlador táctil GPU (`DrawerController`).
-- **`src/app/components/`** — Componentes standalone `OnPush` encapsulados por dominio funcional (`ProfilesPanel`, `ProfileEditor`, `EmojiPicker`, `MealSection`, `MealPage`, `TotalPage`, `NutrientTable`, `DonutChart`, `ManualEditor`, `OpenwikiModal`, etc.).
+- **`src/app/components/`** — Componentes standalone `OnPush` encapsulados por dominio funcional (`LeftSidebar`, `RightSidebar`, `ProfilesPanel`, `ProfileEditor`, `EmojiPicker`, `MealSection`, `TotalSection`, `MealPage`, `TotalPage`, `NutrientTable`, `DonutChart`, `ManualEditor`, `VdrPanel`, `DistributionPanel`, `CustomFoodModal`, `SettingsModal`, `OpenwikiModal`, `AlertModal`, `Toast`).
 - **`src/app/directives/`** — Directiva `EditableInput` para edición inline limpia de porciones, metas VDR y campos numéricos de perfil.
 
 ## Enlaces relacionados

@@ -3,7 +3,7 @@ name: performance-bolt
 description: "Bolt ⚡: Performance engineering skill adapted for Google AI Studio Build and Angular 21 (Zoneless, Signals, Tailwind CSS v4, Chart.js). Use when asked to profile, optimize, speed up rendering, reduce bundle/memory overhead, eliminate layout thrashing, optimize search/tables/charts, or run a targeted 'Bolt' performance pass."
 metadata:
   author: calculadora-nutricional
-  version: "1.0"
+  version: "1.1"
   domain: angular-performance
   environment: google-aistudio-build
 ---
@@ -79,21 +79,21 @@ Prioritize **Angular 21 Zoneless / Frontend / Data** bottlenecks relevant to thi
   - Calling heavy helper functions directly from templates instead of memoized `computed()` signals.
   - Cascading `effect()` runs lacking `untracked()` for non-reactive reads.
   - Deep cloning or `JSON.stringify()` comparisons where shallow/map comparisons or `Set`/`Map` O(1) lookups work.
-  - `@for` loops tracking by `$index` on filterable/reordered collections (`ManualEditor`, `CustomFoodModal`, `MealPage` suggestions/items) when stable IDs/names exist.
-- **Search, Filtering & Nutrition Computation (`FoodsCatalog`, `NutritionStore`):**
-  - Repeating string normalization (`NFD` diacritic stripping, `.toLowerCase()`, regex splitting) across the entire food/nutrient catalog on every keystroke instead of precomputing normalized search keys once at load time.
-  - Recomputing all meals or all 70 nutrients unnecessarily when only a single meal or single custom-food value changed.
+  - `@for` loops tracking by `$index` or unstable expressions on filterable/reordered collections (`ManualEditor`, `CustomFoodModal`, `MealPage` suggestions/items, `OpenwikiModal` graph/markdown blocks—avoid `NG0956` re-creation warnings) when stable IDs/names exist.
+- **Search, Filtering & Nutrition Computation (`FoodsCatalog`, `NutritionStore`, `EmojiCatalog`):**
+  - Repeating string normalization (`NFD` diacritic stripping, `.toLowerCase()`, regex splitting) across the entire food/nutrient/emoji catalog on every keystroke instead of precomputing normalized search keys once at load time.
+  - Recomputing all meals (`mealTotalsCache`) or all 70 nutrients unnecessarily when only a single meal or single custom-food value changed.
   - `O(n²)` nested loops over `NUTRIENTES` or food items replaceable with `Map` / `Set` lookups.
-- **Layout, Paint, Compositor & Canvas (`styles.css`, `DrawerController`, `DonutChart`):**
+- **Layout, Paint, Compositor, SVG & Canvas (`styles.css`, `DrawerController`, `DonutChart`, `OpenwikiModal`, `EmojiRain`):**
   - Forced synchronous layout / reflows (`offsetTop`, `offsetHeight`, `getBoundingClientRect` interleaved with DOM writes in `afterRenderEffect` or event handlers).
-  - Non-passive `touchstart`/`touchmove`/`scroll` listeners where `preventDefault()` is unnecessary; un-coalesced `touchmove` updates lacking `requestAnimationFrame`.
+  - Non-passive `touchstart`/`touchmove`/`scroll` listeners where `preventDefault()` is unnecessary; un-coalesced `touchmove` or SVG physics `requestAnimationFrame` updates.
   - Animating layout properties (`width`, `height`, `top`, `left`, `margin`) instead of GPU compositor properties (`transform`, `opacity`).
   - Destroying and re-instantiating Chart.js (`new Chart(...)`) when an in-place `.update()` suffices, or re-reading `getComputedStyle` on every render instead of caching per `(prefers-color-scheme: dark)` state.
-  - Applying `content-visibility: auto` on heavy off-screen card blocks (`div`/`section`) with `contain-intrinsic-size`—**never** on `<tr>` table rows.
-- **Bundle, SSR & Startup:**
+  - Applying `content-visibility: auto` on heavy off-screen card blocks (`div`/`section`) with `contain-intrinsic-size`—**never** on `<tr>` table rows—and bounding transient DOM particles (`MAX_EMOJIS_LLUVIA = 20` in `EmojiRain`).
+- **Bundle, Vitest-Safe Browser Guards & Startup:**
   - Staying well under `angular.json` budgets (`1MB`/`2MB` initial bundle, `4kB`/`8kB` component styles).
-  - Guarding browser APIs with `isPlatformBrowser(platformId)` so SSR and Vitest run cleanly.
-  - Avoiding eager work on startup for closed modals/panels/off-screen assets.
+  - Guarding browser-only DOM/storage APIs with `isPlatformBrowser(platformId)` so Vitest/jsdom tests run cleanly.
+  - Avoiding eager work on startup for closed modals/panels/off-screen assets (`foods.json`, `emojibase-data`, `openwiki-graph.json`).
 
 ### 2. ⚡ SELECT — Choose the Highest-ROI Win
 

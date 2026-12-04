@@ -20,6 +20,7 @@ import { RightSidebar } from './components/right-sidebar/right-sidebar';
 import { SettingsModal } from './components/settings-modal/settings-modal';
 import { Toast } from './components/toast/toast';
 import { TotalPage } from './components/total-page/total-page';
+import { TotalSection } from './components/total-section/total-section';
 import { VdrPanel } from './components/vdr-panel/vdr-panel';
 import { COMIDAS } from './data/nutrients.data';
 import { DrawerController } from './services/drawer-controller';
@@ -40,6 +41,7 @@ import { UiOverlay } from './services/ui-overlay';
     SettingsModal,
     CustomFoodModal,
     MealSection,
+    TotalSection,
     MealPage,
     TotalPage,
     OpenwikiModal,

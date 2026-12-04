@@ -1,5 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -12,8 +13,17 @@ import {
   viewChild,
 } from '@angular/core';
 import { UiOverlay } from '../../services/ui-overlay';
+import {
+  clampGraphZoom,
+  computeGraphFitView,
+  roundGraphCoord,
+} from './openwiki-graph-fit';
 import { OpenwikiInlineSpans } from './openwiki-inline-spans';
-import { type MarkdownBlock, parseMarkdownDocument } from './openwiki-markdown';
+import {
+  type MarkdownBlock,
+  type MarkdownInlineSpan,
+  parseMarkdownDocument,
+} from './openwiki-markdown';
 
 export interface OpenwikiHeading {
   level: number;
@@ -219,19 +229,36 @@ function createInitialSimNodes(
   });
 }
 
+function isHubNodeId(id: string): boolean {
+  return id === 'quickstart' || id === 'index';
+}
+
+function getSimulationNodeMass(node: PositionedGraphNode, holdNodeId: string | null): number {
+  if (holdNodeId && node.node.id === holdNodeId) return 6.5;
+  if (isHubNodeId(node.node.id)) return 4.2;
+  if (node.isAnchor) return 1.6;
+  return 1;
+}
+
 function stepForceSimulation(
   simNodes: PositionedGraphNode[],
   edges: OpenwikiGraphEdge[],
   alpha: number,
   portraitMode: boolean,
+  gravityX = 0,
+  gravityY = 0,
+  holdNodeId: string | null = null,
 ): void {
   const byId = new Map(simNodes.map((n) => [n.node.id, n]));
+  const massMap = new Map(simNodes.map((n) => [n.node.id, getSimulationNodeMass(n, holdNodeId)]));
 
   // Many-body Coulomb repulsion + soft collision separation
   for (let i = 0; i < simNodes.length; i += 1) {
     const a = simNodes[i];
+    const invMassA = 1 / (massMap.get(a.node.id) ?? 1);
     for (let j = i + 1; j < simNodes.length; j += 1) {
       const b = simNodes[j];
+      const invMassB = 1 / (massMap.get(b.node.id) ?? 1);
       const dx = b.x - a.x || (i % 2 === 0 ? 0.7 : -0.7);
       const dy = b.y - a.y || (j % 2 === 0 ? 0.7 : -0.7);
       const distSq = Math.max(dx * dx + dy * dy, 64);
@@ -240,44 +267,51 @@ function stepForceSimulation(
       const uy = dy / dist;
 
       const repel = (5600 * alpha) / distSq;
-      a.vx -= ux * repel;
-      a.vy -= uy * repel;
-      b.vx += ux * repel;
-      b.vy += uy * repel;
+      a.vx -= ux * repel * invMassA;
+      a.vy -= uy * repel * invMassA;
+      b.vx += ux * repel * invMassB;
+      b.vy += uy * repel * invMassB;
 
       const extraGap = a.isAnchor || b.isAnchor ? 82 : 62;
       const minGap = a.radius + b.radius + extraGap;
       if (dist < minGap) {
         const push = ((minGap - dist) / minGap) * 2.2 * Math.max(alpha, 0.2);
-        a.vx -= ux * push;
-        a.vy -= uy * push;
-        b.vx += ux * push;
-        b.vy += uy * push;
+        a.vx -= ux * push * invMassA;
+        a.vy -= uy * push * invMassA;
+        b.vx += ux * push * invMassB;
+        b.vy += uy * push * invMassB;
       }
     }
   }
 
-  // Link spring attraction
+  // Link spring attraction (weighted by node mass so satellites follow moved hubs)
   for (const edge of edges) {
     const s = byId.get(edge.source);
     const t = byId.get(edge.target);
     if (!s || !t) continue;
+    const invMassS = 1 / (massMap.get(s.node.id) ?? 1);
+    const invMassT = 1 / (massMap.get(t.node.id) ?? 1);
     const dx = t.x - s.x;
     const dy = t.y - s.y;
     const dist = Math.hypot(dx, dy) || 1;
     const ideal = (edge.kind === 'link' ? 172 : 212) + (s.radius + t.radius) * 0.5;
-    const spring = (dist - ideal) * 0.044 * Math.max(alpha, 0.15);
+    const spring = (dist - ideal) * 0.056 * Math.max(alpha, 0.18);
     const fx = (dx / dist) * spring;
     const fy = (dy / dist) * spring;
-    s.vx += fx;
-    s.vy += fy;
-    t.vx -= fx;
-    t.vy -= fy;
+    s.vx += fx * invMassS;
+    s.vy += fy * invMassS;
+    t.vx -= fx * invMassT;
+    t.vy -= fy * invMassT;
   }
 
-  // Gentle aspect-aware centering + velocity damping
-  const gx = portraitMode ? 0.022 : 0.015;
-  const gy = portraitMode ? 0.015 : 0.02;
+  // Gentle aspect-aware centering around the active nucleus + velocity damping
+  const gx = portraitMode ? 0.024 : 0.017;
+  const gy = portraitMode ? 0.017 : 0.022;
+  const minX = gravityX - 960;
+  const maxX = gravityX + 960;
+  const minY = gravityY - 960;
+  const maxY = gravityY + 960;
+
   for (const n of simNodes) {
     if (n.fx !== null && n.fy !== null) {
       n.x = n.fx;
@@ -286,12 +320,13 @@ function stepForceSimulation(
       n.vy = 0;
       continue;
     }
-    n.vx -= n.x * gx * alpha;
-    n.vy -= n.y * gy * alpha;
-    n.vx *= 0.76;
-    n.vy *= 0.76;
-    n.x = Math.max(-580, Math.min(580, n.x + n.vx));
-    n.y = Math.max(-580, Math.min(580, n.y + n.vy));
+    const invMass = 1 / (massMap.get(n.node.id) ?? 1);
+    n.vx -= (n.x - gravityX) * gx * alpha * Math.min(1.2, invMass);
+    n.vy -= (n.y - gravityY) * gy * alpha * Math.min(1.2, invMass);
+    n.vx *= 0.8;
+    n.vy *= 0.8;
+    n.x = Math.max(minX, Math.min(maxX, n.x + n.vx));
+    n.y = Math.max(minY, Math.min(maxY, n.y + n.vy));
   }
 }
 
@@ -375,8 +410,10 @@ function quadBezierPoint(
   template: `
     @if (ui.activePanel() === 'openwiki') {
       <div
+        #openwikiModalEl
         id="openwiki"
         class="full-page-overlay full-page-overlay-modal openwiki-shell"
+        [class.is-graph-fullscreen]="graphFullscreen()"
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-openwiki"
@@ -459,17 +496,42 @@ function quadBezierPoint(
                 />
               </div>
 
-              <div class="ow-domain-filters" role="group" aria-label="Filtrar por dominio">
-                @for (dom of domainOptions(); track dom) {
-                  <button
-                    type="button"
-                    class="ow-filter-btn"
-                    [class.is-active]="dominioActivo() === dom"
-                    (click)="seleccionarDominio(dom)"
-                  >
-                    {{ labelDominio(dom) }}
-                  </button>
-                }
+              <div class="ow-domain-carousel" aria-label="Carrusel de categorías">
+                <button
+                  type="button"
+                  class="ow-carousel-nav ow-carousel-prev"
+                  aria-label="Desplazar filtros hacia la izquierda"
+                  (click)="scrollDomainCarousel(-1)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                </button>
+                <div
+                  #domainFiltersEl
+                  class="ow-domain-filters"
+                  role="group"
+                  aria-label="Filtrar por dominio"
+                  (wheel)="onDomainCarouselWheel($event)"
+                >
+                  @for (dom of domainOptions(); track dom) {
+                    <button
+                      type="button"
+                      class="ow-filter-btn"
+                      [class.is-active]="dominioActivo() === dom"
+                      [attr.data-domain]="dom"
+                      (click)="seleccionarDominio(dom, $event)"
+                    >
+                      {{ labelDominio(dom) }}
+                    </button>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="ow-carousel-nav ow-carousel-next"
+                  aria-label="Desplazar filtros hacia la derecha"
+                  (click)="scrollDomainCarousel(1)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                </button>
               </div>
 
               <div class="ow-page-list" role="listbox" aria-label="Páginas del OpenWiki">
@@ -511,6 +573,7 @@ function quadBezierPoint(
                     type="button"
                     class="ow-icon-ctrl"
                     aria-label="Alejar grafo"
+                    title="Alejar grafo"
                     (click)="ajustarZoom(-0.22)"
                   >
                     <span class="material-symbols-outlined" aria-hidden="true">remove</span>
@@ -518,7 +581,8 @@ function quadBezierPoint(
                   <button
                     type="button"
                     class="ow-zoom-readout"
-                    aria-label="Restablecer zoom y posición del grafo"
+                    aria-label="Centrar y ajustar todo el grafo"
+                    title="Centrar y ajustar todo el grafo"
                     (click)="resetearVista()"
                   >
                     {{ zoomPercent() }}%
@@ -527,6 +591,7 @@ function quadBezierPoint(
                     type="button"
                     class="ow-icon-ctrl"
                     aria-label="Acercar grafo"
+                    title="Acercar grafo"
                     (click)="ajustarZoom(0.22)"
                   >
                     <span class="material-symbols-outlined" aria-hidden="true">add</span>
@@ -535,6 +600,7 @@ function quadBezierPoint(
                     type="button"
                     class="ow-icon-ctrl"
                     aria-label="Centrar nodo seleccionado"
+                    title="Centrar nodo seleccionado"
                     (click)="centrarEnNodoSeleccionado()"
                   >
                     <span class="material-symbols-outlined" aria-hidden="true">my_location</span>
@@ -543,9 +609,23 @@ function quadBezierPoint(
                     type="button"
                     class="ow-icon-ctrl"
                     aria-label="Restablecer vista del grafo"
+                    title="Centrar y ajustar todo el grafo"
                     (click)="resetearVista()"
                   >
                     <span class="material-symbols-outlined" aria-hidden="true">center_focus_strong</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="ow-icon-ctrl ow-fullscreen-btn"
+                    [class.is-active]="graphFullscreen()"
+                    [attr.aria-label]="graphFullscreen() ? 'Salir de pantalla completa' : 'Pantalla completa del grafo'"
+                    [attr.title]="graphFullscreen() ? 'Salir de pantalla completa' : 'Pantalla completa'"
+                    [attr.aria-pressed]="graphFullscreen()"
+                    (click)="toggleGraphFullscreen()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                      {{ graphFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -670,7 +750,7 @@ function quadBezierPoint(
                   <button
                     type="button"
                     class="ow-open-doc-mobile-btn"
-                    (click)="mobileTab.set('reader')"
+                    (click)="abrirDocumentoDesdeGrafo()"
                   >
                     <span>Leer documento</span>
                     <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
@@ -788,12 +868,12 @@ function quadBezierPoint(
                         </blockquote>
                       }
                       @case ('table') {
-                        <div class="ow-table-wrap">
+                        <div class="ow-table-wrap" tabindex="0" role="region" aria-label="Tabla de referencia">
                           <table class="ow-md-table">
                             <thead>
                               <tr>
                                 @for (hdr of block.headers; track $index) {
-                                  <th>
+                                  <th scope="col">
                                     <app-openwiki-inline-spans
                                       [spans]="hdr"
                                       (wikiNavigate)="navegarDesdeEnlace($event)"
@@ -807,13 +887,23 @@ function quadBezierPoint(
                               @for (row of block.rows; track $index) {
                                 <tr>
                                   @for (cell of row; track $index) {
-                                    <td>
-                                      <app-openwiki-inline-spans
-                                        [spans]="cell"
-                                        (wikiNavigate)="navegarDesdeEnlace($event)"
-                                        (anchorNavigate)="scrollAAncla($event)"
-                                      />
-                                    </td>
+                                    @if ($index === 0) {
+                                      <th scope="row" [attr.data-label]="tableHeaderLabel(block.headers, $index)">
+                                        <app-openwiki-inline-spans
+                                          [spans]="cell"
+                                          (wikiNavigate)="navegarDesdeEnlace($event)"
+                                          (anchorNavigate)="scrollAAncla($event)"
+                                        />
+                                      </th>
+                                    } @else {
+                                      <td [attr.data-label]="tableHeaderLabel(block.headers, $index)">
+                                        <app-openwiki-inline-spans
+                                          [spans]="cell"
+                                          (wikiNavigate)="navegarDesdeEnlace($event)"
+                                          (anchorNavigate)="scrollAAncla($event)"
+                                        />
+                                      </td>
+                                    }
                                   }
                                 </tr>
                               }
@@ -939,9 +1029,11 @@ export class OpenwikiModal {
   private readonly doc = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly modalRef = viewChild<ElementRef<HTMLElement>>('openwikiModalEl');
   private readonly readerScrollRef = viewChild<ElementRef<HTMLElement>>('readerScrollEl');
   private readonly canvasStageRef = viewChild<ElementRef<HTMLElement>>('canvasStageEl');
   private readonly graphSvgRef = viewChild<ElementRef<SVGSVGElement>>('graphSvgEl');
+  private readonly domainFiltersRef = viewChild<ElementRef<HTMLElement>>('domainFiltersEl');
 
   readonly graph = signal<OpenwikiGraphData | null>(null);
   readonly cargando = signal(false);
@@ -952,6 +1044,7 @@ export class OpenwikiModal {
   readonly selectedNodeId = signal('quickstart');
   readonly hoveredNodeId = signal<string | null>(null);
   readonly mobileTab = signal<OpenwikiMobileTab>('graph');
+  readonly graphFullscreen = signal(false);
   readonly stageWidth = signal(900);
   readonly stageHeight = signal(580);
   readonly zoom = signal(1);
@@ -970,6 +1063,7 @@ export class OpenwikiModal {
     this.round2(this.labelWorldFontSize() * 0.95 + 4 / this.zoom()),
   );
   readonly mermaidRawSet = signal<ReadonlySet<number>>(new Set());
+  private readonly readerScrollNonce = signal(0);
 
   private readonly simNodesState = signal<PositionedGraphNode[]>([]);
   private readonly simEdgesState = signal<PositionedGraphEdge[]>([]);
@@ -1001,10 +1095,19 @@ export class OpenwikiModal {
   private simNodes: PositionedGraphNode[] = [];
   private simEdgesMeta: OpenwikiGraphEdge[] = [];
   private simAlpha = 0;
+  private simGravityX = 0;
+  private simGravityY = 0;
+  private releaseHoldNodeId: string | null = null;
+  private releaseHoldFrames = 0;
   private rafId: number | null = null;
   private lastRafTime = 0;
   private resizeObserver: ResizeObserver | null = null;
   private initialStageFitApplied = false;
+  private pendingFitAfterResize = false;
+  private hadNativeFullscreen = false;
+  private readerScrollResetPending = false;
+  private pendingAnchor: string | null = null;
+  private lastObservedNodeId: string | null = null;
 
   readonly validNodeIds = computed(() => {
     const g = this.graph();
@@ -1202,6 +1305,49 @@ export class OpenwikiModal {
       }
     });
 
+    afterRenderEffect(() => {
+      const isOpen = this.ui.activePanel() === 'openwiki';
+      if (!isOpen) {
+        this.lastObservedNodeId = null;
+        this.pendingAnchor = null;
+        this.readerScrollResetPending = false;
+        return;
+      }
+
+      const doc = this.nodoSeleccionado();
+      const tab = this.mobileTab();
+      const fs = this.graphFullscreen();
+      const readerEl = this.readerScrollRef()?.nativeElement;
+      this.readerScrollNonce();
+
+      if (!doc || !readerEl) return;
+
+      if (doc.id !== this.lastObservedNodeId) {
+        if (this.lastObservedNodeId !== null && !this.pendingAnchor) {
+          this.readerScrollResetPending = true;
+        }
+        this.lastObservedNodeId = doc.id;
+      }
+
+      const readerVisible = !fs && (!this.isMobileViewport() || tab === 'reader');
+      if (!readerVisible) return;
+
+      if (this.pendingAnchor) {
+        const anchor = this.pendingAnchor;
+        this.pendingAnchor = null;
+        this.readerScrollResetPending = false;
+        if (!this.scrollAAncla(anchor)) {
+          this.resetReaderScrollNow(readerEl);
+        }
+        return;
+      }
+
+      if (this.readerScrollResetPending) {
+        this.readerScrollResetPending = false;
+        this.resetReaderScrollNow(readerEl);
+      }
+    });
+
     effect(() => {
       const stageEl = this.canvasStageRef()?.nativeElement;
       const isOpen = this.ui.activePanel() === 'openwiki';
@@ -1223,9 +1369,13 @@ export class OpenwikiModal {
           this.stageWidth.set(w);
           this.stageHeight.set(h);
         }
-        if (!this.initialStageFitApplied && this.simNodes.length > 0) {
+        if (
+          this.simNodes.length > 0 &&
+          (!this.initialStageFitApplied || (changed && this.pendingFitAfterResize))
+        ) {
           this.initialStageFitApplied = true;
-          this.applyInitialStageFit(w, h);
+          this.pendingFitAfterResize = false;
+          this.applyStageFit(w, h);
         }
       };
 
@@ -1236,9 +1386,28 @@ export class OpenwikiModal {
 
     effect(() => {
       const isOpen = this.ui.activePanel() === 'openwiki';
+      if (isOpen) {
+        this.ui.registerSubOverlayEscape(() => {
+          if (this.graphFullscreen()) {
+            this.setGraphFullscreen(false);
+            return true;
+          }
+          return false;
+        });
+      } else {
+        this.ui.registerSubOverlayEscape(null);
+        if (this.graphFullscreen()) {
+          this.setGraphFullscreen(false);
+        }
+      }
+    });
+
+    effect(() => {
+      const isOpen = this.ui.activePanel() === 'openwiki';
       const hasGraph = this.graph() !== null;
       const tab = this.mobileTab();
-      const visibleGraph = isOpen && hasGraph && (!this.isMobileViewport() || tab === 'graph');
+      const fs = this.graphFullscreen();
+      const visibleGraph = isOpen && hasGraph && (fs || !this.isMobileViewport() || tab === 'graph');
 
       if (visibleGraph) {
         this.ensureSimulationLoop();
@@ -1247,7 +1416,29 @@ export class OpenwikiModal {
       }
     });
 
+    if (isPlatformBrowser(this.platformId)) {
+      const onFullscreenChange = () => {
+        const fsEl = this.doc.fullscreenElement;
+        const modalEl = this.modalRef()?.nativeElement ?? null;
+        if (fsEl && modalEl && (fsEl === modalEl || modalEl.contains(fsEl))) {
+          this.hadNativeFullscreen = true;
+          return;
+        }
+        if (this.hadNativeFullscreen) {
+          this.hadNativeFullscreen = false;
+          if (this.graphFullscreen()) {
+            this.setGraphFullscreen(false);
+          }
+        }
+      };
+      this.doc.addEventListener('fullscreenchange', onFullscreenChange);
+      this.destroyRef.onDestroy(() => {
+        this.doc.removeEventListener('fullscreenchange', onFullscreenChange);
+      });
+    }
+
     this.destroyRef.onDestroy(() => {
+      this.ui.registerSubOverlayEscape(null);
       this.stopSimulationLoop();
       this.resizeObserver?.disconnect();
       this.resizeObserver = null;
@@ -1263,22 +1454,38 @@ export class OpenwikiModal {
     return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  private fitZoomForStage(w: number, h: number): number {
-    if (w <= 0 || h <= 0 || (w === 900 && h === 580)) return 1;
-    const minDim = Math.min(w, h);
-    return this.clampZoom(Math.min(0.98, Math.max(0.46, (minDim - 48) / 560)));
+  private syncStageDimensionsFromDom(): { w: number; h: number } {
+    const stage = this.canvasStageRef()?.nativeElement;
+    if (stage && stage.clientWidth > 0 && stage.clientHeight > 0) {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      if (w !== this.stageWidth() || h !== this.stageHeight()) {
+        this.stageWidth.set(w);
+        this.stageHeight.set(h);
+      }
+      return { w, h };
+    }
+    return { w: this.stageWidth(), h: this.stageHeight() };
   }
 
-  private applyInitialStageFit(w: number, h: number): void {
-    this.zoom.set(this.fitZoomForStage(w, h));
-    this.panX.set(0);
-    this.panY.set(0);
+  private applyStageFit(w: number, h: number): void {
+    const maxAutoZoom = this.graphFullscreen() && w >= 700 ? 1.28 : 1;
+    const fit = computeGraphFitView(this.simNodes, w, h, maxAutoZoom);
+    this.zoom.set(fit.zoom);
+    this.panX.set(fit.panX);
+    this.panY.set(fit.panY);
   }
 
   private initializeSimulation(data: OpenwikiGraphData): void {
     this.simEdgesMeta = data.edges;
     this.simNodes = createInitialSimNodes(data.nodes, data.edges);
-    const portrait = this.stageHeight() > this.stageWidth();
+    this.simGravityX = 0;
+    this.simGravityY = 0;
+    this.releaseHoldNodeId = null;
+    this.releaseHoldFrames = 0;
+    const portrait = this.canvasStageRef()?.nativeElement
+      ? this.stageHeight() > this.stageWidth()
+      : isPlatformBrowser(this.platformId) && window.innerHeight > window.innerWidth;
     for (let step = 0; step < 72; step += 1) {
       const warmupAlpha = Math.max(0.15, 0.9 - step * 0.01);
       stepForceSimulation(this.simNodes, this.simEdgesMeta, warmupAlpha, portrait);
@@ -1292,7 +1499,9 @@ export class OpenwikiModal {
       this.stageWidth.set(stage.clientWidth);
       this.stageHeight.set(stage.clientHeight);
       this.initialStageFitApplied = true;
-      this.applyInitialStageFit(stage.clientWidth, stage.clientHeight);
+      this.applyStageFit(stage.clientWidth, stage.clientHeight);
+    } else {
+      this.applyStageFit(this.stageWidth(), this.stageHeight());
     }
   }
 
@@ -1314,12 +1523,29 @@ export class OpenwikiModal {
       this.lastRafTime = now;
 
       let geometryChanged = false;
-      if (this.simAlpha > 0.004 || this.draggingNodeId !== null) {
-        const activeAlpha = Math.max(this.simAlpha, this.draggingNodeId ? 0.25 : 0);
+      if (this.simAlpha > 0.004 || this.draggingNodeId !== null || this.releaseHoldFrames > 0) {
+        const activeAlpha = Math.max(
+          this.simAlpha,
+          this.draggingNodeId ? 0.35 : this.releaseHoldFrames > 0 ? 0.25 : 0,
+        );
         const portrait = this.stageHeight() > this.stageWidth();
-        stepForceSimulation(this.simNodes, this.simEdgesMeta, activeAlpha, portrait);
-        this.simAlpha *= 0.965;
-        if (this.simAlpha < 0.004 && !this.draggingNodeId) {
+        stepForceSimulation(
+          this.simNodes,
+          this.simEdgesMeta,
+          activeAlpha,
+          portrait,
+          this.simGravityX,
+          this.simGravityY,
+          this.releaseHoldNodeId,
+        );
+        if (this.releaseHoldFrames > 0) {
+          this.releaseHoldFrames -= 1;
+          if (this.releaseHoldFrames === 0) {
+            this.releaseHoldNodeId = null;
+          }
+        }
+        this.simAlpha *= this.releaseHoldFrames > 0 ? 0.978 : 0.968;
+        if (this.simAlpha < 0.004 && !this.draggingNodeId && this.releaseHoldFrames === 0) {
           this.simAlpha = 0;
         }
         geometryChanged = true;
@@ -1349,8 +1575,67 @@ export class OpenwikiModal {
   }
 
   cerrar(): void {
+    this.setGraphFullscreen(false);
     this.stopSimulationLoop();
     this.ui.closePanel('openwiki');
+  }
+
+  toggleGraphFullscreen(): void {
+    this.setGraphFullscreen(!this.graphFullscreen());
+  }
+
+  setGraphFullscreen(next: boolean): void {
+    if (this.graphFullscreen() === next) return;
+    this.graphFullscreen.set(next);
+    if (next && this.isMobileViewport()) {
+      this.mobileTab.set('graph');
+    }
+    this.pendingFitAfterResize = true;
+
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const modalEl = this.modalRef()?.nativeElement;
+    if (next) {
+      if (modalEl && typeof modalEl.requestFullscreen === 'function' && this.doc.fullscreenEnabled) {
+        try {
+          const maybePromise = modalEl.requestFullscreen();
+          if (maybePromise && typeof maybePromise.catch === 'function') {
+            void maybePromise.catch(() => {
+              // CSS full-viewport fallback remains active when native fullscreen is blocked (iFrames/iOS)
+            });
+          }
+        } catch {
+          // Keep CSS full-viewport fullscreen
+        }
+      }
+    } else {
+      this.hadNativeFullscreen = false;
+      if (this.doc.fullscreenElement && typeof this.doc.exitFullscreen === 'function') {
+        try {
+          const maybePromise = this.doc.exitFullscreen();
+          if (maybePromise && typeof maybePromise.catch === 'function') {
+            void maybePromise.catch(() => undefined);
+          }
+        } catch {
+          // Ignore exitFullscreen errors
+        }
+      }
+    }
+
+    requestAnimationFrame(() => {
+      if (this.pendingFitAfterResize && this.simNodes.length > 0) {
+        this.pendingFitAfterResize = false;
+        const { w, h } = this.syncStageDimensionsFromDom();
+        this.applyStageFit(w, h);
+      }
+    });
+  }
+
+  abrirDocumentoDesdeGrafo(): void {
+    this.setGraphFullscreen(false);
+    if (this.isMobileViewport()) {
+      this.mobileTab.set('reader');
+    }
   }
 
   reintentarCarga(): void {
@@ -1374,6 +1659,8 @@ export class OpenwikiModal {
       }
       this.graph.set(data);
       this.initializeSimulation(data);
+      this.pendingAnchor = null;
+      this.readerScrollResetPending = true;
       const hasQuickstart = data.nodes.some((n) => n.id === 'quickstart');
       if (hasQuickstart) {
         this.selectedNodeId.set('quickstart');
@@ -1415,22 +1702,57 @@ export class OpenwikiModal {
     this.busqueda.set(target?.value ?? '');
   }
 
-  seleccionarDominio(dom: string): void {
+  tableHeaderLabel(headers: MarkdownInlineSpan[][], index: number): string {
+    const spans = headers[index];
+    if (!spans) return '';
+    return spans.map((s) => s.text).join('').trim();
+  }
+
+  scrollDomainCarousel(direction: -1 | 1): void {
+    const el = this.domainFiltersRef()?.nativeElement;
+    if (!el) return;
+    const step = Math.max(120, Math.round(el.clientWidth * 0.65));
+    if (typeof el.scrollBy === 'function') {
+      el.scrollBy({ left: direction * step, behavior: 'smooth' });
+    } else {
+      el.scrollLeft += direction * step;
+    }
+  }
+
+  onDomainCarouselWheel(event: WheelEvent): void {
+    const el = this.domainFiltersRef()?.nativeElement;
+    if (!el || el.scrollWidth <= el.clientWidth) return;
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && event.deltaY !== 0) {
+      event.preventDefault();
+      el.scrollLeft += event.deltaY;
+    }
+  }
+
+  seleccionarDominio(dom: string, event?: Event): void {
     this.dominioActivo.set(dom);
+    const btn = event?.currentTarget as HTMLElement | null | undefined;
+    if (btn && typeof btn.scrollIntoView === 'function') {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
     const matches = this.nodosFiltrados();
     if (matches.length > 0 && !matches.some((m) => m.id === this.selectedNodeId())) {
+      this.pendingAnchor = null;
+      this.readerScrollResetPending = true;
       this.selectedNodeId.set(matches[0].id);
       this.mermaidRawSet.set(new Set());
+      this.readerScrollNonce.update((n) => n + 1);
     }
   }
 
   seleccionarDesdeIndice(nodeId: string): void {
+    this.pendingAnchor = null;
+    this.readerScrollResetPending = true;
     this.selectedNodeId.set(nodeId);
     this.mermaidRawSet.set(new Set());
-    this.scrollReaderTop();
     if (this.isMobileViewport()) {
       this.mobileTab.set('reader');
     }
+    this.readerScrollNonce.update((n) => n + 1);
   }
 
   seleccionarDesdeGrafo(nodeId: string): void {
@@ -1439,32 +1761,39 @@ export class OpenwikiModal {
       return;
     }
     const alreadySelected = this.selectedNodeId() === nodeId;
+    if (!alreadySelected) {
+      this.pendingAnchor = null;
+      this.readerScrollResetPending = true;
+    }
     this.selectedNodeId.set(nodeId);
     this.mermaidRawSet.set(new Set());
-    this.scrollReaderTop();
     if (this.isMobileViewport() && alreadySelected) {
       this.mobileTab.set('reader');
     }
+    this.readerScrollNonce.update((n) => n + 1);
   }
 
   navegarDesdeEnlace(target: { nodeId: string; anchor?: string }): void {
     if (!this.validNodeIds().has(target.nodeId)) return;
+    if (target.anchor) {
+      this.pendingAnchor = target.anchor;
+      this.readerScrollResetPending = false;
+    } else {
+      this.pendingAnchor = null;
+      this.readerScrollResetPending = true;
+    }
     this.selectedNodeId.set(target.nodeId);
     this.mermaidRawSet.set(new Set());
     if (this.isMobileViewport()) {
       this.mobileTab.set('reader');
     }
-    if (target.anchor) {
-      setTimeout(() => this.scrollAAncla(target.anchor!), 20);
-    } else {
-      this.scrollReaderTop();
-    }
+    this.readerScrollNonce.update((n) => n + 1);
   }
 
-  scrollAAncla(anchor: string): void {
-    if (!isPlatformBrowser(this.platformId) || !anchor) return;
+  scrollAAncla(anchor: string): boolean {
+    if (!isPlatformBrowser(this.platformId) || !anchor) return false;
     const container = this.readerScrollRef()?.nativeElement;
-    if (!container) return;
+    if (!container) return false;
     let decoded = anchor;
     try {
       decoded = decodeURIComponent(anchor);
@@ -1474,12 +1803,25 @@ export class OpenwikiModal {
     const target = this.doc.getElementById(`ow-h-${decoded}`);
     if (target && container.contains(target)) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
     }
+    return false;
   }
 
-  private scrollReaderTop(): void {
-    const el = this.readerScrollRef()?.nativeElement;
-    if (el) el.scrollTop = 0;
+  private resetReaderScrollNow(el: HTMLElement): void {
+    const active = this.doc.activeElement;
+    if (active instanceof HTMLElement && el.contains(active)) {
+      active.blur();
+    }
+    if (typeof el.scrollTo === 'function') {
+      try {
+        el.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      } catch {
+        el.scrollTo(0, 0);
+      }
+    }
+    el.scrollTop = 0;
+    el.scrollLeft = 0;
   }
 
   private isMobileViewport(): boolean {
@@ -1514,11 +1856,11 @@ export class OpenwikiModal {
   }
 
   private clampZoom(value: number): number {
-    return Math.max(0.38, Math.min(3.5, Math.round(value * 1000) / 1000));
+    return clampGraphZoom(value);
   }
 
   private round2(value: number): number {
-    return Math.round(value * 100) / 100;
+    return roundGraphCoord(value);
   }
 
   private getSvgMetrics(): { scale: number; left: number; top: number; halfW: number; halfH: number } {
@@ -1571,18 +1913,19 @@ export class OpenwikiModal {
   }
 
   centrarEnNodoSeleccionado(): void {
+    this.syncStageDimensionsFromDom();
     const target = this.simNodes.find((pn) => pn.node.id === this.selectedNodeId());
     if (!target) return;
-    const targetZoom = Math.max(this.zoom(), 1.25);
-    this.zoom.set(this.clampZoom(targetZoom));
-    this.panX.set(this.round2(-target.x * this.zoom()));
-    this.panY.set(this.round2(-target.y * this.zoom()));
+    const targetZoom = this.clampZoom(Math.max(this.zoom(), 1.25));
+    this.zoom.set(targetZoom);
+    this.panX.set(this.round2(-target.x * targetZoom));
+    this.panY.set(this.round2(-target.y * targetZoom));
   }
 
   resetearVista(): void {
-    this.zoom.set(this.fitZoomForStage(this.stageWidth(), this.stageHeight()));
-    this.panX.set(0);
-    this.panY.set(0);
+    const { w, h } = this.syncStageDimensionsFromDom();
+    this.pendingFitAfterResize = false;
+    this.applyStageFit(w, h);
   }
 
   onGraphWheel(event: WheelEvent): void {
@@ -1613,10 +1956,18 @@ export class OpenwikiModal {
     if (dragged) {
       dragged.fx = null;
       dragged.fy = null;
+      dragged.vx = 0;
+      dragged.vy = 0;
+      this.releaseHoldNodeId = dragged.node.id;
+      this.releaseHoldFrames = 36;
+      if (isHubNodeId(dragged.node.id)) {
+        this.simGravityX = dragged.x;
+        this.simGravityY = dragged.y;
+      }
     }
     this.draggingNodeId = null;
     if (!this.prefersReducedMotion()) {
-      this.simAlpha = Math.max(this.simAlpha, 0.28);
+      this.simAlpha = Math.max(this.simAlpha, 0.72);
       this.ensureSimulationLoop();
     }
   }
@@ -1710,19 +2061,26 @@ export class OpenwikiModal {
           const { scale } = this.getSvgMetrics();
           const dxWorld = (event.clientX - this.singlePanLastClientX) / (scale * this.zoom());
           const dyWorld = (event.clientY - this.singlePanLastClientY) / (scale * this.zoom());
-          node.fx = Math.max(-580, Math.min(580, node.x + dxWorld));
-          node.fy = Math.max(-580, Math.min(580, node.y + dyWorld));
+          node.fx = Math.max(-1200, Math.min(1200, node.x + dxWorld));
+          node.fy = Math.max(-1200, Math.min(1200, node.y + dyWorld));
           node.x = node.fx;
           node.y = node.fy;
+          if (isHubNodeId(node.node.id)) {
+            this.simGravityX = node.x;
+            this.simGravityY = node.y;
+          }
           if (!this.prefersReducedMotion()) {
-            this.simAlpha = Math.max(this.simAlpha, 0.3);
+            this.simAlpha = Math.max(this.simAlpha, 0.55);
             this.ensureSimulationLoop();
           } else {
             stepForceSimulation(
               this.simNodes,
               this.simEdgesMeta,
-              0.25,
+              0.3,
               this.stageHeight() > this.stageWidth(),
+              this.simGravityX,
+              this.simGravityY,
+              node.node.id,
             );
           }
           this.commitSimulationFrame();

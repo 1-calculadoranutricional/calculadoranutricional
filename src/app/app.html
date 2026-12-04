@@ -63,10 +63,6 @@
         >
           @if (store.esPerfilHumanoActivo() && store.usuarioActualObj()?.emoji; as emoji) {
             <span class="header-profile-emoji" aria-hidden="true">{{ emoji }}</span>
-          } @else {
-            <span class="material-symbols-outlined header-profile-icon" aria-hidden="true">
-              account_circle
-            </span>
           }
           <h1>{{ store.tituloCalculadora() }}</h1>
         </button>
@@ -90,6 +86,9 @@
     <main>
       @for (comida of comidas; track comida) {
         <app-meal-section [comida]="comida" />
+      }
+      @if (store.mostrarResumenTotal()) {
+        <app-total-section />
       }
     </main>
   </div>

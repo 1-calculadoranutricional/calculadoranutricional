@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:56484d5fe83c56a394734d3f4acc15c836678e5b13c21c19d3a3dc730f875e6d",
+  "pageVersion": "sha256:e0133e28d751c1b63ecb5dc900304cf47db4df604b7c304a48e9c306e2f5eb19",
   "claims": [
     {
       "id": "test-app-spec-integration",
-      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario, división/reversión de comidas, envío con checklist, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos y gestos GPU de DrawerController.",
+      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, envío con checklist, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos y gestos GPU de DrawerController.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.spec.ts#L1097-L1463",
-          "version": "repo-lines-v1:a875973096659c59818b2808a0d4f1886df55d2aca25bef091816fc1832628c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODQ4YWE1ZTk5MGMxNzNjZjYwY2EzZjNhNDYxNDA3YWNmZTQ0MmFiMTViOTg2MTYwYTg2MGY5OWFjZTEyZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDI5YWUxNjYxODQ2MmMyN2IxMDkyNjk2NTEzMjAyZGJmNTliMjQ3OWRiMzZhMWYyOWU1NDg3NTRhMjJhYmM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YTNjZjUxOTIzNTRmNzE2MTVhYzUxMDM0YjNlOTdjMjBlZGE5OTY0M2ZjYWY1YmJlNmQ0MWFkNTliZDEyMTY3In0"
+          "resource": "repo://src/app/app.spec.ts#L1106-L1512",
+          "version": "repo-lines-v1:52523596ff94765ac79f09350c8c26dc11930d51e04b53484ba5577907b91208:eyJzZWxlY3RlZExpbmVDb3VudCI6NDA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODQ4YWE1ZTk5MGMxNzNjZjYwY2EzZjNhNDYxNDA3YWNmZTQ0MmFiMTViOTg2MTYwYTg2MGY5OWFjZTEyZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDI5YWUxNjYxODQ2MmMyN2IxMDkyNjk2NTEzMjAyZGJmNTliMjQ3OWRiMzZhMWYyOWU1NDg3NTRhMjJhYmM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YTNjZjUxOTIzNTRmNzE2MTVhYzUxMDM0YjNlOTdjMjBlZGE5OTY0M2ZjYWY1YmJlNmQ0MWFkNTliZDEyMTY3In0"
         }
       ]
     },
@@ -28,7 +28,7 @@
     },
     {
       "id": "test-nutrients-data-spec-70",
-      "statement": "nutrients.data.spec.ts valida la taxonomía de 70 nutrientes y la exclusión de solidos_totales en el catálogo persistido.",
+      "statement": "nutrients.data.spec.ts valida la taxonomía de 70 nutrientes, la exclusión de solidos_totales en foods.json, presets clínicos y carga asíncrona/reintento de FoodsCatalog.cargarAlimentos().",
       "evidence": [
         {
           "resource": "repo://src/app/data/nutrients.data.spec.ts#L1-L55",
@@ -38,7 +38,7 @@
     },
     {
       "id": "test-foods-catalog-spec",
-      "statement": "foods-catalog.spec.ts verifica FoodsCatalog, normalización de búsqueda y reglas bioquímicas de construirAlimentoPersonalizado.",
+      "statement": "foods-catalog.spec.ts verifica reglas bioquímicas y Atwater de construirAlimentoPersonalizado, CRUD de alimentos personalizados en localStorage y protección anti-prototipos.",
       "evidence": [
         {
           "resource": "repo://src/app/services/foods-catalog.spec.ts#L1-L55",
@@ -47,18 +47,32 @@
       ]
     },
     {
-      "id": "test-openwiki-modal-spec",
-      "statement": "openwiki-modal.spec.ts valida apertura desde LeftSidebar, carga de openwiki-graph.json, radio mayor del nodo núcleo, arrastre individual de nodos sin paneo del lienzo, etiquetas contextuales sin solapamiento, pinch-to-zoom táctil, tablas Markdown, Mermaid y bloqueo XSS.",
+      "id": "test-emoji-rain-spec",
+      "statement": "emoji-rain.spec.ts valida el tope MAX_EMOJIS_LLUVIA = 20, la auto-desactivación al caer o hacer clic en el vigésimo emoji y el reinicio de ciclo.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.spec.ts#L96-L417",
-          "version": "repo-lines-v1:c6cd4b66bebe803de07b04d6238969012b990d4273e5cd81d396f9bfa208350e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmVjZGJiNzZiNjlmNjFkMzkzNWQ1MGQyMDE1MTFkYjRkM2JhOGYwNTgxZjE1NmI5MTNiM2EzNGFlZTYwYTM1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOTQ2OTY2NWY5MWI4NDdhOGM2ZTVlNDA0ODVjYjRiYjE5ZGJjYTAyYmJlOGVhN2FiY2UwMmIzMjFmODA5YjMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MiwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NWExMWRhNDRjODAyNDg2YmM2ZjY1NjQwYWE0OGE3MzBmMGY2ODRjNWMwN2E0MmJhM2NkMTczNWViM2ZiMDcwIn0"
+          "resource": "repo://src/app/services/emoji-rain.spec.ts#L1-L106",
+          "version": "repo-lines-v1:e042ccfd30ce1a3bf9260eb23a8f4f0c1dd686fc680b12ab5aff0e115870ea68:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWUxYWI2M2RjZDkwZTIyN2E2OTZmMjczNzEyYTRiMTNmOGNlOGY1NWVjMjgwOGQ4MTA5NWY5OTkwNTBjN2I0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "test-openwiki-modal-spec",
+      "statement": "openwiki-modal.spec.ts y tests/openwiki-graph-fit.test.ts validan apertura desde LeftSidebar, carga de openwiki-graph.json, radio mayor y seguimiento de satélites tras soltar el núcleo, centrado/ajuste móvil con center_focus_strong, pantalla completa con Escape, carrusel horizontal de dominios, reinicio de scroll al inicio al cambiar de página en escritorio y móvil preservando anclas, celdas con data-label y escape \\|, pinch-to-zoom táctil, Mermaid y bloqueo XSS.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.spec.ts#L96-L845",
+          "version": "repo-lines-v1:3cbc61bb7787a9ddbb81be281c7af462a77b4f6f0b7113726598c70440128164:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmVjZGJiNzZiNjlmNjFkMzkzNWQ1MGQyMDE1MTFkYjRkM2JhOGYwNTgxZjE1NmI5MTNiM2EzNGFlZTYwYTM1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOTQ2OTY2NWY5MWI4NDdhOGM2ZTVlNDA0ODVjYjRiYjE5ZGJjYTAyYmJlOGVhN2FiY2UwMmIzMjFmODA5YjMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhMTg0ZmMwYTBhYzJlYjQ0MGY2YWE5YTBiODA4NzUzOWJhOGRkODQwMmI2OGZlZDRjYjQ1ZmFiMzFjNGFhMDJhIn0"
+        },
+        {
+          "resource": "repo://tests/openwiki-graph-fit.test.ts#L1-L64",
+          "version": "repo-lines-v1:8920565d90f25622696bf8dc1e8f5c0223001a3b077d06a0c9c3edc2de4dacdc:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:23:46.879Z"
+    "at": "2026-12-04T20:32:26.931Z"
   }
 }

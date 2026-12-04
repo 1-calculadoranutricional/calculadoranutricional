@@ -9,6 +9,8 @@ related: ["overview.md", "../concepts/nutrients-and-composition-model.md", "../o
 sources:
   - id: "openwiki-source-860cf95c0989e479dfa2821f"
     resource: "repo://src/app/services/emoji-catalog.ts"
+  - id: "openwiki-source-60f0a119039c0145c5cd1944"
+    resource: "repo://src/app/services/emoji-rain.ts"
   - id: "openwiki-source-8c13e5d5681431e5b1384498"
     resource: "repo://src/app/services/foods-catalog.ts"
   - id: "openwiki-source-92eebe4c3495870e38d3f242"
@@ -17,10 +19,10 @@ sources:
     resource: "repo://src/app/services/ui-overlay.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Estado y reactividad con Signals
@@ -36,7 +38,7 @@ flowchart LR
   Store --> TotalItems["totalItemsActivo computed"]
   TotalItems --> TotalActivo["totalesTotalActivo computed"]
   Store --> MostrarTotal["mostrarResumenTotal computed"]
-  Foods["FoodsCatalog"] --> SearchIdx["alimentosConIndice precalculado"]
+  Foods["FoodsCatalog"] --> SearchIdx["searchIndex precalculado"]
   Emojis["EmojiCatalog"] --> CanvasProbe["Sonda Canvas2D y FE0F heal"]
   Overlay["UiOverlay"] --> TopClose["closeTopOverlay LIFO"]
 ```
@@ -56,13 +58,13 @@ flowchart LR
 - **Signals derivados del día (`computed`):**
   - `totalItemsActivo`: concatena los ítems de las 4 comidas (`COMIDAS`) del usuario activo.
   - `totalesTotalActivo`: calcula los totales diarios agregados invocando `calcularTotalesComida(this.totalItemsActivo())`.
-  - `comidasConAlimentosCount` y `mostrarResumenTotal`: habilitan el acceso a `Resumen total` en `LeftSidebar` cuando 2 o más comidas registran alimentos.
+  - `comidasConAlimentosCount` y `mostrarResumenTotal`: habilitan tanto la quinta tarjeta `TotalSection` (`#card-total`) en el tablero principal como el acceso `Resumen total` en `LeftSidebar` cuando 2 o más comidas registran alimentos.
 - **Mutación reactiva sincronizada con la UI:** `agregarAlimento`, `agregarItemManual`, `eliminarItem`, `dividirAlimentos`, `revertirDivision`, `compartirAlimentos`, `guardarPerfil`, `eliminarUsuario`, `seleccionarUsuario`, `actualizarOrdenUsuarios`, `actualizarVDR`, `actualizarDistribucion`, `vaciarComidas` y `restaurarMetas` producen referencias inmutables nuevas y persisten en `localStorage`.
 
 ### `EmojiCatalog` y `EmojiRain`
 
 - [`EmojiCatalog`](../../src/app/services/emoji-catalog.ts) carga de forma perezosa y deduplicada los archivos locales `/assets/emojibase/es/{data.json,messages.json}` (cacheando bajo `emojibase_es_18_0_0_local_v1`), combina `couple` y `face-hat-glasses`, excluye `1F46A`, repara secuencias sin `\uFE0F` (`normalizarEmojiGuardado`) y filtra emojis no soportados mediante una sonda Canvas2D dual (`initProbe` + `checkEmojiOnCanvas`).
-- [`EmojiRain`](../../src/app/services/emoji-rain.ts) proyecta una lluvia interactiva de emojis alimentarios cuando el perfil activo tiene las 4 comidas completas y no hay overlays abiertos (`UiOverlay.hasOpenOverlay() === false`).
+- [`EmojiRain`](../../src/app/services/emoji-rain.ts) proyecta una lluvia interactiva de hasta `MAX_EMOJIS_LLUVIA = 20` emojis alimentarios cuando el perfil activo tiene las 4 comidas completas y no hay overlays abiertos (`UiOverlay.hasOpenOverlay() === false`); tras el 20.º emoji (`lluviaFinalizada = true`) detiene la generación y se auto-desactiva al salir todos de pantalla o ser tocados, permaneciendo inactiva hasta bajar de 4 comidas con alimentos.
 
 ### `FoodsCatalog`
 

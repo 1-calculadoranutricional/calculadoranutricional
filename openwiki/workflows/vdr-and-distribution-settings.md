@@ -9,16 +9,18 @@ related: ["../concepts/nutrients-and-composition-model.md", "../concepts/convers
 sources:
   - id: "openwiki-source-28ba1387d966c8c95e9d54ec"
     resource: "repo://src/app/components/distribution-panel/distribution-panel.ts"
+  - id: "openwiki-source-1354179b1de7fe21cb29b042"
+    resource: "repo://src/app/components/settings-modal/settings-modal.ts"
   - id: "openwiki-source-b07f1988732212185bc9ad4b"
     resource: "repo://src/app/components/vdr-panel/vdr-panel.ts"
   - id: "openwiki-source-dba99afcb1a2b85e58f3d19b"
     resource: "repo://src/app/directives/editable-input.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Configuración VDR, perfiles clínicos y distribución por comidas
@@ -42,16 +44,16 @@ sequenceDiagram
 ```
 
 - **Borrador aislado con detección de cambios:** Al abrirse `#panel`, `VdrPanel` copia los valores vigentes de `store.vdr()` a un estado local editable mediante `EditableInput` ([`editable-input.ts`](../../src/app/directives/editable-input.ts)), que también gestiona el avance por `Enter`/`Shift+Enter` dentro de `#editor-usuario, #panel1, #panel, #panel2, #meal-page`.
-- **Presets clínicos escalados (`data-preset`):** Los botones `Adulto sano` (`adulto_sano`), `Control lipídico` (`control_lipidico`) y `Estricto cero` (`estricto_cero`) invocan `calcularLimitesPreset()` usando la meta actual de `Energía` para ajustar en bloque los 10 nutrientes con `esLimite: true`.
+- **Presets clínicos escalados (`data-preset`):** Los botones `Adulto sano` (`adulto_sano`), `Control lipídico` (`control_lipidico`) y `Sin colesterol / Estricto` (`estricto_cero`) invocan `calcularLimitesPreset()` usando la meta actual de `Energía` para ajustar en bloque **12 nutrientes** (los 10 marcados con `esLimite: true` más `Grasas monoinsaturadas` y `Grasas poliinsaturadas totales`).
 - **Tolerancia cero (`Lím. 0`):** Fijar `0` en nutrientes límite (`Colesterol`, `Grasas trans`, `Alcohol`) muestra el indicador explícito `Lím. 0` en lugar de tratarlo como meta vacía, manteniendo el control activo al evaluar comidas.
-- **Restauración a `VDR_BASE`:** El botón de restaurar pide confirmación mediante `UiOverlay.mostrarConfirmacion` antes de restablecer valores predeterminados en el perfil activo.
+- **Restauración a valores por defecto en `SettingsModal`:** La acción **Restaurar metas VDR% por defecto** dentro de [`SettingsModal`](../../src/app/components/settings-modal/settings-modal.ts) (`#settings`) solicita confirmación mediante `UiOverlay.mostrarConfirmacion` antes de ejecutar `store.restaurarMetas()` y restablecer `VDR_BASE` (`{}`) y `DISTRIBUCION_VDR_BASE` en el perfil activo.
 
 ## Distribución por comidas (`DistributionPanel` / `#panel2`)
 
-[`DistributionPanel`](../../src/app/components/distribution-panel/distribution-panel.ts) edita los pesos relativos de `Desayuno` (25 %), `Almuerzo` (35 %), `Merienda` (15 %) y `Cena` (25 %):
+[`DistributionPanel`](../../src/app/components/distribution-panel/distribution-panel.ts) edita los pesos relativos de `Desayuno`, `Almuerzo`, `Merienda` y `Cena` (que parten en `DISTRIBUCION_VDR_BASE` con reparto equitativo de **25 %** cada uno):
 
-- Valida en tiempo real que las cuatro comidas sumen **100 %** antes de guardar (`guardar`).
-- Si la suma difiere de 100 %, bloquea el guardado mostrando una alerta descriptiva y ofrece restauración directa a `DISTRIBUCION_VDR_BASE`.
+- Valida en tiempo real que las cuatro comidas sumen **100 %** antes de guardar (`guardar()`).
+- Si la suma difiere de 100 %, `guardar()` bloquea el guardado abriendo el aviso `Total incompleto` (`UiOverlay.mostrarAviso`); paralelamente, el botón en línea **Restablecer 25% en cada comida** (`restablecerEquitativo()`) vuelve a fijar `DISTRIBUCION_VDR_BASE`.
 - Cada modificación aprobada actualiza de inmediato la fracción objetivo utilizada por `MealSection`, `MealPage` y `NutrientTable`.
 
 ## Enlaces relacionados

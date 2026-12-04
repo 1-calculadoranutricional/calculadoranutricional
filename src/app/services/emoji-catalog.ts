@@ -73,6 +73,25 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
  * Cualquier subcategoría nueva que no figure aquí se agregará al final.
  */
 export const ORDEN_SUBCATEGORIAS: string[] = [
+  // Comida y bebida (grupo 4)
+  'food-fruit',
+  'food-vegetable',
+  'food-prepared',
+  'food-asian',
+  'food-sweet',
+  'drink',
+  'dishware',
+
+  // Animales y naturaleza (grupo 3)
+  'animal-mammal',
+  'animal-bird',
+  'animal-amphibian',
+  'animal-reptile',
+  'animal-marine',
+  'animal-bug',
+  'plant-flower',
+  'plant-other',
+
   // Emoticonos y emociones (grupo 0)
   'face-smiling',
   'face-affection',
@@ -108,25 +127,6 @@ export const ORDEN_SUBCATEGORIAS: string[] = [
   'couple',
   'family',
   'person-symbol',
-
-  // Animales y naturaleza (grupo 3)
-  'animal-mammal',
-  'animal-bird',
-  'animal-amphibian',
-  'animal-reptile',
-  'animal-marine',
-  'animal-bug',
-  'plant-flower',
-  'plant-other',
-
-  // Comida y bebida (grupo 4)
-  'food-fruit',
-  'food-vegetable',
-  'food-prepared',
-  'food-asian',
-  'food-sweet',
-  'drink',
-  'dishware',
 
   // Viajes y lugares (grupo 5)
   'place-map',

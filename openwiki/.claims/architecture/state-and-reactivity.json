@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eb955b5e7c87af2dabfcb59b0b95b8ab34a9f262737fde76001d0aec705a27fa",
+  "pageVersion": "sha256:90c731103dd64832a5c1c9d7edc984ad765098857bedfc91130729c577bd831b",
   "claims": [
     {
       "id": "state-nutrition-store-cache",
@@ -23,6 +23,16 @@
       ]
     },
     {
+      "id": "state-emoji-rain-limit",
+      "statement": "EmojiRain genera como máximo MAX_EMOJIS_LLUVIA = 20 emojis por ciclo y se desactiva al vaciarse el contenedor hasta que las comidas completas bajen de 4.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/emoji-rain.ts#L8-L173",
+          "version": "repo-lines-v1:ecfe069773dcf53399eaaeebde1474ab9293ebfbf531de88cc777a1099e73443:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxOGM5OWYwNmYxZDI0NjJjZWZhNzY2MzE0MjJiOGFlMmEyMDlkMWJjZmZiMWQ0M2ZjZmYyYjcwNmEwMDEzNzA2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZTdlNjY1ZDBjYjVlYTFhZTVlYzEwMDAzZTgxOTU1MzkwZTJjZjFmZjVlZjBjMzk5MzNmZWVkZmUyOTQ1MzM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+        }
+      ]
+    },
+    {
       "id": "state-foods-catalog-search-index",
       "statement": "FoodsCatalog precalcula searchIndex una sola vez por cambio de catálogo y carga /assets/data/foods.json de manera perezosa con promesa deduplicada.",
       "evidence": [
@@ -37,14 +47,14 @@
       "statement": "UiOverlay implementa closeTopOverlay() en orden LIFO (confirmación, panel, página), reinicia #lista-usuarios.scrollLeft al abrir panel1 y restaura el foco.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/ui-overlay.ts#L89-L210",
-          "version": "repo-lines-v1:566741b4b212dfc4f8d0984ea2a472ef2af51c55c80989f6a1b7d787f5f83dc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlM2QwOTM0N2FmZWE1YmFjZGE0MjU1YmExNjA2OWMyMTZkZmZlNTMyZTlmNjU3ZDQ2ZTY0NDBhOWYyMzczYjEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWYwMDc2M2JlOWZmMDdlN2MxYzU3ZGEzZjE4NGU4Y2ZiM2EzYzIwZGNiYWZjOWEyNzI3NTViMWRjNmFlOTUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OWVmNWJlMDY0MTFjY2VhMzVjODIxNWFlMmJjZGNjMTFlODdkZTYzYmM1NDBmMzk1MDE1NzU5OWI5OWUwNGM4In0"
+          "resource": "repo://src/app/services/ui-overlay.ts#L90-L218",
+          "version": "repo-lines-v1:97c6668b04939bd9307c57409696ef51ee663829df382724808f8735a9834138:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlM2QwOTM0N2FmZWE1YmFjZGE0MjU1YmExNjA2OWMyMTZkZmZlNTMyZTlmNjU3ZDQ2ZTY0NDBhOWYyMzczYjEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWYwMDc2M2JlOWZmMDdlN2MxYzU3ZGEzZjE4NGU4Y2ZiM2EzYzIwZGNiYWZjOWEyNzI3NTViMWRjNmFlOTUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OWVmNWJlMDY0MTFjY2VhMzVjODIxNWFlMmJjZGNjMTFlODdkZTYzYmM1NDBmMzk1MDE1NzU5OWI5OWUwNGM4In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:23:46.879Z"
+    "at": "2026-12-04T20:32:26.931Z"
   }
 }

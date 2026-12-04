@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1e52c99da6dfc793490c4c3260597201cace3d0b5d93613ea5139436c661d205",
+  "pageVersion": "sha256:d5a899c5c0687cdef02fce2deb0ab3be8b5971d046fb339d8b04141206f7e4d9",
   "claims": [
     {
       "id": "utils-conversions-and-water-density",
@@ -24,7 +24,7 @@
     },
     {
       "id": "utils-macro-vdr-bars",
-      "statement": "calcularPorcentajesMacrosVDR y calcularProporcionesBarraVDR distribuyen la contribución energética 4/4/9 de proteínas, carbohidratos y grasas acotando la barra visual al 100%.",
+      "statement": "calcularPorcentajesMacrosVDR calcula el % VDR de Energía, Proteínas, Carbohidratos y Grasas totales, y calcularProporcionesBarraVDR acota el llenado total al 100% usando kcal (o respaldo 4/4/9 si Energía<=0) repartido proporcionalmente entre las cuatro barras.",
       "evidence": [
         {
           "resource": "repo://src/app/utils/nutrition.utils.ts#L228-L284",
@@ -35,6 +35,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:23:46.879Z"
+    "at": "2026-12-04T20:32:26.931Z"
   }
 }

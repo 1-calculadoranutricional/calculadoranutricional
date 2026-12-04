@@ -17,15 +17,15 @@ sources:
     resource: "repo://package.json"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Compilación, linting y restricciones de entorno
 
-La aplicación utiliza el toolchain oficial de **Angular CLI 21** (`@angular/build:application`), **Tailwind CSS v4** (vía `.postcssrc.json`) y **`angular-eslint`** sin servidor SSR personalizado requerido para la lógica nutricional del navegador.
+La aplicación utiliza el toolchain oficial de **Angular CLI 21** (`@angular/build:application`), **Tailwind CSS v4** (vía `.postcssrc.json`) y **`angular-eslint`** compilando una SPA cliente pura (**CSR**, con `"browser": "src/main.ts"` y sin entradas `"server"` ni `"ssr"` en [`angular.json`](../../angular.json) ni `src/server.ts`; `@angular/ssr` y `express` permanecen sin uso en `package.json`).
 
 ## Configuración de build y presupuestos (`angular.json`)
 
@@ -40,7 +40,7 @@ La aplicación utiliza el toolchain oficial de **Angular CLI 21** (`@angular/bui
 ## Linting estático y tipos estrictos
 
 - `npm run lint` invoca `ng lint` respaldado por `eslint` + `typescript-eslint` + `angular-eslint`.
-- `npm test -- --watch=false` ejecuta Vitest con entorno `jsdom` sobre todos los archivos `*.spec.ts`, mientras que `npx --yes tsx --test src/app/utils/nutrition.utils.test.ts` valida utilidades puras con `node:test`.
+- `npm test -- --watch=false` ejecuta Vitest con entorno `jsdom` sobre todos los archivos `*.spec.ts`, mientras que `npx --yes tsx --test tests/nutrition-utils.test.ts` valida utilidades puras con `node:test`.
 - El documento [`metadata.json`](../../metadata.json) conserva el nombre oficial `"Calculadora Nutricional"` y la capacidad declarada `"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"`, sincronizados con `<title>` y metaetiquetas OpenGraph en [`src/index.html`](../../src/index.html).
 
 ## Control de alcance en OpenWiki (`.openwikiignore`)

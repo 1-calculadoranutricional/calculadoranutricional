@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ee602d1ca39cae7565b184d2adf051378c5817f66617c458a477a35ab32af8b1",
+  "pageVersion": "sha256:dd4b4206de0ca61e2fee052215d43d3f5a5384b10237f3ffef65d74281e2e114",
   "claims": [
     {
       "id": "left-sidebar-total-summary-gate",
@@ -23,8 +23,18 @@
       ]
     },
     {
+      "id": "total-section-card-trigger",
+      "statement": "TotalSection (#card-total) muestra el resumen calórico y de macronutrientes cuando >= 2 comidas tienen alimentos y abre TotalPage mediante ui.requestTotalView().",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/total-section/total-section.ts#L11-L148",
+          "version": "repo-lines-v1:b0299c1e3f946e24a1407bbe135e65457329e4c69e0a038588a6989e90910b08:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDE3MWJlZTZmMWVmZDA1M2M2MTc5Mzc0YmNkZDYzODRhZDQxNWI2ZjA1NWIxZGY3NjI2Y2RhNDA5Mzg3M2Q0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
       "id": "total-compartir-clipboard-formatter",
-      "statement": "NutritionStore.compartirResultados incluye el nombre del perfil activo si no es fantasma, añade indicadores ✔️, ⚠️, ❌ e ℹ️ y copia el reporte al portapapeles.",
+      "statement": "NutritionStore.compartirResultados incluye el nombre del perfil activo si no es fantasma, exporta nutrientes con consumo != 0 o límites en 0 con iconos ✔️, ❗ y ❌, y copia el reporte al portapapeles.",
       "evidence": [
         {
           "resource": "repo://src/app/services/nutrition-store.ts#L1358-L1417",
@@ -35,6 +45,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:23:46.879Z"
+    "at": "2026-12-04T20:32:26.931Z"
   }
 }

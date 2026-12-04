@@ -136,6 +136,11 @@ describe('App', () => {
     expect(leftBtn.classList.contains('icon-button')).toBe(true);
     expect(rightBtn).toBeTruthy();
     expect(rightBtn.classList.contains('icon-button')).toBe(true);
+
+    const headerTitleBtn = host.querySelector('#btn-header-perfiles') as HTMLButtonElement;
+    expect(headerTitleBtn).toBeTruthy();
+    expect(headerTitleBtn.querySelector('h1')?.textContent?.trim()).toBe('Calculadora Nutricional');
+    expect(headerTitleBtn.querySelector('.header-profile-icon')).toBeNull();
   });
 
   it('should display card percentages with one decimal place (0.0%)', () => {
@@ -757,14 +762,18 @@ describe('App', () => {
     (host.querySelector('#meal-page .cerrar') as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    // 4. Total diario consolidado accesible desde el menú izquierdo sin tarjeta en la página principal
+    // 4. Total diario consolidado accesible desde la quinta tarjeta multicolor y desde el menú izquierdo
     expect(store.mostrarResumenTotal()).toBe(true);
-    expect(host.querySelector('#card-total')).toBeNull();
+    const cardTotal = host.querySelector('#card-total') as HTMLElement;
+    expect(cardTotal).toBeTruthy();
+    expect(cardTotal.classList.contains('multi')).toBe(true);
+    expect(cardTotal.classList.contains('full')).toBe(true);
+    expect(cardTotal.querySelector('h2')?.textContent).toContain('Resumen Total');
     const resumenBtn = Array.from(host.querySelectorAll('#sidebar .menu-item')).find((btn) =>
       btn.textContent?.includes('Resumen total'),
     ) as HTMLButtonElement;
     expect(resumenBtn).toBeTruthy();
-    resumenBtn.click();
+    cardTotal.click();
     fixture.detectChanges();
     expect(host.querySelector('#total-page')).toBeTruthy();
     expect(host.querySelector('#tabla-total .seccion-card')).toBeTruthy();
@@ -1459,6 +1468,46 @@ describe('App', () => {
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
     expect(storeV1.obtenerItemsComida('Desayuno').length).toBe(1);
     expect(storeV1.obtenerItemsComida('Desayuno')[0].peso).toBe(80);
+  });
+
+  it('should show fifth multicolor Resumen Total card only when at least two meals have foods and hide it otherwise', () => {
+    const fixture = TestBed.createComponent(App);
+    const store = TestBed.inject(NutritionStore);
+    const host: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+
+    // 0 meals: hidden
+    expect(store.comidasConAlimentosCount()).toBe(0);
+    expect(store.mostrarResumenTotal()).toBe(false);
+    expect(host.querySelector('#card-total')).toBeNull();
+
+    // 1 meal: still hidden
+    const alimento = ALIMENTOS[0];
+    store.agregarAlimento('Desayuno', alimento, 100);
+    fixture.detectChanges();
+    expect(store.comidasConAlimentosCount()).toBe(1);
+    expect(store.mostrarResumenTotal()).toBe(false);
+    expect(host.querySelector('#card-total')).toBeNull();
+
+    // 2 meals: visible with multicolor styling and correct data
+    store.agregarAlimento('Almuerzo', alimento, 150);
+    fixture.detectChanges();
+    expect(store.comidasConAlimentosCount()).toBe(2);
+    expect(store.mostrarResumenTotal()).toBe(true);
+
+    const cardTotal = host.querySelector('#card-total') as HTMLElement;
+    expect(cardTotal).toBeTruthy();
+    expect(cardTotal.classList.contains('multi')).toBe(true);
+    expect(cardTotal.classList.contains('full')).toBe(true);
+    expect(cardTotal.querySelector('h2')?.textContent).toContain('Resumen Total');
+    expect(cardTotal.querySelector('.google-gradient')?.textContent).toContain('fact_check');
+
+    // Remove foods from Almuerzo -> drops back to 1 meal -> hides again
+    store.eliminarItem('Almuerzo', 0);
+    fixture.detectChanges();
+    expect(store.comidasConAlimentosCount()).toBe(1);
+    expect(store.mostrarResumenTotal()).toBe(false);
+    expect(host.querySelector('#card-total')).toBeNull();
   });
 });
 
