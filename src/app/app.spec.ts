@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import foodsJson from '../../public/assets/data/foods.json';
 import { App } from './app';
 import { parseFoodsJson } from './data/foods.data';
+import { EmojiCatalog } from './services/emoji-catalog';
 import { FoodsCatalog } from './services/foods-catalog';
 import { NutritionStore } from './services/nutrition-store';
 import { UiOverlay } from './services/ui-overlay';
@@ -1508,6 +1510,145 @@ describe('App', () => {
     expect(store.comidasConAlimentosCount()).toBe(1);
     expect(store.mostrarResumenTotal()).toBe(false);
     expect(host.querySelector('#card-total')).toBeNull();
+  });
+
+  it('should render profile first name and surname on separate lines and keep sidebar edit icon monochrome', () => {
+    const fixture = TestBed.createComponent(App);
+    const store = TestBed.inject(NutritionStore);
+    store.guardarPerfil({
+      nombreInput: 'Alejandro Díaz',
+      emoji: '🧊',
+      fechaNacimiento: '',
+      edad: 28,
+      peso: 72,
+      altura: 175,
+    });
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const sidebarLines = Array.from(
+      host.querySelectorAll('#sidebar-lista-usuarios .sidebar-perfil-item:not(.add) .perfil-nombre-linea'),
+    ).map((el) => el.textContent?.trim());
+    expect(sidebarLines).toEqual(['Alejandro', 'Díaz']);
+
+    const panelLines = Array.from(
+      host.querySelectorAll('#lista-usuarios .perfil-card:not(.add) .perfil-nombre-linea'),
+    ).map((el) => el.textContent?.trim());
+    expect(panelLines).toEqual(['Alejandro', 'Díaz']);
+
+    const editBtn = host.querySelector('#sidebar-btn-editar-perfiles') as HTMLButtonElement;
+    expect(editBtn).toBeTruthy();
+    editBtn.click();
+    fixture.detectChanges();
+
+    const editCardIcon = host.querySelector(
+      '#sidebar-profile-creator .sidebar-profile-card .seccion-meal-icon',
+    ) as HTMLElement;
+    expect(editCardIcon).toBeTruthy();
+    expect(editCardIcon.textContent?.trim()).toBe('edit');
+    expect(editCardIcon.classList.contains('google-gradient')).toBe(false);
+  });
+
+  it('should interpolate left drawer profile width monotonically without bounce between 290px and fullscreen', async () => {
+    const originalInnerWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 });
+
+    try {
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const host: HTMLElement = fixture.nativeElement;
+      const sidebar = host.querySelector('#sidebar') as HTMLElement;
+      const openBtn = host.querySelector('#openSidebar') as HTMLButtonElement;
+
+      // 1. Open left drawer to partial width (290px -> state 1)
+      openBtn.click();
+      fixture.detectChanges();
+      expect(sidebar.getAttribute('data-state')).toBe('1');
+      const widthAt290 = parseFloat(sidebar.style.getPropertyValue('--sidebar-profile-width'));
+      expect(widthAt290).toBeCloseTo(64.25, 1);
+
+      // 2. Touch drag right past midpoint (deltaX = +60 -> displacement 350 -> monotonic growth, never shrinks)
+      const makeTouchEvent = (type: string, clientX: number, clientY: number) => {
+        const evt = new Event(type, { bubbles: true, cancelable: true }) as unknown as TouchEvent;
+        Object.defineProperty(evt, 'touches', {
+          value: type === 'touchend' ? [] : [{ clientX, clientY }],
+        });
+        return evt;
+      };
+
+      document.dispatchEvent(makeTouchEvent('touchstart', 100, 200));
+      document.dispatchEvent(makeTouchEvent('touchmove', 160, 200));
+      await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+      await new Promise((r) => setTimeout(r, 20));
+
+      const widthMidDrag = parseFloat(sidebar.style.getPropertyValue('--sidebar-profile-width'));
+      expect(widthMidDrag).toBeGreaterThan(widthAt290);
+      expect(sidebar.style.getPropertyValue('--sidebar-profile-duration')).toBe('0s');
+
+      // 3. Release snaps to state 2 (390px fullscreen -> 70.6px, strictly >= mid-drag width)
+      document.dispatchEvent(makeTouchEvent('touchend', 160, 200));
+      fixture.detectChanges();
+      expect(sidebar.getAttribute('data-state')).toBe('2');
+      const widthAtFull = parseFloat(sidebar.style.getPropertyValue('--sidebar-profile-width'));
+      expect(widthAtFull).toBeCloseTo(70.6, 1);
+      expect(widthAtFull).toBeGreaterThanOrEqual(widthMidDrag);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: originalInnerWidth,
+      });
+    }
+  });
+
+  it('should render EmojiPicker with windowed DOM nodes and delegated selection in sidebar editor', async () => {
+    const catalog = TestBed.inject(EmojiCatalog);
+    const makeGroup = (g: number, sg: number, count: number) => ({
+      group: g,
+      groupName: `Grupo ${g}`,
+      subgroup: sg,
+      subgroupKey: `sg-${sg}`,
+      nombre: `Cat ${sg}`,
+      emojis: Array.from({ length: count }, (_, idx) => ({
+        emoji: idx === 0 ? '🍎' : '🍏',
+        label: `Emoji ${sg}-${idx}`,
+        hexcode: `1F34${sg}`,
+        group: g,
+        subgroup: sg,
+        order: sg * 100 + idx,
+        skins: [],
+      })),
+    });
+    catalog.categorias.set(Array.from({ length: 12 }, (_, idx) => makeGroup(4, idx, 30)));
+    (catalog as unknown as { loaded: boolean }).loaded = true;
+    vi.spyOn(catalog, 'ensureLoaded').mockResolvedValue();
+    vi.spyOn(catalog, 'isEmojiSupported').mockReturnValue(true);
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    (host.querySelector('#btn-crear-perfil-sidebar') as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 40));
+    fixture.detectChanges();
+
+    const lista = host.querySelector('#sidebar-lista-emojis') as HTMLElement;
+    expect(lista).toBeTruthy();
+    const sections = lista.querySelectorAll('.emoji-seccion');
+    expect(sections.length).toBe(12);
+
+    const renderedSpans = lista.querySelectorAll('.fila-emoji > span[data-emoji]');
+    expect(renderedSpans.length).toBeGreaterThan(0);
+    expect(renderedSpans.length).toBeLessThanOrEqual(192);
+    expect(renderedSpans.length).toBeLessThan(360);
+
+    (renderedSpans[0] as HTMLElement).click();
+    fixture.detectChanges();
+    expect(host.querySelector('#sidebar-avatar-preview .emoji')?.textContent?.trim()).toBe('🍎');
   });
 });
 

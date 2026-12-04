@@ -17,7 +17,7 @@ import { EmojiCatalog } from '../../services/emoji-catalog';
 import { EmojiRain } from '../../services/emoji-rain';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
-import { soloLetras } from '../../utils/nutrition.utils';
+import { dividirNombrePerfil, NombrePerfilPartes } from '../../utils/nutrition.utils';
 import { ProfileEditor } from '../profile-editor/profile-editor';
 
 @Component({
@@ -88,7 +88,13 @@ import { ProfileEditor } from '../profile-editor/profile-editor';
               >
                 <div class="perfil-avatar">
                   <span class="emoji" aria-hidden="true">{{ perfil.emoji || '🙂' }}</span>
-                  <span class="perfil-nombre">{{ limpiarNombre(perfil.nombreVisual) }}</span>
+                  <span class="perfil-nombre">
+                    @let partes = dividirNombre(perfil.nombreVisual);
+                    <span class="perfil-nombre-linea">{{ partes.nombrePrincipal }}</span>
+                    @if (partes.apellido) {
+                      {{ ' ' }}<span class="perfil-nombre-linea">{{ partes.apellido }}</span>
+                    }
+                  </span>
                 </div>
               </div>
             }
@@ -196,8 +202,8 @@ export class ProfilesPanel {
     });
   }
 
-  limpiarNombre(nombreVisual: string): string {
-    return soloLetras(nombreVisual);
+  dividirNombre(nombreVisual: string): NombrePerfilPartes {
+    return dividirNombrePerfil(nombreVisual);
   }
 
   cerrar(): void {

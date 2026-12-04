@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b7f2177e5e6a95199c8659c0dea98abd85bc1a24bc72d7c20c6fb8a95d34f401",
+  "pageVersion": "sha256:27b29d6efcc629f642c1fbad5faff33d4b0753ad65037398337bdffb409a4d6b",
   "claims": [
     {
       "id": "drawer-controller-three-states-gpu",
-      "statement": "DrawerController gestiona estados 0, 1 y 2 para #rightSidebar y desliza exclusivamente con transformaciones translateX en compositor GPU sin mutar width.",
+      "statement": "DrawerController gestiona estados 0, 1 y 2 para #rightSidebar y #sidebar con transformaciones translateX en GPU, interpola --sidebar-profile-width sin rebote entre 290 px y pantalla completa, y evita getComputedStyle cuando scrollWidth <= clientWidth + 1.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/drawer-controller.ts#L41-L349",
-          "version": "repo-lines-v1:120ed7f9dfb69e4c1c31e55c1ae0b5caffb3364949ab48875e02187636be8363:eyJzZWxlY3RlZExpbmVDb3VudCI6MzA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkOTdiOTJhZGE3MGFlMWNhN2U3YTVkMGM3Y2ZiMWFmNTA5ZWUwM2FiODk5NDA2MzQ3YjJkMTU0Mzg1MTJlNTkxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNjQwYzFhNzNjYTBhMTc2OTgzZjk1OWM0MTBkZWJjMWQ5Y2M0ODYyNzY2YmU3ZWFmMGRhYjFlMDJkMjYwMmFiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDEzNTNkNDUyNjRlNzU3NzgxZjliZmM5OTRkMGQ4MjA3OTc2ZjE4Yzc0M2NkOGEyMWVkMWU4Mzg4MzQ0ZGM2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZDg0OGE4YWM5MmUwNWYwZjc0MzVhMjE0ZThlY2MxN2FmYzIwNWVhYWM1ZTkyMDQxNjRjMWRmMDRhMGQ1OGEwIn0"
+          "resource": "repo://src/app/services/drawer-controller.ts#L42-L445",
+          "version": "repo-lines-v1:5c22a3cde06b98e326b73327e5343a6d71f0c892809ba241bf28f5cc403f4f39:eyJzZWxlY3RlZExpbmVDb3VudCI6NDA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkOTdiOTJhZGE3MGFlMWNhN2U3YTVkMGM3Y2ZiMWFmNTA5ZWUwM2FiODk5NDA2MzQ3YjJkMTU0Mzg1MTJlNTkxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDEzNTNkNDUyNjRlNzU3NzgxZjliZmM5OTRkMGQ4MjA3OTc2ZjE4Yzc0M2NkOGEyMWVkMWU4Mzg4MzQ0ZGM2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZjQzNjc4NzMwNTAyN2E1ZjM0YzE0YTFhYmE4YzY3NTZkNTU3OGEwYjVjYWJiZDkxODI3NWE3YzRiNmMyN2RkIn0"
         }
       ]
     },
@@ -17,7 +17,7 @@
       "statement": "DrawerController coordina aria-hidden, inert, aria-expanded y señales leftOpen/rightOpen sobre #sidebar y #rightSidebar junto con drawer-scroll-locked y #overlay.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/drawer-controller.ts#L887-L912",
+          "resource": "repo://src/app/services/drawer-controller.ts#L944-L969",
           "version": "repo-lines-v1:d42d8dfcb08d875d53575ad2e7dd632a1595e7258dc2e484c7cf1deb0a4ac4e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNjdiMzQ0NmU3ZGRmMTI0ODZhYjA5NGY0MTMzZjI5ZDI1Yjc1NmU4MzRhYWY5YjMwY2ZjNzIwMDM0ZjRiYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0ZTkyMTMwMmMyNzlmMGU4YzE1ZDNkNGVmYzYyMjQ2NWViYzg1Nzk3MjhhMTBiNzNhNjIzYWNmODA5NzJhOGIifQ"
         }
       ]
@@ -25,6 +25,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T20:32:26.931Z"
+    "at": "2026-12-04T22:06:33.313Z"
   }
 }

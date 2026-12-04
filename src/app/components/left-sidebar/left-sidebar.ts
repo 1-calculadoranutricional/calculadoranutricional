@@ -17,7 +17,11 @@ import { DrawerController } from '../../services/drawer-controller';
 import { EmojiCatalog } from '../../services/emoji-catalog';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
-import { calcularEdadDesdeTexto, soloLetras } from '../../utils/nutrition.utils';
+import {
+  calcularEdadDesdeTexto,
+  dividirNombrePerfil,
+  NombrePerfilPartes,
+} from '../../utils/nutrition.utils';
 import { EmojiPicker } from '../emoji-picker/emoji-picker';
 
 @Component({
@@ -49,7 +53,13 @@ import { EmojiPicker } from '../emoji-picker/emoji-picker';
             >
               <div class="perfil-avatar">
                 <span class="emoji" aria-hidden="true">{{ perfil.emoji || '🙂' }}</span>
-                <span class="perfil-nombre">{{ limpiarNombre(perfil.nombreVisual) }}</span>
+                <span class="perfil-nombre">
+                  @let partes = dividirNombre(perfil.nombreVisual);
+                  <span class="perfil-nombre-linea">{{ partes.nombrePrincipal }}</span>
+                  @if (partes.apellido) {
+                    {{ ' ' }}<span class="perfil-nombre-linea">{{ partes.apellido }}</span>
+                  }
+                </span>
               </div>
             </div>
           }
@@ -98,7 +108,7 @@ import { EmojiPicker } from '../emoji-picker/emoji-picker';
                 (click)="toggleDatosColapsados()"
               >
                 <span class="seccion-card-title seccion-card-title-with-icon">
-                  <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                  <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                     {{ editandoKey() ? 'edit' : 'badge' }}
                   </span>
                   <span>{{ editandoKey() ? 'Editar perfil' : 'Nuevo perfil' }}</span>
@@ -373,13 +383,13 @@ export class LeftSidebar {
 
   private resetScrollPerfiles(): void {
     const lista = this.listaUsuariosRef()?.nativeElement;
-    if (lista) {
+    if (lista && lista.scrollLeft !== 0) {
       lista.scrollLeft = 0;
     }
   }
 
-  limpiarNombre(nombre: string): string {
-    return soloLetras(nombre);
+  dividirNombre(nombre: string): NombrePerfilPartes {
+    return dividirNombrePerfil(nombre);
   }
 
   toggleCreador(): void {

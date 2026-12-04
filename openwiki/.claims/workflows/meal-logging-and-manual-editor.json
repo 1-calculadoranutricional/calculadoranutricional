@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f64b5fdcf9f1d952fb67a9800998242e39842b2e138c0b7e1b9837f366bb424d",
+  "pageVersion": "sha256:56ce25d2eca2fa6c157ac923544736b1030482f429d169388dc4d7edd6eb8ce3",
   "claims": [
     {
       "id": "meal-section-summary-card",
@@ -45,7 +45,7 @@
           "version": "repo-lines-v1:1518b950c1fbc2d6ada4b2a9f3fa72d2733d3c7d701d7174e97c332d27c929bb:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MGI1MzNjMTg4N2Y1NTYwODFlNjdjYWFjZDAzOGI3NTUzYWFkZjI5MTU0NTAzNGM1ZjUzOThkM2U4ZGYyMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNTU2MGNmZDBhYTBlZjBlODE5NmJlYmUzNTE2NWNlZGFmNGUxMWU5YTU5ZWJiZDYzMzNkMjVmNjNjZDllYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwOGM0NmNmOWE2ZDEyODI5OGQ1MGNhODMyYjZiMjEyNTFiYzdiNjA0OTYyODgzNmY4YmFjMTg4NGUwYzg4MDAifQ"
         },
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L1210-L1356",
+          "resource": "repo://src/app/services/nutrition-store.ts#L1212-L1358",
           "version": "repo-lines-v1:7af143cc2c3e127497bbd5ccd66146968000ee227c5632c45c7fe6bd9fa989dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNjI5MTczYThkMTExN2ZlODQwMmI1M2Q3MDBlNTY3NjlmZDIyZTQ4MjY1OThhNTg4YWIyZDE4NDJhMjNkZTk2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3ZDY5NTZlNTQzNWRmZmQ3NjUwMDEzZTYxOTAwYjBiMDc4NjE2MjRiYzg2MzUyNmM4OTFlODQ5ZTg3MzA5MjM0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhM2JkOTkwN2MwNTY5OWQxMzIzMzA3YjhhY2VjZmJiMmU0YzJmZGVlZDIyNDIxNWQwZDMyNzQxZmU4N2FlZjAxIn0"
         }
       ]
@@ -67,6 +67,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T20:32:26.931Z"
+    "at": "2026-12-04T22:06:33.313Z"
   }
 }

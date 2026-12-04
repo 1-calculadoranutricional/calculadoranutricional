@@ -307,3 +307,23 @@ export function calcularEdadDesdeTexto(texto: string): number | null {
 export function soloLetras(str: string): string {
   return str.replace(/[^\p{L}\s]/gu, '');
 }
+
+export interface NombrePerfilPartes {
+  nombrePrincipal: string;
+  apellido: string;
+}
+
+export function dividirNombrePerfil(nombreVisual: string): NombrePerfilPartes {
+  const limpio = soloLetras(nombreVisual).trim().replace(/\s+/g, ' ');
+  if (!limpio) {
+    return { nombrePrincipal: '', apellido: '' };
+  }
+  const espacioIdx = limpio.indexOf(' ');
+  if (espacioIdx === -1) {
+    return { nombrePrincipal: limpio, apellido: '' };
+  }
+  return {
+    nombrePrincipal: limpio.slice(0, espacioIdx),
+    apellido: limpio.slice(espacioIdx + 1),
+  };
+}

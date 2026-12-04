@@ -25,10 +25,10 @@ sources:
     resource: "repo://tests/openwiki-graph-fit.test.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T20:32:26.931Z"
+  at: "2026-12-04T22:06:33.313Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T20:32:26.931Z"
+    at: "2026-12-04T22:06:33.313Z"
 ---
 
 # Pruebas unitarias con Vitest, `node:test` y contratos DOM
@@ -39,7 +39,7 @@ La suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=fals
 
 | Archivo de pruebas | Alcance principal | Verificaciones destacadas |
 | --- | --- | --- |
-| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor` y `DrawerController` |
+| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |
 | [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |
 | [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts) y [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, derivación en runtime de `Sólidos totales`, límites VDR y centrado/ajuste por caja delimitadora del grafo (`computeGraphFitView`) |
 | [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes, `foods.json` y carga de catálogo | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas, presets clínicos y carga asíncrona/reintento de `FoodsCatalog.cargarAlimentos()` |

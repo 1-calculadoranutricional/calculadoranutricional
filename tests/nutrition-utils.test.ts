@@ -5,6 +5,7 @@ import {
   calcularEdadDesdeTexto,
   calcularTotalesComida,
   convertir,
+  dividirNombrePerfil,
   evaluarMetaOLimite,
   soloLetras,
 } from '../src/app/utils/nutrition.utils';
@@ -26,6 +27,29 @@ test('soloLetras keeps Unicode letters and spaces while stripping digits and sym
   assert.equal(soloLetras('Ana Sofía 2026!'), 'Ana Sofía ');
   assert.equal(soloLetras('Beto-🥗'), 'Beto');
   assert.equal(soloLetras('__proto__'), 'proto');
+});
+
+test('dividirNombrePerfil splits first name and surname onto separate parts cleanly', () => {
+  assert.deepEqual(dividirNombrePerfil('Alejandro Díaz'), {
+    nombrePrincipal: 'Alejandro',
+    apellido: 'Díaz',
+  });
+  assert.deepEqual(dividirNombrePerfil('  Agustín   Díaz  '), {
+    nombrePrincipal: 'Agustín',
+    apellido: 'Díaz',
+  });
+  assert.deepEqual(dividirNombrePerfil('Ana María Gómez'), {
+    nombrePrincipal: 'Ana',
+    apellido: 'María Gómez',
+  });
+  assert.deepEqual(dividirNombrePerfil('Valentina'), {
+    nombrePrincipal: 'Valentina',
+    apellido: '',
+  });
+  assert.deepEqual(dividirNombrePerfil('123!'), {
+    nombrePrincipal: '',
+    apellido: '',
+  });
 });
 
 test('convertir transforms metric mass/energy/volume units accurately', () => {

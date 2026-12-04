@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e0133e28d751c1b63ecb5dc900304cf47db4df604b7c304a48e9c306e2f5eb19",
+  "pageVersion": "sha256:537964cbf2e19ab81bd034ac18ecb0d9e5c572e03135e1b66b1c10a9fb93b21c",
   "claims": [
     {
       "id": "test-app-spec-integration",
-      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, envío con checklist, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos y gestos GPU de DrawerController.",
+      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, envío con checklist, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.spec.ts#L1106-L1512",
-          "version": "repo-lines-v1:52523596ff94765ac79f09350c8c26dc11930d51e04b53484ba5577907b91208:eyJzZWxlY3RlZExpbmVDb3VudCI6NDA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODQ4YWE1ZTk5MGMxNzNjZjYwY2EzZjNhNDYxNDA3YWNmZTQ0MmFiMTViOTg2MTYwYTg2MGY5OWFjZTEyZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDI5YWUxNjYxODQ2MmMyN2IxMDkyNjk2NTEzMjAyZGJmNTliMjQ3OWRiMzZhMWYyOWU1NDg3NTRhMjJhYmM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YTNjZjUxOTIzNTRmNzE2MTVhYzUxMDM0YjNlOTdjMjBlZGE5OTY0M2ZjYWY1YmJlNmQ0MWFkNTliZDEyMTY3In0"
+          "resource": "repo://src/app/app.spec.ts#L1108-L1653",
+          "version": "repo-lines-v1:6d5b5283a79b14ccf2e0af8224cd2abf830b780a6082d697afc0892c68942a4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQ2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODQ4YWE1ZTk5MGMxNzNjZjYwY2EzZjNhNDYxNDA3YWNmZTQ0MmFiMTViOTg2MTYwYTg2MGY5OWFjZTEyZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDI5YWUxNjYxODQ2MmMyN2IxMDkyNjk2NTEzMjAyZGJmNTliMjQ3OWRiMzZhMWYyOWU1NDg3NTRhMjJhYmM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YTNjZjUxOTIzNTRmNzE2MTVhYzUxMDM0YjNlOTdjMjBlZGE5OTY0M2ZjYWY1YmJlNmQ0MWFkNTliZDEyMTY3In0"
         }
       ]
     },
     {
       "id": "test-profile-logic-spec",
-      "statement": "profile-logic.spec.ts y tests/nutrition-utils.test.ts cubren calcularEdadDesdeTexto, soloLetras, conversiones métricas, solidos_totales y evaluarMetaOLimite.",
+      "statement": "profile-logic.spec.ts y tests/nutrition-utils.test.ts cubren calcularEdadDesdeTexto, soloLetras, dividirNombrePerfil, conversiones métricas, solidos_totales y evaluarMetaOLimite.",
       "evidence": [
         {
-          "resource": "repo://src/app/utils/profile-logic.spec.ts#L1-L24",
-          "version": "repo-lines-v1:6ba788f0a76ca2cfd21620343761234fec7ed3877250ea1ab496c122d62698b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmODRkZWM5ODk2ZjlmYTFhNzFiZGMyY2M4MjQ1NDAzYWY1ZTU4MjAyMTU3OWU3NzE2NDcwZjAxMGMyMWVlMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/utils/profile-logic.spec.ts#L1-L39",
+          "version": "repo-lines-v1:3b1ccdba45dd69a64647484707ee445d841713de67158a2393477842f2748062:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMDA0ZjRhZmM1NWVhMDc5MDY5YTMwMjJlYjc3ZDVmNDdkZDQ0MDFhYTM0NWUzNDZmZDA3NmYwMTFmMjI3YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/nutrition-utils.test.ts#L1-L65",
-          "version": "repo-lines-v1:b9b26e1e45177c6e7b62e33bb95307cb153ce64e25b786f029a7fad504fccbb0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2OWM4MmQ2ODIzNDc4YjQzZmIxYmZiMGY5MjBhM2RmZjg4Yjc0OGFhYjlkMWJmZmE5ZWVlZjY3NWVjNGI2YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOGUwYjkzZDEyZTZhYzA2Y2E1NjE4NmY5ZmIyOTc3MWIyNDVlMjExMDk3YjFiYzI5YmEwMDQ3MzI1N2FhNGQifQ"
+          "resource": "repo://tests/nutrition-utils.test.ts#L1-L92",
+          "version": "repo-lines-v1:261b882a208bbb3342b3ab671d25a5435ba96450e28e65d752187b3314a988cb:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -73,6 +73,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T20:32:26.931Z"
+    "at": "2026-12-04T22:06:33.313Z"
   }
 }

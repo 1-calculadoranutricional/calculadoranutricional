@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:95c6708390962743be3e9318e97f7f123115467166416c328d5123b069207f57",
+  "pageVersion": "sha256:5d6ce23c509e52ffe799a1bea0d5f732308ec52236092bcf99593643c3b759e1",
   "claims": [
     {
       "id": "vdr-panel-presets-and-draft",
@@ -37,14 +37,14 @@
       "statement": "EditableInput sincroniza inputs numéricos editables y navegación por Enter/Shift+Enter dentro de #editor-usuario, #panel1, #panel, #panel2 y #meal-page sin FormsModule.",
       "evidence": [
         {
-          "resource": "repo://src/app/directives/editable-input.ts#L19-L111",
-          "version": "repo-lines-v1:d3daced8d80c387b8902b21a20b3694920a4506532ab719e89b6d021e3e69131:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZTkxZDUyNjA2ZWIzMGZkZjg2ZWEyZDg3NTA3ZjM4YWExMmFhMzVlNzMzYmNlMjI0MDczZjNlMjcyM2NlNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYzZhZmE0ODcyNjcxOTkwYzYzNmRjZDQ1MTI2YzEyYTU2Yzk4MzQ2OThiNjNiYzdiM2RhMGVhNmNhOTM1MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/directives/editable-input.ts#L19-L112",
+          "version": "repo-lines-v1:fc8af568b7844b925d9b410f9e67efe827dd234a52b684707e4bc1b949df26a4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZTkxZDUyNjA2ZWIzMGZkZjg2ZWEyZDg3NTA3ZjM4YWExMmFhMzVlNzMzYmNlMjI0MDczZjNlMjcyM2NlNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYzZhZmE0ODcyNjcxOTkwYzYzNmRjZDQ1MTI2YzEyYTU2Yzk4MzQ2OThiNjNiYzdiM2RhMGVhNmNhOTM1MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T20:32:26.931Z"
+    "at": "2026-12-04T22:06:33.313Z"
   }
 }

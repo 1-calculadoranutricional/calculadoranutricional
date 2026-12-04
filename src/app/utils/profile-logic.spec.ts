@@ -1,4 +1,4 @@
-import { calcularEdadDesdeTexto, soloLetras } from './nutrition.utils';
+import { calcularEdadDesdeTexto, dividirNombrePerfil, soloLetras } from './nutrition.utils';
 
 describe('Profile pure helpers', () => {
   it('computes valid ages from DD/MM/YYYY and rejects impossible calendar dates', () => {
@@ -20,5 +20,20 @@ describe('Profile pure helpers', () => {
     expect(soloLetras('Sofía Pérez 123!')).toBe('Sofía Pérez ');
     expect(soloLetras('María-José 🧑‍⚕️')).toBe('MaríaJosé ');
     expect(soloLetras('__proto__')).toBe('proto');
+  });
+
+  it('splits profile names into single-line first name and surname below', () => {
+    expect(dividirNombrePerfil('Alejandro Díaz')).toEqual({
+      nombrePrincipal: 'Alejandro',
+      apellido: 'Díaz',
+    });
+    expect(dividirNombrePerfil('  Mariana   Suárez ')).toEqual({
+      nombrePrincipal: 'Mariana',
+      apellido: 'Suárez',
+    });
+    expect(dividirNombrePerfil('Luciana')).toEqual({
+      nombrePrincipal: 'Luciana',
+      apellido: '',
+    });
   });
 });

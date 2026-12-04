@@ -21,10 +21,10 @@ sources:
     resource: "repo://src/app/data/nutrients.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T20:32:26.931Z"
+  at: "2026-12-04T22:06:33.313Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T20:32:26.931Z"
+    at: "2026-12-04T22:06:33.313Z"
 ---
 
 # Guía rápida de Calculadora Nutricional

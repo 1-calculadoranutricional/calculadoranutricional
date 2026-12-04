@@ -1,5 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -11,7 +12,19 @@ import {
   PLATFORM_ID,
   viewChild,
 } from '@angular/core';
-import { EmojiCatalog, EmojiCatalogItem } from '../../services/emoji-catalog';
+import {
+  EmojiCatalog,
+  EmojiCatalogItem,
+  EmojiCategoryGroup,
+} from '../../services/emoji-catalog';
+
+interface EmojiSpanMeta {
+  entry: EmojiCatalogItem;
+  validSkins: string[];
+}
+
+const INITIAL_VISIBLE_SECTIONS = 6;
+const INITIAL_EMOJIS_PER_ROW = 16;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,8 +78,14 @@ export class EmojiPicker {
   private haMovido = false;
   private longPressTriggered = false;
   private longPressTimer: ReturnType<typeof setTimeout> | null = null;
+  private skinPressTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingSkinSpan: HTMLSpanElement | null = null;
   private renderTimer: ReturnType<typeof setTimeout> | null = null;
-  private readonly spanTimers = new WeakMap<HTMLSpanElement, ReturnType<typeof setTimeout>>();
+
+  private sectionObserver: IntersectionObserver | null = null;
+  private listenersAttachedTo: HTMLDivElement | null = null;
+  private readonly spanMetaMap = new WeakMap<HTMLSpanElement, EmojiSpanMeta>();
+  private readonly sectionCategoryMap = new WeakMap<HTMLElement, EmojiCategoryGroup>();
 
   private readonly docClickEffectHandler = (e: Event) => {
     const target = e.target as HTMLElement | null;
@@ -82,12 +101,129 @@ export class EmojiPicker {
     this.cerrarTonePicker();
   };
 
+  private readonly onListaClick = (ev: MouseEvent) => {
+    const span = this.findEmojiSpan(ev.target);
+    if (!span) return;
+    if (this.longPressTriggered) {
+      this.longPressTriggered = false;
+      return;
+    }
+    const meta = this.spanMetaMap.get(span);
+    const seleccionado = span.dataset['emoji'] || meta?.entry.emoji;
+    if (seleccionado && this.catalog.isEmojiSupported(seleccionado)) {
+      this.emojiSeleccionado.emit(seleccionado);
+    }
+    this.cerrarTonePicker();
+  };
+
+  private readonly onListaContextMenu = (ev: MouseEvent) => {
+    const span = this.findEmojiSpan(ev.target);
+    if (!span) return;
+    const meta = this.spanMetaMap.get(span);
+    if (!meta || meta.validSkins.length === 0) return;
+    ev.preventDefault();
+    this.mostrarTonePicker(meta.entry, meta.validSkins, span);
+  };
+
+  private readonly onListaPointerDown = (ev: PointerEvent) => {
+    if (ev.pointerType !== 'touch') return;
+    const span = this.findEmojiSpan(ev.target);
+    this.clearSkinPressTimer();
+    if (!span) return;
+
+    this.haMovido = false;
+    this.longPressTriggered = false;
+    const meta = this.spanMetaMap.get(span);
+    if (!meta || meta.validSkins.length === 0) return;
+
+    this.pendingSkinSpan = span;
+    this.skinPressTimer = setTimeout(() => {
+      if (!this.haMovido && this.pendingSkinSpan === span) {
+        this.longPressTriggered = true;
+        this.mostrarTonePicker(meta.entry, meta.validSkins, span);
+      }
+      this.skinPressTimer = null;
+      this.pendingSkinSpan = null;
+    }, 450);
+  };
+
+  private readonly onListaPointerEnd = () => {
+    this.clearSkinPressTimer();
+  };
+
+  private readonly onListaKeyDown = (ev: KeyboardEvent) => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    const span = this.findEmojiSpan(ev.target);
+    if (!span) return;
+    const meta = this.spanMetaMap.get(span);
+    if (!meta) return;
+
+    ev.preventDefault();
+    if (meta.validSkins.length > 0) {
+      this.mostrarTonePicker(meta.entry, meta.validSkins, span);
+    } else {
+      const seleccionado = span.dataset['emoji'] || meta.entry.emoji;
+      if (this.catalog.isEmojiSupported(seleccionado)) {
+        this.emojiSeleccionado.emit(seleccionado);
+      }
+    }
+  };
+
+  private readonly onListaTouchStart = (ev: TouchEvent) => {
+    const span = this.findEmojiSpan(ev.target);
+    if (!span || ev.touches.length === 0) return;
+    const t = ev.touches[0];
+    this.touchStartX = t.clientX;
+    this.touchStartY = t.clientY;
+    this.haMovido = false;
+    this.longPressTriggered = false;
+
+    this.clearLongPressTimer();
+    this.longPressTimer = setTimeout(() => {
+      if (!this.haMovido) this.aplicarEfectoEmoji(span);
+      this.longPressTimer = null;
+    }, 150);
+  };
+
+  private readonly onListaTouchMove = (ev: TouchEvent) => {
+    if (ev.touches.length === 0) return;
+    const t = ev.touches[0];
+    const dx = Math.abs(t.clientX - this.touchStartX);
+    const dy = Math.abs(t.clientY - this.touchStartY);
+    if (dx > 10 || dy > 10) {
+      this.haMovido = true;
+      this.clearSkinPressTimer();
+      this.clearLongPressTimer();
+    }
+  };
+
+  private readonly onListaTouchEnd = () => {
+    this.clearLongPressTimer();
+  };
+
+  private readonly onListaTouchCancel = () => {
+    this.clearLongPressTimer();
+    this.clearSkinPressTimer();
+  };
+
+  private readonly onListaMouseDown = (ev: MouseEvent) => {
+    const span = this.findEmojiSpan(ev.target);
+    if (span) {
+      this.aplicarEfectoEmoji(span);
+    }
+  };
+
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
       this.doc.addEventListener('click', this.docClickEffectHandler);
       this.doc.addEventListener('scroll', this.docScrollEffectHandler, { passive: true });
       this.doc.addEventListener('touchmove', this.docScrollEffectHandler, { passive: true });
     }
+
+    afterNextRender(() => {
+      if (!isPlatformBrowser(this.platformId)) return;
+      this.ensureDelegatedListeners();
+    });
 
     effect(() => {
       const isActivo = this.activo();
@@ -103,6 +239,7 @@ export class EmojiPicker {
           clearTimeout(this.renderTimer);
           this.renderTimer = null;
         }
+        this.teardownObserver();
         const lista = this.listaRef()?.nativeElement;
         if (lista) lista.replaceChildren();
         this.cerrarTonePicker();
@@ -112,7 +249,10 @@ export class EmojiPicker {
 
     this.destroyRef.onDestroy(() => {
       if (this.renderTimer !== null) clearTimeout(this.renderTimer);
-      if (this.longPressTimer !== null) clearTimeout(this.longPressTimer);
+      this.clearLongPressTimer();
+      this.clearSkinPressTimer();
+      this.teardownObserver();
+      this.removeDelegatedListeners();
       this.cerrarTonePicker();
       if (this.tonePickerEl) {
         this.tonePickerEl.remove();
@@ -129,9 +269,76 @@ export class EmojiPicker {
     });
   }
 
+  private findEmojiSpan(target: EventTarget | null): HTMLSpanElement | null {
+    const el = target instanceof HTMLElement ? target : null;
+    return el ? el.closest<HTMLSpanElement>('.fila-emoji > span[data-emoji]') : null;
+  }
+
+  private clearLongPressTimer(): void {
+    if (this.longPressTimer !== null) {
+      clearTimeout(this.longPressTimer);
+      this.longPressTimer = null;
+    }
+  }
+
+  private clearSkinPressTimer(): void {
+    if (this.skinPressTimer !== null) {
+      clearTimeout(this.skinPressTimer);
+      this.skinPressTimer = null;
+    }
+    this.pendingSkinSpan = null;
+  }
+
+  private ensureDelegatedListeners(): void {
+    const lista = this.listaRef()?.nativeElement;
+    if (!lista || this.listenersAttachedTo === lista) return;
+    this.removeDelegatedListeners();
+
+    lista.addEventListener('click', this.onListaClick);
+    lista.addEventListener('contextmenu', this.onListaContextMenu);
+    lista.addEventListener('pointerdown', this.onListaPointerDown);
+    lista.addEventListener('pointerup', this.onListaPointerEnd);
+    lista.addEventListener('pointercancel', this.onListaPointerEnd);
+    lista.addEventListener('pointerleave', this.onListaPointerEnd);
+    lista.addEventListener('keydown', this.onListaKeyDown);
+    lista.addEventListener('touchstart', this.onListaTouchStart, { passive: true });
+    lista.addEventListener('touchmove', this.onListaTouchMove, { passive: true });
+    lista.addEventListener('touchend', this.onListaTouchEnd, { passive: true });
+    lista.addEventListener('touchcancel', this.onListaTouchCancel, { passive: true });
+    lista.addEventListener('mousedown', this.onListaMouseDown);
+    this.listenersAttachedTo = lista;
+  }
+
+  private removeDelegatedListeners(): void {
+    const lista = this.listenersAttachedTo;
+    if (!lista) return;
+    lista.removeEventListener('click', this.onListaClick);
+    lista.removeEventListener('contextmenu', this.onListaContextMenu);
+    lista.removeEventListener('pointerdown', this.onListaPointerDown);
+    lista.removeEventListener('pointerup', this.onListaPointerEnd);
+    lista.removeEventListener('pointercancel', this.onListaPointerEnd);
+    lista.removeEventListener('pointerleave', this.onListaPointerEnd);
+    lista.removeEventListener('keydown', this.onListaKeyDown);
+    lista.removeEventListener('touchstart', this.onListaTouchStart);
+    lista.removeEventListener('touchmove', this.onListaTouchMove);
+    lista.removeEventListener('touchend', this.onListaTouchEnd);
+    lista.removeEventListener('touchcancel', this.onListaTouchCancel);
+    lista.removeEventListener('mousedown', this.onListaMouseDown);
+    this.listenersAttachedTo = null;
+  }
+
+  private teardownObserver(): void {
+    if (this.sectionObserver) {
+      this.sectionObserver.disconnect();
+      this.sectionObserver = null;
+    }
+  }
+
   private async cargarYRenderizar(): Promise<void> {
     const lista = this.listaRef()?.nativeElement;
     if (!lista) return;
+
+    this.ensureDelegatedListeners();
 
     if (this.catalog.categorias().length === 0) {
       const cargando = this.doc.createElement('p');
@@ -149,6 +356,8 @@ export class EmojiPicker {
   private renderizarEmojis(): void {
     const lista = this.listaRef()?.nativeElement;
     if (!lista) return;
+    this.teardownObserver();
+    this.ensureDelegatedListeners();
     lista.replaceChildren();
 
     const categorias = this.catalog.categorias();
@@ -161,55 +370,122 @@ export class EmojiPicker {
     }
 
     const fragment = this.doc.createDocumentFragment();
+    const secciones: HTMLElement[] = [];
     let grupoActual: number | null = null;
+    const isCompact = this.compact();
 
-    categorias.forEach(({ group, groupName, nombre, emojis }) => {
-      if (!emojis.length) return;
+    categorias.forEach((cat) => {
+      if (!cat.emojis.length) return;
 
-      if (group !== grupoActual) {
-        grupoActual = group;
+      const seccion = this.doc.createElement('div');
+      seccion.className = 'emoji-seccion';
+
+      if (cat.group !== grupoActual) {
+        grupoActual = cat.group;
         const grupoTitulo = this.doc.createElement('p');
         grupoTitulo.className = 'emoji-grupo-titulo';
-        grupoTitulo.textContent = groupName;
-        fragment.appendChild(grupoTitulo);
+        grupoTitulo.textContent = cat.groupName;
+        seccion.appendChild(grupoTitulo);
       }
 
       const titulo = this.doc.createElement('p');
       titulo.className = 'emoji-subcategoria-titulo';
-      titulo.textContent = nombre;
-      fragment.appendChild(titulo);
+      titulo.textContent = cat.nombre;
+      seccion.appendChild(titulo);
 
       const fila = this.doc.createElement('div');
       fila.className = 'fila-emoji sin-scrollbar';
+      seccion.appendChild(fila);
 
-      let renderizados = Math.min(emojis.length, 30);
-
-      emojis.slice(0, 30).forEach((entry) => {
-        fila.appendChild(this.crearSpanEmoji(entry));
-      });
-
-      const onScroll = () => {
-        if (renderizados < emojis.length) {
-          const frag = this.doc.createDocumentFragment();
-          emojis.slice(renderizados).forEach((entry) => {
-            frag.appendChild(this.crearSpanEmoji(entry));
-          });
-          fila.appendChild(frag);
-          renderizados = emojis.length;
-        }
-      };
-
-      fila.addEventListener('scroll', onScroll, { once: true, passive: true });
-      fragment.appendChild(fila);
+      this.sectionCategoryMap.set(seccion, cat);
+      secciones.push(seccion);
+      fragment.appendChild(seccion);
     });
 
+    // Hydrate initial visible sections immediately for zero-flicker first frame & test compatibility
+    const initialCount =
+      typeof IntersectionObserver !== 'undefined'
+        ? Math.min(secciones.length, INITIAL_VISIBLE_SECTIONS)
+        : secciones.length;
+    for (let i = 0; i < initialCount; i++) {
+      this.hidratarSeccion(secciones[i]);
+    }
+
     lista.appendChild(fragment);
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      const rootMargin = isCompact ? '240px 0px' : '360px 0px';
+      this.sectionObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const sec = entry.target as HTMLElement;
+            if (entry.isIntersecting) {
+              this.hidratarSeccion(sec);
+            } else {
+              this.deshidratarSeccion(sec);
+            }
+          }
+        },
+        {
+          root: isCompact ? lista : null,
+          rootMargin,
+        },
+      );
+      for (const sec of secciones) {
+        this.sectionObserver.observe(sec);
+      }
+    }
+  }
+
+  private hidratarSeccion(seccion: HTMLElement): void {
+    const fila = seccion.querySelector<HTMLDivElement>('.fila-emoji');
+    const cat = this.sectionCategoryMap.get(seccion);
+    if (!fila || !cat || fila.dataset['hydrated'] === '1') return;
+
+    fila.dataset['hydrated'] = '1';
+    const initialLimit = Math.min(cat.emojis.length, INITIAL_EMOJIS_PER_ROW);
+    const frag = this.doc.createDocumentFragment();
+    for (let i = 0; i < initialLimit; i++) {
+      frag.appendChild(this.crearSpanEmoji(cat.emojis[i]));
+    }
+    fila.appendChild(frag);
+
+    if (initialLimit < cat.emojis.length) {
+      const onHorizontalScroll = () => {
+        if (fila.dataset['hydrated'] !== '1' || fila.dataset['full'] === '1') return;
+        fila.dataset['full'] = '1';
+        const restFrag = this.doc.createDocumentFragment();
+        for (let i = initialLimit; i < cat.emojis.length; i++) {
+          restFrag.appendChild(this.crearSpanEmoji(cat.emojis[i]));
+        }
+        fila.appendChild(restFrag);
+      };
+      fila.addEventListener('scroll', onHorizontalScroll, { once: true, passive: true });
+    } else {
+      fila.dataset['full'] = '1';
+    }
+  }
+
+  private deshidratarSeccion(seccion: HTMLElement): void {
+    // Keep top sections and any section holding focus or an open tone picker intact
+    if (!seccion.previousElementSibling || !seccion.previousElementSibling.previousElementSibling) {
+      return;
+    }
+    const activeEl = this.doc.activeElement;
+    if (activeEl && seccion.contains(activeEl)) return;
+    if (this.tonePickerOpenTarget && seccion.contains(this.tonePickerOpenTarget)) return;
+
+    const fila = seccion.querySelector<HTMLDivElement>('.fila-emoji');
+    if (!fila || fila.dataset['hydrated'] !== '1') return;
+
+    delete fila.dataset['hydrated'];
+    delete fila.dataset['full'];
+    fila.replaceChildren();
   }
 
   private crearSpanEmoji(entry: EmojiCatalogItem): HTMLSpanElement {
     const span = this.doc.createElement('span');
-    const textNode = this.doc.createTextNode(entry.emoji);
-    span.appendChild(textNode);
+    span.appendChild(this.doc.createTextNode(entry.emoji));
     span.dataset['emoji'] = entry.emoji;
 
     span.tabIndex = 0;
@@ -220,125 +496,11 @@ export class EmojiPicker {
     }
 
     const validSkins = entry.skins.length > 0 ? this.catalog.getValidSkins(entry) : [];
-    const permitePicker = validSkins.length > 0;
-
-    if (permitePicker) {
+    if (validSkins.length > 0) {
       span.appendChild(this.crearTriangulo());
     }
 
-    span.addEventListener('click', () => {
-      if (this.longPressTriggered) {
-        this.longPressTriggered = false;
-        return;
-      }
-      const seleccionado = span.dataset['emoji'] || entry.emoji;
-      if (this.catalog.isEmojiSupported(seleccionado)) {
-        this.emojiSeleccionado.emit(seleccionado);
-      }
-      this.cerrarTonePicker();
-    });
-
-    const abrirPicker = () => {
-      if (permitePicker) {
-        this.mostrarTonePicker(entry, validSkins, span, textNode);
-      }
-    };
-
-    span.addEventListener('contextmenu', (ev) => {
-      if (!permitePicker) return;
-      ev.preventDefault();
-      abrirPicker();
-    });
-
-    span.addEventListener('pointerdown', (ev) => {
-      if (ev.pointerType === 'touch') {
-        this.haMovido = false;
-        this.longPressTriggered = false;
-        if (permitePicker) {
-          const timer = setTimeout(() => {
-            if (!this.haMovido) {
-              this.longPressTriggered = true;
-              abrirPicker();
-            }
-          }, 450);
-          this.spanTimers.set(span, timer);
-        }
-      }
-    });
-
-    const clearSpanTimer = () => {
-      const t = this.spanTimers.get(span);
-      if (t !== undefined) {
-        clearTimeout(t);
-        this.spanTimers.delete(span);
-      }
-    };
-
-    span.addEventListener('pointerup', clearSpanTimer);
-    span.addEventListener('pointercancel', clearSpanTimer);
-    span.addEventListener('pointerleave', clearSpanTimer);
-
-    span.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        if (permitePicker) {
-          abrirPicker();
-        } else {
-          const seleccionado = span.dataset['emoji'] || entry.emoji;
-          if (this.catalog.isEmojiSupported(seleccionado)) {
-            this.emojiSeleccionado.emit(seleccionado);
-          }
-        }
-      }
-    });
-
-    span.addEventListener(
-      'touchstart',
-      (ev) => {
-        const t = ev.touches[0];
-        this.touchStartX = t.clientX;
-        this.touchStartY = t.clientY;
-        this.haMovido = false;
-        this.longPressTriggered = false;
-
-        this.longPressTimer = setTimeout(() => {
-          if (!this.haMovido) this.aplicarEfectoEmoji(span);
-        }, 150);
-      },
-      { passive: true },
-    );
-
-    span.addEventListener(
-      'touchmove',
-      (ev) => {
-        const t = ev.touches[0];
-        const dx = Math.abs(t.clientX - this.touchStartX);
-        const dy = Math.abs(t.clientY - this.touchStartY);
-        if (dx > 10 || dy > 10) {
-          this.haMovido = true;
-          clearSpanTimer();
-        }
-      },
-      { passive: true },
-    );
-
-    span.addEventListener('touchend', () => {
-      if (this.longPressTimer !== null) {
-        clearTimeout(this.longPressTimer);
-        this.longPressTimer = null;
-      }
-    });
-
-    span.addEventListener('touchcancel', () => {
-      if (this.longPressTimer !== null) {
-        clearTimeout(this.longPressTimer);
-        this.longPressTimer = null;
-      }
-      clearSpanTimer();
-    });
-
-    span.addEventListener('mousedown', () => this.aplicarEfectoEmoji(span));
-
+    this.spanMetaMap.set(span, { entry, validSkins });
     return span;
   }
 
@@ -387,7 +549,6 @@ export class EmojiPicker {
     entry: EmojiCatalogItem,
     validSkins: string[],
     targetEl: HTMLSpanElement,
-    textNode: Text,
   ): void {
     this.crearTonePicker();
     if (!this.tonePickerEl) return;
@@ -407,7 +568,9 @@ export class EmojiPicker {
         if (this.catalog.isEmojiSupported(variante)) {
           this.emojiSeleccionado.emit(variante);
           targetEl.dataset['emoji'] = variante;
-          textNode.nodeValue = variante;
+          if (targetEl.firstChild && targetEl.firstChild.nodeType === Node.TEXT_NODE) {
+            targetEl.firstChild.nodeValue = variante;
+          }
         }
         this.cerrarTonePicker();
       });

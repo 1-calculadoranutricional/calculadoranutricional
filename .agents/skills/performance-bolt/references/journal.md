@@ -17,3 +17,8 @@
 ## 2026-12-04 - OpenWiki SVG Force-Graph `rAF` / `@for` Tracking & `EmojiRain` Cap
 **Learning:** `OpenwikiModal` runs an active `requestAnimationFrame` force-directed SVG loop alongside AST Markdown rendering (currently emitting `NG0956` when `@for` tracks mutable/re-created collection objects by identity), and `EmojiRain` enforces a strict `MAX_EMOJIS_LLUVIA = 20` DOM cap.
 **Action:** Keep `openwiki-graph.json` and `emojibase-data` lazy-loaded only on panel open, prefer stable primitive `track` keys in `@for` loops to avoid `NG0956` DOM churn, pause/respect `prefers-reduced-motion` on SVG edge particles, and never uncap `MAX_EMOJIS_LLUVIA`.
+
+## 2026-12-04 - EmojiPicker Windowing/Delegation & Continuous Left-Drawer Profile Sizing
+**Learning:** Opening `#sidebar` while `Editar perfil` was active previously forced mobile GPUs/CPUs (e.g. Galaxy S8) to composite ~1,800 emoji nodes, ~98 horizontal `scroll-snap-type` containers, and per-span listener closures alongside `getComputedStyle()` checks during touch gestures; additionally, flipping `.sidebar-perfil-item` from `/4` (`290px`) to `/5` (`100dvw`) via `[data-state="2"]` while `#sidebarInner` animated caused a single-frame shrink rebound.
+**Action:** Keep `#lista-emojis` using 12 delegated listeners via `WeakMap`, `IntersectionObserver` section windowing (`INITIAL_VISIBLE_SECTIONS = 6`), horizontal row chunking (`INITIAL_EMOJIS_PER_ROW = 16`), compact `contain: layout style paint` / `content-visibility: auto` / `scroll-snap-type: none`, `DrawerController` continuous `--sidebar-profile-width` + `--sidebar-profile-duration` interpolation with cached `sidebarInner` writes, and the `el.scrollWidth <= el.clientWidth + 1` short-circuit before `getComputedStyle(el)`.
+

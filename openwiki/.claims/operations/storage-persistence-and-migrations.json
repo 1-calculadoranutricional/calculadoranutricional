@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2b602843dcb36e05fbd3a571f7b622c28d65c373ce901dc98861086e6535c283",
+  "pageVersion": "sha256:888b3bc71e160ccf256a8c6adbc4c797ad91dd623a0e520659cd6f53c00c6482",
   "claims": [
     {
       "id": "storage-v2-v1-keys",
@@ -39,6 +39,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T20:32:26.931Z"
+    "at": "2026-12-04T22:06:33.313Z"
   }
 }

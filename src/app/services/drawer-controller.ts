@@ -22,6 +22,7 @@ interface DrawerFrame {
   innerWidth: number;
   menuWidth: number;
   rightValueShiftX: number;
+  sidebarProfileWidth: number;
   overlayProgress: number;
   phase: 'slide' | 'resize';
 }
@@ -76,6 +77,10 @@ export class DrawerController {
   private lastSidebarPointerEvents = '';
   private lastRightSidebarPointerEvents = '';
   private lastRightValueShift = '';
+  private lastLeftInnerTransform = '';
+  private lastLeftInnerWidth = '';
+  private lastSidebarProfileWidth = '';
+  private lastSidebarProfileDuration = '';
   private lastTransitionMode: 'none' | 'animate' | null = null;
 
   private readonly onOverlayClick = () => {
@@ -396,6 +401,17 @@ export class DrawerController {
       effectivePartial > 0 ? this.clamp(displacementMagnitude / effectivePartial, 0, 1) : 0;
     const innerWidth = Math.max(effectivePartial, displacementMagnitude);
 
+    const usablePartial = Math.max(0, effectivePartial - 21);
+    const usableFull = Math.max(0, fullWidth - 21);
+    const w4 = Math.max(44, (usablePartial - 12) / 4);
+    const w5 = Math.max(44, (usableFull - 16) / 5);
+    const resizeSpan = fullWidth - effectivePartial;
+    const resizeProgress =
+      resizeSpan > 0
+        ? this.clamp((displacementMagnitude - effectivePartial) / resizeSpan, 0, 1)
+        : 1;
+    const sidebarProfileWidth = Number((w4 + (w5 - w4) * resizeProgress).toFixed(2));
+
     if (side === 'right') {
       const rightValueShiftX =
         phase === 'resize'
@@ -408,6 +424,7 @@ export class DrawerController {
         innerWidth: fullWidth,
         menuWidth: fullWidth,
         rightValueShiftX,
+        sidebarProfileWidth,
         overlayProgress,
         phase,
       };
@@ -420,6 +437,7 @@ export class DrawerController {
       innerWidth,
       menuWidth: fullWidth,
       rightValueShiftX: 0,
+      sidebarProfileWidth,
       overlayProgress,
       phase,
     };
@@ -535,9 +553,9 @@ export class DrawerController {
   }
 
   private isElementHorizontallyScrollable(el: HTMLElement): boolean {
+    if (el.scrollWidth <= el.clientWidth + 1) return false;
     const style = window.getComputedStyle(el);
-    const allowsOverflow = style.overflowX === 'auto' || style.overflowX === 'scroll';
-    return allowsOverflow && el.scrollWidth > el.clientWidth + 1;
+    return style.overflowX === 'auto' || style.overflowX === 'scroll';
   }
 
   private hasHorizontallyScrollableAncestor(target: EventTarget | null): boolean {
@@ -602,6 +620,10 @@ export class DrawerController {
     this.lastSidebarPointerEvents = '';
     this.lastRightSidebarPointerEvents = '';
     this.lastRightValueShift = '';
+    this.lastLeftInnerTransform = '';
+    this.lastLeftInnerWidth = '';
+    this.lastSidebarProfileWidth = '';
+    this.lastSidebarProfileDuration = '';
     this.lastTransitionMode = null;
   }
 
@@ -630,6 +652,8 @@ export class DrawerController {
     envoltorio.style.transition = 'none';
     envoltorio.style.transform = 'none';
     sidebar.style.transition = 'none';
+    this.lastSidebarProfileDuration = '0s';
+    sidebar.style.setProperty('--sidebar-profile-duration', '0s');
     if (sidebarInner) sidebarInner.style.transition = 'none';
     if (sidebarShadow) sidebarShadow.style.transition = 'none';
     rightSidebar.style.transition = 'none';
@@ -679,6 +703,8 @@ export class DrawerController {
     sidebar.style.transform = '';
     sidebar.style.transition = '';
     sidebar.style.pointerEvents = '';
+    sidebar.style.removeProperty('--sidebar-profile-width');
+    sidebar.style.removeProperty('--sidebar-profile-duration');
     if (sidebarInner) {
       sidebarInner.style.transform = '';
       sidebarInner.style.width = '';
@@ -805,11 +831,30 @@ export class DrawerController {
     const nextOpacity = progress > 0 ? String(progress) : '0';
     const nextPointerEvents = interactive ? 'auto' : 'none';
 
+    const nextProfileDuration = transitionMode === 'animate' ? '0.25s' : '0s';
+    if (nextProfileDuration !== this.lastSidebarProfileDuration) {
+      this.lastSidebarProfileDuration = nextProfileDuration;
+      sidebar.style.setProperty('--sidebar-profile-duration', nextProfileDuration);
+    }
+
     if (side === 'left') {
       sidebar.style.transform = `translateX(${frame.menuTranslateX}px)`;
+      const nextProfileWidth = `${frame.sidebarProfileWidth}px`;
+      if (nextProfileWidth !== this.lastSidebarProfileWidth) {
+        this.lastSidebarProfileWidth = nextProfileWidth;
+        sidebar.style.setProperty('--sidebar-profile-width', nextProfileWidth);
+      }
       if (sidebarInner) {
-        sidebarInner.style.transform = `translateX(${frame.innerTranslateX}px)`;
-        sidebarInner.style.width = `${frame.innerWidth}px`;
+        const nextInnerTransform = `translateX(${frame.innerTranslateX}px)`;
+        const nextInnerWidth = `${frame.innerWidth}px`;
+        if (nextInnerTransform !== this.lastLeftInnerTransform) {
+          this.lastLeftInnerTransform = nextInnerTransform;
+          sidebarInner.style.transform = nextInnerTransform;
+        }
+        if (nextInnerWidth !== this.lastLeftInnerWidth) {
+          this.lastLeftInnerWidth = nextInnerWidth;
+          sidebarInner.style.width = nextInnerWidth;
+        }
       }
       if (sidebarShadow) {
         sidebarShadow.style.transform = `translateX(${frame.displacementX}px)`;
@@ -864,8 +909,14 @@ export class DrawerController {
 
       sidebar.style.transform = 'translateX(-100%)';
       if (sidebarInner) {
-        sidebarInner.style.transform = 'translateX(0px)';
-        sidebarInner.style.width = '';
+        if (this.lastLeftInnerTransform !== 'translateX(0px)') {
+          this.lastLeftInnerTransform = 'translateX(0px)';
+          sidebarInner.style.transform = 'translateX(0px)';
+        }
+        if (this.lastLeftInnerWidth !== '') {
+          this.lastLeftInnerWidth = '';
+          sidebarInner.style.width = '';
+        }
       }
       if (sidebarShadow) {
         sidebarShadow.style.transform = 'translateX(0px)';
