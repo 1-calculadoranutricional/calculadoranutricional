@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9d30c2fdd25e7bc18e0c10e258887828d1a8c05c1df577a766fdad64d04d9688",
+  "pageVersion": "sha256:7bee496c72006d2a4070b7abcb176ced8ef4d455bc1c676b581e1afac7948d0a",
   "claims": [
     {
       "id": "theme-donut-matchmedia-scheme-sync",
@@ -45,6 +45,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T22:06:33.313Z"
+    "at": "2026-12-04T23:46:44.354Z"
   }
 }

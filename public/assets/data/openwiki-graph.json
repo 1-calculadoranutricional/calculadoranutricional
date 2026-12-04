@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "okfVersion": "0.2",
-  "generatedAt": "2026-12-04T22:06:33.313Z",
+  "generatedAt": "2026-12-04T23:46:44.354Z",
   "language": "es",
   "stats": {
     "pages": 16,
     "edges": 61,
-    "claims": 67,
+    "claims": 68,
     "domains": 7
   },
   "domains": [
@@ -46,7 +46,7 @@
         "repo://src/app/components/right-sidebar/right-sidebar.ts",
         "repo://src/app/components/total-section/total-section.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 6,
       "headings": [
         {
@@ -120,7 +120,7 @@
         "repo://src/app/services/nutrition-store.ts",
         "repo://src/app/services/ui-overlay.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -192,7 +192,7 @@
       "sources": [
         "repo://src/app/utils/nutrition.utils.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -258,7 +258,7 @@
         "repo://src/app/components/manual-editor/manual-editor.ts",
         "repo://src/app/data/foods.data.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -328,7 +328,7 @@
         "repo://src/app/data/nutrients.json",
         "repo://src/app/utils/nutrition.utils.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -395,7 +395,7 @@
         "repo://src/index.html",
         "repo://src/styles.css"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -464,7 +464,7 @@
         "repo://src/app/components/openwiki-modal/openwiki-markdown.ts",
         "repo://src/app/components/openwiki-modal/openwiki-modal.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -535,7 +535,7 @@
         "repo://src/app/services/emoji-catalog.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -602,7 +602,7 @@
         "repo://metadata.json",
         "repo://package.json"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -665,7 +665,7 @@
         "repo://src/app/services/foods-catalog.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -734,7 +734,7 @@
         "repo://src/app/components/total-section/total-section.ts",
         "repo://src/app/data/nutrients.data.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -807,9 +807,10 @@
         "repo://src/app/services/foods-catalog.spec.ts",
         "repo://src/app/utils/profile-logic.spec.ts",
         "repo://tests/nutrition-utils.test.ts",
-        "repo://tests/openwiki-graph-fit.test.ts"
+        "repo://tests/openwiki-graph-fit.test.ts",
+        "repo://tests/profile-drag.test.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 6,
       "headings": [
         {
@@ -848,7 +849,7 @@
         "operations/build-lint-and-environment",
         "quickstart"
       ],
-      "body": "# Pruebas unitarias con Vitest, `node:test` y contratos DOM\n\nLa suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false`, complementada por pruebas puras con **`node:test`** (`npx --yes tsx --test tests/*.test.ts`), cubriendo desde integridad bioquímica de datos hasta interacciones multi-perfil completas en el DOM sin `zone.js`.\n\n## Mapa de archivos de prueba\n\n| Archivo de pruebas | Alcance principal | Verificaciones destacadas |\n| --- | --- | --- |\n| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |\n| [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |\n| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts) y [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, derivación en runtime de `Sólidos totales`, límites VDR y centrado/ajuste por caja delimitadora del grafo (`computeGraphFitView`) |\n| [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes, `foods.json` y carga de catálogo | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas, presets clínicos y carga asíncrona/reintento de `FoodsCatalog.cargarAlimentos()` |\n| [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | `construirAlimentoPersonalizado`, CRUD propio y endurecimiento | Validaciones bioquímicas y fórmula Atwater por 100 g, CRUD de alimentos personalizados con recarga en `localStorage` y bloqueo anti-prototipos en `normalizarAlimento` y `NutritionStore` |\n| [`emoji-rain.spec.ts`](../../src/app/services/emoji-rain.spec.ts) | Servicio `EmojiRain` | Tope estricto `MAX_EMOJIS_LLUVIA = 20`, auto-desactivación al caer o hacer clic en el 20.º emoji y reinicio de ciclo tras bajar de 4 comidas |\n| [`openwiki-modal.spec.ts`](../../src/app/components/openwiki-modal/openwiki-modal.spec.ts) | Visualizador `OpenwikiModal` y parser AST | Apertura desde `#btn-abrir-openwiki`, carga de `openwiki-graph.json`, radio mayor y seguimiento de satélites tras soltar el núcleo, centrado/ajuste móvil con `center_focus_strong`, pantalla completa con `Escape`, carrusel horizontal de dominios, reinicio de scroll al inicio al cambiar de página en escritorio/móvil preservando saltos `#ancla`, `data-label` con escape `\\|` en tablas, pinch-to-zoom, Mermaid y bloqueo XSS |\n\n## Contratos DOM críticos protegidos por `app.spec.ts`\n\nCualquier refactorización visual o de ciclo de vida debe respetar estos contratos verificados por aserciones síncronas:\n\n1. **Botones de guardado síncronos en `#panel` y `#panel2`:** Tras crear `App` y llamar a `fixture.detectChanges()`, `app.spec.ts` consulta directamente `#panel .btn-guardar-icono` y `#panel2 .btn-guardar-icono`; por ello `VdrPanel` y `DistributionPanel` permanecen montados en [`app.html`](../../src/app/app.html).\n2. **Índices y resumen del menú derecho (`#rightSidebar`):** Las pruebas inspeccionan los accesos y filas de `Metas activas` (incluyendo la fila `Perfil`, energía diaria y reparto por comida).\n3. **Drawer táctil GPU sin cambio de `width`:** Las pruebas simulan eventos `touchstart`/`touchmove`/`touchend` sobre `#rightSidebar` en viewport móvil validando desplazamiento continuo con `translateX()` entre los estados `0`, `1` (290 px) y `2` (pantalla completa).\n4. **Tabla de nutrientes no esenciales y `Lím. 0`:** Se comprueba explícitamente que la cuarta `.seccion-card` corresponda a `Nutrientes no esenciales`, muestre `Límite%` o `VDR%` según `esLimite`, y marque `Excedido` en `--red` cuando un límite `0` es superado.\n5. **Flujo multi-perfil en `#panel1` y `#meal-page`:** Valida apertura desde `#btn-header-perfiles`, autocalculado de `#input-edad` desde `#input-fecha`, aislamiento de comidas entre perfiles, `.divisor-box` / `.btn-divisor-revertir` y `.btn-compartir-perfiles` con checklist `AlertModal`.\n\n## Enlaces relacionados\n\n- Consulta por qué `#panel` y `#panel2` no usan `@if` en [Visión general de la arquitectura](../architecture/overview.md).\n- Revisa los presets y fórmulas probadas en [Modelo de 70 nutrientes](../concepts/nutrients-and-composition-model.md)."
+      "body": "# Pruebas unitarias con Vitest, `node:test` y contratos DOM\n\nLa suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false`, complementada por pruebas puras con **`node:test`** (`npx --yes tsx --test tests/*.test.ts`), cubriendo desde integridad bioquímica de datos hasta interacciones multi-perfil completas en el DOM sin `zone.js`.\n\n## Mapa de archivos de prueba\n\n| Archivo de pruebas | Alcance principal | Verificaciones destacadas |\n| --- | --- | --- |\n| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, reordenamiento de borde a borde en menú izquierdo a 290 px, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |\n| [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |\n| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts), [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) y [`profile-drag.test.ts`](../../tests/profile-drag.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, derivación en runtime de `Sólidos totales`, límites VDR, ajuste del grafo (`computeGraphFitView`) y paso continuo de arrastre en bordes (`computeProfileDragStep`) |\n| [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes, `foods.json` y carga de catálogo | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas, presets clínicos y carga asíncrona/reintento de `FoodsCatalog.cargarAlimentos()` |\n| [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | `construirAlimentoPersonalizado`, CRUD propio y endurecimiento | Validaciones bioquímicas y fórmula Atwater por 100 g, CRUD de alimentos personalizados con recarga en `localStorage` y bloqueo anti-prototipos en `normalizarAlimento` y `NutritionStore` |\n| [`emoji-rain.spec.ts`](../../src/app/services/emoji-rain.spec.ts) | Servicio `EmojiRain` | Tope estricto `MAX_EMOJIS_LLUVIA = 20`, auto-desactivación al caer o hacer clic en el 20.º emoji y reinicio de ciclo tras bajar de 4 comidas |\n| [`openwiki-modal.spec.ts`](../../src/app/components/openwiki-modal/openwiki-modal.spec.ts) | Visualizador `OpenwikiModal` y parser AST | Apertura desde `#btn-abrir-openwiki`, carga de `openwiki-graph.json`, radio mayor y seguimiento de satélites tras soltar el núcleo, centrado/ajuste móvil con `center_focus_strong`, pantalla completa con `Escape`, carrusel horizontal de dominios, reinicio de scroll al inicio al cambiar de página en escritorio/móvil preservando saltos `#ancla`, `data-label` con escape `\\|` en tablas, pinch-to-zoom, Mermaid y bloqueo XSS |\n\n## Contratos DOM críticos protegidos por `app.spec.ts`\n\nCualquier refactorización visual o de ciclo de vida debe respetar estos contratos verificados por aserciones síncronas:\n\n1. **Botones de guardado síncronos en `#panel` y `#panel2`:** Tras crear `App` y llamar a `fixture.detectChanges()`, `app.spec.ts` consulta directamente `#panel .btn-guardar-icono` y `#panel2 .btn-guardar-icono`; por ello `VdrPanel` y `DistributionPanel` permanecen montados en [`app.html`](../../src/app/app.html).\n2. **Índices y resumen del menú derecho (`#rightSidebar`):** Las pruebas inspeccionan los accesos y filas de `Metas activas` (incluyendo la fila `Perfil`, energía diaria y reparto por comida).\n3. **Drawer táctil GPU sin cambio de `width`:** Las pruebas simulan eventos `touchstart`/`touchmove`/`touchend` sobre `#rightSidebar` en viewport móvil validando desplazamiento continuo con `translateX()` entre los estados `0`, `1` (290 px) y `2` (pantalla completa).\n4. **Tabla de nutrientes no esenciales y `Lím. 0`:** Se comprueba explícitamente que la cuarta `.seccion-card` corresponda a `Nutrientes no esenciales`, muestre `Límite%` o `VDR%` según `esLimite`, y marque `Excedido` en `--red` cuando un límite `0` es superado.\n5. **Flujo multi-perfil en `#panel1` y `#meal-page`:** Valida apertura desde `#btn-header-perfiles`, autocalculado de `#input-edad` desde `#input-fecha`, aislamiento de comidas entre perfiles, `.divisor-box` / `.btn-divisor-revertir` y `.btn-compartir-perfiles` con checklist `AlertModal`.\n\n## Enlaces relacionados\n\n- Consulta por qué `#panel` y `#panel2` no usan `@if` en [Visión general de la arquitectura](../architecture/overview.md).\n- Revisa los presets y fórmulas probadas en [Modelo de 70 nutrientes](../concepts/nutrients-and-composition-model.md)."
     },
     {
       "id": "workflows/meal-logging-and-manual-editor",
@@ -873,7 +874,7 @@
         "repo://src/app/components/meal-section/meal-section.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -934,10 +935,11 @@
       ],
       "updated": "2026-12-02",
       "sources": [
-        "repo://src/app/services/drawer-controller.ts"
+        "repo://src/app/services/drawer-controller.ts",
+        "repo://src/app/utils/profile-drag.utils.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
-      "claimsCount": 2,
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
+      "claimsCount": 3,
       "headings": [
         {
           "level": 1,
@@ -973,7 +975,7 @@
         "architecture/overview",
         "concepts/theming-and-chart-rendering"
       ],
-      "body": "# Drawers móviles GPU de 3 estados y capa de overlays\n\nEn escritorio (`>= 768 px`), los paneles laterales izquierdo (`#sidebar`) y derecho (`#rightSidebar`) permanecen visibles en columna fija. En dispositivos móviles (`< 768 px`), [`DrawerController`](../../src/app/services/drawer-controller.ts) transforma ambos paneles en drawers deslizables de alta fluidez optimizados para GPU.\n\n## Máquina de estados del drawer derecho (3 posiciones)\n\n```mermaid\nstateDiagram-v2\n  [*] --> Cerrado: estado = 0\n  Cerrado --> Parcial: deslizar o pulsar resumen (290 px)\n  Parcial --> Completo: seguir deslizando (ancho total)\n  Completo --> Parcial: deslizar hacia derecha\n  Parcial --> Cerrado: deslizar o pulsar backdrop\n  Completo --> Cerrado: cerrar todo\n```\n\n- **Animación pura en compositor (`translateX()`):** `DrawerController` nunca modifica el `width` CSS de `#rightSidebar` durante el arrastre ni al alternar entre estado `1` (290 px visibles) y estado `2` (pantalla completa); desliza `#rightSidebar` y sincroniza la alineación de `.right-summary-row strong` con `transform: translateX(...)` evitando *reflows* en cada frame. En `#sidebar`, interpola continuamente `--sidebar-profile-width` y `--sidebar-profile-duration` entre 4 columnas (290 px) y 5 columnas (ancho completo) para evitar efecto rebote al abrir a pantalla completa, cacheando escrituras de `#sidebarInner`.\n- **Umbral direccional de 4 px, filtro rápido y coalescencia rAF:** El listener `touchstart` es `passive: true` y descarta ancestros no desbordados con `scrollWidth <= clientWidth + 1` antes de invocar `getComputedStyle`, mientras `touchmove` bloquea el scroll vertical únicamente una vez superado un desplazamiento horizontal neto de 4 px y agrupa actualizaciones visuales dentro de `requestAnimationFrame`.\n- **Respeto a `prefers-reduced-motion` y cierre seguro:** Al cambiar el tamaño de ventana por encima de 768 px o invocar `closeAll()`, limpia transformaciones en línea, propiedades `--sidebar-profile-*`, `drawer-scroll-locked` y restaura `aria-expanded` / `aria-hidden` / `inert` correctamente.\n\n## Coordinación con `UiOverlay` y teclado\n\n1. Abrir un drawer cierra automáticamente el drawer opuesto, activa `#overlay` y sincroniza `aria-hidden`, `inert` y `drawer-scroll-locked` sobre `#sidebar` y `#rightSidebar`.\n2. Cualquier botón de navegación en `LeftSidebar` o `RightSidebar` llama a `drawer.closeAll()` antes de abrir un overlay modal para que el usuario nunca quede atrapado detrás de un backdrop móvil.\n3. Pulsar `Escape` con overlays apilados resuelve desde el enlace `host` de `App` (`'(document:keydown.escape)': 'ui.closeTopOverlay()'`) en orden LIFO (confirmación → panel → página), mientras que los drawers móviles se cierran tocando `#overlay`, deslizando hacia el borde o mediante `drawer.closeAll()`.\n\n## Enlaces relacionados\n\n- Revisa la pila completa de modales y gestión de foco en [Visión general de la arquitectura](../architecture/overview.md).\n- Consulta cómo `ManualEditor` y `CustomFoodModal` reposicionan acciones sobre teclados virtuales móviles en [Registro de comidas y editor manual](meal-logging-and-manual-editor.md)."
+      "body": "# Drawers móviles GPU de 3 estados y capa de overlays\n\nEn escritorio (`>= 768 px`), los paneles laterales izquierdo (`#sidebar`) y derecho (`#rightSidebar`) permanecen visibles en columna fija. En dispositivos móviles (`< 768 px`), [`DrawerController`](../../src/app/services/drawer-controller.ts) transforma ambos paneles en drawers deslizables de alta fluidez optimizados para GPU.\n\n## Máquina de estados del drawer derecho (3 posiciones)\n\n```mermaid\nstateDiagram-v2\n  [*] --> Cerrado: estado = 0\n  Cerrado --> Parcial: deslizar o pulsar resumen (290 px)\n  Parcial --> Completo: seguir deslizando (ancho total)\n  Completo --> Parcial: deslizar hacia derecha\n  Parcial --> Cerrado: deslizar o pulsar backdrop\n  Completo --> Cerrado: cerrar todo\n```\n\n- **Animación pura en compositor (`translateX()`):** `DrawerController` nunca modifica el `width` CSS de `#rightSidebar` durante el arrastre ni al alternar entre estado `1` (290 px visibles) y estado `2` (pantalla completa); desliza `#rightSidebar` y sincroniza la alineación de `.right-summary-row strong` con `transform: translateX(...)` evitando *reflows* en cada frame. En `#sidebar`, interpola continuamente `--sidebar-profile-width` y `--sidebar-profile-duration` entre 4 columnas (290 px) y 5 columnas (ancho completo) para evitar efecto rebote al abrir a pantalla completa, cacheando escrituras de `#sidebarInner`.\n- **Umbral direccional de 4 px, filtro rápido y coalescencia rAF:** El listener `touchstart` es `passive: true` y descarta ancestros no desbordados con `scrollWidth <= clientWidth + 1` antes de invocar `getComputedStyle`, mientras `touchmove` bloquea el scroll vertical únicamente una vez superado un desplazamiento horizontal neto de 4 px y agrupa actualizaciones visuales dentro de `requestAnimationFrame`.\n- **Reordenamiento táctil de perfiles en 290 px (`computeProfileDragStep`):** Tanto [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) como [`ProfilesPanel`](../../src/app/components/profiles-panel/profiles-panel.ts) configuran `SortableJS` con `touchStartThreshold: 8`, bloquean `touch-action: none` en el asa `.perfil-avatar .emoji` y en el contenedor activo `.is-sorting-profiles`, y ejecutan un bucle rAF continuo mediante [`computeProfileDragStep`](../../src/app/utils/profile-drag.utils.ts) con `bridgeProfileOrderAtEdge` para desplazar y reordenar de principio a fin incluso cuando el dedo supera el borde de 280 px, suprimiendo el auto-scroll al situarse sobre la papelera.\n- **Respeto a `prefers-reduced-motion` y cierre seguro:** Al cambiar el tamaño de ventana por encima de 768 px o invocar `closeAll()`, limpia transformaciones en línea, propiedades `--sidebar-profile-*`, `drawer-scroll-locked` y restaura `aria-expanded` / `aria-hidden` / `inert` correctamente.\n\n## Coordinación con `UiOverlay` y teclado\n\n1. Abrir un drawer cierra automáticamente el drawer opuesto, activa `#overlay` y sincroniza `aria-hidden`, `inert` y `drawer-scroll-locked` sobre `#sidebar` y `#rightSidebar`.\n2. Cualquier botón de navegación en `LeftSidebar` o `RightSidebar` llama a `drawer.closeAll()` antes de abrir un overlay modal para que el usuario nunca quede atrapado detrás de un backdrop móvil.\n3. Pulsar `Escape` con overlays apilados resuelve desde el enlace `host` de `App` (`'(document:keydown.escape)': 'ui.closeTopOverlay()'`) en orden LIFO (confirmación → panel → página), mientras que los drawers móviles se cierran tocando `#overlay`, deslizando hacia el borde o mediante `drawer.closeAll()`.\n\n## Enlaces relacionados\n\n- Revisa la pila completa de modales y gestión de foco en [Visión general de la arquitectura](../architecture/overview.md).\n- Consulta cómo `ManualEditor` y `CustomFoodModal` reposicionan acciones sobre teclados virtuales móviles en [Registro de comidas y editor manual](meal-logging-and-manual-editor.md)."
     },
     {
       "id": "workflows/total-summary-and-sharing",
@@ -997,7 +999,7 @@
         "repo://src/app/components/total-section/total-section.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -1058,7 +1060,7 @@
         "repo://src/app/components/vdr-panel/vdr-panel.ts",
         "repo://src/app/directives/editable-input.ts"
       ],
-      "verifiedAt": "2026-12-04T22:06:33.313Z",
+      "verifiedAt": "2026-12-04T23:46:44.354Z",
       "claimsCount": 4,
       "headings": [
         {

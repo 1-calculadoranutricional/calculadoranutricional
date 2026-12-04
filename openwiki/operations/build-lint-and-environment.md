@@ -17,10 +17,10 @@ sources:
     resource: "repo://package.json"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T22:06:33.313Z"
+  at: "2026-12-04T23:46:44.354Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T22:06:33.313Z"
+    at: "2026-12-04T23:46:44.354Z"
 ---
 
 # Compilación, linting y restricciones de entorno

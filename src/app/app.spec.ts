@@ -1650,6 +1650,189 @@ describe('App', () => {
     fixture.detectChanges();
     expect(host.querySelector('#sidebar-avatar-preview .emoji')?.textContent?.trim()).toBe('🍎');
   });
+
+  it('should reorder profiles end-to-end in 290px sidebar when touch pointer overshoots right edge', async () => {
+    const originalInnerWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 });
+
+    try {
+      const fixture = TestBed.createComponent(App);
+      const store = TestBed.inject(NutritionStore);
+      const nombres = ['Agustín Díaz', 'Mariana Suárez', 'Alejandro Díaz', 'Luciana Díaz', 'Carlos Ruiz'];
+      for (const nombre of nombres) {
+        store.guardarPerfil({
+          nombreInput: nombre,
+          emoji: '🍎',
+          fechaNacimiento: '',
+          edad: 28,
+          peso: 70,
+          altura: 170,
+        });
+      }
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const host: HTMLElement = fixture.nativeElement;
+      const openBtn = host.querySelector('#openSidebar') as HTMLButtonElement;
+      openBtn.click();
+      fixture.detectChanges();
+
+      const sidebar = host.querySelector('#sidebar') as HTMLElement;
+      expect(sidebar.getAttribute('data-state')).toBe('1');
+
+      const container = host.querySelector('#sidebar-lista-usuarios') as HTMLDivElement;
+      Object.defineProperty(container, 'clientWidth', { configurable: true, value: 270 });
+      Object.defineProperty(container, 'scrollWidth', { configurable: true, value: 404 });
+      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
+        left: 10,
+        right: 280,
+        top: 40,
+        bottom: 112,
+        width: 270,
+        height: 72,
+        x: 10,
+        y: 40,
+        toJSON: () => ({}),
+      });
+
+      const leftSidebar = fixture.debugElement.children[0]?.componentInstance?.leftSidebarRef?.() ??
+        (fixture.debugElement.query((d) => d.name === 'app-left-sidebar').componentInstance as {
+          sortableInstance: { options: { onStart?: (e: unknown) => void; onEnd?: (e: unknown) => void } } | null;
+          checkScroll: (now?: number) => void;
+          onPointerMove: (e: unknown) => void;
+        });
+
+      const firstCard = container.querySelector('.sidebar-perfil-item:not(.add)') as HTMLElement;
+      expect(firstCard.getAttribute('data-nombre')).toBe('Agustín Díaz');
+
+      leftSidebar.sortableInstance?.options.onStart?.({ item: firstCard });
+      expect(container.classList.contains('is-sorting-profiles')).toBe(true);
+
+      // Overshoot right edge of 290px drawer (container.right = 280, pointerX = 295)
+      leftSidebar.onPointerMove({ clientX: 295, clientY: 75 });
+      for (const t of [100, 420, 740, 1060, 1380]) {
+        leftSidebar.checkScroll(t);
+      }
+
+      await new Promise((r) => setTimeout(r, 360));
+      expect(container.scrollLeft).toBeGreaterThan(0);
+
+      leftSidebar.sortableInstance?.options.onEnd?.({ item: firstCard });
+      fixture.detectChanges();
+
+      expect(container.classList.contains('is-sorting-profiles')).toBe(false);
+      expect(store.perfilesHumanos().map((p) => p.nombre)).toEqual([
+        'Mariana Suárez',
+        'Alejandro Díaz',
+        'Luciana Díaz',
+        'Carlos Ruiz',
+        'Agustín Díaz',
+      ]);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: originalInnerWidth,
+      });
+    }
+  });
+
+  it('should open 6-tone EmojiPicker clamped inside 290px sidebar bounds without overflowing right edge', async () => {
+    const catalog = TestBed.inject(EmojiCatalog);
+    catalog.categorias.set([
+      {
+        group: 1,
+        groupName: 'Personas y cuerpo',
+        subgroup: 10,
+        subgroupKey: 'hand-fingers-open',
+        nombre: 'Signos de mano',
+        emojis: [
+          {
+            emoji: '🖐️',
+            label: 'mano abierta',
+            hexcode: '1F590',
+            group: 1,
+            subgroup: 10,
+            order: 1,
+            skins: ['🖐🏻', '🖐🏼', '🖐🏽', '🖐🏾', '🖐🏿'],
+          },
+        ],
+      },
+    ]);
+    (catalog as unknown as { loaded: boolean }).loaded = true;
+    vi.spyOn(catalog, 'ensureLoaded').mockResolvedValue();
+    vi.spyOn(catalog, 'isEmojiSupported').mockReturnValue(true);
+
+    const originalInnerWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 360 });
+
+    try {
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const host: HTMLElement = fixture.nativeElement;
+      (host.querySelector('#btn-crear-perfil-sidebar') as HTMLElement).click();
+      fixture.detectChanges();
+      await new Promise((r) => setTimeout(r, 40));
+      fixture.detectChanges();
+
+      const sidebarInner = host.querySelector('#sidebarInner') as HTMLElement;
+      vi.spyOn(sidebarInner, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        right: 290,
+        top: 0,
+        bottom: 844,
+        width: 290,
+        height: 844,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      });
+
+      const emojiSpan = host.querySelector('#sidebar-lista-emojis .fila-emoji > span[data-emoji]') as HTMLElement;
+      expect(emojiSpan).toBeTruthy();
+      vi.spyOn(emojiSpan, 'getBoundingClientRect').mockReturnValue({
+        left: 225,
+        right: 269,
+        top: 260,
+        bottom: 304,
+        width: 44,
+        height: 44,
+        x: 225,
+        y: 260,
+        toJSON: () => ({}),
+      });
+
+      emojiSpan.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      const picker = document.body.querySelector('.tone-picker') as HTMLElement;
+      expect(picker).toBeTruthy();
+      expect(picker.querySelectorAll('.tone-btn').length).toBe(6);
+
+      vi.spyOn(picker, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        right: 272,
+        top: 0,
+        bottom: 52,
+        width: 272,
+        height: 52,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      });
+
+      await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+      const clampedLeft = parseFloat(picker.style.left);
+      expect(clampedLeft).toBe(9);
+      expect(clampedLeft + 272).toBeLessThanOrEqual(281);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: originalInnerWidth,
+      });
+    }
+  });
 });
 
 

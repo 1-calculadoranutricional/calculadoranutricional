@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:976ff7286f88510f353e057fe37793ff454b9137d87186ba126ca3c6521cfb83",
+  "pageVersion": "sha256:75698431e994b9e1b557167a7718cca0c5a0d081202a2b4cf5fd5cd42d497938",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
@@ -31,8 +31,8 @@
       "statement": "LeftSidebar agrupa la sección superior Perfiles (#btn-abrir-perfiles), accesos a las 4 comidas, Resumen total condicional, configuración y Mapa OpenWiki.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L304",
-          "version": "repo-lines-v1:8c469bbdb2753a33b25ee486d77185f9a6804aafb08d9d0e590209ed95a02c67:eyJzZWxlY3RlZExpbmVDb3VudCI6MzA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0ZjhiYWUwNDZkZGI4MmExZDQ5ZjgzMmY2MWY2NjUyYjZjODBiZTFjNDJiN2U4YTk5ZDVjOGE0YjlkZDU4ZDQ1In0"
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L322",
+          "version": "repo-lines-v1:5dd8f60cfadb0ddc0add8004444b71381eb5f710f974758f345dffb577b731d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZWU5YTQ5ZDE4Y2Q1MjE0ZTA3ZjI5NWIyM2I2ZmUxMDlkNjllZDY5ZDZjMTFmYjhmOGQ0MzZlODcyNDAzOWNhIn0"
         }
       ]
     },
@@ -51,7 +51,7 @@
       "statement": "ProfilesPanel (#panel1) integra el carrusel horizontal #lista-usuarios con SortableJS, ProfileEditor (#editor-usuario) y EmojiPicker.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/profiles-panel/profiles-panel.ts#L23-L138",
+          "resource": "repo://src/app/components/profiles-panel/profiles-panel.ts#L31-L146",
           "version": "repo-lines-v1:b50248500fe3e00d34b7985ec4ee03ba628eaee74c4b29bbbb2d72161027b8df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhMjBiZGJhZjRhMzcxNDIwMzFmNTU4NTNjZmFlOTg5Zjc5NGQ2NGVmZDU0NTJlNTcxY2I4ZTI3YjdjNzM2OTk4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjZGEzY2QxODk2NGFlMzRjZTFlMDVhMWVhYmYzODhlZTdiNTM2YmE2ZTdjYmY0ZTNkYTA0NDU3ZmVjZDE0NGUxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkODhmZGMwNDliNTA3MDZmYjVjNDk4NzkzZjc4ZDI1YzQyODQzNjlkYTNiMmZmOTUzY2M5M2M0NzRjNTgxNmQ5In0"
         },
         {
@@ -77,6 +77,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T22:06:33.313Z"
+    "at": "2026-12-04T23:46:44.354Z"
   }
 }

@@ -9,12 +9,14 @@ related: ["../architecture/overview.md", "../architecture/state-and-reactivity.m
 sources:
   - id: "openwiki-source-6af2c48dc576476091ab7378"
     resource: "repo://src/app/services/drawer-controller.ts"
+  - id: "openwiki-source-23966c02319d381791d872fb"
+    resource: "repo://src/app/utils/profile-drag.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T22:06:33.313Z"
+  at: "2026-12-04T23:46:44.354Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T22:06:33.313Z"
+    at: "2026-12-04T23:46:44.354Z"
 ---
 
 # Drawers móviles GPU de 3 estados y capa de overlays
@@ -35,6 +37,7 @@ stateDiagram-v2
 
 - **Animación pura en compositor (`translateX()`):** `DrawerController` nunca modifica el `width` CSS de `#rightSidebar` durante el arrastre ni al alternar entre estado `1` (290 px visibles) y estado `2` (pantalla completa); desliza `#rightSidebar` y sincroniza la alineación de `.right-summary-row strong` con `transform: translateX(...)` evitando *reflows* en cada frame. En `#sidebar`, interpola continuamente `--sidebar-profile-width` y `--sidebar-profile-duration` entre 4 columnas (290 px) y 5 columnas (ancho completo) para evitar efecto rebote al abrir a pantalla completa, cacheando escrituras de `#sidebarInner`.
 - **Umbral direccional de 4 px, filtro rápido y coalescencia rAF:** El listener `touchstart` es `passive: true` y descarta ancestros no desbordados con `scrollWidth <= clientWidth + 1` antes de invocar `getComputedStyle`, mientras `touchmove` bloquea el scroll vertical únicamente una vez superado un desplazamiento horizontal neto de 4 px y agrupa actualizaciones visuales dentro de `requestAnimationFrame`.
+- **Reordenamiento táctil de perfiles en 290 px (`computeProfileDragStep`):** Tanto [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) como [`ProfilesPanel`](../../src/app/components/profiles-panel/profiles-panel.ts) configuran `SortableJS` con `touchStartThreshold: 8`, bloquean `touch-action: none` en el asa `.perfil-avatar .emoji` y en el contenedor activo `.is-sorting-profiles`, y ejecutan un bucle rAF continuo mediante [`computeProfileDragStep`](../../src/app/utils/profile-drag.utils.ts) con `bridgeProfileOrderAtEdge` para desplazar y reordenar de principio a fin incluso cuando el dedo supera el borde de 280 px, suprimiendo el auto-scroll al situarse sobre la papelera.
 - **Respeto a `prefers-reduced-motion` y cierre seguro:** Al cambiar el tamaño de ventana por encima de 768 px o invocar `closeAll()`, limpia transformaciones en línea, propiedades `--sidebar-profile-*`, `drawer-scroll-locked` y restaura `aria-expanded` / `aria-hidden` / `inert` correctamente.
 
 ## Coordinación con `UiOverlay` y teclado

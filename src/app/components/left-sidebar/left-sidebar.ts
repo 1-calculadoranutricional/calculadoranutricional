@@ -22,6 +22,14 @@ import {
   dividirNombrePerfil,
   NombrePerfilPartes,
 } from '../../utils/nutrition.utils';
+import {
+  computeAnimatedScrollDelta,
+  computeProfileDragStep,
+  easeInOutQuad,
+  PROFILE_DRAG_ANIMATION_MS,
+  PROFILE_SCROLL_INTERVAL_MS,
+  ProfileDragStepResult,
+} from '../../utils/profile-drag.utils';
 import { EmojiPicker } from '../emoji-picker/emoji-picker';
 
 @Component({
@@ -341,11 +349,12 @@ export class LeftSidebar {
   private dragNombre: string | null = null;
   private isDragging = false;
   private isOverTrash = false;
-  private lastScrollTime = 0;
+  private lastScrollTriggerTime = -PROFILE_SCROLL_INTERVAL_MS;
+  private lastBridgeSwapTime = -PROFILE_DRAG_ANIMATION_MS;
   private lastPointerX = 0;
   private lastPointerY = 0;
-  private currentScrollFrame: number | null = null;
   private scrollCheckFrame: number | null = null;
+  private scrollAnimFrame: number | null = null;
 
   private readonly onPointerMoveBound = (e: PointerEvent | MouseEvent | TouchEvent) =>
     this.onPointerMove(e);
@@ -682,7 +691,7 @@ export class LeftSidebar {
 
     this.sortableInstance = Sortable.create(container, {
       group: 'sidebar-usuarios',
-      animation: 300,
+      animation: PROFILE_DRAG_ANIMATION_MS,
       draggable: '.sidebar-perfil-item:not(.add)',
       handle: '.perfil-avatar .emoji',
       filter: '.add',
@@ -691,30 +700,49 @@ export class LeftSidebar {
       ghostClass: 'drag-ghost',
       fallbackClass: 'drag-fallback',
       delay: 100,
-      swapThreshold: 0.4,
+      touchStartThreshold: 8,
+      swapThreshold: 0.45,
       delayOnTouchOnly: true,
       scroll: false,
+      onChange: () => {
+        this.lastBridgeSwapTime = performance.now();
+      },
       onStart: (evt) => {
         this.dragCard = evt.item;
         this.dragNombre = this.dragCard.getAttribute('data-nombre');
+        container.classList.add('is-sorting-profiles');
         this.posicionarTrashBin();
         this.isOverTrash = false;
         this.isDragging = true;
+        this.lastScrollTriggerTime = -PROFILE_SCROLL_INTERVAL_MS;
+        this.lastBridgeSwapTime = -PROFILE_DRAG_ANIMATION_MS;
+
+        const itemRect = evt.item.getBoundingClientRect();
+        this.lastPointerX = itemRect.left + itemRect.width / 2;
+        this.lastPointerY = itemRect.top + itemRect.height / 2;
 
         const orig = (evt as unknown as { originalEvent?: Event }).originalEvent;
         if (orig) {
           this.actualizarCoordenadas(orig);
         }
 
-        window.addEventListener('pointermove', this.onPointerMoveBound, { passive: true });
-        window.addEventListener('mousemove', this.onPointerMoveBound);
-        window.addEventListener('touchmove', this.onPointerMoveBound, { passive: true });
-        this.scrollCheckFrame = requestAnimationFrame(() => this.checkScroll());
+        window.addEventListener('pointermove', this.onPointerMoveBound, {
+          capture: true,
+          passive: true,
+        });
+        window.addEventListener('mousemove', this.onPointerMoveBound, { capture: true });
+        window.addEventListener('touchmove', this.onPointerMoveBound, {
+          capture: true,
+          passive: true,
+        });
+        this.scrollCheckFrame = requestAnimationFrame((now) => this.checkScroll(now));
       },
       onEnd: (evt) => {
         this.isDragging = false;
         this.limpiarDragListeners();
-        this.lastScrollTime = 0;
+        container.classList.remove('is-sorting-profiles');
+        this.lastScrollTriggerTime = -PROFILE_SCROLL_INTERVAL_MS;
+        this.lastBridgeSwapTime = -PROFILE_DRAG_ANIMATION_MS;
         this.lastPointerX = 0;
         this.lastPointerY = 0;
 
@@ -749,69 +777,138 @@ export class LeftSidebar {
 
   private limpiarDragListeners(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    window.removeEventListener('pointermove', this.onPointerMoveBound);
-    window.removeEventListener('mousemove', this.onPointerMoveBound);
-    window.removeEventListener('touchmove', this.onPointerMoveBound);
+    this.listaUsuariosRef()?.nativeElement?.classList.remove('is-sorting-profiles');
+    window.removeEventListener('pointermove', this.onPointerMoveBound, true);
+    window.removeEventListener('mousemove', this.onPointerMoveBound, true);
+    window.removeEventListener('touchmove', this.onPointerMoveBound, true);
     if (this.scrollCheckFrame !== null) {
       cancelAnimationFrame(this.scrollCheckFrame);
       this.scrollCheckFrame = null;
     }
-    if (this.currentScrollFrame !== null) {
-      cancelAnimationFrame(this.currentScrollFrame);
-      this.currentScrollFrame = null;
+    if (this.scrollAnimFrame !== null) {
+      cancelAnimationFrame(this.scrollAnimFrame);
+      this.scrollAnimFrame = null;
     }
   }
 
-  private animateScroll(container: HTMLElement, distance: number, duration = 300): void {
-    if (this.currentScrollFrame !== null) cancelAnimationFrame(this.currentScrollFrame);
-    const start = container.scrollLeft;
-    const startTime = performance.now();
-
-    const step = (time: number) => {
-      const t = Math.min(1, (time - startTime) / duration);
-      const eased = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-      container.scrollLeft = start + distance * eased;
-      if (t < 1) {
-        this.currentScrollFrame = requestAnimationFrame(step);
-      } else {
-        this.currentScrollFrame = null;
-      }
-    };
-    this.currentScrollFrame = requestAnimationFrame(step);
+  private getCardScrollStepPx(container: HTMLElement): number {
+    const firstCard = container.querySelector<HTMLElement>('.sidebar-perfil-item:not(.add)');
+    const width = firstCard?.offsetWidth || 60;
+    const gapRaw = Number.parseFloat(getComputedStyle(container).columnGap || getComputedStyle(container).gap);
+    const gap = Number.isFinite(gapRaw) ? gapRaw : 4;
+    return width + gap;
   }
 
-  private checkScroll(): void {
+  private animateScroll(el: HTMLElement, delta: number, duration: number): void {
+    if (this.scrollAnimFrame !== null) {
+      cancelAnimationFrame(this.scrollAnimFrame);
+      this.scrollAnimFrame = null;
+    }
+    const start = el.scrollLeft;
+    const startTime = performance.now();
+    const step = () => {
+      if (!this.isDragging) {
+        this.scrollAnimFrame = null;
+        return;
+      }
+      const progress = Math.min(Math.max(0, performance.now() - startTime) / duration, 1);
+      el.scrollLeft = start + delta * easeInOutQuad(progress);
+      if (progress < 1) {
+        this.scrollAnimFrame = requestAnimationFrame(step);
+      } else {
+        this.scrollAnimFrame = null;
+      }
+    };
+    this.scrollAnimFrame = requestAnimationFrame(step);
+  }
+
+  private bridgeProfileOrderAtEdge(
+    container: HTMLElement,
+    step: ProfileDragStepResult,
+    now: number,
+  ): void {
+    if (step.edgeDirection === 0 || !this.dragCard || this.isOverTrash) return;
+    if (now - this.lastBridgeSwapTime < PROFILE_DRAG_ANIMATION_MS) return;
+
+    const draggableItems = Array.from(container.children).filter(
+      (el): el is HTMLElement =>
+        el instanceof HTMLElement &&
+        el.classList.contains('sidebar-perfil-item') &&
+        !el.classList.contains('add'),
+    );
+    if (
+      draggableItems.some((el) => Boolean((el as HTMLElement & { animated?: unknown }).animated))
+    ) {
+      return;
+    }
+
+    const currentIndex = draggableItems.indexOf(this.dragCard);
+    if (currentIndex === -1) return;
+
+    const sortableApi = this.sortableInstance as
+      | (Sortable & {
+          captureAnimationState?: () => void;
+          animateAll?: (callback?: () => void) => void;
+        })
+      | null;
+
+    if (step.edgeDirection === 1 && currentIndex < draggableItems.length - 1) {
+      const nextItem = draggableItems[currentIndex + 1];
+      sortableApi?.captureAnimationState?.();
+      container.insertBefore(nextItem, this.dragCard);
+      sortableApi?.animateAll?.();
+      this.lastBridgeSwapTime = now;
+    } else if (step.edgeDirection === -1 && currentIndex > 0) {
+      const prevItem = draggableItems[currentIndex - 1];
+      sortableApi?.captureAnimationState?.();
+      container.insertBefore(this.dragCard, prevItem);
+      sortableApi?.animateAll?.();
+      this.lastBridgeSwapTime = now;
+    }
+  }
+
+  private checkScroll(now = performance.now()): void {
     if (!this.isDragging || !this.dragCard) return;
     const container = this.listaUsuariosRef()?.nativeElement;
     if (!container) return;
 
     const rect = container.getBoundingClientRect();
-    const now = Date.now();
-    const insideContainer =
-      this.lastPointerX >= rect.left &&
-      this.lastPointerX <= rect.right &&
-      this.lastPointerY >= rect.top &&
-      this.lastPointerY <= rect.bottom;
-    const nearEdge = this.lastPointerX - rect.left < 20 || rect.right - this.lastPointerX < 20;
+    const maxScrollLeft = Math.max(0, container.scrollWidth - container.clientWidth);
+    const step = computeProfileDragStep({
+      pointerX: this.lastPointerX,
+      pointerY: this.lastPointerY,
+      rect: {
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+      },
+      scrollLeft: container.scrollLeft,
+      maxScrollLeft,
+      isOverTrash: this.isOverTrash,
+    });
 
     if (this.sortableInstance) {
-      this.sortableInstance.option('swapThreshold', nearEdge ? 1 : 0.4);
+      this.sortableInstance.option('swapThreshold', step.nearEdge ? 1 : 0.45);
     }
 
-    if (insideContainer && now - this.lastScrollTime >= 310) {
-      this.lastScrollTime = now;
-      const card = container.querySelector<HTMLElement>('.sidebar-perfil-item');
-      if (card) {
-        const cardWidth = card.offsetWidth;
-        if (this.lastPointerX - rect.left < 20) {
-          this.animateScroll(container, -cardWidth);
-        } else if (rect.right - this.lastPointerX < 20) {
-          this.animateScroll(container, cardWidth);
-        }
+    if (step.scrollDirection !== 0 && now - this.lastScrollTriggerTime >= PROFILE_SCROLL_INTERVAL_MS) {
+      const cardStep = this.getCardScrollStepPx(container);
+      const delta = computeAnimatedScrollDelta(
+        step.scrollDirection,
+        container.scrollLeft,
+        maxScrollLeft,
+        cardStep,
+      );
+      if (delta !== 0) {
+        this.lastScrollTriggerTime = now;
+        this.animateScroll(container, delta, PROFILE_DRAG_ANIMATION_MS);
       }
     }
 
-    this.scrollCheckFrame = requestAnimationFrame(() => this.checkScroll());
+    this.bridgeProfileOrderAtEdge(container, step, now);
+
+    this.scrollCheckFrame = requestAnimationFrame((frameNow) => this.checkScroll(frameNow));
   }
 
   private actualizarCoordenadas(e: Event): void {

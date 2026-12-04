@@ -4604,15 +4604,9 @@ table.custom-food-table td:nth-child(3) {
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.perfil-card:hover,
 .perfil-card:focus-visible {
-  background: var(--hover-bg);
-}
-
-.perfil-card.active {
-  border-color: var(--blue);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--blue);
+  outline: 2px solid var(--border);
+  outline-offset: -2px;
 }
 
 .perfil-card.add {
@@ -4644,6 +4638,11 @@ table.custom-food-table td:nth-child(3) {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+#lista-usuarios .perfil-card:not(.add) .perfil-avatar .emoji,
+#sidebar-lista-usuarios .sidebar-perfil-item:not(.add) .perfil-avatar .emoji {
+  touch-action: none;
 }
 
 .perfil-avatar.add .emoji {
@@ -4886,6 +4885,11 @@ table.custom-food-table td:nth-child(3) {
   touch-action: pan-x pan-y;
 }
 
+.sidebar-lista-usuarios.is-sorting-profiles,
+#lista-usuarios.is-sorting-profiles {
+  touch-action: none;
+}
+
 .sidebar-lista-usuarios:not(.con-perfiles) {
   justify-content: center;
 }
@@ -4918,26 +4922,9 @@ table.custom-food-table td:nth-child(3) {
   padding-inline: 6px;
 }
 
-.sidebar-perfil-item:hover,
 .sidebar-perfil-item:focus-visible {
-  background: var(--hover-bg);
-}
-
-.sidebar-perfil-item.active .perfil-nombre {
-  color: var(--blue);
-  font-weight: 700;
-}
-
-.sidebar-perfil-item.active::after {
-  content: '';
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 18px;
-  height: 2.5px;
-  border-radius: 999px;
-  background: var(--blue);
+  outline: 2px solid var(--border);
+  outline-offset: -2px;
 }
 
 .sidebar-perfil-item .perfil-avatar {
@@ -5037,9 +5024,18 @@ table.custom-food-table td:nth-child(3) {
   text-align: center;
 }
 
+.sidebar-profile-card button.seccion-card-header-toggle .seccion-meal-icon {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 .sidebar-profile-card button.seccion-card-header-toggle .seccion-chevron {
   position: absolute;
   right: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .sidebar-profile-card button.seccion-card-header-toggle.is-collapsed {
@@ -5269,27 +5265,35 @@ table.custom-food-table td:nth-child(3) {
 
 .tone-picker {
   position: fixed;
+  box-sizing: border-box;
   display: none;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  max-width: min(320px, calc(100vw - 16px));
+  gap: 2px;
+  max-width: min(274px, calc(100vw - 16px));
   max-height: 45vh;
   overflow-y: auto;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 6px;
+  padding: 4px;
   z-index: 1700;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 .tone-btn {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
   font-size: 1.9rem;
-  line-height: 1.1;
-  padding: 4px 6px;
+  line-height: 1;
+  padding: 0;
   border: none;
   border-radius: 8px;
   background: transparent;

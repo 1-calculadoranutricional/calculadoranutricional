@@ -592,12 +592,23 @@ export class EmojiPicker {
     requestAnimationFrame(() => {
       const rect = targetEl.getBoundingClientRect();
       const pickerRect = picker.getBoundingClientRect();
+      const boundsEl = this.compact()
+        ? targetEl.closest<HTMLElement>('#sidebarInner, #sidebar')
+        : targetEl.closest<HTMLElement>('.full-page-overlay');
+      const boundsRect = boundsEl ? boundsEl.getBoundingClientRect() : null;
+      const visibleLeft = boundsRect ? Math.max(8, Math.round(boundsRect.left) + 9) : 8;
+      const visibleRight = boundsRect
+        ? Math.min(window.innerWidth - 8, Math.round(boundsRect.right) - 9)
+        : window.innerWidth - 8;
+
       let left = rect.left + (rect.width - pickerRect.width) / 2;
       let top = rect.top - pickerRect.height - 8;
       if (top < 8) top = rect.bottom + 8;
-      if (left < 8) left = 8;
-      if (left + pickerRect.width > window.innerWidth - 8) {
-        left = window.innerWidth - pickerRect.width - 8;
+      if (left + pickerRect.width > visibleRight) {
+        left = visibleRight - pickerRect.width;
+      }
+      if (left < visibleLeft) {
+        left = visibleLeft;
       }
       if (top + pickerRect.height > window.innerHeight - 8) {
         top = Math.max(8, window.innerHeight - pickerRect.height - 8);
