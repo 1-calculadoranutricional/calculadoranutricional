@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/app/data/foods.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Catálogo de alimentos y validación bioquímica
@@ -27,7 +27,7 @@ El catálogo combina alimentos base inmutables almacenados en [`public/assets/da
 
 ## Taxonomía de 21 categorías y subcategorías
 
-[`CATEGORIAS_ESTRUCTURA`](../../src/app/data/nutrients.data.ts) define **21 categorías** principales agrupadas con sus subcategorías específicas (por ejemplo `Huevos` → `Huevos enteros`, `Claras`, `Yemas`; `Lácteos` → `Leches`, `Yogures`, `Quesos`, `Leches fermentadas`; `Alimentos infantiles y fórmulas`, `Suplementos nutricionales y deportivos`, entre otras), indexadas también en `SUBCATEGORIAS_POR_CATEGORIA`.
+[`CATEGORIAS_ESTRUCTURA`](../../src/app/data/nutrients.data.ts) define **21 categorías** principales agrupadas con sus subcategorías específicas (por ejemplo `Huevos` → `Clara de huevo`, `Huevo entero`, `Ovoproductos`, `Yema de huevo`; `Lácteos` → `Cremas, natas y dulce de leche`, `Leches`, `Quesos`, `Yogures y leches fermentadas`; `Alimentos infantiles y fórmulas`, `Suplementos nutricionales`, entre otras), indexadas también en `SUBCATEGORIAS_POR_CATEGORIA`.
 
 ## Normalización y protección contra datos corruptos
 
@@ -45,11 +45,11 @@ Al crear o editar un alimento propio desde [`CustomFoodModal`](../../src/app/com
 | Validación bioquímica | Restricción verificada (base 100 g) |
 | --- | --- |
 | Agua máxima | `agua <= 100 g` |
-| Masa total declarada | `agua + proteínas + carbohidratos + grasas + alcohol <= 105.5 g` |
-| Perfil proteico | Suma de aminoácidos (`mg -> g`) `<= proteínas * 1.15 + 0.05 g` |
-| Perfil glucídico | `fibra_total <= carb + 0.5 g`, `azúcares_totales <= carb + 0.5 g`, `azúcares_añadidos <= azúcares_totales + 0.5 g`, `fructosa <= azúcares_totales + 0.5 g` |
-| Perfil lipídico | `saturadas + trans + monoinsaturadas + poliinsaturadas <= grasas_totales * 1.05 + 0.2 g` |
-| PUFA y ácidos grasos | `omega_3_ala + omega_6_la + (ara + epa + dha)/1000 <= poliinsaturadas * 1.05 + 0.1 g` (cuando se declaran poliinsaturadas `> 0`) |
+| Masa efectiva declarada | `agua + max(prot, aminoSumG) + max(carb, fibra, azucaresTotales) + max(gras, lipidSubSum, pufaSumG) + alcohol + mineralG <= 105.5 g` |
+| Perfil proteico | Si se declaran `Proteínas`: `aminoSumG <= prot * 1.05 + 0.05 g` |
+| Perfil glucídico | Si se declaran `Carbohidratos`: `fibra <= carb + 0.05 g`, `azucaresTotales/azucaresAnadidos/fructosa <= carb + 0.1 g` y `fibra + azucaresTotales <= carb + 0.5 g`. Si se declaran `Azúcares totales`: `azucaresAnadidos <= azucaresTotales + 0.1 g` y `fructosa <= azucaresTotales + 0.05 g` |
+| Perfil lipídico | Si se declaran `Grasas totales`: cada subfracción (`sat`, `mono`, `poli`, `trans`) `<= gras + 0.1 g`, `sat + mono + poli <= gras + 0.25 g` y `pufaSumG <= gras + 0.1 g` |
+| PUFA y ácidos grasos | Si se declaran `Grasas poliinsaturadas totales`: `omega_3_ala + omega_6_la + (ara + epa + dha)/1000 <= poliinsaturadas + 0.35 g` |
 
 ### Energía Atwater: diferencia documentada entre `CustomFoodModal` y `ManualEditor`
 

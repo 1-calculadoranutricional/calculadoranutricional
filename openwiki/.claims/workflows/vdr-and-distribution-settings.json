@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:482f544fbd83f797a8af1e5c86f9148c95caaa0c4c38b9a6b5ba417abdba0e6e",
+  "pageVersion": "sha256:95c6708390962743be3e9318e97f7f123115467166416c328d5123b069207f57",
   "claims": [
     {
       "id": "vdr-panel-presets-and-draft",
@@ -23,6 +23,16 @@
       ]
     },
     {
+      "id": "settings-modal-restore-defaults",
+      "statement": "SettingsModal (#settings) solicita confirmación mediante UiOverlay.mostrarConfirmacion antes de invocar store.restaurarMetas() o store.vaciarComidas().",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/settings-modal/settings-modal.ts#L52-L113",
+          "version": "repo-lines-v1:d7dd46b327e2128441179211f4d00de09b9fc5d2ca1d5706f9f983cd5ca96271:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MTg4YWE0YWFkM2M5N2E4NzI2OWQyZDk1NjNiOThhZGJiZDQ2ODYzMGI3MzlhMDczYjY2MmIxZDhlYzBiZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyYzI0ODk5YTg1OWY2ZGM3MmVkMTQxMmYxNTQzNzNlZWQyNTRhN2U2MWUwMGI1YzMzZmMwYTZiOTEwZGIxYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
       "id": "editable-input-directive",
       "statement": "EditableInput sincroniza inputs numéricos editables y navegación por Enter/Shift+Enter dentro de #editor-usuario, #panel1, #panel, #panel2 y #meal-page sin FormsModule.",
       "evidence": [
@@ -35,6 +45,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:23:46.879Z"
+    "at": "2026-12-04T20:32:26.931Z"
   }
 }

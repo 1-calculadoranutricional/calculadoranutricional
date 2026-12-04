@@ -11,10 +11,10 @@ sources:
     resource: "repo://src/app/services/drawer-controller.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Drawers móviles GPU de 3 estados y capa de overlays
@@ -41,7 +41,7 @@ stateDiagram-v2
 
 1. Abrir un drawer cierra automáticamente el drawer opuesto, activa `#overlay` y sincroniza `aria-hidden`, `inert` y `drawer-scroll-locked` sobre `#sidebar` y `#rightSidebar`.
 2. Cualquier botón de navegación en `LeftSidebar` o `RightSidebar` llama a `drawer.closeAll()` antes de abrir un overlay modal para que el usuario nunca quede atrapado detrás de un backdrop móvil.
-3. Pulsar `Escape` con un drawer abierto o con overlays apilados resuelve ordenadamente desde `App.onEscapeKey()` → `UiOverlay.closeTopOverlay()`.
+3. Pulsar `Escape` con overlays apilados resuelve desde el enlace `host` de `App` (`'(document:keydown.escape)': 'ui.closeTopOverlay()'`) en orden LIFO (confirmación → panel → página), mientras que los drawers móviles se cierran tocando `#overlay`, deslizando hacia el borde o mediante `drawer.closeAll()`.
 
 ## Enlaces relacionados
 

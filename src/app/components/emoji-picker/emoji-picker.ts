@@ -17,17 +17,25 @@ import { EmojiCatalog, EmojiCatalogItem } from '../../services/emoji-catalog';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-emoji-picker',
   template: `
-    <section class="seccion-card emoji-picker-card" aria-label="Selector de emoji">
-      <div class="seccion-card-header">
-        <span class="seccion-card-title seccion-card-title-with-icon">
-          <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
-            sentiment_satisfied
+    <section
+      [class.seccion-card]="!sinTarjeta()"
+      [class.emoji-picker-card]="!sinTarjeta()"
+      [class.emoji-picker-cardless]="sinTarjeta()"
+      [class.emoji-picker-compact]="compact()"
+      aria-label="Selector de emoji"
+    >
+      @if (mostrarEncabezado()) {
+        <div class="seccion-card-header">
+          <span class="seccion-card-title seccion-card-title-with-icon">
+            <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+              sentiment_satisfied
+            </span>
+            <span>Elegir emoji</span>
           </span>
-          <span>Elegir emoji</span>
-        </span>
-        <span class="seccion-card-count">Tonos: mantener o clic derecho</span>
-      </div>
-      <div #listaEmojis id="lista-emojis" class="lista-emojis-grid"></div>
+          <span class="seccion-card-count">Tonos: mantener o clic derecho</span>
+        </div>
+      }
+      <div #listaEmojis [attr.id]="listId()" class="lista-emojis-grid"></div>
     </section>
   `,
 })
@@ -38,6 +46,10 @@ export class EmojiPicker {
   private readonly catalog = inject(EmojiCatalog);
 
   readonly activo = input.required<boolean>();
+  readonly listId = input<string>('lista-emojis');
+  readonly compact = input<boolean>(false);
+  readonly sinTarjeta = input<boolean>(false);
+  readonly mostrarEncabezado = input<boolean>(true);
   readonly emojiSeleccionado = output<string>();
 
   private readonly listaRef = viewChild<ElementRef<HTMLDivElement>>('listaEmojis');

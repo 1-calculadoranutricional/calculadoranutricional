@@ -13,10 +13,10 @@ sources:
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Persistencia en `localStorage` y migración v1/v2
@@ -31,7 +31,6 @@ La aplicación funciona completamente sin servidor de base de datos, persistiend
 | `calculadora_nutricional_state_v1` | `NutritionStore` (solo lectura migratoria) | Esquema multiusuario heredado compatible con `hidratarMultiPerfil` |
 | `calculadora_nutricional_custom_foods_v1` | `FoodsCatalog` | Arreglo JSON de alimentos creados por el usuario |
 | `emojibase_es_18_0_0_local_v1` | `EmojiCatalog` | Caché local compacto de Emojibase ES v18.0.0 |
-| Preferencia de tema | `UiOverlay` / `SettingsModal` | Modo `'auto' \| 'light' \| 'dark'` restaurado al arrancar |
 
 ## Flujo de hidratación y migración (`v2` y `v1`)
 

@@ -125,7 +125,13 @@ export class DrawerController {
       return;
     }
 
-    if (this.hasHorizontallyScrollableAncestor(event.target)) {
+    const targetEl = event.target instanceof HTMLElement ? event.target : null;
+    if (
+      targetEl?.closest(
+        '#sidebar-lista-usuarios .sidebar-perfil-item:not(.add), .drag-fallback, .sortable-fallback',
+      ) ||
+      this.hasHorizontallyScrollableAncestor(event.target)
+    ) {
       this.resetTouchTracking();
       return;
     }

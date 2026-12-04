@@ -13,14 +13,18 @@ sources:
     resource: "repo://package.json"
   - id: "openwiki-source-1b6b17b8afa47babcf26380f"
     resource: "repo://src/app/app.config.ts"
+  - id: "openwiki-source-d3086358408fd7acf5360013"
+    resource: "repo://src/app/app.html"
+  - id: "openwiki-source-90557abc3fcd113a1b1fe7ed"
+    resource: "repo://src/app/components/total-section/total-section.ts"
   - id: "openwiki-source-dccb615612ddaff4b1190b0b"
     resource: "repo://src/app/data/nutrients.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-03T21:23:46.879Z"
+  at: "2026-12-04T20:32:26.931Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-03T21:23:46.879Z"
+    at: "2026-12-04T20:32:26.931Z"
 ---
 
 # Guía rápida de Calculadora Nutricional
@@ -40,7 +44,7 @@ flowchart LR
 ```
 
 - **Arranque sin `zone.js`:** [`appConfig`](../src/app/app.config.ts) registra únicamente `provideBrowserGlobalErrorListeners()` y `provideRouter(routes)`.
-- **Cuatro comidas fijas:** `Desayuno`, `Almuerzo`, `Merienda` y `Cena` definidas en [`COMIDAS`](../src/app/data/nutrients.data.ts), más una vista consolidada diaria (`TotalPage`).
+- **Cuatro comidas fijas y resumen total condicional:** `Desayuno`, `Almuerzo`, `Merienda` y `Cena` definidas en [`COMIDAS`](../src/app/data/nutrients.data.ts), más una quinta tarjeta multicolor ([`TotalSection`](../src/app/components/total-section/total-section.ts), `#card-total`) y la vista consolidada [`TotalPage`](../src/app/components/total-page/total-page.ts) habilitadas cuando al menos 2 comidas tienen alimentos cargados.
 - **70 nutrientes modelados:** 69 nutrientes editables definidos en `nutrients.json` más `Sólidos totales`, derivado dinámicamente (`peso - agua`). Ver [Modelo de nutrientes y composición](concepts/nutrients-and-composition-model.md).
 
 ## Comandos principales
@@ -48,7 +52,7 @@ flowchart LR
 | Propósito | Comando | Notas |
 | --- | --- | --- |
 | Servidor de desarrollo | `npm run dev` | Expone Vite/Angular en `0.0.0.0:3000` |
-| Compilación de producción | `npm run build` | Genera el bundle browser/SSR en `dist/` |
+| Compilación de producción | `npm run build` | Compila la SPA cliente (CSR) en `dist/` |
 | Linter del proyecto | `npm run lint` | Ejecuta `ng lint` (`angular-eslint`) |
 | Pruebas unitarias | `npm test -- --watch=false` | Ejecuta Vitest con `jsdom` |
 | Sincronizar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` | Recalcula claims, índices, manifiestos y `openwiki-graph.json` |

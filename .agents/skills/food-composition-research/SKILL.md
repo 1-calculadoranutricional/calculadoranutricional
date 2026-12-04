@@ -65,7 +65,7 @@ Before editing `public/assets/data/foods.json`, check:
 3. Run the automated validator and unit tests:
    ```bash
    node .agents/skills/food-composition-research/scripts/validate-food-entry.mjs <food_id>
-   npx ng test --watch=false
+   npm test -- --watch=false
    ```
 
 ### Step 5: Report Transparently (Mobile-Friendly Format)

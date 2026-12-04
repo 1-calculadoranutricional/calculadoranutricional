@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:123f8b0d7d483cce837c04eb7a9e61f561910b4e88a188ad4444f60f1f0f74f2",
+  "pageVersion": "sha256:43fe3d4bee5fb8931f1407750cf494ddcd1873cde647a206fd44ed7883d7156c",
   "claims": [
     {
       "id": "nutrients-json-70-entries",
@@ -14,7 +14,7 @@
     },
     {
       "id": "nutrients-flat-index-and-vdr-base",
-      "statement": "nutrients.data.ts construye NUTRIENTES_PLANOS, NUTRIENTES_POR_ID, NUTRIENTES_POR_NOMBRE y VDR_BASE al inicializar el módulo.",
+      "statement": "nutrients.data.ts construye NUTRIENTES_PLANOS (con niveles), NUTRIENTES_POR_ID, NUTRIENTES_POR_NOMBRE y VDR_BASE inicialmente vacío ({}).",
       "evidence": [
         {
           "resource": "repo://src/app/data/nutrients.data.ts#L227-L280",
@@ -24,7 +24,7 @@
     },
     {
       "id": "nutrients-clinical-presets-scaling",
-      "statement": "calcularLimitesPreset escala dinámicamente los límites de los perfiles adulto_sano, control_lipidico y estricto_cero en proporción a la meta calórica.",
+      "statement": "calcularLimitesPreset escala dinámicamente 12 nutrientes (10 límites más monoinsaturadas y poliinsaturadas) para adulto_sano, control_lipidico y estricto_cero según la meta calórica.",
       "evidence": [
         {
           "resource": "repo://src/app/data/nutrients.data.ts#L283-L372",
@@ -34,17 +34,21 @@
     },
     {
       "id": "nutrients-solidos-runtime-derivation",
-      "statement": "calcularTotalesComida deriva Sólidos totales en tiempo de ejecución como peso total menos agua (acotado a >= 0).",
+      "statement": "calcularTotalesComida deriva Sólidos totales en tiempo de ejecución como peso total menos agua (>= 0), mientras ManualEditor.calcularSolidosManualG suma macros/subcomponentes y micronutrientes en gramos.",
       "evidence": [
         {
           "resource": "repo://src/app/utils/nutrition.utils.ts#L87-L129",
           "version": "repo-lines-v1:d27bb9eddf5674ca31d74fd0174455197f9776e5399b4637ef599b4d0883a18b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWQ0OTQyNDBkODZjNWQ2ODYyZGQ1MzM3NzhmOGMxYjc2NTllMTBjNzdiZjllZTA2NDdiNTQxODI0MTc0NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZGIzNmQwMmIwZGNmZTJkN2Q4NTY0ODNjYzIxZDJmMmRmMjZlMDE1NjU3NThmZmRmMTU2YzdiOGU2ODcyODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NDI4MjE4MzM3ZmI0NDkyMmE3NTZkNzRkOTgzYWE0ZjU4ZmUxNjgzOTdiNjJiMGFjMTNkMTdmODhkY2FmMjAifQ"
+        },
+        {
+          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L704-L753",
+          "version": "repo-lines-v1:3af7529f66231cfd7980f9d1d790bc9a4e32b1d79e70b8d570cd71a42120e2e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNWFkZjFjMTM2ZjEyZmE3YjU0NzkyYTdkMGE2NTc1ZDllY2I4ODdkYWQ2OWY1NGU0MzM3YTAyOWM2YjQyNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmYTA5OTNlZTZkNThmNTQ4MmM1N2JhYWUyOGU2ZDgwNTBjNjE1MmU4MGM5ZTdkZDA1N2E1YWY1NDlkZjk0NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZjEyNTljOTAyYzE0NzU2YzNhNDE2NjhhZDIxZmE2Y2Q1MTA2ZjgxNWFmZmI0ZWNmMzY1NjgxNGUyMWU4NzYifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:23:46.879Z"
+    "at": "2026-12-04T20:32:26.931Z"
   }
 }

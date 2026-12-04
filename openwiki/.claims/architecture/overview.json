@@ -1,24 +1,28 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5d2c8af03fca56732ee2f4c6dca9b7f57fbc8fcf1ed2f82a591ab06da0d60edd",
+  "pageVersion": "sha256:43005e02602b3719764e5d16debd890b5ba7c27c2eb2967db381bef5936cd251",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
-      "statement": "El componente raíz App inicializa DrawerController mediante afterNextRender, expone abrirPerfiles() para #btn-header-perfiles y delega Escape a UiOverlay.closeTopOverlay().",
+      "statement": "El componente raíz App usa consultas viewChild para inicializar DrawerController con afterNextRender, expone abrirPerfiles() para #btn-header-perfiles y delega Escape a UiOverlay.closeTopOverlay().",
       "evidence": [
         {
-          "resource": "repo://src/app/app.ts#L53-L105",
+          "resource": "repo://src/app/app.ts#L55-L107",
           "version": "repo-lines-v1:57ba7e7fc7eecd87644a3f64f1e1ae8a555fc4fdde638865efd21e4846f1a520:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YzExZTRkOTk2NTZkMDVhZGQwODVkMTIyNGJlZGMwZTdmNDJjNzE0OGFjYjRmN2ZmYTUzMmIxOGU5YTE3MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MjM4M2JjMzU2Y2Y1NmNlYzZkNmJmY2QwOWQ5ZGEyN2MyNjY3NDVlNTM5MjY3NjE2YzFmMjdmZjg4NzQ5ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "arch-app-inert-body",
-      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra el disparador #btn-header-perfiles y monta los paneles incluyendo app-profiles-panel y app-openwiki-modal.",
+      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra el disparador #btn-header-perfiles (sin ícono en el perfil base), monta app-total-section cuando hay >= 2 comidas con alimentos y aloja los paneles modales.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.html#L1-L120",
-          "version": "repo-lines-v1:72030b52e1f4b69b7cfa80d3636451f81658563d44937c00cf6a97d2c9b63bbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGFlN2NlM2M3ODIyNzBkNjYxMDhmZjkwNWIxMTdlMDM1NjE2Yzg0YzJjZTI3NDM4OTQzNDYwNjk2YmI5YzZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MzAzYjQ1ZTBhYzUwMDIzZWZlMGQ1MGE1NTUzODBjYTkwOWM5ZDZjYzhkNzgyNTMzZTNhMTgzZTI3MmIwNDQ5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/app.html#L1-L119",
+          "version": "repo-lines-v1:75ba7f247ef39ee831502e87d6fb16db4373cc0f1276263fd13f934d7f53ca91:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGFlN2NlM2M3ODIyNzBkNjYxMDhmZjkwNWIxMTdlMDM1NjE2Yzg0YzJjZTI3NDM4OTQzNDYwNjk2YmI5YzZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MzAzYjQ1ZTBhYzUwMDIzZWZlMGQ1MGE1NTUzODBjYTkwOWM5ZDZjYzhkNzgyNTMzZTNhMTgzZTI3MmIwNDQ5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/app/components/total-section/total-section.ts#L11-L148",
+          "version": "repo-lines-v1:b0299c1e3f946e24a1407bbe135e65457329e4c69e0a038588a6989e90910b08:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDE3MWJlZTZmMWVmZDA1M2M2MTc5Mzc0YmNkZDYzODRhZDQxNWI2ZjA1NWIxZGY3NjI2Y2RhNDA5Mzg3M2Q0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -73,6 +77,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:23:46.879Z"
+    "at": "2026-12-04T20:32:26.931Z"
   }
 }

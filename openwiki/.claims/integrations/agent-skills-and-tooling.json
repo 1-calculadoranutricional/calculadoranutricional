@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:508cd446db21a947290afe1e6dcf4f6da581bce3aec88a0b53b1701c17d7742d",
+  "pageVersion": "sha256:83c1240dbddacc390cd977bccac905281064c0455f1c92fc95269aaf007556ea",
   "claims": [
     {
       "id": "agents-skills-registry",
-      "statement": "AGENTS.md registra las workspace skills food-composition-research, modern-web-guidance, performance-bolt, security-sentinel y openwiki-sync junto al bloque OPENWIKI.",
+      "statement": "AGENTS.md registra las workspace skills food-composition-research, modern-web-guidance, performance-bolt, security-sentinel y openwiki-sync junto al protocolo de evolución y refinamiento (§5) y el bloque OPENWIKI.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L10-L45",
-          "version": "repo-lines-v1:fcb298cec8c82786bf873c39762e9301f6fa7cc9a54be528660573b76f50dc14:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNDg1ODdiZDlhMWNmMmRhZjE2MzIzMzNiY2I2YzdmMTc5YWQ5ZGI5ZGIyOGUwODgwOThiODBhZTNkNDBmNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOTk3YmRkNTM0YzViNmVkOTg4YmZiYTgwMDZlMWYyMDZhMTIwM2E5YmIzZWY5YThjZDFmZTQ3Y2U2ZjBiYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhYTk0ZWY3NzBhNjZhNTA2MjllMGQ2YTBjNjFjZDNjN2UyNTY3MzUyY2JjMTY3ODk1YzNiYTBhYzdmZGY5NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZTlkNWZmOGIyNDg1ZjcxNjVjYTViZGM0NDJhYzMwNWFiZjhmMzllNGMxMGNmODc2ZTZjM2YxMGUzNDAxMDEifQ"
+          "resource": "repo://AGENTS.md#L10-L50",
+          "version": "repo-lines-v1:369bf4dd62c3bf7f05e7231c65c70de9cb9d8e62dd40cf0f9f2d2a95cc04ee55:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNDg1ODdiZDlhMWNmMmRhZjE2MzIzMzNiY2I2YzdmMTc5YWQ5ZGI5ZGIyOGUwODgwOThiODBhZTNkNDBmNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ODZjNGQ4NmI3ZGRmNGVmMTFkZjJiNjNkODc5MzE2OTMzYTI2MWVkZjIzMWQ4N2VjNzFhMjc0NTY4MDAyNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2NTM4ZTViNmRhNGVmNDdhNGQ5Mjg1ZmY5M2Y3MjRhNTAyZjY5ZjM0OWE5NzljNDg3MmNjZWRhNTU1MDI3NWMifQ"
         }
       ]
     },
@@ -34,29 +34,33 @@
     },
     {
       "id": "openwiki-modal-visualizer",
-      "statement": "OpenwikiModal carga perezosamente /assets/data/openwiki-graph.json, ejecuta una simulación force-directed con núcleo ampliado y mayor separación entre nodos, aristas curvas Bezier, partículas direccionales, etiquetas contextuales sin solapamiento, arrastre individual de nodos y zoom/paneo multi-touch con viewBox responsivo.",
+      "statement": "OpenwikiModal carga perezosamente /assets/data/openwiki-graph.json, ejecuta una simulación force-directed con seguimiento de satélites al soltar el núcleo, calcula centrado/zoom por caja delimitadora en openwiki-graph-fit.ts (computeGraphFitView), soporta pantalla completa (.is-graph-fullscreen + Escape en UiOverlay), carrusel de dominios, tablas con data-label y reinicia el scroll lector mediante afterRenderEffect tras renderizar o activar la pestaña Documento preservando saltos #ancla.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.ts#L153-L353",
-          "version": "repo-lines-v1:89efc8b124886bae9e67cb64973cd625bb2813b995b86d71221ed88d4fe05f72:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMDc5ZWRmNjk5NmQ1Y2Y2YjU3Njg5MTcwNTVhZDJiOGNiMWMyYjVkZmNmZTZmMTRiN2ZkNmY2YTUzZGJhYmRhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmMDVhMTNhMWYwYzJlOGZjZjk1ZWMxNjFjOGMxYjhkMzliNWVhNzUyODU0NmExYjhlMDg3OGQ1ZDc1Mzg3MzFhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMzdmMGI1M2E2NWMzYzkyMjg1YjBhMDQ5ZDc2NmZiN2E0Y2I3MjMwYTI2YmNlY2Q4NDBmZWFjMjFjNDhhNjc2In0"
+          "resource": "repo://src/app/components/openwiki-modal/openwiki-graph-fit.ts#L1-L79",
+          "version": "repo-lines-v1:36a8917cf2c9a0c36009508b9492e97dc41642ae067c53f08b01a3e2a13d31dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkYmY5MDg1MGJiNmY3NTUzYTkyMmViM2ZmYmNiZjgwOGRiZDE5NmZjZTIyOWEwMzEzNTZmN2M4MzAyNWZlYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.ts#L1071-L1350",
-          "version": "repo-lines-v1:8dcad4551027495db7854e3331705ba692939bf87dadef4073a9a9c63b653710:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5OTkyNWFkZGVmNzc2YWMxYmQ4ZGVkODVjMWUzMTlkYTMzZTY0MWUxMThjYzQ2NGNjMjk0NGM4ZDJkYmE5NTRmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NmRmNmYwZWFkYjljZjNjM2IwODRlNGI5ZmZjZWQ1YWE5ODcxMzJhZGI3N2FjYTFlNjkxYmI3NzUxODNmZjk1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3YWQ0ZDgyNjA5N2JjNzJlMTExM2EwZTRiZDkzY2RhMzY4OWRkNzM1OTdmMzRjM2U1YTEzMTE2ZmEyNTY5ZGVhIn0"
+          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.ts#L1308-L1638",
+          "version": "repo-lines-v1:0b5070fef3dd2516b3ce49a7d56b064af089131efe9a55cd13e30656842e5eeb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlN2RkZjVkYmRiYWU4M2I0ODEyMjViNmNjOTBiYjE0YzZjYmY3NjQ2NDk0MTM3NDliN2FkZWNkOTNiYmNhODY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWYwMDc2M2JlOWZmMDdlN2MxYzU3ZGEzZjE4NGU4Y2ZiM2EzYzIwZGNiYWZjOWEyNzI3NTViMWRjNmFlOTUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZDk4NTNlMGRiOWJmMjk4ZmJiNjQxNDAyYWE0YzRjODc1Y2RhMTQzODkxODExYzJhMmYyZDdlMDg2ZTc0YmYxIn0"
         },
         {
-          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.ts#L1582-L1775",
-          "version": "repo-lines-v1:be9562969490cb32707dd0be98bbae62d6b240014a2af62477ac040662fc899d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxYjY1NTA2MmFlNWUyNmJjMzQ3ZGRhOWUxMWNhYWIzNWJlNDM1MGM5NjUwNzY3MDg2MjIxNDQyZGM5ZjdlZmI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZjNmMzNjNmE3MDg0MDRjNWE5MjNkYzI2MDNkODViZDM1ODU4YTEyNDc4MTFmMTY3NjdmOTAyYzhkYjY0Zjc3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ZWUxOGMxMDY4ZDAxMWRjZGY1NWVjMjhiMjI0M2UzZmIwMTRmOTJkNmJlNmMzN2M3ZmEzZTlhYjUxYjI2ZjkzIn0"
+          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.ts#L1731-L2100",
+          "version": "repo-lines-v1:52941579a70b2de0cffeab1bc86be2ccc3a68b9e9360ed34ec53a08de8c28641:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NmRhZjBkZDdiYzNjMTJiOTE3NjgwMzU4MGZkNTY2MzM4ZGYyZDVjZGM0ZDViM2JiZjkyN2JlMWEzMDc5MzJhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2YThiYmI0MWYzODA5Njg0NzQzZmM4ZGU0NzJlYzZlMWZiM2VjMWQzZjliNTA4MjU1NTAyMWUwYmE3YWU0Zjg2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5N2Q4NjMyZTU0ZTkyOThhYmI5NTg3MjdlMmQ1MTQwOGFiYWYxMzY2MDM1Mzc5MTAxNDBhYmY2NWIzMGFiNjEzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkZDBiNmVhZTgxYjg1MDFkZjIwODIyMGRhYzU2ZWVlZDc0OTRiMWVhMWZkZjM2OWJkYWIzZDQxZmFmY2ExZmYxIn0"
         }
       ]
     },
     {
       "id": "openwiki-markdown-ast-xss-safe",
-      "statement": "openwiki-markdown.ts y OpenwikiInlineSpans parsean encabezados, tablas, listas, bloques Mermaid y enlaces relativos bloqueando javascript:, data: y vbscript: sin usar innerHTML.",
+      "statement": "openwiki-markdown.ts y OpenwikiInlineSpans parsean encabezados, tablas (preservando \\| escapados en parseTableCells), listas, bloques Mermaid y enlaces relativos bloqueando javascript:, data: y vbscript: sin usar innerHTML.",
       "evidence": [
         {
           "resource": "repo://src/app/components/openwiki-modal/openwiki-markdown.ts#L60-L126",
           "version": "repo-lines-v1:e9e496c534a2ca59fe637932464bfb5c3d23572607a9d99f71bf915ed81c6c50:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNTk0YTk2MmE2YTY2M2Y2ZWI3Mjk1ZjZlOWY1NmU1ODhiN2IyMTIyZjkyNWI2ZGVhOWExZjQ1MDM0Nzc2YzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiOTZjNTJmODU2ZmVmZDhmODhlOTYyYTExYTM5MmViYTRiMTc4Mjg3NmQ3MGViMzAwOWUyMmNiOTk2ODI1MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiMGJjMDdiNDNlYWVmYmYyOGNlNzY0MmEzODJkMGJlYjgyNDEwZWU1MTM5YTIzNjM3ZjZmYzNmYWQ2MjY1N2EifQ"
+        },
+        {
+          "resource": "repo://src/app/components/openwiki-modal/openwiki-markdown.ts#L302-L325",
+          "version": "repo-lines-v1:dbe6876b27aaf37c936f62397da52b96b070d7f22a2ba49764b36c89ad129eb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZGE5N2JiM2U4NTgyOTVkZWZkYjEwN2M4MzA4YTkxNzI0NDVkMDIwN2U4OWE0NTVmM2VmZWYyZDRiMTcxZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkNjY5YmYxMTY1YWVmMmI4NTYyOWE3ZWNhYTA0NDMzZTlhYmVhM2YyN2ZiYWE1MjM4ZmNjOWQzMDI1YzMwYWUifQ"
         },
         {
           "resource": "repo://src/app/components/openwiki-modal/openwiki-inline-spans.ts#L1-L64",
@@ -67,6 +71,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-03T21:23:46.879Z"
+    "at": "2026-12-04T20:32:26.931Z"
   }
 }

@@ -290,7 +290,7 @@ describe('OpenwikiModal', () => {
     zoomReadout.click();
     fixture.detectChanges();
     expect(zoomReadout.textContent?.trim()).toBe('100%');
-    expect(graphLayer.getAttribute('transform')).toBe('translate(0 0) scale(1)');
+    expect(graphLayer.getAttribute('transform')).toMatch(/^translate\(-?\d+(\.\d+)? -?\d+(\.\d+)?\) scale\(1\)$/);
   });
 
   it('drags individual nodes without panning canvas and renders contextual non-overlapping labels', async () => {
@@ -414,6 +414,436 @@ describe('OpenwikiModal', () => {
     );
     fixture.detectChanges();
   });
+
+  it('renders single-row domain carousel, parses escaped-pipe tables cleanly, and lets connected nodes follow a released nucleus', async () => {
+    const tableAndHubGraph: OpenwikiGraphData = {
+      ...MOCK_GRAPH,
+      nodes: [
+        MOCK_GRAPH.nodes[0],
+        {
+          ...MOCK_GRAPH.nodes[1],
+          body: [
+            '# Visión general',
+            '',
+            '| Superficie / Signal | Tipo / Valores | `z-index` | Responsabilidad |',
+            '| --- | --- | --- | --- |',
+            "| `activePage()` | `signal<ActivePage>` (`'comida'` \\| `'total'` \\| `null`) | `400` | Página completa de comida o resumen. |",
+          ].join('\n'),
+        },
+        MOCK_GRAPH.nodes[2],
+      ],
+    };
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      if (url.includes('openwiki-graph.json')) {
+        return new Response(JSON.stringify(tableAndHubGraph), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('[]', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    (host.querySelector('#sidebar #btn-abrir-openwiki') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+
+    const modal = host.querySelector('#openwiki') as HTMLElement;
+
+    // 1. Domain filter carousel markup & navigation buttons
+    const carousel = modal.querySelector('.ow-domain-carousel') as HTMLElement;
+    expect(carousel).toBeTruthy();
+    expect(carousel.querySelector('.ow-carousel-prev')).toBeTruthy();
+    expect(carousel.querySelector('.ow-carousel-next')).toBeTruthy();
+    expect(carousel.querySelectorAll('.ow-domain-filters .ow-filter-btn').length).toBe(4);
+
+    // 2. Escaped-pipe Markdown table preserves 4 columns and assigns data-label attributes
+    const overviewBtn = Array.from(modal.querySelectorAll('.ow-page-item')).find((btn) =>
+      btn.textContent?.includes('Visión general'),
+    ) as HTMLButtonElement;
+    overviewBtn.click();
+    fixture.detectChanges();
+
+    const tableWrap = modal.querySelector('.ow-table-wrap') as HTMLElement;
+    expect(tableWrap.getAttribute('role')).toBe('region');
+    expect(modal.querySelectorAll('.ow-md-table thead th').length).toBe(4);
+    const firstRow = modal.querySelector('.ow-md-table tbody tr') as HTMLTableRowElement;
+    expect(firstRow.querySelectorAll('th, td').length).toBe(4);
+    expect(firstRow.querySelector('th[scope="row"]')?.getAttribute('data-label')).toBe(
+      'Superficie / Signal',
+    );
+    const typeCell = firstRow.querySelectorAll('td')[0];
+    expect(typeCell.getAttribute('data-label')).toBe('Tipo / Valores');
+    expect(typeCell.textContent).toContain("'comida' | 'total' | null");
+
+    // 3. Dragging and releasing quickstart (nucleus) moves neighbor toward the new hub position
+    const parseTranslate = (tr: string | null) => {
+      const m = /translate\(([^,]+),([^)]+)\)/.exec(tr ?? '');
+      return m ? { x: Number(m[1]), y: Number(m[2]) } : { x: 0, y: 0 };
+    };
+
+    const stage = modal.querySelector('.ow-canvas-stage') as HTMLElement;
+    const hubGroup = Array.from(modal.querySelectorAll('.ow-node-group')).find((g) =>
+      g.getAttribute('aria-label')?.includes('Guía rápida'),
+    ) as SVGGElement;
+    const neighborGroup = Array.from(modal.querySelectorAll('.ow-node-group')).find((g) =>
+      g.getAttribute('aria-label')?.includes('Visión general'),
+    ) as SVGGElement;
+
+    const neighborBefore = parseTranslate(neighborGroup.getAttribute('transform'));
+
+    hubGroup.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 9,
+        clientX: 100,
+        clientY: 100,
+        pointerType: 'mouse',
+        button: 0,
+      }),
+    );
+    stage.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 9,
+        clientX: 360,
+        clientY: 100,
+        pointerType: 'mouse',
+        button: 0,
+      }),
+    );
+    fixture.detectChanges();
+
+    const hubAtRelease = parseTranslate(hubGroup.getAttribute('transform'));
+    expect(hubAtRelease.x).toBeGreaterThan(200);
+
+    stage.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 9,
+        clientX: 360,
+        clientY: 100,
+        pointerType: 'mouse',
+        button: 0,
+      }),
+    );
+    fixture.detectChanges();
+
+    await new Promise((r) => setTimeout(r, 180));
+    fixture.detectChanges();
+
+    const hubAfter = parseTranslate(hubGroup.getAttribute('transform'));
+    const neighborAfter = parseTranslate(neighborGroup.getAttribute('transform'));
+    expect(hubAfter.x).toBeGreaterThan(150);
+    expect(neighborAfter.x).toBeGreaterThan(neighborBefore.x);
+  });
+
+  it('centers shifted nodes and mobile stages with center_focus_strong and toggles graph fullscreen with Escape guard', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      if (url.includes('openwiki-graph.json')) {
+        return new Response(JSON.stringify(MOCK_GRAPH), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('[]', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const fixture = TestBed.createComponent(App);
+    const ui = TestBed.inject(UiOverlay);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    (host.querySelector('#sidebar #btn-abrir-openwiki') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+
+    const modal = host.querySelector('#openwiki') as HTMLElement;
+    const stage = modal.querySelector('.ow-canvas-stage') as HTMLElement;
+    const graphLayer = modal.querySelector('.ow-graph-svg > g') as SVGGElement;
+    const zoomReadout = modal.querySelector('.ow-zoom-readout') as HTMLButtonElement;
+    const resetViewBtn = modal.querySelector(
+      'button[aria-label="Restablecer vista del grafo"]',
+    ) as HTMLButtonElement;
+    const fullscreenBtn = modal.querySelector('.ow-fullscreen-btn') as HTMLButtonElement;
+
+    expect(resetViewBtn).toBeTruthy();
+    expect(fullscreenBtn).toBeTruthy();
+    expect(fullscreenBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(modal.classList.contains('is-graph-fullscreen')).toBe(false);
+
+    // Drag hub node far to the right, then click center_focus_strong
+    const hubGroup = Array.from(modal.querySelectorAll('.ow-node-group')).find((g) =>
+      g.getAttribute('aria-label')?.includes('Guía rápida'),
+    ) as SVGGElement;
+    hubGroup.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 12,
+        clientX: 120,
+        clientY: 120,
+        pointerType: 'mouse',
+        button: 0,
+      }),
+    );
+    stage.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 12,
+        clientX: 380,
+        clientY: 120,
+        pointerType: 'mouse',
+        button: 0,
+      }),
+    );
+    stage.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 12,
+        clientX: 380,
+        clientY: 120,
+        pointerType: 'mouse',
+        button: 0,
+      }),
+    );
+    fixture.detectChanges();
+
+    // Simulate a narrow mobile portrait stage (320x480) and click center_focus_strong
+    Object.defineProperty(stage, 'clientWidth', { configurable: true, value: 320 });
+    Object.defineProperty(stage, 'clientHeight', { configurable: true, value: 480 });
+    resetViewBtn.click();
+    fixture.detectChanges();
+
+    const transformMatch = /^translate\((-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)\) scale\((-?\d+(?:\.\d+)?)\)$/.exec(
+      graphLayer.getAttribute('transform') ?? '',
+    );
+    expect(transformMatch).toBeTruthy();
+    const panX = Number(transformMatch![1]);
+    const panY = Number(transformMatch![2]);
+    const zoom = Number(transformMatch![3]);
+
+    // Node bounding box center must map near viewBox horizontal center (0)
+    const parsedNodes = Array.from(modal.querySelectorAll('.ow-node-group')).map((g) => {
+      const m = /translate\(([^,]+),([^)]+)\)/.exec(g.getAttribute('transform') ?? '');
+      const r = Number(g.querySelector('.ow-node-circle')?.getAttribute('r') ?? 0);
+      return { x: Number(m![1]), y: Number(m![2]), r };
+    });
+    const minX = Math.min(...parsedNodes.map((n) => n.x - n.r));
+    const maxX = Math.max(...parsedNodes.map((n) => n.x + n.r));
+    const minY = Math.min(...parsedNodes.map((n) => n.y - n.r));
+    const maxY = Math.max(...parsedNodes.map((n) => n.y + n.r));
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+
+    expect(Math.abs(panX + cx * zoom)).toBeLessThan(1.5);
+    expect(Math.abs(panY + cy * zoom)).toBeLessThan(20);
+    expect(Number.parseInt(zoomReadout.textContent?.trim() ?? '100', 10)).toBeLessThanOrEqual(100);
+
+    // Toggle fullscreen ON -> Escape exits fullscreen without closing #openwiki
+    fullscreenBtn.click();
+    fixture.detectChanges();
+    expect(modal.classList.contains('is-graph-fullscreen')).toBe(true);
+    expect(fullscreenBtn.getAttribute('aria-pressed')).toBe('true');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(modal.classList.contains('is-graph-fullscreen')).toBe(false);
+    expect(ui.activePanel()).toBe('openwiki');
+
+    // Second Escape closes #openwiki cleanly
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(ui.activePanel()).toBeNull();
+  });
+
+  it('resets reader scroll to top when switching pages on desktop and mobile while preserving anchor jumps', async () => {
+    const graphWithAnchors: OpenwikiGraphData = {
+      ...MOCK_GRAPH,
+      nodes: [
+        MOCK_GRAPH.nodes[0],
+        {
+          ...MOCK_GRAPH.nodes[1],
+          headings: [
+            { level: 1, text: 'Visión general', id: 'visión-general' },
+            { level: 2, text: 'Capas clave', id: 'capas-clave' },
+          ],
+          body: [
+            '# Visión general',
+            '',
+            'Ir a [Sección nutrientes](../concepts/nutrients.md#regla-de-nutrientes).',
+            '',
+            '## Capas clave',
+            '',
+            'Detalle extendido de arquitectura.',
+          ].join('\n'),
+        },
+        {
+          ...MOCK_GRAPH.nodes[2],
+          headings: [
+            { level: 1, text: 'Modelo de nutrientes', id: 'modelo-de-nutrientes' },
+            { level: 2, text: 'Regla de nutrientes', id: 'regla-de-nutrientes' },
+          ],
+          body: [
+            '# Modelo de nutrientes',
+            '',
+            'Introducción.',
+            '',
+            '## Regla de nutrientes',
+            '',
+            'Volver a [Guía rápida](../quickstart.md).',
+          ].join('\n'),
+        },
+      ],
+    };
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      if (url.includes('openwiki-graph.json')) {
+        return new Response(JSON.stringify(graphWithAnchors), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('[]', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const originalWidth = window.innerWidth;
+    try {
+      // 1. Desktop viewport flow
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+
+      const host: HTMLElement = fixture.nativeElement;
+      (host.querySelector('#sidebar #btn-abrir-openwiki') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await new Promise((r) => setTimeout(r, 30));
+      fixture.detectChanges();
+
+      const modal = host.querySelector('#openwiki') as HTMLElement;
+      const reader = modal.querySelector('.ow-reader-pane') as HTMLElement;
+      expect(reader).toBeTruthy();
+
+      // Scroll down on Page A, then select Page B from page list
+      reader.scrollTop = 480;
+      const overviewPageBtn = Array.from(modal.querySelectorAll('.ow-page-item')).find((btn) =>
+        btn.textContent?.includes('Visión general'),
+      ) as HTMLButtonElement;
+      overviewPageBtn.click();
+      fixture.detectChanges();
+
+      expect(modal.querySelector('.ow-md-h1')?.textContent).toContain('Visión general');
+      expect(reader.scrollTop).toBe(0);
+
+      // Scroll down on Page B, then navigate via footer relation button (no anchor)
+      reader.scrollTop = 360;
+      const footerRelBtn = Array.from(modal.querySelectorAll('.ow-doc-footer .ow-rel-btn')).find((btn) =>
+        btn.textContent?.includes('Guía rápida'),
+      ) as HTMLButtonElement;
+      footerRelBtn.click();
+      fixture.detectChanges();
+
+      expect(modal.querySelector('.ow-md-h1')?.textContent).toContain('Guía rápida');
+      expect(reader.scrollTop).toBe(0);
+
+      // Switch domain filter to force page switch -> resets reader scroll
+      reader.scrollTop = 290;
+      const conceptsFilterBtn = modal.querySelector(
+        '.ow-domain-filters .ow-filter-btn[data-domain="concepts"]',
+      ) as HTMLButtonElement;
+      conceptsFilterBtn.click();
+      fixture.detectChanges();
+
+      expect(modal.querySelector('.ow-md-h1')?.textContent).toContain('Modelo de nutrientes');
+      expect(reader.scrollTop).toBe(0);
+
+      const originalScrollIntoView = Element.prototype.scrollIntoView;
+      // Reset domain filter and navigate with #anchor -> scrolls target heading instead of clearing it
+      (modal.querySelector('.ow-domain-filters .ow-filter-btn[data-domain="all"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      const refreshedOverviewBtn = Array.from(modal.querySelectorAll('.ow-page-item')).find((btn) =>
+        btn.textContent?.includes('Visión general'),
+      ) as HTMLButtonElement;
+      refreshedOverviewBtn.click();
+      fixture.detectChanges();
+
+      const scrollSpy = vi.fn();
+      Element.prototype.scrollIntoView = scrollSpy;
+      try {
+        const anchorWikiBtn = Array.from(modal.querySelectorAll('.ow-wiki-link')).find((btn) =>
+          btn.textContent?.includes('Sección nutrientes'),
+        ) as HTMLButtonElement;
+        anchorWikiBtn.click();
+        fixture.detectChanges();
+
+        const targetHeading = modal.querySelector('#ow-h-regla-de-nutrientes');
+        expect(targetHeading).toBeTruthy();
+        expect(scrollSpy).toHaveBeenCalledTimes(1);
+      } finally {
+        Element.prototype.scrollIntoView = originalScrollIntoView;
+      }
+
+      // 2. Mobile viewport flow: hidden reader while picking from Pages or Graph -> resets once Documento renders
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+      const tabs = Array.from(modal.querySelectorAll('.ow-mobile-tabs button[role="tab"]')) as HTMLButtonElement[];
+      const graphTabBtn = tabs[0];
+      const pagesTabBtn = tabs[2];
+
+      // In reader on conceptos/nutrients, scroll down, go to Pages tab, select Guía rápida
+      reader.scrollTop = 410;
+      pagesTabBtn.click();
+      fixture.detectChanges();
+      const quickstartPageBtn = Array.from(modal.querySelectorAll('.ow-page-item')).find((btn) =>
+        btn.textContent?.includes('Guía rápida'),
+      ) as HTMLButtonElement;
+      quickstartPageBtn.click();
+      fixture.detectChanges();
+      expect(modal.querySelector('.ow-workspace')?.getAttribute('data-mobile-tab')).toBe('reader');
+      expect(reader.scrollTop).toBe(0);
+
+      // Scroll down on Guía rápida, switch to Graph tab, pick Visión general, then tap Leer documento
+      reader.scrollTop = 520;
+      graphTabBtn.click();
+      fixture.detectChanges();
+      const overviewNode = Array.from(modal.querySelectorAll('.ow-node-group')).find((g) =>
+        g.getAttribute('aria-label')?.includes('Visión general'),
+      ) as SVGGElement;
+      overviewNode.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      fixture.detectChanges();
+      (modal.querySelector('.ow-open-doc-mobile-btn') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(modal.querySelector('.ow-workspace')?.getAttribute('data-mobile-tab')).toBe('reader');
+      expect(modal.querySelector('.ow-md-h1')?.textContent).toContain('Visión general');
+      expect(reader.scrollTop).toBe(0);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
+    }
+  });
 });
+
 
 

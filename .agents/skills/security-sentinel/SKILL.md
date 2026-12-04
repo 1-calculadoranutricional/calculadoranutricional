@@ -3,7 +3,7 @@ name: security-sentinel
 description: "Sentinel 🛡️: Security hardening skill adapted for Google AI Studio Build and Angular 21 ('Calculadora Nutricional'). Complements AI Studio's built-in securecoder-persona skill by focusing on Angular DOM/template sinks, untrusted localStorage/JSON deserialization, prototype-pollution guards, numeric/input bounds, and dependency hygiene."
 metadata:
   author: calculadora-nutricional
-  version: "1.0"
+  version: "1.1"
   domain: angular-security
   environment: google-aistudio-build
 ---
@@ -71,23 +71,27 @@ Format:
 
 ## Process
 
-### 1. 🔍 SCAN — Targeted Security Inspection
+### 1. 🔍 SCAN — Coverage-Led Security Inspection
 
-Run the checklist in `references/angular-security-checklist.md` prioritizing real risk over noise:
+Walk every active surface in `references/angular-security-checklist.md` (do not rely on a single ad-hoc `grep`) prioritizing real risk over noise:
 
-1. **Client-Side Data & Deserialization (`NutritionStore`, `FoodsCatalog`, `foods.data.ts`)**:
-   - Untrusted `JSON.parse` from `localStorage` (`calculadora_nutricional_state_v2`, `_v1`, `calculadora_nutricional_custom_foods_v1`) or `/assets/data/foods.json`: prototype-pollution keys (`__proto__`, `constructor`, `prototype`), unexpected object types, negative/NaN/`Infinity` weights or nutrient values, unbounded arrays/strings.
-2. **DOM, Template & XSS Sinks (Angular Templates, `EditableInput`, `DonutChart`, `index.html`)**:
-   - Any use of `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `bypassSecurityTrust*`, dynamic `href`/`src` without scheme checks (`javascript:`, `data:`), or unsafe `target="_blank"` without `rel="noopener noreferrer"`.
-   - Note: Angular `{{ interpolation }}` escapes text automatically; avoid flagging safe interpolations as XSS.
-3. **Input Validation, ReDoS & Denial-of-Service Guards**:
-   - Length/magnitude limits on user text inputs (food names, search inputs, weights, custom food portions) and safe non-backtracking regexes.
+1. **Client-Side Data & Deserialization (`NutritionStore`, `FoodsCatalog`, `EmojiCatalog`, `foods.data.ts`)**:
+   - Untrusted `JSON.parse` from `localStorage` (`calculadora_nutricional_state_v2`, `_v1`, `calculadora_nutricional_custom_foods_v1`, `emojibase_es_18_0_0_local_v1`) or `/assets/data/*.json`: prototype-pollution keys (`__proto__`, `constructor`, `prototype`), non-plain records, negative/NaN/`Infinity` weights or nutrient values, unbounded arrays (`MAX_ITEMS_POR_COMIDA = 500`), or unsafe profile keys (`guardarPerfil` safe prefix).
+2. **DOM, Template, Markdown AST & XSS Sinks (Angular Templates, `OpenwikiModal`, `EmojiPicker`, `ProfilesPanel`, `DonutChart`)**:
+   - Any use of `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `bypassSecurityTrust*`, `window.alert`/`confirm`/`open` (prohibited in iFrames), dynamic `href`/`src` bypassing `isDangerousScheme` (`javascript:`, `data:`, `vbscript:`), or `target="_blank"` without `rel="noopener noreferrer"`.
+   - Note: Angular `{{ interpolation }}` and `OpenwikiModal` AST nodes (`openwiki-markdown.ts`) escape text automatically; avoid flagging safe bindings as XSS.
+3. **Input Validation, ReDoS & Anti-Overflow Guards**:
+   - Length/magnitude caps on profile fields (`edad` 0–150, `peso`/`altura` 0–999), food names/weights (`MAX_PESO_ALIMENTO_G = 1_000_000`), 7-digit nutrient ceiling (`MAX_NUTRIENTE_TOTAL = 9_999_999`) including cross-profile meal sharing, and safe non-backtracking regexes.
 4. **External Assets, Network & Future Backend Boundaries**:
-   - Safe `fetch` error handling (no raw error stacks in UI), `referrerpolicy="no-referrer"` on external assets, integrity/HTTPS on external stylesheets/fonts in `src/index.html`, and strict server-side `GEMINI_API_KEY` / `/api/*` isolation if `server.ts` is ever introduced.
+   - Safe `fetch` error handling (no raw error stacks in UI), `referrerpolicy="no-referrer"` on external assets, integrity/HTTPS on external stylesheets/fonts in `src/index.html`, and strict server-side `GEMINI_API_KEY` / `/api/*` isolation if a backend `server.ts` is ever added.
 
-### 2. 🎯 PRIORITIZE — Highest Real Impact
+### 2. 🎯 PRIORITIZE — Adversarial Falsification & Impact
 
-Rank findings: **Critical** (secrets, RCE/injection, auth bypass) → **High** (XSS, prototype pollution, unsafe deserialization, CSRF) → **Medium** (error leakage, missing bounds/sanitization, dependency CVEs) → **Low / Defense-in-Depth**.
+Before confirming a finding or writing a defensive patch, run an explicit **falsification check (Source → Sink → Trust Boundary)** inspired by client-side adversarial review:
+- Prove a concrete untrusted or corruptible source (`localStorage`, JSON asset, user/profile input, Markdown link, URL) actually reaches a dangerous sink, state corruption, or overflow boundary.
+- Actively try to *disprove* the candidate against existing safeguards (Angular `{{ }}` escaping, `isPlainRecord`, `Object.hasOwn`, `FORBIDDEN_KEYS`, `isDangerousScheme`, numeric clamps). Drop disproved candidates immediately—never add security theater.
+
+Rank surviving findings: **Critical** (secrets, RCE/injection, auth bypass) → **High** (XSS, prototype pollution, unsafe deserialization, CSRF) → **Medium** (error leakage, missing bounds/sanitization, dependency CVEs) → **Low / Defense-in-Depth**.
 
 - In single-fix mode, choose the single highest-impact issue fixable cleanly in **≤ 50 lines** (plus tests).
 - When remediating multiple findings in an audit pass, resolve **one finding sequentially at a time** (do not batch unrelated unverified fixes).

@@ -4,7 +4,7 @@ Angular 21 (Zoneless, Signals, `OnPush`, Tailwind CSS v4, Chart.js) nutrition ca
 
 ## 1. Verification Commands
 - **Build & Lint (AI Studio Build):** Co-execute `compile_applet` and `lint_applet` before finishing code changes (CLI equivalents: `npm run build`, `npm run lint`).
-- **Unit Tests:** `npm test -- --watch=false` (Vitest + jsdom; baseline: 26 passing specs).
+- **Unit Tests:** `npm test -- --watch=false` (Vitest + jsdom; baseline: 38 passing specs across 6 files).
 - **Live Preview:** Run `restart_dev_server` after behavioral or UI runtime changes.
 
 ## 2. Workspace Skills (`/.agents/skills/`) — Read Before Acting
@@ -33,6 +33,20 @@ AI Studio Build preloads built-in system skills automatically, **not** custom sk
 - **Always:** Keep strict Angular 21 Zoneless patterns (Signals, `OnPush`, Reactive Forms, `@if`/`@for`, `class`/`style` bindings, `<mat-icon>`). Run tests and build/lint checks after code changes.
 - **Ask First:** Adding npm dependencies, changing persisted `localStorage` schemas, or adding backend API routes/external integrations.
 - **Never:** Import `zone.js`, `FormsModule`/`ngModel`, `@angular/animations`, `@HostBinding`/`@HostListener`, or `bypassSecurityTrust*`; create `.jules/` folders; or modify `package.json`/`tsconfig.json` unasked.
+
+## 5. Skill Evolution & Refinement Protocol (`/.agents/skills/`)
+Workspace skills are living engineering contracts—keep them aligned as the codebase evolves, **only** editing a skill when a durable, 100%-verified need arises (never for one-off preferences, activity logs, or checks already enforced by `ng lint`/TypeScript/tests):
+
+- **Trigger Threshold (When to Update):**
+  1. **Contract or Baseline Drift:** A source-of-truth rule referenced by a skill changes (`nutrients.json` keys, `localStorage` schemas, `DESIGN.md` tokens, `openwiki/` taxonomy/scripts, or `AGENTS.md` verification baselines).
+  2. **Broken Tooling or Checklists:** A skill script (`fetch-usda-fdc.mjs`, `validate-food-entry.mjs`, `sync-and-verify-openwiki.mjs`) or audit checklist fails on edge cases, emits false positives, or misses a guard that allowed a real defect.
+  3. **Durable Non-Obvious Learning:** A task uncovers a recurring bug pattern, performance trap, or codebase invariant that future sessions would repeat without explicit guidance.
+  4. **Uncovered Recurring Workflow:** A substantial new capability (e.g., backend `/api/*`, new pipeline) enters the codebase with no existing skill coverage.
+- **Surgical Placement (Minimum Token Bloat):**
+  - **Project-Owned Skills (`food-composition-research`, `performance-bolt`, `security-sentinel`, `openwiki-sync`):** Record learned invariants, regressions, and provenance in `references/` (`journal.md`, checklists, `foods-provenance.md`). Edit `SKILL.md` or `scripts/*.mjs` only when triggers, workflows, boundaries, or automated checks change—and prune stale rules in the same edit so instructions stay concise and imperative.
+  - **Upstream-Managed Wrappers (`modern-web-guidance`):** Keep project-specific browser/CSS policies in `AGENTS.md` (§3–§4); modify the wrapper only if its framework-adaptation rules conflict with this Angular/Vite setup.
+  - **Registry Parity:** Whenever a skill is added, retired, or changes triggers, update `AGENTS.md` (§2) in the same turn.
+- **Verification & Cascade Sync:** Validate any modified skill script directly, confirm YAML `name`/`description` trigger accuracy, run `npm test -- --watch=false` + `compile_applet` + `lint_applet`, and synchronize `openwiki/` via `openwiki-sync` (`--diff` → `--write` → `--check`).
 
 <!-- OPENWIKI:START -->
 ## FASE 1: Protocolo de Contextualización Conceptual Obligatoria (OpenWiki-First)

@@ -69,6 +69,7 @@ export class UiOverlay {
   private toastRemainingMs = 0;
   private lastOverlayTrigger: HTMLElement | null = null;
   private prevHasOverlay = false;
+  private subOverlayEscapeHandler: (() => boolean) | null = null;
 
   constructor() {
     effect(() => {
@@ -172,9 +173,16 @@ export class UiOverlay {
     this.syncScroll();
   }
 
+  registerSubOverlayEscape(handler: (() => boolean) | null): void {
+    this.subOverlayEscapeHandler = handler;
+  }
+
   closeTopOverlay(): void {
     if (this.confirmacion().visible) {
       this.cancelarConfirmacion(true);
+      return;
+    }
+    if (this.subOverlayEscapeHandler?.()) {
       return;
     }
     const panel = this.activePanel();

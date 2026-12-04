@@ -13,3 +13,7 @@
 ## 2026-12-02 - Synchronous panel DOM & Right-Drawer GPU Transform Invariants
 **Learning:** `src/app/app.spec.ts` asserts right-drawer resizing uses zero `width` changes (`rightSidebar.style.width === ''`) with 2-stage pure-GPU `translateX()` transforms on `#rightSidebar` and `.right-summary-row strong`, and synchronously queries `#panel .btn-guardar-icono` and `#panel2 .btn-guardar-icono` right after `fixture.detectChanges()`.
 **Action:** Never animate drawer `width` or wrap `#panel` / `#panel2` in asynchronous `@defer` boundaries unless tests and focus restoration contracts are explicitly updated alongside them.
+
+## 2026-12-04 - OpenWiki SVG Force-Graph `rAF` / `@for` Tracking & `EmojiRain` Cap
+**Learning:** `OpenwikiModal` runs an active `requestAnimationFrame` force-directed SVG loop alongside AST Markdown rendering (currently emitting `NG0956` when `@for` tracks mutable/re-created collection objects by identity), and `EmojiRain` enforces a strict `MAX_EMOJIS_LLUVIA = 20` DOM cap.
+**Action:** Keep `openwiki-graph.json` and `emojibase-data` lazy-loaded only on panel open, prefer stable primitive `track` keys in `@for` loops to avoid `NG0956` DOM churn, pause/respect `prefers-reduced-motion` on SVG edge particles, and never uncap `MAX_EMOJIS_LLUVIA`.
