@@ -13,14 +13,12 @@ sources:
     resource: "repo://src/app/components/total-page/total-page.ts"
   - id: "openwiki-source-90557abc3fcd113a1b1fe7ed"
     resource: "repo://src/app/components/total-section/total-section.ts"
-  - id: "openwiki-source-92eebe4c3495870e38d3f242"
-    resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T23:46:44.354Z"
+  at: "2026-12-05T02:20:39.066Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T23:46:44.354Z"
+    at: "2026-12-05T02:20:39.066Z"
 ---
 
 # Resumen diario, tablas VDR y exportación compartida

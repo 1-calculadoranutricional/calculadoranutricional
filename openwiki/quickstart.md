@@ -4,7 +4,7 @@ title: "Guía rápida de Calculadora Nutricional"
 description: "Introducción práctica al stack Angular 21 Zoneless, comandos de desarrollo y verificación, e invariantes críticos del proyecto."
 language: "es"
 tags: ["angular-21", "zoneless", "quickstart", "vitest", "tailwind-v4"]
-updated: "2026-12-02"
+updated: "2026-12-04"
 related: ["architecture/overview.md", "operations/build-lint-and-environment.md", "testing/unit-testing-and-contracts.md"]
 sources:
   - id: "openwiki-source-8037e2358a2c4f9b2c722a11"
@@ -21,10 +21,10 @@ sources:
     resource: "repo://src/app/data/nutrients.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T23:46:44.354Z"
+  at: "2026-12-05T02:20:39.066Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T23:46:44.354Z"
+    at: "2026-12-05T02:20:39.066Z"
 ---
 
 # Guía rápida de Calculadora Nutricional
@@ -54,7 +54,8 @@ flowchart LR
 | Servidor de desarrollo | `npm run dev` | Expone Vite/Angular en `0.0.0.0:3000` |
 | Compilación de producción | `npm run build` | Compila la SPA cliente (CSR) en `dist/` |
 | Linter del proyecto | `npm run lint` | Ejecuta `ng lint` (`angular-eslint`) |
-| Pruebas unitarias | `npm test -- --watch=false` | Ejecuta Vitest con `jsdom` |
+| Pruebas Vitest | `npm test -- --watch=false` | Ejecuta 46 specs en 6 archivos con `jsdom` |
+| Pruebas puras (`node:test`) | `npx --yes tsx --test tests/*.test.ts` | Ejecuta 17 tests en 4 archivos de utilidades |
 | Sincronizar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` | Recalcula claims, índices, manifiestos y `openwiki-graph.json` |
 | Verificar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check` | Gate de solo lectura para enlaces, Mermaid y SHA-256 |
 

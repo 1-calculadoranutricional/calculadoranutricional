@@ -7,12 +7,12 @@ tags: ["architecture", "angular-components", "ui-overlays", "profiles", "sidebar
 updated: "2026-12-03"
 related: ["state-and-reactivity.md", "../quickstart.md", "../workflows/mobile-drawers-and-overlays.md"]
 sources:
-  - id: "openwiki-source-d3086358408fd7acf5360013"
-    resource: "repo://src/app/app.html"
   - id: "openwiki-source-407c70ba325b6f9e6aa4707e"
     resource: "repo://src/app/app.routes.ts"
   - id: "openwiki-source-533e7761316e2fac327194b8"
     resource: "repo://src/app/app.ts"
+  - id: "openwiki-source-7e2607835ca5aad6cc19b4f4"
+    resource: "repo://src/app/components/birth-date-picker/birth-date-picker.ts"
   - id: "openwiki-source-0c3d1ca469258b1317e0608e"
     resource: "repo://src/app/components/emoji-picker/emoji-picker.ts"
   - id: "openwiki-source-3631d58e41a7edde431b567c"
@@ -25,12 +25,14 @@ sources:
     resource: "repo://src/app/components/right-sidebar/right-sidebar.ts"
   - id: "openwiki-source-90557abc3fcd113a1b1fe7ed"
     resource: "repo://src/app/components/total-section/total-section.ts"
+  - id: "openwiki-source-6a82e0dd3766a80ca5761f6b"
+    resource: "repo://src/app/utils/birth-date.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T23:46:44.354Z"
+  at: "2026-12-05T02:20:39.066Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T23:46:44.354Z"
+    at: "2026-12-05T02:20:39.066Z"
 ---
 
 # Visión general de la arquitectura
@@ -41,8 +43,9 @@ verified:
 
 ```mermaid
 flowchart TB
-  App["App Root"] --> TopBar["Header + Selector Perfiles + Drawers"]
+  App["App Root"] --> TopBar["Header + Drawers"]
   App --> Left["LeftSidebar Nav, Perfiles y Resumen Total"]
+  Left --> BirthPicker["BirthDatePicker Material"]
   App --> Main["Main Workspace"]
   App --> Right["RightSidebar Metas VDR y Alimentos"]
   Main --> Meals["4x MealSection"]
@@ -64,8 +67,8 @@ flowchart TB
 
 ### Contenedor principal (`App` y barras laterales)
 
-- **`App`** ([`src/app/app.ts`](../../src/app/app.ts), [`src/app/app.html`](../../src/app/app.html)) coordina las consultas signal `viewChild(...)` hacia `#sidebar`, `#rightSidebar`, `#envoltorio`, botones de cabecera y `#overlay` para inicializar `DrawerController` tras el render (`afterNextRender`), expone el disparador central `#btn-header-perfiles` mostrando únicamente el título `store.tituloCalculadora()` para el perfil base (y anteponiendo el emoji solo cuando `store.esPerfilHumanoActivo()` es verdadero), y responde a `document:keydown.escape` cerrando el overlay superior activo mediante `UiOverlay.closeTopOverlay()`.
-- **`LeftSidebar`** ([`left-sidebar.ts`](../../src/app/components/left-sidebar/left-sidebar.ts)) expone la sección superior `Perfiles` (`#btn-abrir-perfiles`), navegación rápida hacia las 4 secciones de comida, el botón condicional `Resumen total` (visible cuando hay al menos 2 comidas con alimentos para abrir `TotalPage`), configuración (`Objetivos`, `Ajustes`) y `Mapa OpenWiki`, cerrando los drawers móviles antes de activar la vista destino.
+- **`App`** ([`src/app/app.ts`](../../src/app/app.ts), [`src/app/app.html`](../../src/app/app.html)) coordina las consultas signal `viewChild(...)` hacia `#sidebar`, `#rightSidebar`, `#envoltorio`, botones de cabecera y `#overlay` para inicializar `DrawerController` tras el render (`afterNextRender`), presenta en la cabecera únicamente el título `<h1>Calculadora Nutricional</h1>` sin botones ni disparadores de perfil, y responde a `document:keydown.escape` cerrando el overlay superior activo mediante `UiOverlay.closeTopOverlay()`.
+- **`LeftSidebar`** ([`left-sidebar.ts`](../../src/app/components/left-sidebar/left-sidebar.ts)) gestiona directamente la sección superior `Perfiles` (`#sidebar-lista-usuarios`, creación/edición inline mediante `BirthDatePicker` con calendario Angular Material `multi-year` y cálculo automático de edad, y reordenamiento/eliminación), navegación rápida hacia las 4 secciones de comida, el botón condicional `Resumen total` (visible cuando hay al menos 2 comidas con alimentos para abrir `TotalPage`), configuración (`Objetivos`, `Ajustes`) y `Mapa OpenWiki`, cerrando los drawers móviles antes de activar la vista destino.
 - **`RightSidebar`** ([`right-sidebar.ts`](../../src/app/components/right-sidebar/right-sidebar.ts)) muestra `Distribución VDR%` (`panel2`), `Personalizar VDR%` (`panel`), acceso a `Crear alimento` (`custom-food`) y el bloque `Metas activas` incluyendo la fila `Perfil`, la meta energética diaria y el reparto porcentual vivo de `NutritionStore`.
 - **`[inert]="ui.hasOpenOverlay()"`:** Cuando existe una página (`activePage()`) o un panel (`activePanel()`) abierto, el contenedor `.app-container` principal recibe el atributo nativo `inert` para impedir navegación por teclado o lectores de pantalla fuera del diálogo activo.
 
@@ -85,9 +88,9 @@ Un contrato fundamental heredado por las pruebas es que **`VdrPanel` (`#panel`) 
 
 - **`src/app/models/`** — Interfaces estrictas (`Alimento`, `ComidaItem`, `UsuarioPerfil`, `NutrientePlano`, `PanelId`, `ConfirmacionState`, `ConfirmCheckboxOption`, `ToastTipo`).
 - **`src/app/data/`** — Definición de nutrientes (`nutrients.json` + `nutrients.data.ts`), perfiles clínicos de límites y normalización/validación bioquímica de alimentos (`foods.data.ts`).
-- **`src/app/utils/`** — Funciones puras de conversión de unidades, agregación por comida, evaluación de semáforos VDR/Límite, cálculo de edad (`calcularEdadDesdeTexto`) y filtrado de nombres (`soloLetras`) (`nutrition.utils.ts`).
+- **`src/app/utils/`** — Funciones puras de conversión de unidades, agregación por comida, evaluación de semáforos VDR/Límite, cálculo de edad (`calcularEdadDesdeTexto`) y filtrado de nombres (`soloLetras`) (`nutrition.utils.ts`), además de utilidades puras de calendario de nacimiento (`birth-date.utils.ts`).
 - **`src/app/services/`** — Estado reactivo multi-perfil (`NutritionStore`), catálogo de alimentos (`FoodsCatalog`), catálogo local Emojibase ES (`EmojiCatalog`), lluvia de emojis (`EmojiRain`), overlays/toast (`UiOverlay`) y controlador táctil GPU (`DrawerController`).
-- **`src/app/components/`** — Componentes standalone `OnPush` encapsulados por dominio funcional (`LeftSidebar`, `RightSidebar`, `ProfilesPanel`, `ProfileEditor`, `EmojiPicker`, `MealSection`, `TotalSection`, `MealPage`, `TotalPage`, `NutrientTable`, `DonutChart`, `ManualEditor`, `VdrPanel`, `DistributionPanel`, `CustomFoodModal`, `SettingsModal`, `OpenwikiModal`, `AlertModal`, `Toast`).
+- **`src/app/components/`** — Componentes standalone `OnPush` encapsulados por dominio funcional (`LeftSidebar`, `BirthDatePicker`, `RightSidebar`, `ProfilesPanel`, `ProfileEditor`, `EmojiPicker`, `MealSection`, `TotalSection`, `MealPage`, `TotalPage`, `NutrientTable`, `DonutChart`, `ManualEditor`, `VdrPanel`, `DistributionPanel`, `CustomFoodModal`, `SettingsModal`, `OpenwikiModal`, `AlertModal`, `Toast`).
 - **`src/app/directives/`** — Directiva `EditableInput` para edición inline limpia de porciones, metas VDR y campos numéricos de perfil.
 
 ## Enlaces relacionados

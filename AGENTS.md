@@ -1,84 +1,68 @@
 # AGENTS.md — Calculadora Nutricional
 
-Angular 21 (Zoneless, Signals, `OnPush`, Tailwind CSS v4, Chart.js) nutrition calculator built in Google AI Studio Build.
+Angular 21 client SPA (Zoneless, Signals, `OnPush`, Tailwind CSS v4, `@angular/material/datepicker` M3, Chart.js, SortableJS) nutrition calculator built in Google AI Studio Build. Uses `isPlatformBrowser` guards for jsdom/server safety without SSR runtime entries.
 
 ## 1. Verification Commands
-- **Build & Lint (AI Studio Build):** Co-execute `compile_applet` and `lint_applet` before finishing code changes (CLI equivalents: `npm run build`, `npm run lint`).
-- **Unit Tests:** `npm test -- --watch=false` (Vitest + jsdom; baseline: 38 passing specs across 6 files).
+- **Build & Lint (AI Studio Build):** Co-execute `compile_applet` and `lint_applet` before finishing code changes (CLI: `npm run build`, `npm run lint`).
+- **Vitest Suite (`jsdom`):** `npm test -- --watch=false` (baseline: 50 passing specs across 7 files: `app.spec.ts`, `meal-calendar.spec.ts`, `openwiki-modal.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`, `emoji-rain.spec.ts`, `profile-logic.spec.ts`).
+- **Pure Logic Tests (`node:test`):** `npx --yes tsx --test tests/*.test.ts` (baseline: 26 passing tests across 5 files: `birth-date-utils.test.ts`, `date-history-utils.test.ts`, `nutrition-utils.test.ts`, `openwiki-graph-fit.test.ts`, `profile-drag.test.ts`).
+- **OpenWiki Verification:** `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check` (after `--write` when docs, claims, or tracked contracts change).
 - **Live Preview:** Run `restart_dev_server` after behavioral or UI runtime changes.
 
 ## 2. Workspace Skills (`/.agents/skills/`) — Read Before Acting
-AI Studio Build preloads built-in system skills automatically, **not** custom skills under `/.agents/skills/`. Read the relevant `SKILL.md` with `view_file` **before** editing when a task matches:
+AI Studio Build preloads built-in system skills automatically, **not** workspace skills under `/.agents/skills/`. Read the matching `SKILL.md` with `view_file` **before** editing:
 
 - **Food & Nutrient Data → `/.agents/skills/food-composition-research/SKILL.md`**
-  - *Trigger:* Adding, auditing, or editing foods/nutrients in `public/assets/data/foods.json`, USDA lookups, or 70-nutrient composition rules.
+  - *Trigger:* Adding, auditing, or editing foods/nutrients in `public/assets/data/foods.json`, USDA FDC lookups, or 70-nutrient composition rules.
 - **UI, HTML, CSS & Client UX → `/.agents/skills/modern-web-guidance/SKILL.md`**
   - *Trigger:* Modals (`<dialog>`), `popover`, `inert`, tables, dark mode (`light-dark()`), forms, accessibility, focus, animations, or client-side web APIs. Run its `npx -y modern-web-guidance@latest` check first.
 - **Performance Optimization → `/.agents/skills/performance-bolt/SKILL.md`**
   - *Trigger:* Profiling, rendering/search/chart performance, memory overhead, or running a **Bolt** pass. Read `/.agents/skills/performance-bolt/references/journal.md` first.
 - **Security & Data Integrity → `/.agents/skills/security-sentinel/SKILL.md`**
-  - *Trigger:* Security hardening/audits, `localStorage` or JSON deserialization, DOM sinks, input bounds, or running a **Sentinel** pass. Read `/.agents/skills/security-sentinel/references/journal.md` first.
-  - *Complementing Built-in `securecoder-persona`:* Defer secrets (`process.env`), `/api/*` proxies, DB queries, SSRF, path traversal, and auth to built-in `securecoder-persona`; apply `security-sentinel` for Angular 21 client, DOM, prototype-pollution, and `localStorage` surfaces.
+  - *Trigger:* Client security audits, `localStorage`/JSON deserialization, DOM sinks, input bounds, or running a **Sentinel** pass. Read `/.agents/skills/security-sentinel/references/journal.md` first.
+  - *Complementing Built-in `securecoder-persona`:* Defer secrets (`process.env`), `/api/*` proxies, DB queries, SSRF, path traversal, and auth to `securecoder-persona`; apply `security-sentinel` for Angular 21 client, DOM, prototype-pollution, and `localStorage` surfaces.
 - **OpenWiki Knowledge & Graph Sync → `/.agents/skills/openwiki-sync/SKILL.md`**
-  - *Trigger:* Updating `openwiki/`, `.claims/`, `.page-manifest.json`, `.last-update.json`, or `public/assets/data/openwiki-graph.json` after major architecture, nutrition model, component, security, or test changes.
+  - *Trigger:* Updating `openwiki/`, `.claims/`, `.page-manifest.json`, `.last-update.json`, or `public/assets/data/openwiki-graph.json` after architecture, model, component, doc, security, or test changes.
 
 ## 3. Non-Obvious Project Invariants
-- **70 Nutrients Rule:** `src/app/data/nutrients.json` defines 69 editable food keys plus `solidos_totales` (`peso - agua`, auto-computed at runtime and **never** persisted in `public/assets/data/foods.json`).
-- **Prototype & Storage Safety:** Always guard JSON and `localStorage` hydration (`calculadora_nutricional_state_v2`, `calculadora_nutricional_state_v1`, `calculadora_nutricional_custom_foods_v1`) with `Object.hasOwn`, schema/type checks, and blocked prototype keys (`__proto__`, `constructor`, `prototype`).
-- **Tables vs. `hidden="until-found"`:** Never apply `hidden="until-found"` (`content-visibility: hidden`) to `<tr>` rows (keep `.hidden` on `<tr>`); use `hidden="until-found"` + `(beforematch)` only on block `<div>` containers.
-- **Canvas2D & `light-dark()`:** `Chart.js` cannot parse raw `light-dark(...)` strings; resolve CSS color variables via a connected DOM probe cached per color scheme (`DonutChart`).
-- **Drawer & Test Contracts:** `DrawerController` animates `#rightSidebar` and `.right-summary-row strong` with pure-GPU `translateX()` (never resize `width`), and `src/app/app.spec.ts` queries `#panel .btn-guardar-icono` / `#panel2 .btn-guardar-icono` synchronously on initial render.
+- **70 Nutrients Rule:** `src/app/data/nutrients.json` defines 69 editable keys plus runtime-derived `Sólidos totales` (`solidos_totales = peso - agua`, computed in `calcularTotalesComida` and `ManualEditor` and **never** persisted in `public/assets/data/foods.json`).
+- **Prototype, Schema & Storage Safety:** Guard JSON parsing and all 4 `localStorage` keys (`calculadora_nutricional_state_v2`, `calculadora_nutricional_state_v1`, `calculadora_nutricional_custom_foods_v1`, `emojibase_es_18_0_0_local_v1`) with `Object.hasOwn`, strict plain-object/type checks, and blocked prototype keys (`__proto__`, `constructor`, `prototype`). `angular.json` copies `node_modules/emojibase-data/es/{data,messages}.json` to `/assets/emojibase/es`.
+- **Date History & Timezone Safety:** Store meal keys in format `${userKey}-${fecha}-${comida}` with local ISO `YYYY-MM-DD` (never UTC `toISOString().slice(0, 10)`). Backwards-compatible hydration migrates legacy `${userKey}-${comida}` to `${userKey}-${fechaHoy}-${comida}`. Automatic local midnight timer and `visibilitychange`/`focus` listeners advance `fechaHoy` and active view seamlessly without tab reloads.
+- **Numeric & Biochemical Guards:** Enforce `MAX_PESO_ALIMENTO_G = 1_000_000`, `MAX_NUTRIENTE_TOTAL = 9_999_999` (7 integer digits checked per meal, daily total, and cross-profile sharing), `MAX_ITEMS_POR_COMIDA = 500`, `MAX_EMOJIS_LLUVIA = 20` (`EmojiRain`), and `construirAlimentoPersonalizado` composition/subfraction bounds.
+- **Tables, `hidden="until-found"` & Material Isolation (`src/styles.css`):**
+  - Never apply `hidden="until-found"` (`content-visibility: hidden`) to `<tr>` rows (keep `.hidden` on `<tr>`); use `hidden="until-found"` + `(beforematch)` only on block `<div>` containers.
+  - Keep `table:not(.mat-calendar-table)` and `table:not(.ow-md-table):not(.mat-calendar-table)` scoping intact so OpenWiki Markdown tables and Angular Material multi-year calendars are never distorted by fixed nutrition-table widths.
+  - Keep `.cdk-overlay-container` at `z-index: 1750` (above `1600` panels / `1700` `.tone-picker`, below `2000` `dialog#alerta-modal` and `2050` `#toast`).
+- **Canvas2D & `light-dark()`:** `Chart.js` cannot parse raw `light-dark(...)` strings; `DonutChart` resolves CSS variables through a connected DOM probe cached per color scheme (`prefers-color-scheme`).
+- **Drawer & Synchronous DOM Contracts:**
+  - `DrawerController` animates `#rightSidebar`, `#sidebar`, `#envoltorio`, edge shadows, and `.right-summary-row strong` strictly via GPU `translateX()`/`opacity` (never resize `width`).
+  - `VdrPanel` (`#panel`), `DistributionPanel` (`#panel2`), and `ProfilesPanel` (`#panel1`) remain mounted in `src/app/app.html` so `src/app/app.spec.ts` can query `#panel .btn-guardar-icono` and `#panel2 .btn-guardar-icono` synchronously on initial render.
+  - `header .header-content > h1` (`"Calculadora Nutricional"`) stays plain centered text with no buttons or profile badges; profile creation, switching, reordering, and `BirthDatePicker` live in `LeftSidebar` (`#sidebar-lista-usuarios`) and `#panel1`. `MealCalendar` lives in `RightSidebar` (`#rightSidebar`) and manages client-side meal history.
 
 ## 4. Boundaries
-- **Always:** Keep strict Angular 21 Zoneless patterns (Signals, `OnPush`, Reactive Forms, `@if`/`@for`, `class`/`style` bindings, `<mat-icon>`). Run tests and build/lint checks after code changes.
+- **Always:** Follow Angular 21 Zoneless patterns (Signals, `OnPush`, Reactive Forms or direct signal/DOM bindings, `@if`/`@for`, `class`/`style` bindings), ESLint prefixes (`app` camelCase attributes, `app` kebab-case components), Material Symbols Outlined `<span class="material-symbols-outlined">` icons (`@angular/material` is used specifically for `MatDatepickerModule` + `SpanishBirthDateAdapter` in `BirthDatePicker`), and `DESIGN.md` design tokens. Run tests, build, and lint after code changes.
 - **Ask First:** Adding npm dependencies, changing persisted `localStorage` schemas, or adding backend API routes/external integrations.
 - **Never:** Import `zone.js`, `FormsModule`/`ngModel`, `@angular/animations`, `@HostBinding`/`@HostListener`, or `bypassSecurityTrust*`; create `.jules/` folders; or modify `package.json`/`tsconfig.json` unasked.
 
-## 5. Skill Evolution & Refinement Protocol (`/.agents/skills/`)
-Workspace skills are living engineering contracts—keep them aligned as the codebase evolves, **only** editing a skill when a durable, 100%-verified need arises (never for one-off preferences, activity logs, or checks already enforced by `ng lint`/TypeScript/tests):
+## 5. Living Evolution Protocol (`/.agents/skills/`, `AGENTS.md`, `DESIGN.md`)
+Skills, `AGENTS.md`, and `DESIGN.md` are living engineering contracts—**update them only when a durable, 100%-verified need arises; omit/skip updates entirely when existing rules already cover the change** (never add one-off preferences, changelog noise, or rules already enforced by TypeScript/`ng lint`/tests):
 
-- **Trigger Threshold (When to Update):**
-  1. **Contract or Baseline Drift:** A source-of-truth rule referenced by a skill changes (`nutrients.json` keys, `localStorage` schemas, `DESIGN.md` tokens, `openwiki/` taxonomy/scripts, or `AGENTS.md` verification baselines).
-  2. **Broken Tooling or Checklists:** A skill script (`fetch-usda-fdc.mjs`, `validate-food-entry.mjs`, `sync-and-verify-openwiki.mjs`) or audit checklist fails on edge cases, emits false positives, or misses a guard that allowed a real defect.
-  3. **Durable Non-Obvious Learning:** A task uncovers a recurring bug pattern, performance trap, or codebase invariant that future sessions would repeat without explicit guidance.
-  4. **Uncovered Recurring Workflow:** A substantial new capability (e.g., backend `/api/*`, new pipeline) enters the codebase with no existing skill coverage.
+- **Conditional Trigger Threshold (Update Only If True):**
+  1. **Contract, Baseline, or Architecture Drift:** Verified facts change (`nutrients.json` keys, `localStorage` schemas, verification commands, test baselines, component/DOM contracts, or workspace skill triggers).
+  2. **Design System Drift (`DESIGN.md`):** CSS tokens, typography, breakpoints, z-index layers, shapes, motion specs, component anatomy, or UI Do/Don't rules change in `src/styles.css` or templates.
+  3. **Broken Tooling or Checklists (`/.agents/skills/`):** A skill script (`fetch-usda-fdc.mjs`, `validate-food-entry.mjs`, `sync-and-verify-openwiki.mjs`) or checklist emits false positives or misses a guard that caused a real defect.
+  4. **Durable Non-Obvious Invariant or Recurring Workflow:** A non-obvious trap/pattern or substantial new capability enters the codebase with no existing guidance.
 - **Surgical Placement (Minimum Token Bloat):**
-  - **Project-Owned Skills (`food-composition-research`, `performance-bolt`, `security-sentinel`, `openwiki-sync`):** Record learned invariants, regressions, and provenance in `references/` (`journal.md`, checklists, `foods-provenance.md`). Edit `SKILL.md` or `scripts/*.mjs` only when triggers, workflows, boundaries, or automated checks change—and prune stale rules in the same edit so instructions stay concise and imperative.
-  - **Upstream-Managed Wrappers (`modern-web-guidance`):** Keep project-specific browser/CSS policies in `AGENTS.md` (§3–§4); modify the wrapper only if its framework-adaptation rules conflict with this Angular/Vite setup.
-  - **Registry Parity:** Whenever a skill is added, retired, or changes triggers, update `AGENTS.md` (§2) in the same turn.
-- **Verification & Cascade Sync:** Validate any modified skill script directly, confirm YAML `name`/`description` trigger accuracy, run `npm test -- --watch=false` + `compile_applet` + `lint_applet`, and synchronize `openwiki/` via `openwiki-sync` (`--diff` → `--write` → `--check`).
+  - **Project-Owned Skills (`food-composition-research`, `performance-bolt`, `security-sentinel`, `openwiki-sync`):** Record learned invariants, regressions, and provenance in `references/` (`journal.md`, checklists, `foods-provenance.md`); edit `SKILL.md` or `scripts/*.mjs` only when triggers, workflows, or automated checks change, pruning stale rules in the same edit.
+  - **Upstream-Managed Wrappers (`modern-web-guidance`):** Keep project-specific browser/CSS policies in `AGENTS.md` (§3–§4); modify the wrapper only on framework-adapter conflicts.
+  - **`AGENTS.md` & `DESIGN.md`:** Keep `AGENTS.md` strictly to verified commands, skill triggers, non-obvious invariants, and boundaries; update `DESIGN.md` only for real visual/token/component/layout changes, removing stale claims in the same edit.
+- **Verification & Cascade Sync:** Validate any modified skill scripts, run `npx --yes tsx --test tests/*.test.ts`, `npm test -- --watch=false`, `compile_applet`, and `lint_applet`, and synchronize `openwiki/` via `openwiki-sync` (`--diff` → `--write` → `--check`).
 
 <!-- OPENWIKI:START -->
-## FASE 1: Protocolo de Contextualización Conceptual Obligatoria (OpenWiki-First)
-Antes de inspeccionar código fuente en profundidad o utilizar herramientas de búsqueda de texto a ciegas, **DEBES** fundamentar tu comprensión conceptual de la arquitectura, reglas bioquímicas y contratos en la base documental de `openwiki/`:
+## 6. Protocolo OpenWiki-First
+Antes de explorar o editar código a ciegas, fundamenta tu contexto en `/openwiki/` siguiendo tres pasos:
 
-1. **Enrutamiento Conceptual con `view_file`**:
-   - Al inicio de cualquier tarea que involucre arquitectura, reactividad, modelos, UI o workflows, ejecuta `view_file` sobre `/openwiki/quickstart.md` o el índice del dominio correspondiente (`openwiki/`):
-     - **Arquitectura (`openwiki/architecture/`)**:
-       - `overview.md`: Topología de componentes, overlays apilados, `App`, `LeftSidebar`, `RightSidebar` y contratos de montaje en DOM.
-       - `state-and-reactivity.md`: Signals núcleo (`NutritionStore`, `FoodsCatalog`, `UiOverlay`), caché por referencia `mealTotalsCache` y reactividad `OnPush`.
-     - **Conceptos (`openwiki/concepts/`)**:
-       - `nutrients-and-composition-model.md`: Taxonomía de 70 nutrientes (`nutrients.json`), derivación en runtime de `solidos_totales` y perfiles clínicos (`PERFILES_LIMITES`).
-       - `food-catalog-and-custom-foods.md`: Catálogo `foods.json` (21 categorías), normalización segura y validación bioquímica por 100 g (`construirAlimentoPersonalizado`).
-       - `conversions-and-vdr-evaluation.md`: Funciones puras de conversión métrica, densidad de agua, semáforos VDR/Límite y barras de macros.
-       - `theming-and-chart-rendering.md`: Tokens `light-dark()`, sincronización `matchMedia` en `DonutChart` y caché DOM probe para Canvas2D.
-     - **Flujos de Trabajo (`openwiki/workflows/`)**:
-       - `meal-logging-and-manual-editor.md`: Registro de comidas, teclado virtual, autocalculado Atwater y `ManualEditor`.
-       - `total-summary-and-sharing.md`: Consolidación en `TotalPage`, alternancia gráfico/tablas y formateador para portapapeles `compartirResultados`.
-       - `vdr-and-distribution-settings.md`: Borrador local en `VdrPanel` (`#panel`), presets clínicos y validación al 100% en `DistributionPanel` (`#panel2`).
-       - `mobile-drawers-and-overlays.md`: Drawer táctil GPU de 3 estados en `DrawerController`, `translateX()`, accesibilidad `inert` y `#overlay`.
-     - **Operaciones (`openwiki/operations/`)**:
-       - `build-lint-and-environment.md`: Compilación browser/SSR, ESLint y constraints del entorno AI Studio (puerto 3000, Vite).
-       - `storage-persistence-and-migrations.md`: Esquema `localStorage` v2, migración segura de v1 y defensas contra contaminación de prototipos.
-     - **Integraciones (`openwiki/integrations/`)**:
-       - `security-and-sanitization.md`: Endurecimiento XSS, deserialización segura y guardas numéricas de 7 dígitos.
-       - `agent-skills-and-tooling.md`: Workspace skills (`.agents/skills/`), visualizador force-directed `OpenwikiModal` y sincronización con script OKF v0.2.
-     - **Pruebas (`openwiki/testing/`)**:
-       - `unit-testing-and-contracts.md`: Suites Vitest + jsdom (`app.spec.ts`, `nutrients.data.spec.ts`, etc.) y contratos DOM síncronos.
-2. **Lectura Focalizada y Extracción de Símbolos Ancla**:
-   - Utiliza `view_file` para leer **ÚNICAMENTE** la subpágina identificada aplicable a la tarea para no saturar tu ventana de contexto.
-   - **Extrae Símbolos Ancla**: Identifica los archivos y funciones en el bloque YAML `sources:` (ej. `nutrition.utils.ts`, `nutrition-store.ts`, `foods.data.ts`, `vdr-panel.ts`). Esos símbolos son tus puntos de entrada exactos para inspeccionar e implementar.
-3. **Invariante de Sincronización**:
-   - No saltes directamente a lecturas masivas de código sin contextualización previa.
-   - Tras cambios de arquitectura, modelos, componentes o tests, ejecuta `/.agents/skills/openwiki-sync/SKILL.md` mediante `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` seguido de `--check`.
+1. **Enrutamiento con `view_file`:** Abre `/openwiki/quickstart.md` o el índice `/openwiki/index.md` (que organiza los 6 dominios: `architecture/`, `concepts/`, `workflows/`, `operations/`, `integrations/` y `testing/`) para localizar la única subpágina aplicable sin saturar tu contexto.
+2. **Lectura focalizada y símbolos ancla:** Lee solo esa subpágina y extrae los archivos/símbolos declarados en su bloque YAML `sources:` como puntos de entrada exactos.
+3. **Sincronización tras cambios:** Después de cambios en arquitectura, modelos, componentes, seguridad, tests, `AGENTS.md` o `DESIGN.md`, ejecuta `.agents/skills/openwiki-sync/SKILL.md` mediante `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` seguido de `--check`.
 <!-- OPENWIKI:END -->

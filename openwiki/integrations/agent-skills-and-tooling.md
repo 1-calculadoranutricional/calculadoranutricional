@@ -23,10 +23,10 @@ sources:
     resource: "repo://src/app/components/openwiki-modal/openwiki-modal.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T23:46:44.354Z"
+  at: "2026-12-05T02:20:39.066Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T23:46:44.354Z"
+    at: "2026-12-05T02:20:39.066Z"
 ---
 
 # Ecosistema de skills para agentes y mantenimiento OpenWiki
@@ -43,13 +43,13 @@ El repositorio integra un conjunto modular de **Workspace Skills** bajo [`.agent
 | `security-sentinel` | `.agents/skills/security-sentinel/SKILL.md` | Auditorías de `localStorage`, prototipos, límites numéricos y XSS en Angular cliente |
 | `openwiki-sync` | `.agents/skills/openwiki-sync/SKILL.md` | Sincronización incremental de `openwiki/`, `.claims/`, manifiestos y `openwiki-graph.json` |
 
-### Protocolo de evolución y refinamiento de skills (`AGENTS.md` §5)
+### Protocolo de evolución condicional (`AGENTS.md` §5)
 
-Para evitar que las workspace skills queden obsoletas o acumulen ruido innecesario, `AGENTS.md` establece reglas estrictas de evolución continua bajo `.agents/skills/`:
+Para mantener al día las workspace skills, [`AGENTS.md`](../../AGENTS.md) y [`DESIGN.md`](../../DESIGN.md) sin inflar tokens ni introducir ruido innecesario, `AGENTS.md` aplica una compuerta estrictamente condicional (**se omite cualquier edición si las reglas vigentes ya cubren el cambio**):
 
-- **Umbral de disparo (100% necesario):** Solo se edita o crea una skill ante deriva real de contratos/esquemas/baselines (`nutrients.json`, `localStorage`, `DESIGN.md`, scripts), fallos o falsos positivos en herramientas, aprendizajes durables no obvios o nuevos flujos recurrentes sin cobertura.
-- **Ubicación quirúrgica y economía de tokens:** En skills propias del proyecto (`food-composition-research`, `performance-bolt`, `security-sentinel`, `openwiki-sync`), los aprendizajes e invariantes se registran primero en `references/` (`journal.md`, checklists, `foods-provenance.md`), reservando `SKILL.md` y `scripts/*.mjs` para cambios de disparadores, flujo o validaciones (podando reglas superadas). Los wrappers gestionados externamente (`modern-web-guidance`) delegan políticas locales a `AGENTS.md` salvo incompatibilidad del adaptador Angular/Vite.
-- **Compuerta de verificación y cascada:** Toda modificación a una skill o su registro en `AGENTS.md` exige validar scripts modificados, ejecutar `npm test -- --watch=false`, `compile_applet`, `lint_applet` y resincronizar `openwiki/` con `openwiki-sync`.
+- **Umbral de disparo (100% necesario):** Solo se actualiza un contrato ante deriva verificada de hechos o baselines (`nutrients.json`, `localStorage`, comandos, pruebas o disparadores de skills), cambios reales de tokens/capas/componentes en `src/styles.css` o plantillas (`DESIGN.md`), fallos o falsos positivos en herramientas/checklists, o nuevos invariantes/flujos recurrentes sin cobertura.
+- **Ubicación quirúrgica y economía de tokens:** En skills propias (`food-composition-research`, `performance-bolt`, `security-sentinel`, `openwiki-sync`), los hallazgos durables pasan primero a `references/` (`journal.md`, checklists, `foods-provenance.md`), reservando `SKILL.md` y `scripts/*.mjs` para disparadores o validaciones (podando reglas obsoletas). Los wrappers externos (`modern-web-guidance`) delegan políticas locales a `AGENTS.md` §3–§4, y tanto `AGENTS.md` como `DESIGN.md` mantienen únicamente reglas esenciales coherentes con el código fuente.
+- **Compuerta de verificación y cascada:** Toda actualización exige validar scripts modificados, ejecutar `npx --yes tsx --test tests/*.test.ts`, `npm test -- --watch=false`, `compile_applet`, `lint_applet` y resincronizar `openwiki/` con `openwiki-sync`.
 
 ## Pipeline de sincronización OpenWiki sin CLI externa (`openwiki-sync`)
 

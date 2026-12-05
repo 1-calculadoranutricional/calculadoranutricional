@@ -1,25 +1,21 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:75698431e994b9e1b557167a7718cca0c5a0d081202a2b4cf5fd5cd42d497938",
+  "pageVersion": "sha256:25e041959b8523fe80879873c8426a10688c65c1d8d0d545a4fdb651d66b9a8c",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
-      "statement": "El componente raíz App usa consultas viewChild para inicializar DrawerController con afterNextRender, expone abrirPerfiles() para #btn-header-perfiles y delega Escape a UiOverlay.closeTopOverlay().",
+      "statement": "El componente raíz App usa consultas viewChild para inicializar DrawerController con afterNextRender y delega Escape a UiOverlay.closeTopOverlay().",
       "evidence": [
         {
-          "resource": "repo://src/app/app.ts#L55-L107",
-          "version": "repo-lines-v1:57ba7e7fc7eecd87644a3f64f1e1ae8a555fc4fdde638865efd21e4846f1a520:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YzExZTRkOTk2NTZkMDVhZGQwODVkMTIyNGJlZGMwZTdmNDJjNzE0OGFjYjRmN2ZmYTUzMmIxOGU5YTE3MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MjM4M2JjMzU2Y2Y1NmNlYzZkNmJmY2QwOWQ5ZGEyN2MyNjY3NDVlNTM5MjY3NjE2YzFmMjdmZjg4NzQ5ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/app.ts#L55-L103",
+          "version": "repo-lines-v1:a01d45fd2f807d1cb2fb5f1f88bea79c315e8d3f132e57c7fe8956bd43cda5a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YzExZTRkOTk2NTZkMDVhZGQwODVkMTIyNGJlZGMwZTdmNDJjNzE0OGFjYjRmN2ZmYTUzMmIxOGU5YTE3MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MjM4M2JjMzU2Y2Y1NmNlYzZkNmJmY2QwOWQ5ZGEyN2MyNjY3NDVlNTM5MjY3NjE2YzFmMjdmZjg4NzQ5ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "arch-app-inert-body",
-      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra el disparador #btn-header-perfiles (sin ícono en el perfil base), monta app-total-section cuando hay >= 2 comidas con alimentos y aloja los paneles modales.",
+      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra únicamente el título <h1>Calculadora Nutricional</h1> en la cabecera sin botones ni disparadores de perfil, monta app-total-section cuando hay >= 2 comidas con alimentos y aloja los paneles modales.",
       "evidence": [
-        {
-          "resource": "repo://src/app/app.html#L1-L119",
-          "version": "repo-lines-v1:75ba7f247ef39ee831502e87d6fb16db4373cc0f1276263fd13f934d7f53ca91:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGFlN2NlM2M3ODIyNzBkNjYxMDhmZjkwNWIxMTdlMDM1NjE2Yzg0YzJjZTI3NDM4OTQzNDYwNjk2YmI5YzZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MzAzYjQ1ZTBhYzUwMDIzZWZlMGQ1MGE1NTUzODBjYTkwOWM5ZDZjYzhkNzgyNTMzZTNhMTgzZTI3MmIwNDQ5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
-        },
         {
           "resource": "repo://src/app/components/total-section/total-section.ts#L11-L148",
           "version": "repo-lines-v1:b0299c1e3f946e24a1407bbe135e65457329e4c69e0a038588a6989e90910b08:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDE3MWJlZTZmMWVmZDA1M2M2MTc5Mzc0YmNkZDYzODRhZDQxNWI2ZjA1NWIxZGY3NjI2Y2RhNDA5Mzg3M2Q0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
@@ -28,11 +24,25 @@
     },
     {
       "id": "arch-left-sidebar-navigation",
-      "statement": "LeftSidebar agrupa la sección superior Perfiles (#btn-abrir-perfiles), accesos a las 4 comidas, Resumen total condicional, configuración y Mapa OpenWiki.",
+      "statement": "LeftSidebar gestiona la sección superior Perfiles (#sidebar-lista-usuarios, creador/editor inline con BirthDatePicker y arrastre), accesos a las 4 comidas, Resumen total condicional, configuración y Mapa OpenWiki.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L322",
-          "version": "repo-lines-v1:5dd8f60cfadb0ddc0add8004444b71381eb5f710f974758f345dffb577b731d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZWU5YTQ5ZDE4Y2Q1MjE0ZTA3ZjI5NWIyM2I2ZmUxMDlkNjllZDY5ZDZjMTFmYjhmOGQ0MzZlODcyNDAzOWNhIn0"
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L311",
+          "version": "repo-lines-v1:9cee2cbb6453fa1cb461abcf36ca45f8fbf29aae2dc5338c47d42f76791e0a2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5YjM5MjFhODNhZGIzMzI0ZThhODllMWU4NDk0NDcyM2I5ZjA1NzUyZGEwMzNmY2ZlNTcxMmE2Yzg3MzhlZTUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjMDczNTM3YTJjM2Y2YTQwNDFkNTc2ZDAzZjgzZWViNmI3YTU3YmVmZTM4YzlhZDYxNDI5MTcxYjU4MmZmMzY4In0"
+        }
+      ]
+    },
+    {
+      "id": "arch-birth-date-picker-modes",
+      "statement": "BirthDatePicker integra MatDatepicker en vista multi-year con SpanishBirthDateAdapter, botón de calendario a la izquierda, botón de limpieza a la derecha dentro del input y utilidades puras en birth-date.utils.ts manteniendo el formato DD/MM/AAAA.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/birth-date-picker/birth-date-picker.ts#L50-L118",
+          "version": "repo-lines-v1:01176deacb1876cbba05b945731726f30b401d9cec50416edf0d542d5d7992ec:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYmM2NmVlZTQ0MzgxMWJmMWY5MDU3NGU1N2U1ZDQzZDEzYzJkY2QzMzRiNTZkNDg0MTlmMjAzOGE2NGU4OGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhODYxMTkwNWEyMjY5YzliZTc2YTc0MzEwYTQ5ZTJiZDkwNTNjYzE1OTdjNDQxMzg1YjI2YjUwZjhjYzk1OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNjBlMDhhOGJjMzE2YjFmYWU5YjI2Mzc3YWU2MGM3YWNkZDk0ZDI2MGI5NThlYWQyYjI2OTFhNDQ4YWNlZjkifQ"
+        },
+        {
+          "resource": "repo://src/app/utils/birth-date.utils.ts#L1-L52",
+          "version": "repo-lines-v1:4c09d724ab291ec77992df2ba6b3ca3a11ad4b838a9dc7b42889c4cabf67af9d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjODgyZTU1OTAwY2FkOTNkMmMxMWU2YTU0NWM5YTQzZTU0N2VhNDVjMGQxMDc5YmYzNWM5MDg1MjE0ZjM3NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyNjY3MDY2NzQyNDUxZTIxY2JiNjY5YzhkMTVhYmRlMjUyNWRjN2JlYmM0NDczNGJlNzIyODhiOGQwZjkyMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -41,8 +51,8 @@
       "statement": "RightSidebar presenta Distribución VDR%, Personalizar VDR%, Crear alimento y el bloque Metas activas con la fila Perfil conectada a NutritionStore.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/right-sidebar/right-sidebar.ts#L1-L100",
-          "version": "repo-lines-v1:44b4464b9f49892c371167e7d0742a50bc5b2e8a89264a08fbc70834205eefa2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NDE0MDUwZDZkMzhlZTA5YTU0NzU4ODg1ZTA0ZWNlNmUwYTE0MGJhMGY1ZjhlY2YxY2JjNGI3YzUyNmZkMzQ4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/right-sidebar/right-sidebar.ts#L1-L113",
+          "version": "repo-lines-v1:6ae315a633011dbf1e962f77bb8c2c1a867c0b1d3918a456f47eb388f20d70db:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NDE0MDUwZDZkMzhlZTA5YTU0NzU4ODg1ZTA0ZWNlNmUwYTE0MGJhMGY1ZjhlY2YxY2JjNGI3YzUyNmZkMzQ4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -77,6 +87,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T23:46:44.354Z"
+    "at": "2026-12-05T02:20:39.066Z"
   }
 }

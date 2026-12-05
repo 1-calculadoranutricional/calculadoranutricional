@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/styles.css"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T23:46:44.354Z"
+  at: "2026-12-05T02:20:39.066Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T23:46:44.354Z"
+    at: "2026-12-05T02:20:39.066Z"
 ---
 
 # Tematización claro/oscuro y renderizado en Chart.js
@@ -31,6 +31,7 @@ La interfaz visual de **Calculadora Nutricional** está diseñada sobre un siste
 
 1. Valores base claros seguidos de reglas `@media (prefers-color-scheme: dark)` para compatibilidad universal.
 2. Declaraciones modernas `light-dark(...)` cuando el navegador soporta `@supports (color: light-dark(white, black))`.
+3. Mapeo de tokens Material 3 (`--mat-sys-*` sobre `html`), `.cdk-overlay-container` y `.nutri-mat-datepicker-panel` sobre las variables semánticas anteriores, aislando `.mat-calendar-table` de las reglas globales de tablas (`table:not(.mat-calendar-table)`).
 
 La tipografía principal es `Google Sans Flex` cargada desde [`src/index.html`](../../src/index.html), acompañada por la fuente `Material Symbols Outlined` para iconografía uniforme en cabecera, barras laterales, tarjetas y modales.
 

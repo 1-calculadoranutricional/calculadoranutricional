@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2e135dd075a1820b383f16d72795e4eb0a7c2a4581348a5658fc8b2ead507aca",
+  "pageVersion": "sha256:91ffdd746543debfacf7a6a82fe713c8a105cfbd7e249f9bc9b482275646ef5f",
   "claims": [
     {
       "id": "agents-skills-registry",
-      "statement": "AGENTS.md registra las workspace skills food-composition-research, modern-web-guidance, performance-bolt, security-sentinel y openwiki-sync junto al protocolo de evolución y refinamiento (§5) y el bloque OPENWIKI.",
+      "statement": "AGENTS.md registra las workspace skills food-composition-research, modern-web-guidance, performance-bolt, security-sentinel y openwiki-sync junto al protocolo condicional de evolución (§5 para skills, AGENTS.md y DESIGN.md) y el protocolo OpenWiki-First (§6).",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L10-L50",
-          "version": "repo-lines-v1:369bf4dd62c3bf7f05e7231c65c70de9cb9d8e62dd40cf0f9f2d2a95cc04ee55:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNDg1ODdiZDlhMWNmMmRhZjE2MzIzMzNiY2I2YzdmMTc5YWQ5ZGI5ZGIyOGUwODgwOThiODBhZTNkNDBmNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ODZjNGQ4NmI3ZGRmNGVmMTFkZjJiNjNkODc5MzE2OTMzYTI2MWVkZjIzMWQ4N2VjNzFhMjc0NTY4MDAyNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2NTM4ZTViNmRhNGVmNDdhNGQ5Mjg1ZmY5M2Y3MjRhNTAyZjY5ZjM0OWE5NzljNDg3MmNjZWRhNTU1MDI3NWMifQ"
+          "resource": "repo://AGENTS.md#L12-L68",
+          "version": "repo-lines-v1:774d00ec8bc04133c2e1ddb33a9f50d4500675ed3611fb0e6aa5541cb7ba9679:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNDg1ODdiZDlhMWNmMmRhZjE2MzIzMzNiY2I2YzdmMTc5YWQ5ZGI5ZGIyOGUwODgwOThiODBhZTNkNDBmNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMWQyYTQwN2JiNDk3NzVjOTJiMTAyMGI4ZWVhMTEzM2JjOTA0Y2JmYjUwZmVjMmE1ZGViMTcyZDllYTM2YTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -71,6 +71,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T23:46:44.354Z"
+    "at": "2026-12-05T02:20:39.066Z"
   }
 }
