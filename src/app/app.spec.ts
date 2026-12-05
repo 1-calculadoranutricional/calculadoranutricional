@@ -7,6 +7,7 @@ import { DrawerController } from './services/drawer-controller';
 import { EmojiCatalog } from './services/emoji-catalog';
 import { EmojiRain } from './services/emoji-rain';
 import { FoodsCatalog } from './services/foods-catalog';
+import { MealsCatalog } from './services/meals-catalog';
 import { NutritionStore } from './services/nutrition-store';
 import { UiOverlay } from './services/ui-overlay';
 
@@ -2096,7 +2097,7 @@ describe('App', () => {
     expect(reloadedRainSpy).not.toHaveBeenCalledWith(true);
   });
 
-  it('positions Hoy button in the Historial de Comidas header row and renders full meal names in calendar legend', async () => {
+  it('triggers irAHoy from the Historial de Comidas title without a separate Hoy button and renders full meal names in calendar legend', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const store = TestBed.inject(NutritionStore);
@@ -2105,13 +2106,7 @@ describe('App', () => {
       '#rightSidebar .menu-calendar-section .menu-section-header-row',
     ) as HTMLElement;
     expect(headerRow).toBeTruthy();
-    expect(headerRow.querySelector('.menu-section-title')?.textContent?.trim()).toBe(
-      'Historial de Comidas',
-    );
-    const hoyBtn = headerRow.querySelector('.cal-today-action') as HTMLButtonElement;
-    expect(hoyBtn).toBeTruthy();
-    expect(hoyBtn.disabled).toBe(true);
-
+    expect(headerRow.querySelector('.cal-today-action')).toBeNull();
     expect(
       fixture.nativeElement.querySelector('#rightSidebar .meal-calendar-root .cal-today-action'),
     ).toBeNull();
@@ -2121,22 +2116,41 @@ describe('App', () => {
     ).map((el) => (el as HTMLElement).textContent?.trim());
     expect(legendItems).toEqual(['Desayuno', 'Almuerzo', 'Merienda', 'Cena']);
 
-    store.seleccionarFecha('2026-11-15');
-    fixture.detectChanges();
-    expect(hoyBtn.disabled).toBe(false);
+    const titleBtn = headerRow.querySelector('.menu-section-title-action') as HTMLButtonElement;
+    expect(titleBtn).toBeTruthy();
+    expect(titleBtn.tagName).toBe('BUTTON');
+    expect(titleBtn.textContent?.trim()).toBe('Historial de Comidas');
+    expect(titleBtn.disabled).toBe(false);
 
-    hoyBtn.click();
+    const monthTitleEl = () =>
+      fixture.nativeElement.querySelector('#rightSidebar .cal-month-title') as HTMLElement;
+    const todayMonthTitle = monthTitleEl().textContent?.trim();
+
+    const prevMonthBtn = fixture.nativeElement.querySelector(
+      '#rightSidebar .cal-nav-btn[aria-label="Mes anterior"]',
+    ) as HTMLButtonElement;
+    prevMonthBtn.click();
+    fixture.detectChanges();
+    expect(monthTitleEl().textContent?.trim()).not.toBe(todayMonthTitle);
+
+    store.seleccionarFecha('2026-10-05');
+    fixture.detectChanges();
+    expect(store.fechaActiva()).toBe('2026-10-05');
+
+    titleBtn.click();
     fixture.detectChanges();
     expect(store.fechaActiva()).toBe(store.fechaHoy());
-    expect(hoyBtn.disabled).toBe(true);
+    expect(monthTitleEl().textContent?.trim()).toBe(todayMonthTitle);
   });
 
-  it('toggles profile eye button to hide create button and other profiles while centering active profile', async () => {
+  it('toggles Perfiles title button without an eye icon button to hide create button and other profiles while centering active profile', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const store = TestBed.inject(NutritionStore);
 
-    const eyeBtn = () =>
+    expect(fixture.nativeElement.querySelector('.sidebar-profiles-eye-btn')).toBeNull();
+
+    const profilesTitleBtn = () =>
       fixture.nativeElement.querySelector('#btn-toggle-vista-perfiles') as HTMLButtonElement;
     const lista = () =>
       fixture.nativeElement.querySelector('#sidebar-lista-usuarios') as HTMLElement;
@@ -2149,9 +2163,11 @@ describe('App', () => {
         ),
       ).map((el) => (el as HTMLElement).getAttribute('data-nombre'));
 
-    // Sin perfiles humanos creados: el botón de ojo está deshabilitado
-    expect(eyeBtn()).toBeTruthy();
-    expect(eyeBtn().disabled).toBe(true);
+    // Sin perfiles humanos creados: el título Perfiles está deshabilitado
+    expect(profilesTitleBtn()).toBeTruthy();
+    expect(profilesTitleBtn().tagName).toBe('BUTTON');
+    expect(profilesTitleBtn().textContent?.trim()).toBe('Perfiles');
+    expect(profilesTitleBtn().disabled).toBe(true);
     expect(crearBtn()).toBeTruthy();
 
     // Con 1 perfil creado (Ana): ocultar botón crear y centrar el perfil actual
@@ -2165,23 +2181,23 @@ describe('App', () => {
       editandoKey: null,
     });
     fixture.detectChanges();
-    expect(eyeBtn().disabled).toBe(false);
+    expect(profilesTitleBtn().disabled).toBe(false);
     expect(visibleProfiles()).toEqual(['Ana']);
     expect(crearBtn()).toBeTruthy();
 
-    eyeBtn().click();
+    profilesTitleBtn().click();
     fixture.detectChanges();
-    expect(eyeBtn().getAttribute('aria-pressed')).toBe('true');
-    expect(eyeBtn().textContent?.trim()).toBe('visibility_off');
+    expect(profilesTitleBtn().getAttribute('aria-pressed')).toBe('true');
+    expect(profilesTitleBtn().textContent?.trim()).toBe('Perfiles');
     expect(crearBtn()).toBeNull();
     expect(lista().classList.contains('solo-perfil')).toBe(true);
     expect(visibleProfiles()).toEqual(['Ana']);
 
     // Volver a mostrar todos
-    eyeBtn().click();
+    profilesTitleBtn().click();
     fixture.detectChanges();
-    expect(eyeBtn().getAttribute('aria-pressed')).toBe('false');
-    expect(eyeBtn().textContent?.trim()).toBe('visibility');
+    expect(profilesTitleBtn().getAttribute('aria-pressed')).toBe('false');
+    expect(profilesTitleBtn().textContent?.trim()).toBe('Perfiles');
     expect(crearBtn()).toBeTruthy();
     expect(lista().classList.contains('solo-perfil')).toBe(false);
 
@@ -2199,7 +2215,7 @@ describe('App', () => {
     expect(visibleProfiles()).toEqual(['Ana', 'Luis']);
     expect(store.usuarioActivo()).toBe('Luis');
 
-    eyeBtn().click();
+    profilesTitleBtn().click();
     fixture.detectChanges();
     expect(crearBtn()).toBeNull();
     expect(lista().classList.contains('solo-perfil')).toBe(true);
@@ -2221,7 +2237,7 @@ describe('App', () => {
     await new Promise((r) => setTimeout(r, 130));
     fixture.detectChanges();
     expect(store.esPerfilHumanoActivo()).toBe(false);
-    expect(eyeBtn().disabled).toBe(true);
+    expect(profilesTitleBtn().disabled).toBe(true);
     expect(crearBtn()).toBeTruthy();
     expect(lista().classList.contains('solo-perfil')).toBe(false);
   });
@@ -2298,5 +2314,214 @@ describe('App', () => {
     fixture.detectChanges();
     expect(panelNombreInput.value).toBe('Ana');
     expect(document.activeElement).not.toBe(panelNombreInput);
+  });
+
+  it('displays active profile name with the corresponding meal or total icon in MealPage and TotalPage headers', () => {
+    const fixture = TestBed.createComponent(App);
+    const store = TestBed.inject(NutritionStore);
+    const ui = TestBed.inject(UiOverlay);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    // Ghost mode -> Calculadora Nutricional + Desayuno icon
+    ui.openMealPage('Desayuno');
+    fixture.detectChanges();
+    let mealTitle = host.querySelector('#titulo-meal-page') as HTMLElement;
+    expect(mealTitle.querySelector('.barra-titulo-texto')?.textContent?.trim()).toBe(
+      'Calculadora Nutricional',
+    );
+    expect(mealTitle.querySelector('.barra-titulo-icono')?.textContent?.trim()).toBe('bakery_dining');
+    expect(mealTitle.classList.contains('meal-accent-blue')).toBe(true);
+    ui.closePage();
+    fixture.detectChanges();
+
+    // Create and activate human profile "Lucía" with >= 2 meals so Resumen total is available
+    store.guardarPerfil({
+      nombreInput: 'Lucía',
+      emoji: '🥑',
+      fechaNacimiento: '',
+      edad: 30,
+      peso: 62,
+      altura: 168,
+      editandoKey: null,
+    });
+    store.agregarAlimento('Desayuno', { nombre: 'Avena', composicion: { Energía: 350 } }, 50);
+    store.agregarAlimento('Almuerzo', { nombre: 'Arroz', composicion: { Energía: 360 } }, 100);
+    fixture.detectChanges();
+
+    const expectedMeals: { comida: string; icon: string; accent: string }[] = [
+      { comida: 'Desayuno', icon: 'bakery_dining', accent: 'meal-accent-blue' },
+      { comida: 'Almuerzo', icon: 'restaurant', accent: 'meal-accent-red' },
+      { comida: 'Merienda', icon: 'coffee', accent: 'meal-accent-yellow' },
+      { comida: 'Cena', icon: 'dark_mode', accent: 'meal-accent-green' },
+    ];
+
+    for (const item of expectedMeals) {
+      ui.openMealPage(item.comida);
+      fixture.detectChanges();
+      mealTitle = host.querySelector('#titulo-meal-page') as HTMLElement;
+      expect(mealTitle.querySelector('.barra-titulo-texto')?.textContent?.trim()).toBe('Lucía');
+      expect(mealTitle.querySelector('.barra-titulo-icono')?.textContent?.trim()).toBe(item.icon);
+      expect(mealTitle.classList.contains(item.accent)).toBe(true);
+      expect(host.querySelector('#meal-page .btn-compartir')).toBeNull();
+      ui.closePage();
+      fixture.detectChanges();
+    }
+
+    ui.openTotalPage();
+    fixture.detectChanges();
+    const totalTitle = host.querySelector('#titulo-total-page') as HTMLElement;
+    expect(totalTitle.querySelector('.barra-titulo-texto')?.textContent?.trim()).toBe('Lucía');
+    const totalIcon = totalTitle.querySelector('.barra-titulo-icono') as HTMLElement;
+    expect(totalIcon.textContent?.trim()).toBe('fact_check');
+    expect(totalIcon.classList.contains('google-gradient')).toBe(true);
+    expect(host.querySelector('#total-page .btn-compartir')).toBeTruthy();
+  });
+
+  it('should create, search, expand with supplements, save from active meal, edit, and delete saved composite meals while keeping 21 categories when empty', async () => {
+    const fixture = TestBed.createComponent(App);
+    const ui = TestBed.inject(UiOverlay);
+    const store = TestBed.inject(NutritionStore);
+    const mealsCatalog = TestBed.inject(MealsCatalog);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    // 1. Before saving any custom meal, #cat-Desayuno has exactly 21 base categories and no "Mis comidas"
+    (host.querySelector('#card-Desayuno') as HTMLElement).click();
+    fixture.detectChanges();
+    const catAntes = host.querySelector('#cat-Desayuno') as HTMLSelectElement;
+    expect(Array.from(catAntes.options).some((o) => o.value === '__mis_comidas__')).toBe(false);
+    expect(Array.from(catAntes.options).slice(1).length).toBe(21);
+    expect(host.querySelector('#btn-guardar-como-comida-Desayuno')).toBeNull();
+    (host.querySelector('#meal-page .cerrar') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    // 2. Open Crear comida from RightSidebar below Crear alimento
+    const rightItems = Array.from(host.querySelectorAll('#rightSidebar .menu-item'));
+    expect(rightItems[2]?.id).toBe('btn-crear-alimento');
+    expect(rightItems[3]?.id).toBe('btn-crear-comida');
+    (rightItems[3] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(ui.activePanel()).toBe('custom-meal');
+    expect(host.querySelector('#custom-meal')).toBeTruthy();
+
+    const mealNameInput = host.querySelector('#custom-meal-nombre') as HTMLInputElement;
+    mealNameInput.value = 'Desayuno proteico';
+    mealNameInput.dispatchEvent(new Event('input'));
+
+    const etiquetaSelect = host.querySelector('#custom-meal-etiqueta') as HTMLSelectElement;
+    etiquetaSelect.value = 'Desayuno';
+    etiquetaSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    // Add a catalog food (Arroz blanco cocido 150 g)
+    const mealFoodWeight = host.querySelector('#custom-meal-peso') as HTMLInputElement;
+    mealFoodWeight.value = '150';
+    mealFoodWeight.dispatchEvent(new Event('input'));
+    const mealFoodSearch = host.querySelector('#custom-meal-buscar') as HTMLInputElement;
+    mealFoodSearch.value = 'Arroz blanco cocido';
+    mealFoodSearch.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const firstFoodSuggestion = host.querySelector(
+      '#custom-meal-sugerencias li button',
+    ) as HTMLButtonElement;
+    expect(firstFoodSuggestion).toBeTruthy();
+    firstFoodSuggestion.click();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+
+    // Switch to Suplementos / Vitaminas tab and add Vitamina C 500 mg
+    (host.querySelector('#custom-meal-tab-suplemento') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const nutSelect = host.querySelector('#custom-meal-nutriente') as HTMLSelectElement;
+    nutSelect.value = 'Vitamina C';
+    nutSelect.dispatchEvent(new Event('change'));
+    const supQtyInput = host.querySelector('#custom-meal-sup-cantidad') as HTMLInputElement;
+    supQtyInput.value = '500';
+    supQtyInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    (host.querySelector('#btn-agregar-suplemento-comida') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(host.querySelectorAll('#custom-meal .custom-meal-draft-item').length).toBe(2);
+
+    // Save custom meal
+    (host.querySelector('#btn-guardar-custom-meal') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(ui.activePanel()).toBeNull();
+    expect(mealsCatalog.comidas().length).toBe(1);
+    expect(localStorage.getItem('calculadora_nutricional_custom_meals_v1')).toContain(
+      'Desayuno proteico',
+    );
+
+    // 3. Open Desayuno, filter by "Mis comidas" + moment "Desayuno", and expand into MealPage & NutrientTable
+    (host.querySelector('#card-Desayuno') as HTMLElement).click();
+    fixture.detectChanges();
+
+    const catDesayuno = host.querySelector('#cat-Desayuno') as HTMLSelectElement;
+    expect(Array.from(catDesayuno.options).some((o) => o.value === '__mis_comidas__')).toBe(true);
+    catDesayuno.value = '__mis_comidas__';
+    catDesayuno.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const subcatDesayuno = host.querySelector('#subcat-Desayuno') as HTMLSelectElement;
+    expect(subcatDesayuno).toBeTruthy();
+    subcatDesayuno.value = 'Desayuno';
+    subcatDesayuno.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const buscarDesayuno = host.querySelector('#buscar-Desayuno') as HTMLInputElement;
+    buscarDesayuno.value = 'proteico';
+    buscarDesayuno.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const mealSuggestion = host.querySelector(
+      '#sugerencias-Desayuno li button.sugerencia-comida-btn',
+    ) as HTMLButtonElement;
+    expect(mealSuggestion).toBeTruthy();
+    mealSuggestion.click();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+
+    // Verify all foods and Vitamina C 500 mg are expanded into #lista-Desayuno and NutrientTable
+    const desItems = store.obtenerItemsComida('Desayuno');
+    expect(desItems.length).toBe(2);
+    expect(desItems[1].alimento.displayManual).toBe('Vitamina C 500 mg');
+    expect(host.querySelectorAll('#lista-Desayuno tbody tr').length).toBe(2);
+    const vitCRow = Array.from(
+      host.querySelectorAll('#tabla-Desayuno tbody tr:not(.descripcion-nutriente)'),
+    ).find((tr) => tr.querySelector('.nombre-nutriente button')?.textContent?.trim() === 'Vitamina C');
+    expect(vitCRow).toBeTruthy();
+    expect(vitCRow?.querySelectorAll('td')[1].textContent?.trim()).toBe('500');
+
+    // Also test "Guardar como comida" from Desayuno active meal
+    const saveAsMealBtn = host.querySelector('#btn-guardar-como-comida-Desayuno') as HTMLButtonElement;
+    expect(saveAsMealBtn).toBeTruthy();
+    saveAsMealBtn.click();
+    fixture.detectChanges();
+
+    expect(ui.activePanel()).toBe('custom-meal');
+    expect((host.querySelector('#custom-meal-etiqueta') as HTMLSelectElement).value).toBe('Desayuno');
+    expect(host.querySelectorAll('#custom-meal .custom-meal-draft-item').length).toBe(2);
+
+    // Delete "Desayuno proteico" from saved list inside #custom-meal
+    const delBtn = host.querySelector(
+      '#custom-meal button[aria-label="Eliminar Desayuno proteico"]',
+    ) as HTMLButtonElement;
+    expect(delBtn).toBeTruthy();
+    delBtn.click();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+    (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+    expect(mealsCatalog.comidas().length).toBe(0);
   });
 });

@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a6d0a16f05e8e19bc54eb3e66820a84e169064e3500b2e9aa4b5e25b8ec061bf",
+  "pageVersion": "sha256:f9fc8ed80164e73aea2164916ee73c82fe618d4ed997ae73c8682f07be541b89",
   "claims": [
     {
       "id": "left-sidebar-total-summary-gate",
       "statement": "LeftSidebar habilita el acceso Resumen total según store.mostrarResumenTotal() (>= 2 comidas con alimentos) y dispara ui.requestTotalView().",
       "evidence": [
         {
-          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L304-L312",
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L298-L306",
           "version": "repo-lines-v1:00d206d10e38fac015cd2093053613a2b84c17d121f750de22dd12be5c10fefa:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ5YWEzZmE4NWQyYzljNDgzOGQ3YTVhNmI5YTAxMGYzNGIyNGM4OGJmNWQzOWUxOWY3ZGIwYmM3Nzk4MDNiZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MmY2MGQ4NTkwYTU3OWNmNDZmOGQ2NzM3OGM0YzU3MmI5NjJjZWNjZGI5MGM3YTVmN2I0MmI5NjA3ODJhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjlmYTE2Y2Q3NDliMGQ1N2E0ZjhjZTA0YzM1NDUyOGM2ZTEwMTZkMmYzYWYzNDY0N2I3Yjk1N2E0ZjIxMWQyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTgwNThhNmIwYjdlNmFkN2VkNTA1NTJjZDdmY2Y4ZmZhOTg1OGYzNmFiMGYxYThjMWQwOWI3NWI1NTM2OWJmMCJ9"
         }
       ]
     },
     {
       "id": "total-page-nutrients-and-sharing",
-      "statement": "TotalPage combina NutrientTable con comida=\"total\", DonutChart y el botón compartirResultados.",
+      "statement": "TotalPage muestra en .barra el icono fact_check con google-gradient junto a store.tituloCalculadora() y combina NutrientTable con comida=\"total\", DonutChart y el botón compartirResultados.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/total-page/total-page.ts#L110-L189",
-          "version": "repo-lines-v1:62a46a8b3dd781c0b4ad06df9dbb7912813db70eb6221a17a8a4baebbe05cd1d:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjNjZTk5NzVjZmRlOWJkZDA0ZTQxM2ExZjJhN2UzNzk4MzU1MTJmMTMxNjIxOWY4ZGJhNWNjNjI4NjE0ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlYjg4ZDA5NmQyMTZmODUzZGNiYjA4NWZjMzBjYWRiZDQ1Y2ViNWExMmE1YmU1YWM0NDhiZDc3ZmY0ZTk1ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/components/total-page/total-page.ts#L20-L196",
+          "version": "repo-lines-v1:ffde9df536467b4d3e502d515f36d15153ccb06f523106550c4789e9c45a549b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZWNkOTM3OWE1YWNkZjA3NDE4NjQyOGI2NTA0NjliMTNiOTQxZThjMzAyMjc2NmQ0ZmMzYzk2ODlkYzIzOGFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMGJmMDRkNDVlMGNkNTZmMzQ3MzVkMDIwZmRiZmJkMDNkYjdjNTI4NzEwMjUyNGRmNWVlM2U1MWQyOTk2MDkzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -35,6 +35,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T06:58:20.871Z"
+    "at": "2026-12-05T22:54:29.828Z"
   }
 }

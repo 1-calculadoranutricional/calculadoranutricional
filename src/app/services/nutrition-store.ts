@@ -994,6 +994,114 @@ export class NutritionStore {
     return true;
   }
 
+  agregarItemsDeComida(
+    comida: string,
+    items: ComidaItem[],
+    nombreComida?: string,
+    usuario = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
+  ): { ok: boolean; agregados: number } {
+    if (!Array.isArray(items) || items.length === 0) {
+      return { ok: false, agregados: 0 };
+    }
+
+    const key = construirClaveComida(usuario, fecha, comida);
+    const anteriores = this.obtenerItemsComida(comida, usuario, fecha);
+    if (anteriores.length + items.length > MAX_ITEMS_POR_COMIDA) {
+      this.ui.mostrarToast(
+        `No se puede agregar "${nombreComida || 'esta comida'}" porque superaría el límite de ${MAX_ITEMS_POR_COMIDA} elementos en ${comida}.`,
+        3200,
+        'error',
+      );
+      return { ok: false, agregados: 0 };
+    }
+
+    const clonados: ComidaItem[] = [];
+    for (const entry of items) {
+      const peso = Number(entry.peso);
+      if (!entry.alimento?.nombre || !Number.isFinite(peso) || peso <= 0 || peso > MAX_PESO_ALIMENTO_G) {
+        this.ui.mostrarToast(
+          `Uno de los elementos de "${nombreComida || 'la comida'}" tiene un peso inválido.`,
+          3200,
+          'error',
+        );
+        return { ok: false, agregados: 0 };
+      }
+
+      const compLimpia: Record<string, number> = {};
+      for (const [clave, valor] of Object.entries(entry.alimento.composicion || {})) {
+        if (FORBIDDEN_KEYS.has(clave)) continue;
+        if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < 0) continue;
+        const nombreResuelto = resolverNombreNutriente(clave);
+        if (FORBIDDEN_KEYS.has(nombreResuelto)) continue;
+        compLimpia[nombreResuelto] = valor;
+      }
+
+      clonados.push({
+        alimento: {
+          ...entry.alimento,
+          composicion: compLimpia,
+        },
+        peso,
+      });
+    }
+
+    const totalesActuales = this.calcularComida(comida, usuario, fecha);
+    const totalesDia = this.calcularComida('total', usuario, fecha);
+    const incrementos: Record<string, number> = {};
+
+    for (const item of clonados) {
+      let aguaPor100 = 0;
+      let tieneSolidosExplicito = false;
+
+      for (const [clave, valor] of Object.entries(item.alimento.composicion)) {
+        const nutriente = resolverNombreNutriente(clave);
+        if (nutriente === 'Agua') aguaPor100 = valor;
+        if (nutriente === 'Sólidos totales') tieneSolidosExplicito = true;
+
+        const incremento = valor * (item.peso / 100);
+        incrementos[nutriente] = (incrementos[nutriente] || 0) + incremento;
+      }
+
+      if (!item.alimento.esManual && !tieneSolidosExplicito) {
+        const aguaItem = (aguaPor100 * item.peso) / 100;
+        const solidosItem = Math.max(0, item.peso - aguaItem);
+        incrementos['Sólidos totales'] = (incrementos['Sólidos totales'] || 0) + solidosItem;
+      }
+    }
+
+    for (const [nutriente, inc] of Object.entries(incrementos)) {
+      const nuevoComida = ((totalesActuales[nutriente] as number) || 0) + inc;
+      const nuevoDia = ((totalesDia[nutriente] as number) || 0) + inc;
+      if (nuevoComida > MAX_NUTRIENTE_TOTAL || nuevoDia > MAX_NUTRIENTE_TOTAL) {
+        this.ui.mostrarToast(
+          `No se puede agregar "${nombreComida || 'esta comida'}" porque "${nutriente}" superaría el límite de 7 dígitos enteros.`,
+          3200,
+          'error',
+        );
+        return { ok: false, agregados: 0 };
+      }
+    }
+
+    this.datosComidasMap.update((map) => {
+      const prev =
+        map[key] || (fecha === this.fechaHoy() ? map[`${usuario}-${comida}`] : undefined) || [];
+      const siguiente = [...prev, ...clonados];
+      const updated = {
+        ...map,
+        [key]: siguiente,
+      };
+      if (fecha === this.fechaHoy()) {
+        updated[`${usuario}-${comida}`] = siguiente;
+      }
+      return updated;
+    });
+
+    this.guardarEnStorage();
+    this.verificarLluvia();
+    return { ok: true, agregados: clonados.length };
+  }
+
   eliminarItem(
     comida: string,
     index: number,

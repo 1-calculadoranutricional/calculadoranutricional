@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c479cb2d4e9321c00f2af747958f6b0b9f7ca218f5ea3231e5c2c80c1d820ed5",
+  "pageVersion": "sha256:f48a47acdee77ba697663888074e77e3b492df53f13d7dd8e3d04bf41839d214",
   "claims": [
     {
       "id": "state-nutrition-store-cache",
@@ -31,7 +31,7 @@
           "version": "repo-lines-v1:44e7f606fe11bd88272a5461ef41708659abd461c914aebd9afc3c829d8f6acb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxOGM5OWYwNmYxZDI0NjJjZWZhNzY2MzE0MjJiOGFlMmEyMDlkMWJjZmZiMWQ0M2ZjZmYyYjcwNmEwMDEzNzA2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZTdlNjY1ZDBjYjVlYTFhZTVlYzEwMDAzZTgxOTU1MzkwZTJjZjFmZjVlZjBjMzk5MzNmZWVkZmUyOTQ1MzM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L1518-L1540",
+          "resource": "repo://src/app/services/nutrition-store.ts#L1626-L1648",
           "version": "repo-lines-v1:76fca94535d0b980cb3f158996aad1f62aea2fcfc830d0c8f4e70cc5a084fe0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NDM2Y2U0NjViNDdkMTdhNmM2NGJmZGJlZTNiNGE4ZmM2ZDI0YmM3ZjIxYTIwNDBlNjNjMDFjZDVmOGJmOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZDMwMzdmODliMmYxODI3YmJmYmIyYmEwMGEzMTAwYTU1NjNkMjhjN2UyODFhYzA0MWMwMTRjZjc5YTEzYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhOTU4Y2Y2YjVmODUxNGEzOGQ5NGI0OTkzZGYyOGY0ZDNkYmE3N2I4MjUwN2Y3MTE5MTgzZmMxNjYxYjY0MTUifQ"
         }
       ]
@@ -51,7 +51,7 @@
       "statement": "UiOverlay implementa closeTopOverlay() en orden LIFO (confirmación, panel, página), reinicia #lista-usuarios.scrollLeft al abrir panel1 y restaura el foco.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/ui-overlay.ts#L90-L218",
+          "resource": "repo://src/app/services/ui-overlay.ts#L91-L219",
           "version": "repo-lines-v1:97c6668b04939bd9307c57409696ef51ee663829df382724808f8735a9834138:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlM2QwOTM0N2FmZWE1YmFjZGE0MjU1YmExNjA2OWMyMTZkZmZlNTMyZTlmNjU3ZDQ2ZTY0NDBhOWYyMzczYjEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWYwMDc2M2JlOWZmMDdlN2MxYzU3ZGEzZjE4NGU4Y2ZiM2EzYzIwZGNiYWZjOWEyNzI3NTViMWRjNmFlOTUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OWVmNWJlMDY0MTFjY2VhMzVjODIxNWFlMmJjZGNjMTFlODdkZTYzYmM1NDBmMzk1MDE1NzU5OWI5OWUwNGM4In0"
         }
       ]
@@ -59,6 +59,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T06:58:20.871Z"
+    "at": "2026-12-05T22:54:29.828Z"
   }
 }

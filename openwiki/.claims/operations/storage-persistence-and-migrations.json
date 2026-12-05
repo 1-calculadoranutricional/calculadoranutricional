@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4e947def0dd672c010ae78263c763997d1046758bf5fb5625a7c0c79c6b6013c",
+  "pageVersion": "sha256:fe15b714266851b98b455f628f0130b41f99ee779a6361f9998e7c3c6c745bce",
   "claims": [
     {
       "id": "storage-v2-v1-keys",
@@ -25,10 +25,24 @@
           "version": "repo-lines-v1:567ed5cd9f578b0fc0d32454261e19c6973304130b67ce67fc307ba5b5a4f05c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliODA4MzI1MWQwNTBkNDQ0OWM0ZWY4MjNiNmEwOWQ3ZmZmZjA5ZDU1MTE3NDUzN2FiNjZkMTZiZjY0NDQ4ODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "storage-custom-meals-key",
+      "statement": "MealsCatalog persiste y sanea las comidas compuestas guardadas bajo la clave calculadora_nutricional_custom_meals_v1.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/meals-catalog.ts#L28-L30",
+          "version": "repo-lines-v1:1ac931e874c26fda9b6cf3e2cae2cd69a81154c4b11bc6003a4735878684f99a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQwYzE3YTFjOTM5MDJhODE5ZTcwODYzY2E3MmY0ZjYxNmU5MzA2OTg1YzFjMDdkYjFiZWRhNjQ4ZWFjODkzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2M4ZWQ4Y2ZjNzE0NWU5NjNlOWFiOWY3ZDM1MWFmZjg4OGVkODVhYTEzYjYyZjY0NzMxM2EzYTNlOWI3ODIxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGVmMzRmN2ExN2E4Yjk1ZjcwZTlkNTc4YzE1N2VlNmEyMTEwOWRiMmU3Y2ViYzEzYmM3NjIwYmVkZjQzMTUxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzdlZjE3ZWEzZThkOGNhZGFlNzM5NjZkOWEyNjUxYzgyNDRjZDZlNWU3MmJiYmE1N2Y5Mjg5NjdiNTVhZTNlNCJ9"
+        },
+        {
+          "resource": "repo://src/app/services/meals-catalog.ts#L249-L279",
+          "version": "repo-lines-v1:6a1baf0f5d5924ac528b05e20a177449a2c6605e8dddd6cf876a58e8e75b745d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllODgxZjJhZWYwZDM1OTEyZDZhYTEwMGJiODdmZGI3MGE3MjFkOWEwMTc5MmY5NDY0ZjBhOTljNjk2NjBhY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNjYwNTg5Y2Y1NGJiZTYxNWY3MDliNjllMjk5MzFkNDFjZmJiN2Q4ODM5MGE3ZjdmODQ3OTQ3ZGIwOTMwMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T06:58:20.871Z"
+    "at": "2026-12-05T22:54:29.828Z"
   }
 }

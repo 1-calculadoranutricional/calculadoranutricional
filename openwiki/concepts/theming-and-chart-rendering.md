@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/styles.css"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T06:58:20.871Z"
+  at: "2026-12-05T22:54:29.828Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T06:58:20.871Z"
+    at: "2026-12-05T22:54:29.828Z"
 ---
 
 # Tematización claro/oscuro y renderizado en Chart.js
@@ -33,7 +33,7 @@ La interfaz visual de **Calculadora Nutricional** está diseñada sobre un siste
 2. Declaraciones modernas `light-dark(...)` cuando el navegador soporta `@supports (color: light-dark(white, black))`.
 3. Mapeo de tokens Material 3 (`--mat-sys-*` sobre `html`), `.cdk-overlay-container` y `.nutri-mat-datepicker-panel` sobre las variables semánticas anteriores, aislando `.mat-calendar-table` de las reglas globales de tablas (`table:not(.mat-calendar-table)`).
 
-La tipografía principal es `Google Sans Flex` cargada desde [`src/index.html`](../../src/index.html), acompañada por la fuente `Material Symbols Outlined` para iconografía uniforme en cabecera, barras laterales, tarjetas y modales.
+La tipografía principal `Google Sans Flex` y la fuente de iconografía `Material Symbols Outlined` están alojadas localmente en [`public/assets/fonts/`](../../public/assets/fonts/) y precargadas desde [`src/index.html`](../../src/index.html) para funcionamiento 100 % offline sin peticiones externas a la red.
 
 ## El puente `light-dark()` → Canvas2D en `DonutChart`
 

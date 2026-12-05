@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:851f06e78137d0da0220f2e488200f454a89b4e6ecc3b34084c3ec8405004158",
+  "pageVersion": "sha256:363b0b1f4f8ab68ffaf376be70fe159023be7583991ea6a5ebfed830f28bd439",
   "claims": [
     {
       "id": "meal-section-summary-card",
@@ -14,11 +14,29 @@
     },
     {
       "id": "meal-page-catalog-filter-and-add",
-      "statement": "MealPage filtra alimentos por categoría/subcategoría y searchIndex precalculado, expone .divisor-box y .btn-compartir-perfiles y delega en NutritionStore.",
+      "statement": "MealPage muestra en .barra el icono de la comida junto a store.tituloCalculadora(), filtra alimentos por categoría/subcategoría y Mis comidas cuando hay comidas guardadas (preservando 21 categorías base vacías), expone .divisor-box, .meal-secondary-actions (Compartir y Guardar como comida) y delega inserciones simples o por lote en NutritionStore.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/meal-page/meal-page.ts#L425-L819",
-          "version": "repo-lines-v1:2888535485050645401069242e3632a70b1e4bb4c75d6c5309551cb69704ffec:eyJzZWxlY3RlZExpbmVDb3VudCI6Mzk1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2FlMzk5NzAwNGIxMzRjMDEyNzNmMTRiMDA2ODE4NTE1YTRlOTliMWQ4YzRkMjkzOWY3ZGE3NGU0ODFjMzQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/meal-page/meal-page.ts#L59-L959",
+          "version": "repo-lines-v1:e9d537ec51ad1766f133245ab7bf8961c39d5b85f68b1cff6f734f52f0485a33:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxMmViM2Y4YjhlOTM3MGQ3ZGE1NTM0OGMyOWQwZjg1MGY3NWQ3ZGYxOWIxMjUxNTk5Y2U1NTM3NjA5MDdhZGEyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhNzBjZjM2MjJlYmI2Y2Y1ZWQ5YjBiNjM0MzVlZjExZTU0ZWFhNjc4ZDY2MGQ5NmNmZTk1Mzk5MGEwZmQ4NTc1In0"
+        }
+      ]
+    },
+    {
+      "id": "meal-custom-composite-expansion",
+      "statement": "MealsCatalog, custom-meal.utils.ts y NutritionStore.agregarItemsDeComida arman comidas con alimentos y suplementos manuales, las expanden proporcionalmente y validan atómicamente los límites MAX_ITEMS_POR_COMIDA y MAX_NUTRIENTE_TOTAL antes de persistir.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/meals-catalog.ts#L44-L174",
+          "version": "repo-lines-v1:c29d4593714e7c02889f6d25fbb34eb39bc9af4ab50bc35abc401bdfaedb2e48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5OTlkZjU2NzM2ZWU3NjNjYTQ5Yzk3YmY2NWVhNTZmN2M5ZjgxZmFhNGIyNmQzN2Y4NmNmNGM5NzFiNjc2MjE0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwNTMyNTY3NTNhZjgxYTRhZGVjYTFjNTA1ZDI2ZDllMWYwYjM5NDM0OWUxMGI2NDZhMmI5YzI0NzFkZjgyM2E2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNDFmOGYzYTkwNWU4MTU4MDRhNTQ1MWJhMWE5NzU2MGU1NTIyMzA2OWUxMDVmYTNhZjk0YzkwZjJmMDlhOTEyIn0"
+        },
+        {
+          "resource": "repo://src/app/utils/custom-meal.utils.ts#L486-L547",
+          "version": "repo-lines-v1:d3f7c1663d4620bf3e57b83b8b164939e34700146463857a3e6c718e361dfca6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5N2ZiZTAyMTE3MWQ3YTdiMmI0NzBiNTI3MDk5NDBkNzc3NDNkZGI2NGQ2MmEwMjVkMmFkODRjMjBiYWQ2ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMmFkMjA3MzVjYjU2MmI3OWU5MThjODJjMThjMzI2YWU3MzZjNmU4NzU3Njk2YTVlYTg0NmE5YmQyNzFlNGMifQ"
+        },
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L997-L1101",
+          "version": "repo-lines-v1:849cec46641dcf537d01d2045f8d3d72da32b2e065545d88383336ac686db878:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5ZDZjOWUyZGFiOTBiZDA0YjRkZGIyY2VmMDA1NWMyMWZiYWNlZjM5ZTkxMGQyOGI0MmZmYjA2MWY4NWY5N2Q3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYTQ4NmQ0NWE2ZThhNmZiZTc3MDA2MzVmOTU5MWViZTdjNWJkNTlhYjY2NmVjODQzYTQ1MmM5YzkxZmZlNjdlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2MDY2MDU4OWNmNTRiYmU2MTVmNzA5YjY5ZTI5OTMxZDQxY2ZiYjdkODgzOTBhN2Y3Zjg0Nzk0N2RiMDkzMDAyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0Nzc5NjdlYThlYzE4Mjc0NDRiZTVkZDE4NjRlMGQwMDVhNzk0YjBkYzYxNzE4ZDMwYzU1MDRkZTg3N2I1M2JhIn0"
         }
       ]
     },
@@ -49,6 +67,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T06:58:20.871Z"
+    "at": "2026-12-05T22:54:29.828Z"
   }
 }

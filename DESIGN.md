@@ -204,10 +204,10 @@ The system adapts automatically to OS preference via `<meta name="color-scheme" 
 ## Typography
 
 ### Font Stacks
-- **Primary UI & Data:** `"Google Sans Flex", sans-serif` (weights `400`, `500`, `700` loaded via Google Fonts; `600` used for interactive labels, table inputs, profile names, and navigation states).
+- **Primary UI & Data:** `"Google Sans Flex", sans-serif` (weights `100`–`900` variable font loaded locally and offline via `/assets/fonts/google-sans-flex-*.woff2`; `600` used for interactive labels, table inputs, profile names, and navigation states).
 - **Emoji Avatar & Rain Stack:** `"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif` (used for `.sidebar-perfil-item`, `.perfil-avatar .emoji`, `#lista-emojis`, `#sidebar-lista-emojis`, `.tone-picker`, `#lluvia-emojis`, `#trash-bin`, `#sidebar-trash-bin`).
 - **Technical Monospace (OpenWiki):** `ui-monospace, SFMono-Regular, Menlo, monospace`.
-- **Icons:** `"Material Symbols Outlined"` (`opsz 24, wght 400, FILL 0, GRAD 0`) rendered exclusively as `<span class="material-symbols-outlined" aria-hidden="true">icon_name</span>`.
+- **Icons:** `"Material Symbols Outlined"` (`opsz 24, wght 400, FILL 0, GRAD 0`) loaded locally and offline via `/assets/fonts/material-symbols-outlined.woff2`, rendered exclusively as `<span class="material-symbols-outlined" aria-hidden="true">icon_name</span>`.
 
 ### Type Scale & Hierarchy
 
@@ -293,7 +293,7 @@ Calculadora Nutricional uses a **flat, border-defined surface model** rather tha
 | Left & Right Drawers | `#sidebar`, `#rightSidebar` | `1400` |
 | Meal & Total Full-Page Overlays | `.full-page-overlay` (`app-meal-page`, `app-total-page`) | `1550` |
 | Manual Editor Floating Dock | `.editor-floating-dock` | `1580` |
-| Fullscreen Panels & Modals | `#panel`, `#panel1`, `#panel2`, `#settings`, `#custom-food`, `#openwiki` | `1600` |
+| Fullscreen Panels & Modals | `#panel`, `#panel1`, `#panel2`, `#settings`, `#custom-food`, `#custom-meal`, `#openwiki` | `1600` |
 | Custom Food Floating Dock | `.editor-floating-dock.custom-food-floating-dock` | `1620` |
 | Profile Drag Trash Bins | `#trash-bin`, `#sidebar-trash-bin` | `1650` |
 | Emoji Skin-Tone Popover | `.tone-picker` | `1700` |
@@ -377,18 +377,18 @@ Motion communicates spatial continuity (sliding drawers, keyboard-aware docks, c
 
 ### 3. Left & Right Navigation Sidebars (`LeftSidebar`, `RightSidebar`)
 - **Left Sidebar (`#sidebar`):**
-  - **`Perfiles` section:** Horizontal scrollable `.sidebar-lista-usuarios` profile strip (`#sidebar-lista-usuarios`) with distinct emoji (`.sidebar-perfil-emoji-btn`, opens main profile view) and name (`.sidebar-perfil-nombre-btn`, toggles inline editor) actions without hover/focus backgrounds or rings, dashed `Crear perfil` tile (`#btn-crear-perfil-sidebar`, plain `+` without hover/active tint), SortableJS drag-to-reorder + `#sidebar-trash-bin` (`z-index: 1650`), and collapsible inline `#sidebar-profile-creator` card (`.sidebar-profile-card.meal-accent-multi`) containing:
+  - **`Perfiles` section:** Header row (`.menu-section-header-row`) with unstyled `.menu-section-title-action` button `#btn-toggle-vista-perfiles` (`Perfiles`, toggling solo-profile view when a human profile is active without visual button chrome), horizontal scrollable `.sidebar-lista-usuarios` profile strip (`#sidebar-lista-usuarios`) with distinct emoji (`.sidebar-perfil-emoji-btn`, opens main profile view) and name (`.sidebar-perfil-nombre-btn`, toggles inline editor) actions without hover/focus backgrounds or rings, dashed `Crear perfil` tile (`#btn-crear-perfil-sidebar`, plain `+` without hover/active tint), SortableJS drag-to-reorder + `#sidebar-trash-bin` (`z-index: 1650`), and collapsible inline `#sidebar-profile-creator` card (`.sidebar-profile-card.meal-accent-multi`) containing:
     - `60×60px` `#sidebar-avatar-preview` (`16px` radius), `Nombre` input, **`BirthDatePicker` (`<app-birth-date-picker>`)** with Angular Material `startView="multi-year"` calendar (touch dialog `< 768px`, Spanish Monday-first `SpanishBirthDateAdapter`, left `calendar_month` trigger `#sidebar-date-open-material`, right conditional `close` clear `#sidebar-date-clear-material`, min year `1900`, auto-computes `Edad`), 3-col metrics (`Edad`, `Altura (cm)`, `Peso (kg)`), actions (`delete`, `Cancelar`, `save` Guardar with neutral surface styling), and compact `<app-emoji-picker listId="sidebar-lista-emojis" [compact]="true" [sinTarjeta]="true">`.
   - **Navigation sections:** `Comidas` (`bakery_dining`, `restaurant`, `coffee`, `dark_mode`), conditional `Análisis` (`fact_check` `Resumen total`), `Configuración` (`flag` `Objetivos`, `settings` `Ajustes`), and `Documentación` (`hub` `Mapa OpenWiki`).
-- **Right Sidebar (`#rightSidebar`):** Shortcuts for `Distribución VDR%` (`pie_chart`), `Personalizar VDR%` (`tune`), `Crear alimento` (`add_circle`), followed by `.right-summary-box` (`Metas activas`) showing `Perfil`, `Energía diaria`, per-meal `%` breakdown, and `Total` (`100%`).
+- **Right Sidebar (`#rightSidebar`):** `Historial de Comidas` header row (`.menu-section-header-row` where the unstyled `.menu-section-title-action` heading invokes `irAHoy()` without an adjacent button) above `<app-meal-calendar>`, `Valores Diarios (VDR%)` shortcuts (`Distribución VDR%` `pie_chart`, `Personalizar VDR%` `tune`), `Alimentos y comidas` shortcuts (`Crear alimento` `add_circle`, `Crear comida` `restaurant_menu`), followed by `.right-summary-box` (`Metas activas`) showing `Fecha`, `Perfil`, `Energía diaria`, per-meal `%` breakdown, and `Total` (`100%`).
 
 ### 4. Full-Page Meal Workspace (`MealPage`) & Total Summary Page (`TotalPage`)
-- Fullscreen overlay (`z-index: 1550`) topped by `.barra` (`close` button + meal/total title).
+- Fullscreen overlay (`z-index: 1550`) topped by `.barra` (`close` button + `.barra-titulo-con-icono` displaying the corresponding meal accent icon or `google-gradient` `fact_check` icon alongside active profile name `store.tituloCalculadora()`).
 - **MealPage Entry Card (`.seccion-card-carga`, meal accent top border):**
-  - Category `<select class="select-categorias">` (21 categories + custom foods; left `category` icon) and conditional Subcategory `<select>` (left `label` icon) wrapped in `<search class="meal-search-group">`.
-  - `.fila-comida` combining `.contenedor-buscador` (68% flex, `search` icon, live `.sugerencias-lista` dropdown capped at 5 visible `34px` rows) and `.contenedor-peso` (30% flex, `g` unit label).
+  - Category `<select class="select-categorias">` (21 categories + conditional `Mis comidas` when saved meals exist; left `category` icon) and conditional Subcategory `<select>` (`Todos los momentos` for `Mis comidas` or food subcategory; left `label` icon) wrapped in `<search class="meal-search-group">`.
+  - `.fila-comida` combining `.contenedor-buscador` (68% flex, `search` icon, live `.sugerencias-lista` dropdown surfacing both `.sugerencia-comida-btn` composite meals and individual foods) and `.contenedor-peso` (30% flex, `g` unit label; empty weight expands composite meals `1×` and positive weight scales proportionally).
   - Compact scrollable `.lista-comida-scroll` (`max-height: calc(32px * 6)`) showing logged foods, editable weights, and `.btn-eliminar-item` (`×`) actions.
-  - When `items().length > 0`: `.divisor-box` (`undo` `Revertir` | `Dividir entre...` input | `call_split` `Aplicar`), `.btn-compartir-perfiles` (`group_add` `Compartir` opening checklist `AlertModal`), and 3-column `.vista-toggle-bar` (**`Gráfico` | `Todo` | `Tablas`**).
+  - When `items().length > 0`: `.divisor-box` (`undo` `Revertir` | `Dividir entre...` input | `call_split` `Aplicar`), 2-column `.meal-secondary-actions` (`.btn-compartir-perfiles` `group_add` `Compartir` + `#btn-guardar-como-comida-<Comida>` `bookmark_add` `Guardar como comida`), and 3-column `.vista-toggle-bar` (**`Gráfico` | `Todo` | `Tablas`**).
 - **TotalPage Header & Switcher:**
   - Empty hint when no meals are logged, 3-column `.vista-toggle-bar` (**`Gráfico` | `Todo` | `Tablas`**), `DonutChart`, `NutrientTable`, and bottom `.btn-compartir` (`share` `Compartir`), without `.divisor-box` or `ManualEditor`.
 - **View Modes (`DonutChart`, `NutrientTable`, `ManualEditor`):**
@@ -396,10 +396,11 @@ Motion communicates spatial continuity (sliding drawers, keyboard-aware docks, c
   - **Tablas (`NutrientTable`):** Collapsible `.seccion-card` buckets (`Peso Total` `scale`, `Macronutrientes` `pie_chart`, `Micronutrientes` `science`, `Nutrientes no esenciales` `shield`), `.tabla-actions-bar` in `MealPage` (**`Todos`** `checklist` + **`Agregar`** `edit_note`), 4-column fixed table (`40% / 21% / 20% / 19%`), collapsible `.tabla-categoria` subtables, expandable `.descripcion-nutriente` rows, and semantic VDR%/Límite% coloring (`green` within ±5% or ≤90%, `yellow` 5–10% / 90–100%, `red` >10% / >100%).
   - **Editor Manual (`ManualEditor`, `MealPage` only):** Nutrient search input with clear button, editable 69-nutrient tables with Atwater energy/water/solids live calculations, `arrow_back Tablas` return link, and `.editor-floating-dock` (`Limpiar` + `Guardar`, `z-index: 1580`) tracking keyboard height.
 
-### 5. Configuration & Creation Panels (`VdrPanel`, `DistributionPanel`, `CustomFoodModal`, `SettingsModal`)
+### 5. Configuration & Creation Panels (`VdrPanel`, `DistributionPanel`, `CustomFoodModal`, `CustomMealModal`, `SettingsModal`)
 - **`VdrPanel` (`#panel`, `z-index: 1600`):** Sticky `.barra` with save icon (`save`), 4 collapsible nutrient cards including `.vdr-presets-box` inside `Nutrientes no esenciales` with 3 clinical presets (**`Adulto sano`**, **`Control lipídico`**, **`Sin colesterol / Estricto`**) scaled to current daily `Energía`, and editable 69-nutrient VDR/Limit tables (`kcal`/`kJ`, `g`/`mg`/`µg`, `L`/`ml` for Agua).
 - **`DistributionPanel` (`#panel2`, `z-index: 1600`):** `.barra` with save icon, 4-row meal `%` distribution table using inline `.dist-input-sizer` + `%`, live total row turning `--green` at `100%` and `--red` otherwise, plus `Restablecer 25% en cada comida` (`balance`) button.
 - **`CustomFoodModal` (`#custom-food`, `z-index: 1600`):** Responsive form grid (`Nombre del alimento`, `Categoría`, `Subcategoría (opcional)`, `Porción de la etiqueta (g)`), live 3-stat summary card (`Energía / 100 g`, `Sólidos / 100 g`, `Nutrientes / 69`), `Usar energía calculada`, searchable 69-nutrient entry table, collapsible `Alimentos creados` management list (`edit`/`delete`), and `.custom-food-floating-dock` (`z-index: 1620`).
+- **`CustomMealModal` (`#custom-meal`, `z-index: 1600`):** Collapsible `Comidas creadas` management list (`edit`/`delete`), form grid (`Nombre de la comida`, `Momento / tipo`), 2-tab `.custom-meal-mode-tabs` adder (`Alimentos` catalog search + weight, `Suplementos / Vitaminas` 69-nutrient + unit + quantity), live macro summary + inline `.custom-meal-draft-list` quantity editor, and `.custom-food-floating-dock` (`z-index: 1620`).
 - **`SettingsModal` (`#settings`, `z-index: 1600`):** Two `.seccion-card.meal-accent-multi` cards: `Valores Diarios (VDR%)` (`Personalizar VDR%`, `Distribución VDR% por comida`) and `Acciones de datos` (`Restaurar metas VDR% por defecto` `restart_alt`, `Vaciar todas las comidas` `delete_sweep` in `--red`).
 
 ### 6. Profiles & Emoji Avatar System (`ProfilesPanel`, `ProfileEditor`, `EmojiPicker`)
@@ -414,7 +415,7 @@ Motion communicates spatial continuity (sliding drawers, keyboard-aware docks, c
 
 ### 8. Native Top-Layer Feedback (`AlertModal`, `Toast`)
 - **`AlertModal` (`dialog#alerta-modal`):** Native modal `<dialog>` (`max-width: 340px`, `14px` radius) with semantic icon (`delete_sweep`/`restart_alt`/`save`/`error` in `--red` for delete/alert, `info` in `--blue`), title, descriptive body, optional `.compartir-opciones` checkbox list colored by source meal (`Desayuno` `--blue`, `Almuerzo` `--red`, `Merienda` `--yellow` with `#1f1f1f` checkmark, `Cena` `--green`, profile names without emojis), and right-aligned `Cancelar` + primary confirm buttons.
-- **`Toast` (`#toast`, `popover="manual"`):** Top-centered frosted floating card (`max-width: 400px`, `12px` radius, `16px` top offset) with `400`-weight body text, semantic icons (`info` in `--blue`, `exito` in `--green`, `error` in `--red`, `copiado` in `--text`), optional subtitle/bullet list (`.toast-lista`), and `16px` subtle close button.
+- **`Toast` (`#toast`, `popover="manual"`):** Top-centered frosted floating card (`max-width: 400px`, `12px` radius, `16px` top offset on desktop `>= 768px`, `60px` top offset on `< 768px` below the `52px` header so it never overlaps `#openSidebar`/`#openRightSidebar` or `.barra` buttons) with `400`-weight body text, semantic icons (`info` in `--blue`, `exito` in `--green`, `error` in `--red`, `copiado` in `--text`), optional subtitle/bullet list (`.toast-lista`), and `16px` subtle close button.
 
 ---
 

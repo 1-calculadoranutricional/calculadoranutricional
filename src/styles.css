@@ -3,6 +3,53 @@
 @import "@angular/material/prebuilt-themes/azure-blue.css";
 
 /* =====================================
+   0. FUENTES LOCALES (100% OFFLINE)
+   ================================== */
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/assets/fonts/google-sans-flex-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/assets/fonts/google-sans-flex-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url('/assets/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =====================================
    1. VARIABLES Y TEMA (LIGHT / DARK)
    ================================== */
 :root {
@@ -539,7 +586,7 @@ button {
 main {
   max-width: 1200px;
   margin: 14px auto 0 auto;
-  padding: 0 14px 88px 14px;
+  padding: 0 14px 14px 14px;
   display: grid;
   gap: 14px;
   align-items: start;
@@ -788,7 +835,7 @@ app-total-section {
 
   main {
     gap: 10px;
-    padding: 0 10px 88px 10px;
+    padding: 0 10px 10px 10px;
   }
 
   .card {
@@ -1320,21 +1367,22 @@ table:not(.ow-md-table):not(.mat-calendar-table) td:nth-child(4) {
   width: 19%;
 }
 
-table:not(.mat-calendar-table) td.tabla-categoria,
-table:not(.mat-calendar-table) td.tabla-subcategoria {
+table:not(.ow-md-table):not(.mat-calendar-table) tr td.tabla-categoria,
+table:not(.ow-md-table):not(.mat-calendar-table) tr td.tabla-subcategoria {
   width: auto;
   text-align: center;
   color: var(--title-color);
 }
 
-table:not(.mat-calendar-table) td.tabla-categoria {
+table:not(.ow-md-table):not(.mat-calendar-table) tr td.tabla-categoria {
   background: var(--cat-bg);
   font-weight: 700;
   font-size: 0.8rem;
 }
 
-table:not(.mat-calendar-table) td.tabla-subcategoria {
+table:not(.ow-md-table):not(.mat-calendar-table) tr td.tabla-subcategoria {
   background: var(--subcat-bg);
+  padding: 0 8px;
   font-weight: 600;
   font-size: 0.78rem;
 }
@@ -1379,6 +1427,48 @@ table:not(.ow-md-table):not(.mat-calendar-table) tr.descripcion-nutriente td {
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
+}
+
+.barra h2.barra-titulo.barra-titulo-con-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.barra-titulo-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barra-titulo-icono {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.barra-titulo-icono:not(.google-gradient) {
+  color: var(--meal-accent, var(--title-color));
+}
+
+.barra-titulo-con-icono.meal-accent-blue {
+  --meal-accent: var(--blue);
+}
+
+.barra-titulo-con-icono.meal-accent-red {
+  --meal-accent: var(--red);
+}
+
+.barra-titulo-con-icono.meal-accent-yellow {
+  --meal-accent: var(--yellow);
+}
+
+.barra-titulo-con-icono.meal-accent-green {
+  --meal-accent: var(--green);
 }
 
 .barra button {
@@ -2179,6 +2269,12 @@ dialog#alerta-modal.mostrar .alerta-contenido {
     display 0.16s allow-discrete;
 }
 
+@media (max-width: 767px) {
+  #toast {
+    inset: calc(60px + env(safe-area-inset-top, 0px)) 0 auto 0;
+  }
+}
+
 #toast:popover-open,
 #toast.mostrar {
   display: flex;
@@ -2620,13 +2716,43 @@ table td:has(> .dist-input-wrap):focus-within {
   gap: 8px;
   min-height: 52px;
   margin-bottom: 4px;
-  padding: 0 2px 0 8px;
+  padding: 0 12px;
 }
 
 .menu-section-header-row .menu-section-title {
   padding: 0;
   min-width: 0;
   line-height: 1.25;
+}
+
+.menu-section-title-action,
+.menu-section-title-action:hover,
+.menu-section-title-action:active,
+.menu-section-title-action:focus,
+.menu-section-title-action:focus-visible,
+.menu-section-title-action:disabled {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  opacity: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: left;
+  box-shadow: none;
+  transform: none;
+  transition: none;
+  animation: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-section-title-action:disabled {
+  cursor: default;
 }
 
 app-meal-calendar {
@@ -2925,78 +3051,6 @@ app-meal-calendar {
 
 .cal-selected .cal-dot {
   box-shadow: 0 0 0 1px var(--bg);
-}
-
-.cal-today-action {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  flex-shrink: 0;
-  height: 34px;
-  min-width: 34px;
-  padding: 0 8px;
-  border-radius: 12px;
-  font-size: 12px;
-  line-height: 1;
-  font-weight: 600;
-  font-family: inherit;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cal-today-action:hover:not(:disabled) {
-    background: var(--hover-bg);
-    border-color: var(--blue);
-    color: var(--title-color);
-  }
-}
-
-.cal-today-action:focus-visible:not(:disabled) {
-  background: var(--hover-bg);
-  border-color: var(--blue);
-  color: var(--title-color);
-}
-
-.cal-today-action:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.cal-today-action .material-symbols-outlined {
-  width: 20px;
-  height: 20px;
-  font-size: 20px;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  .cal-today-action {
-    background: var(--card-bg);
-    border: none;
-    color: var(--text-secondary);
-  }
-
-  .cal-today-action:focus-visible:not(:disabled) {
-    background: var(--hover-bg);
-    color: var(--title-color);
-  }
-}
-
-@media (prefers-color-scheme: dark) and (hover: hover) and (pointer: fine) {
-  .cal-today-action:hover:not(:disabled) {
-    background: var(--hover-bg);
-    color: var(--title-color);
-  }
 }
 
 .cal-legend {
@@ -3698,6 +3752,141 @@ table.custom-food-table td:nth-child(3) {
   --meal-accent: var(--blue);
 }
 
+.meal-secondary-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0.65rem;
+}
+
+@media (max-width: 420px) {
+  .meal-secondary-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.seccion-card .meal-secondary-actions button.btn-secundario {
+  margin: 0;
+}
+
+.sugerencias-lista button.sugerencia-comida-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sugerencia-comida-nombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.sugerencia-comida-meta {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.seccion-card .vista-toggle-bar.custom-meal-mode-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 0.7rem 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.custom-meal-adder-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.custom-meal-adder-panel .contenedor-select {
+  margin-bottom: 0;
+}
+
+.custom-meal-fila-buscador {
+  margin-bottom: 0;
+}
+
+.custom-meal-hint {
+  margin-top: 0;
+}
+
+.custom-meal-supplement-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+}
+
+@media (min-width: 560px) {
+  .custom-meal-supplement-grid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.9fr) minmax(0, 0.75fr);
+  }
+}
+
+.custom-meal-select-compact {
+  padding-left: 12px;
+}
+
+.seccion-card button.btn-secundario.custom-meal-add-sup-btn {
+  margin-top: 0.15rem;
+}
+
+.custom-meal-summary-grid {
+  margin-bottom: 0.7rem;
+}
+
+.custom-meal-empty-state {
+  margin: 0;
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.custom-meal-draft-item {
+  gap: 0.65rem;
+}
+
+.custom-meal-draft-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.custom-meal-qty-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 108px;
+}
+
+.custom-meal-qty-input {
+  padding: 6px 38px 6px 8px;
+  font-size: 0.8rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-meal-qty-unit {
+  position: absolute;
+  right: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
 .vdr-presets-box {
   margin-bottom: 0.7rem;
   padding: 8px 10px;
@@ -3779,8 +3968,6 @@ table.custom-food-table td:nth-child(3) {
 
   button.cerrar,
   .icon-button,
-  .sidebar-profiles-eye-btn,
-  .cal-today-action,
   .barra button.btn-guardar-icono,
   .toast-cerrar {
     position: relative;
@@ -3788,8 +3975,6 @@ table.custom-food-table td:nth-child(3) {
 
   button.cerrar::after,
   .icon-button::after,
-  .sidebar-profiles-eye-btn::after,
-  .cal-today-action::after,
   .barra button.btn-guardar-icono::after,
   .toast-cerrar::after {
     content: "";
@@ -3834,9 +4019,7 @@ table.custom-food-table td:nth-child(3) {
   .ow-page-item,
   .ow-rel-btn,
   .ow-node-circle,
-  .ow-edge,
-  .cal-today-action,
-  .sidebar-profiles-eye-btn {
+  .ow-edge {
     transition: none;
   }
 }
@@ -5492,73 +5675,6 @@ table.custom-food-table td:nth-child(3) {
 
 .sidebar-lista-usuarios.solo-perfil {
   overflow-x: hidden;
-}
-
-.sidebar-profiles-eye-btn {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  flex-shrink: 0;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sidebar-profiles-eye-btn:hover:not(:disabled) {
-    background: var(--hover-bg);
-    border-color: var(--blue);
-    color: var(--title-color);
-  }
-}
-
-.sidebar-profiles-eye-btn:focus-visible:not(:disabled) {
-  background: var(--hover-bg);
-  border-color: var(--blue);
-  color: var(--title-color);
-}
-
-.sidebar-profiles-eye-btn .material-symbols-outlined {
-  width: 20px;
-  height: 20px;
-  font-size: 20px;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.sidebar-profiles-eye-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-@media (prefers-color-scheme: dark) {
-  .sidebar-profiles-eye-btn {
-    background: var(--card-bg);
-    border: none;
-    color: color-mix(in oklab, var(--text-secondary) 68%, var(--bg));
-  }
-
-  .sidebar-profiles-eye-btn:focus-visible:not(:disabled) {
-    background: var(--hover-bg);
-    color: var(--text-secondary);
-  }
-}
-
-@media (prefers-color-scheme: dark) and (hover: hover) and (pointer: fine) {
-  .sidebar-profiles-eye-btn:hover:not(:disabled) {
-    background: var(--hover-bg);
-    color: var(--text-secondary);
-  }
 }
 
 .sidebar-perfil-item {

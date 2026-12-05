@@ -1,22 +1,24 @@
 ---
 type: "Operations"
 title: "Persistencia en localStorage y migración v1/v2"
-description: "Esquema multi-perfil calculadora_nutricional_state_v2, compatibilidad con v2 usuario único y v1 heredado, caché de Emojibase y alimentos personalizados."
+description: "Esquema multi-perfil calculadora_nutricional_state_v2, compatibilidad con v2 usuario único y v1 heredado, caché de Emojibase, alimentos personalizados y comidas guardadas."
 language: "es"
-tags: ["localstorage", "persistence", "state-migration", "multi-profile", "custom-foods"]
-updated: "2026-12-03"
+tags: ["localstorage", "persistence", "state-migration", "multi-profile", "custom-foods", "custom-meals"]
+updated: "2026-12-05"
 related: ["../architecture/state-and-reactivity.md", "../integrations/security-and-sanitization.md", "build-lint-and-environment.md"]
 sources:
   - id: "openwiki-source-8c13e5d5681431e5b1384498"
     resource: "repo://src/app/services/foods-catalog.ts"
+  - id: "openwiki-source-a66e28a9cec15782487b5220"
+    resource: "repo://src/app/services/meals-catalog.ts"
   - id: "openwiki-source-92eebe4c3495870e38d3f242"
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T06:58:20.871Z"
+  at: "2026-12-05T22:54:29.828Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T06:58:20.871Z"
+    at: "2026-12-05T22:54:29.828Z"
 ---
 
 # Persistencia en `localStorage` y migración v1/v2
@@ -30,6 +32,7 @@ La aplicación funciona completamente sin servidor de base de datos, persistiend
 | `calculadora_nutricional_state_v2` | `NutritionStore` | Estado multi-perfil (`usuariosMap`, `ordenUsuarios`, `usuarioActivo`, `datosComidas` indexado por `${usuario}-${comida}`, `datosOriginales`) |
 | `calculadora_nutricional_state_v1` | `NutritionStore` (solo lectura migratoria) | Esquema multiusuario heredado compatible con `hidratarMultiPerfil` |
 | `calculadora_nutricional_custom_foods_v1` | `FoodsCatalog` | Arreglo JSON de alimentos creados por el usuario |
+| `calculadora_nutricional_custom_meals_v1` | `MealsCatalog` | Arreglo JSON de comidas guardadas (`ComidaPersonalizada`) con alimentos y suplementos |
 | `emojibase_es_18_0_0_local_v1` | `EmojiCatalog` | Caché local compacto de Emojibase ES v18.0.0 |
 
 ## Flujo de hidratación y migración (`v2` y `v1`)
@@ -55,7 +58,7 @@ Durante la carga inicial en navegador (`isPlatformBrowser`), [`NutritionStore`](
 ## Límites de saneamiento en persistencia
 
 - Los pesos por alimento se acotan hasta `1_000_000` g (1 tonelada), las ingestas por comida hasta `MAX_ITEMS_POR_COMIDA = 500`, y cada nutriente total hasta `MAX_NUTRIENTE_TOTAL = 9_999_999`.
-- Las claves desconocidas o de prototipo (`__proto__`, `constructor`, `prototype`) son descartadas durante la hidratación en `NutritionStore`, `FoodsCatalog` y `EmojiCatalog`.
+- Las claves desconocidas o de prototipo (`__proto__`, `constructor`, `prototype`) son descartadas durante la hidratación en `NutritionStore`, `FoodsCatalog`, `MealsCatalog` y `EmojiCatalog`.
 
 ## Enlaces relacionados
 

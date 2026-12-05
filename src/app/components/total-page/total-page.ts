@@ -28,7 +28,14 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
     >
       <div class="barra">
         <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
-        <h2 id="titulo-total-page" class="barra-titulo">Resumen total</h2>
+        <h2
+          id="titulo-total-page"
+          class="barra-titulo barra-titulo-con-icono"
+          [attr.aria-label]="'Resumen total de ' + store.tituloCalculadora()"
+        >
+          <span class="material-symbols-outlined barra-titulo-icono google-gradient" aria-hidden="true">fact_check</span>
+          <span class="barra-titulo-texto">{{ store.tituloCalculadora() }}</span>
+        </h2>
       </div>
 
       <div class="full-page-body" id="total-body">

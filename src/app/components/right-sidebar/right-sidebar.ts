@@ -13,16 +13,12 @@ import { MealCalendar } from '../meal-calendar/meal-calendar';
     <div class="sidebar-content">
       <div class="menu-section menu-calendar-section">
         <div class="menu-section-header-row">
-          <div class="menu-section-title">Historial de Comidas</div>
           <button
             type="button"
-            class="cal-today-action"
-            [disabled]="store.fechaActiva() === store.fechaHoy()"
+            class="menu-section-title menu-section-title-action"
             (click)="irAHoy()"
-            title="Ir a la fecha de hoy"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">today</span>
-            <span>Hoy</span>
+            Historial de Comidas
           </button>
         </div>
         <app-meal-calendar />
@@ -41,7 +37,7 @@ import { MealCalendar } from '../meal-calendar/meal-calendar';
       </div>
 
       <div class="menu-section">
-        <div class="menu-section-title">Alimentos</div>
+        <div class="menu-section-title">Alimentos y comidas</div>
         <button
           type="button"
           id="btn-crear-alimento"
@@ -50,6 +46,15 @@ import { MealCalendar } from '../meal-calendar/meal-calendar';
         >
           <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
           <span>Crear alimento</span>
+        </button>
+        <button
+          type="button"
+          id="btn-crear-comida"
+          class="menu-item"
+          (click)="abrirCrearComida()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span>
+          <span>Crear comida</span>
         </button>
       </div>
 
@@ -127,5 +132,10 @@ export class RightSidebar {
   abrirCrearAlimento(): void {
     this.drawer.closeAll();
     this.ui.openPanel('custom-food');
+  }
+
+  abrirCrearComida(): void {
+    this.drawer.closeAll();
+    this.ui.openPanel('custom-meal');
   }
 }

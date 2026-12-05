@@ -47,7 +47,29 @@ export interface UsuarioPerfil {
   distribucionTemp?: Record<string, number>;
 }
 
-export type PanelId = 'panel' | 'panel1' | 'panel2' | 'settings' | 'custom-food' | 'openwiki';
+export type EtiquetaComidaPersonalizada =
+  | 'Desayuno'
+  | 'Almuerzo'
+  | 'Merienda'
+  | 'Cena'
+  | 'Postres y snacks'
+  | 'General';
+
+export interface ComidaPersonalizada {
+  id: string;
+  nombre: string;
+  etiqueta: EtiquetaComidaPersonalizada;
+  items: ComidaItem[];
+}
+
+export type PanelId =
+  | 'panel'
+  | 'panel1'
+  | 'panel2'
+  | 'settings'
+  | 'custom-food'
+  | 'custom-meal'
+  | 'openwiki';
 
 export type ConfirmTipo = 'guardar' | 'eliminar' | 'restaurar' | 'alerta' | 'info';
 export type ToastTipo = 'exito' | 'error' | 'info' | 'copiado';

@@ -4,8 +4,8 @@ Angular 21 client SPA (Zoneless, Signals, `OnPush`, Tailwind CSS v4, `@angular/m
 
 ## 1. Verification Commands
 - **Build & Lint (AI Studio Build):** Co-execute `compile_applet` and `lint_applet` before finishing code changes (CLI: `npm run build`, `npm run lint`).
-- **Vitest Suite (`jsdom`):** `npm test -- --watch=false` (baseline: 50 passing specs across 7 files: `app.spec.ts`, `meal-calendar.spec.ts`, `openwiki-modal.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`, `emoji-rain.spec.ts`, `profile-logic.spec.ts`).
-- **Pure Logic Tests (`node:test`):** `npx --yes tsx --test tests/*.test.ts` (baseline: 26 passing tests across 5 files: `birth-date-utils.test.ts`, `date-history-utils.test.ts`, `nutrition-utils.test.ts`, `openwiki-graph-fit.test.ts`, `profile-drag.test.ts`).
+- **Vitest Suite (`jsdom`):** `npm test -- --watch=false` (baseline: 60 passing specs across 8 files: `app.spec.ts`, `meal-calendar.spec.ts`, `openwiki-modal.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`, `meals-catalog.spec.ts`, `emoji-rain.spec.ts`, `profile-logic.spec.ts`).
+- **Pure Logic Tests (`node:test`):** `npx --yes tsx --test tests/*.test.ts` (baseline: 30 passing tests across 6 files: `birth-date-utils.test.ts`, `custom-meals.test.ts`, `date-history-utils.test.ts`, `nutrition-utils.test.ts`, `openwiki-graph-fit.test.ts`, `profile-drag.test.ts`).
 - **OpenWiki Verification:** `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check` (after `--write` when docs, claims, or tracked contracts change).
 - **Live Preview:** Run `restart_dev_server` after behavioral or UI runtime changes.
 
@@ -26,7 +26,7 @@ AI Studio Build preloads built-in system skills automatically, **not** workspace
 
 ## 3. Non-Obvious Project Invariants
 - **70 Nutrients Rule:** `src/app/data/nutrients.json` defines 69 editable keys plus runtime-derived `Sólidos totales` (`solidos_totales = peso - agua`, computed in `calcularTotalesComida` and `ManualEditor` and **never** persisted in `public/assets/data/foods.json`).
-- **Prototype, Schema & Storage Safety:** Guard JSON parsing and all 4 `localStorage` keys (`calculadora_nutricional_state_v2`, `calculadora_nutricional_state_v1`, `calculadora_nutricional_custom_foods_v1`, `emojibase_es_18_0_0_local_v1`) with `Object.hasOwn`, strict plain-object/type checks, and blocked prototype keys (`__proto__`, `constructor`, `prototype`). `angular.json` copies `node_modules/emojibase-data/es/{data,messages}.json` to `/assets/emojibase/es`.
+- **Prototype, Schema & Storage Safety:** Guard JSON parsing and all 5 `localStorage` keys (`calculadora_nutricional_state_v2`, `calculadora_nutricional_state_v1`, `calculadora_nutricional_custom_foods_v1`, `calculadora_nutricional_custom_meals_v1`, `emojibase_es_18_0_0_local_v1`) with `Object.hasOwn`, strict plain-object/type checks, and blocked prototype keys (`__proto__`, `constructor`, `prototype`). `angular.json` copies `node_modules/emojibase-data/es/{data,messages}.json` to `/assets/emojibase/es`.
 - **Date History & Timezone Safety:** Store meal keys in format `${userKey}-${fecha}-${comida}` with local ISO `YYYY-MM-DD` (never UTC `toISOString().slice(0, 10)`). Backwards-compatible hydration migrates legacy `${userKey}-${comida}` to `${userKey}-${fechaHoy}-${comida}`. Automatic local midnight timer and `visibilitychange`/`focus` listeners advance `fechaHoy` and active view seamlessly without tab reloads.
 - **Numeric & Biochemical Guards:** Enforce `MAX_PESO_ALIMENTO_G = 1_000_000`, `MAX_NUTRIENTE_TOTAL = 9_999_999` (7 integer digits checked per meal, daily total, and cross-profile sharing), `MAX_ITEMS_POR_COMIDA = 500`, `MAX_EMOJIS_LLUVIA = 20` (`EmojiRain`), and `construirAlimentoPersonalizado` composition/subfraction bounds.
 - **Tables, `hidden="until-found"` & Material Isolation (`src/styles.css`):**

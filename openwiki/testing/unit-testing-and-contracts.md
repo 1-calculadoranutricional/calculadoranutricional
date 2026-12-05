@@ -1,10 +1,10 @@
 ---
 type: "Testing"
 title: "Pruebas unitarias con Vitest, node:test y contratos DOM"
-description: "Cobertura de app.spec.ts, profile-logic.spec.ts, nutrition.utils.test.ts, nutrients.data.spec.ts y foods-catalog.spec.ts, junto con los contratos DOM síncronos."
+description: "Cobertura de app.spec.ts, profile-logic.spec.ts, nutrition.utils.test.ts, custom-meals.test.ts, nutrients.data.spec.ts, foods-catalog.spec.ts y meals-catalog.spec.ts, junto con contratos DOM síncronos."
 language: "es"
 tags: ["vitest", "node-test", "unit-tests", "jsdom", "dom-contracts", "regression-suite"]
-updated: "2026-12-04"
+updated: "2026-12-05"
 related: ["../architecture/overview.md", "../concepts/nutrients-and-composition-model.md", "../workflows/mobile-drawers-and-overlays.md"]
 sources:
   - id: "openwiki-source-46765014c454f37f94d95d13"
@@ -17,10 +17,14 @@ sources:
     resource: "repo://src/app/services/emoji-rain.spec.ts"
   - id: "openwiki-source-19ea3758fcbd95401fbb3cfe"
     resource: "repo://src/app/services/foods-catalog.spec.ts"
+  - id: "openwiki-source-3ff243b2c31b98a16077a84a"
+    resource: "repo://src/app/services/meals-catalog.spec.ts"
   - id: "openwiki-source-68d444f7bd925a0fadeb5ebc"
     resource: "repo://src/app/utils/profile-logic.spec.ts"
   - id: "openwiki-source-ca6daf4e5abe6f3c318af4e1"
     resource: "repo://tests/birth-date-utils.test.ts"
+  - id: "openwiki-source-4ca2cc48bf2a74f913ebe3d9"
+    resource: "repo://tests/custom-meals.test.ts"
   - id: "openwiki-source-b60166ff20ddfb5bd61d2c57"
     resource: "repo://tests/nutrition-utils.test.ts"
   - id: "openwiki-source-d39d7918c0109b52ba82ae96"
@@ -29,10 +33,10 @@ sources:
     resource: "repo://tests/profile-drag.test.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T06:58:20.871Z"
+  at: "2026-12-05T22:54:29.828Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T06:58:20.871Z"
+    at: "2026-12-05T22:54:29.828Z"
 ---
 
 # Pruebas unitarias con Vitest, `node:test` y contratos DOM
@@ -43,11 +47,12 @@ La suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=fals
 
 | Archivo de pruebas | Alcance principal | Verificaciones destacadas |
 | --- | --- | --- |
-| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación y edición de perfiles sin foco automático en el input de nombre, título dinámico en `header h1` y `RightSidebar` `Perfil` sin emoji, cambio/reorden/eliminación de perfiles, calendario Material de fecha de nacimiento (`BirthDatePicker`) con botón izquierdo de apertura y botón derecho de limpieza, reordenamiento de borde a borde en menú izquierdo a 290 px, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist `AlertModal` (`tipo: 'info'`, color por comida, sin emojis) y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |
+| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación y edición de perfiles sin foco automático en el input de nombre, título dinámico en `header h1` y `RightSidebar` `Perfil` sin emoji, cambio/reorden/eliminación de perfiles, calendario Material de fecha de nacimiento (`BirthDatePicker`) con botón izquierdo de apertura y botón derecho de limpieza, reordenamiento de borde a borde en menú izquierdo a 290 px, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist `AlertModal` (`tipo: 'info'`, color por comida, sin emojis) y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `CustomMealModal` (comidas compuestas con suplementos y `Guardar como comida` manteniendo 21 categorías vacías), `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |
 | [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |
-| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts), [`birth-date-utils.test.ts`](../../tests/birth-date-utils.test.ts), [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) y [`profile-drag.test.ts`](../../tests/profile-drag.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, validación/formateo `DD/MM/AAAA` (`birth-date.utils.ts`), derivación en runtime de `Sólidos totales`, límites VDR, ajuste del grafo (`computeGraphFitView`) y paso continuo de arrastre en bordes (`computeProfileDragStep`) |
+| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts), [`custom-meals.test.ts`](../../tests/custom-meals.test.ts), [`birth-date-utils.test.ts`](../../tests/birth-date-utils.test.ts), [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) y [`profile-drag.test.ts`](../../tests/profile-drag.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, armado/expansión proporcional de comidas con suplementos (`custom-meal.utils.ts`), validación/formateo `DD/MM/AAAA` (`birth-date.utils.ts`), derivación en runtime de `Sólidos totales`, límites VDR, ajuste del grafo (`computeGraphFitView`) y paso continuo de arrastre en bordes (`computeProfileDragStep`) |
 | [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes, `foods.json` y carga de catálogo | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas, presets clínicos y carga asíncrona/reintento de `FoodsCatalog.cargarAlimentos()` |
 | [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | `construirAlimentoPersonalizado`, CRUD propio y endurecimiento | Validaciones bioquímicas y fórmula Atwater por 100 g, CRUD de alimentos personalizados con recarga en `localStorage` y bloqueo anti-prototipos en `normalizarAlimento` y `NutritionStore` |
+| [`meals-catalog.spec.ts`](../../src/app/services/meals-catalog.spec.ts) | `MealsCatalog` y expansión atómica por lote | Persistencia en `calculadora_nutricional_custom_meals_v1`, rechazo de duplicados/prototipos, escalado proporcional con suplementos e inserción atómica con tope de 7 dígitos |
 | [`emoji-rain.spec.ts`](../../src/app/services/emoji-rain.spec.ts) | Servicio `EmojiRain` | Tope estricto `MAX_EMOJIS_LLUVIA = 20`, auto-desactivación al caer o hacer clic en el 20.º emoji y reinicio de ciclo tras bajar de 4 comidas |
 | [`openwiki-modal.spec.ts`](../../src/app/components/openwiki-modal/openwiki-modal.spec.ts) | Visualizador `OpenwikiModal` y parser AST | Apertura desde `#btn-abrir-openwiki`, carga de `openwiki-graph.json`, radio mayor y seguimiento de satélites tras soltar el núcleo, centrado/ajuste móvil con `center_focus_strong`, pantalla completa con `Escape`, carrusel horizontal de dominios, reinicio de scroll al inicio al cambiar de página en escritorio/móvil preservando saltos `#ancla`, `data-label` con escape `\|` en tablas, pinch-to-zoom, Mermaid y bloqueo XSS |
 

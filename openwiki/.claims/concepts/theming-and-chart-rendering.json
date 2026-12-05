@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2585a1e5270443311149a727d7e09e217217ad19faf3bb51cb1b0930479e41ca",
+  "pageVersion": "sha256:26ebf624e2f6cf9484006811249c189a2933955392419b93235c63568dda8f08",
   "claims": [
     {
       "id": "theme-donut-matchmedia-scheme-sync",
@@ -17,8 +17,8 @@
       "statement": "src/styles.css define la paleta completa claro/oscuro mediante tokens CSS, @media (prefers-color-scheme: dark), light-dark() y el mapeo --mat-sys-* / .nutri-mat-datepicker-panel.",
       "evidence": [
         {
-          "resource": "repo://src/styles.css#L1-L130",
-          "version": "repo-lines-v1:c65b8fd82e2b82fa3aebd4e4900d5b84bef6ae4f964a12e9e6aaa4fa525a56c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MjA3MGUwYjQ1YmIyMDFiMmI4MzhhNTJhYWFhNmU5NjVmOTY0ZTBiNTQyZDk3ZjFmZTUxN2ZlNTljNGI3NWE4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTAzNWU3OWQ1MTQ0ZTE2M2FlMzhjZGM5NDJlOWY1MTA4NTdmNzExYTM1MTdjZmE0ODRiZDZiY2IwZmZhN2Y2In0"
+          "resource": "repo://src/styles.css#L1-L177",
+          "version": "repo-lines-v1:8475361d667521a4f27cce8deee92d9c5e269bea80639440836a91d30aa0ce9d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MjA3MGUwYjQ1YmIyMDFiMmI4MzhhNTJhYWFhNmU5NjVmOTY0ZTBiNTQyZDk3ZjFmZTUxN2ZlNTljNGI3NWE4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTAzNWU3OWQ1MTQ0ZTE2M2FlMzhjZGM5NDJlOWY1MTA4NTdmNzExYTM1MTdjZmE0ODRiZDZiY2IwZmZhN2Y2In0"
         }
       ]
     },
@@ -37,14 +37,14 @@
       "statement": "index.html carga las fuentes Google Sans Flex y Material Symbols Outlined utilizadas por toda la interfaz.",
       "evidence": [
         {
-          "resource": "repo://src/index.html#L1-L48",
-          "version": "repo-lines-v1:f2ad90debf4dc7ed1508413f7b957b051c4c1daa73c991f324ca5e5ae1b162e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNWZjYTg1NzRmMDYwZWVhMjRlYmNkYWU2Yjc4ZjMyNDE0ZjVkZTAzZGExMDg0ZmQwZTczZDcxMDc2OGUzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZWQ4MWNkMTZkZjg4ZDY5MjE2NjQ2ZDhkYWRhNzYzNGIzM2E2OTg2ZTljMjNhNzI2MzFkMTkzM2I2MzVhNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/index.html#L1-L52",
+          "version": "repo-lines-v1:53d2b3a60dcd0ffbc9a296cd1bd772ae13d73f904bd64d9c68f3b5646381e65d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNWZjYTg1NzRmMDYwZWVhMjRlYmNkYWU2Yjc4ZjMyNDE0ZjVkZTAzZGExMDg0ZmQwZTczZDcxMDc2OGUzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZWQ4MWNkMTZkZjg4ZDY5MjE2NjQ2ZDhkYWRhNzYzNGIzM2E2OTg2ZTljMjNhNzI2MzFkMTkzM2I2MzVhNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T06:58:20.871Z"
+    "at": "2026-12-05T22:54:29.828Z"
   }
 }

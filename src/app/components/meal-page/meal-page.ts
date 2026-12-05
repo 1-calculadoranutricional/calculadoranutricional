@@ -20,15 +20,23 @@ import {
   VDR_BASE,
 } from '../../data/nutrients.data';
 import { EditableInput } from '../../directives/editable-input';
-import { Alimento, CategoriaGrupo, ComidaItem } from '../../models/nutrition.model';
+import { Alimento, CategoriaGrupo, ComidaItem, ComidaPersonalizada } from '../../models/nutrition.model';
 import { FoodsCatalog } from '../../services/foods-catalog';
+import { MealsCatalog } from '../../services/meals-catalog';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
+import {
+  ETIQUETAS_COMIDA_PERSONALIZADA,
+  expandirItemsComidaPersonalizada,
+  MAX_PESO_ALIMENTO_G,
+  resumirComidaPersonalizada,
+} from '../../utils/custom-meal.utils';
 import { DonutChart } from '../donut-chart/donut-chart';
 import { ManualEditor } from '../manual-editor/manual-editor';
 import { NutrientTable } from '../nutrient-table/nutrient-table';
 
 const ES_COLLATOR = new Intl.Collator('es', { sensitivity: 'base' });
+const CATEGORIA_MIS_COMIDAS = '__mis_comidas__';
 
 interface ItemDisplay {
   ref: ComidaItem;
@@ -36,6 +44,10 @@ interface ItemDisplay {
   cantidad: string | number;
   unidad: string;
 }
+
+type SugerenciaBuscador =
+  | { tipo: 'alimento'; alimento: Alimento; trackKey: string }
+  | { tipo: 'comida'; comida: ComidaPersonalizada; meta: string; trackKey: string };
 
 const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
   Desayuno: { color: 'blue', icon: 'bakery_dining' },
@@ -63,7 +75,14 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
     >
       <div class="barra">
         <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
-        <h2 id="titulo-meal-page" class="barra-titulo">{{ comida() }}</h2>
+        <h2
+          id="titulo-meal-page"
+          [class]="'barra-titulo barra-titulo-con-icono ' + cargaAccentClass()"
+          [attr.aria-label]="comida() + ' de ' + store.tituloCalculadora()"
+        >
+          <span class="material-symbols-outlined barra-titulo-icono" aria-hidden="true">{{ iconoComida() }}</span>
+          <span class="barra-titulo-texto">{{ store.tituloCalculadora() }}</span>
+        </h2>
       </div>
 
       <div class="full-page-body" [id]="'comida-' + comida()">
@@ -90,6 +109,9 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               (change)="onCategoriaChange($event)"
             >
               <option value="">Todas las categorías</option>
+              @if (mealsCatalog.comidas().length > 0) {
+                <option [value]="categoriaMisComidas">Mis comidas</option>
+              }
               @for (c of categorias(); track c) {
                 <option [value]="c">{{ c }}</option>
               }
@@ -107,7 +129,13 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 [value]="subcategoriaSeleccionada()"
                 (change)="onSubcategoriaChange($event)"
               >
-                <option value="">Todas las subcategorías</option>
+                <option value="">
+                  {{
+                    categoriaSeleccionada() === categoriaMisComidas
+                      ? 'Todos los momentos'
+                      : 'Todas las subcategorías'
+                  }}
+                </option>
                 @for (sub of subcategoriasDisponibles(); track sub) {
                   <option [value]="sub">{{ sub }}</option>
                 }
@@ -157,9 +185,20 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                     </button>
                   </li>
                 } @else {
-                  @for (a of sugerencias(); track a.nombre) {
+                  @for (s of sugerencias(); track s.trackKey) {
                     <li>
-                      <button type="button" (click)="onSugerenciaClick(a, $event)">{{ a.nombre }}</button>
+                      @if (s.tipo === 'comida') {
+                        <button
+                          type="button"
+                          class="sugerencia-comida-btn"
+                          (click)="onSugerenciaClick(s, $event)"
+                        >
+                          <span class="sugerencia-comida-nombre">{{ s.comida.nombre }}</span>
+                          <span class="sugerencia-comida-meta">{{ s.meta }}</span>
+                        </button>
+                      } @else {
+                        <button type="button" (click)="onSugerenciaClick(s, $event)">{{ s.alimento.nombre }}</button>
+                      }
                     </li>
                   }
                 }
@@ -260,14 +299,25 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               </button>
             </div>
 
-            <button
-              type="button"
-              class="btn-secundario btn-compartir-perfiles"
-              (click)="compartirAlimentos()"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
-              <span>Compartir</span>
-            </button>
+            <div class="meal-secondary-actions">
+              <button
+                type="button"
+                class="btn-secundario btn-compartir-perfiles"
+                (click)="compartirAlimentos()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+                <span>Compartir</span>
+              </button>
+              <button
+                type="button"
+                [id]="'btn-guardar-como-comida-' + comida()"
+                class="btn-secundario btn-guardar-como-comida"
+                (click)="guardarComoComida()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
+                <span>Guardar como comida</span>
+              </button>
+            </div>
 
             <div class="vista-toggle-bar">
               <button
@@ -412,10 +462,6 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 (aplicarSolicitado)="aplicarDesdeEditor()"
               />
             </div>
-            <button type="button" class="btn-compartir" (click)="compartirResultados()">
-              <span class="material-symbols-outlined" aria-hidden="true">share</span>
-              <span class="btn-label">Compartir</span>
-            </button>
           </section>
         </div>
       </div>
@@ -423,11 +469,13 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
   `,
 })
 export class MealPage {
-  private readonly store = inject(NutritionStore);
+  readonly store = inject(NutritionStore);
   readonly ui = inject(UiOverlay);
   readonly foodsCatalog = inject(FoodsCatalog);
+  readonly mealsCatalog = inject(MealsCatalog);
   private readonly platformId = inject(PLATFORM_ID);
 
+  readonly categoriaMisComidas = CATEGORIA_MIS_COMIDAS;
   readonly comida = input.required<string>();
 
   private readonly buscarRef = viewChild<ElementRef<HTMLInputElement>>('buscarEl');
@@ -466,12 +514,18 @@ export class MealPage {
   readonly subcategoriasDisponibles = computed<string[]>(() => {
     const cat = this.categoriaSeleccionada();
     if (!cat) return [];
+    if (cat === CATEGORIA_MIS_COMIDAS) {
+      const comidas = this.mealsCatalog.comidas();
+      return ETIQUETAS_COMIDA_PERSONALIZADA.filter((tag) =>
+        comidas.some((m) => m.etiqueta === tag),
+      );
+    }
     return this.gruposCategorias().find((g) => g.categoria === cat)?.subcategorias ?? [];
   });
   readonly buscadorActivo = signal<boolean>(false);
-  private readonly poolSugerencias = signal<Alimento[]>([]);
+  private readonly poolSugerencias = signal<SugerenciaBuscador[]>([]);
   private readonly limiteSugerencias = signal<number>(10);
-  readonly sugerencias = computed<Alimento[]>(() =>
+  readonly sugerencias = computed<SugerenciaBuscador[]>(() =>
     this.poolSugerencias().slice(0, this.limiteSugerencias()),
   );
 
@@ -580,9 +634,14 @@ export class MealPage {
   onCategoriaChange(event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.categoriaSeleccionada.set(val);
-    const subs = val
-      ? (this.gruposCategorias().find((g) => g.categoria === val)?.subcategorias ?? [])
-      : [];
+    const subs =
+      val === CATEGORIA_MIS_COMIDAS
+        ? ETIQUETAS_COMIDA_PERSONALIZADA.filter((tag) =>
+            this.mealsCatalog.comidas().some((m) => m.etiqueta === tag),
+          )
+        : val
+          ? (this.gruposCategorias().find((g) => g.categoria === val)?.subcategorias ?? [])
+          : [];
     if (!subs.includes(this.subcategoriaSeleccionada())) {
       this.subcategoriaSeleccionada.set('');
     }
@@ -632,6 +691,45 @@ export class MealPage {
       return;
     }
 
+    const coincidenComidas: { meal: ComidaPersonalizada; rank: number }[] = [];
+    if (cat === '' || cat === CATEGORIA_MIS_COMIDAS) {
+      const mealIdx = this.mealsCatalog.searchIndex();
+      for (const m of this.mealsCatalog.comidas()) {
+        if (cat === CATEGORIA_MIS_COMIDAS && sub && m.etiqueta !== sub) continue;
+        const meta = mealIdx.get(m);
+        const nombreNorm = meta ? meta.norm : normalizarTextoBusqueda(m.nombre);
+        if (!nombreNorm.includes(val)) continue;
+        let rank = 2;
+        if (nombreNorm.startsWith(val)) {
+          rank = 0;
+        } else {
+          const words = meta ? meta.words : nombreNorm.split(/\s+/);
+          for (const palabra of words) {
+            if (palabra.startsWith(val)) {
+              rank = 1;
+              break;
+            }
+          }
+        }
+        coincidenComidas.push({ meal: m, rank });
+      }
+      coincidenComidas.sort((a, b) => {
+        const diff = a.rank - b.rank;
+        if (diff !== 0) return diff;
+        return ES_COLLATOR.compare(a.meal.nombre, b.meal.nombre);
+      });
+    }
+
+    if (cat === CATEGORIA_MIS_COMIDAS) {
+      this.poolSugerencias.set(
+        coincidenComidas.map(({ meal }) => this.construirSugerenciaComida(meal)),
+      );
+      this.limiteSugerencias.set(10);
+      const lista = this.sugerenciasRef()?.nativeElement;
+      if (lista) lista.scrollTop = 0;
+      return;
+    }
+
     // Use precomputed searchIndex + ES_COLLATOR so comparator runs without NFD/split allocations.
     const idx = this.foodsCatalog.searchIndex();
     const rankMap = new Map<Alimento, number>();
@@ -665,7 +763,12 @@ export class MealPage {
       return ES_COLLATOR.compare(a.nombre, b.nombre);
     });
 
-    this.poolSugerencias.set(coinciden);
+    const combinados: SugerenciaBuscador[] = [
+      ...coincidenComidas.map(({ meal }) => this.construirSugerenciaComida(meal)),
+      ...coinciden.map((alimento) => this.construirSugerenciaAlimento(alimento)),
+    ];
+
+    this.poolSugerencias.set(combinados);
     this.limiteSugerencias.set(10);
     const lista = this.sugerenciasRef()?.nativeElement;
     if (lista) lista.scrollTop = 0;
@@ -694,24 +797,73 @@ export class MealPage {
     return true;
   }
 
+  private construirSugerenciaAlimento(alimento: Alimento): SugerenciaBuscador {
+    return {
+      tipo: 'alimento',
+      alimento,
+      trackKey: `food:${alimento.id || alimento.nombre}`,
+    };
+  }
+
+  private construirSugerenciaComida(comida: ComidaPersonalizada): SugerenciaBuscador {
+    const r = resumirComidaPersonalizada(comida.items);
+    const elem = r.cantidadItems === 1 ? '1 elem.' : `${r.cantidadItems} elem.`;
+    return {
+      tipo: 'comida',
+      comida,
+      meta: `Comida · ${elem} · ${r.energiaKcal} kcal`,
+      trackKey: `meal:${comida.id}`,
+    };
+  }
+
   private actualizarPoolAleatorio(): void {
     const cat = this.categoriaSeleccionada();
     const sub = this.subcategoriaSeleccionada();
+
+    if (cat === CATEGORIA_MIS_COMIDAS) {
+      const filtradas = this.mealsCatalog
+        .comidas()
+        .filter((m) => !sub || m.etiqueta === sub)
+        .sort((a, b) => {
+          const aMatch = a.etiqueta === this.comida() ? 0 : 1;
+          const bMatch = b.etiqueta === this.comida() ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+          return ES_COLLATOR.compare(a.nombre, b.nombre);
+        });
+      this.poolSugerencias.set(filtradas.map((m) => this.construirSugerenciaComida(m)));
+      this.limiteSugerencias.set(10);
+      const lista = this.sugerenciasRef()?.nativeElement;
+      if (lista) lista.scrollTop = 0;
+      return;
+    }
+
     const base = this.foodsCatalog.alimentos().filter((a) => this.coincideCategoria(a, cat, sub));
     const mezclados = [...base];
     for (let i = mezclados.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [mezclados[i], mezclados[j]] = [mezclados[j], mezclados[i]];
     }
-    this.poolSugerencias.set(mezclados);
+
+    const comidasDestacadas =
+      cat === ''
+        ? this.mealsCatalog
+            .comidas()
+            .filter((m) => m.etiqueta === this.comida() || m.etiqueta === 'General')
+            .map((m) => this.construirSugerenciaComida(m))
+        : [];
+
+    this.poolSugerencias.set([
+      ...comidasDestacadas,
+      ...mezclados.map((a) => this.construirSugerenciaAlimento(a)),
+    ]);
     this.limiteSugerencias.set(10);
     const lista = this.sugerenciasRef()?.nativeElement;
     if (lista) lista.scrollTop = 0;
   }
 
-  onSugerenciaClick(alimento: Alimento, event: MouseEvent): void {
+  onSugerenciaClick(sugerencia: SugerenciaBuscador, event: MouseEvent): void {
     event.stopPropagation();
-    setTimeout(() => this.seleccionarAlimento(alimento), 0);
+    setTimeout(() => this.seleccionarSugerencia(sugerencia), 0);
   }
 
   onDocumentClick(e: MouseEvent): void {
@@ -733,14 +885,56 @@ export class MealPage {
     }
   }
 
-  private seleccionarAlimento(alimento: Alimento): void {
+  private seleccionarSugerencia(sugerencia: SugerenciaBuscador): void {
     const buscar = this.buscarRef()?.nativeElement;
     const pesoEl = this.pesoRef()?.nativeElement;
     if (!buscar || !pesoEl) return;
 
     const pesoTexto = pesoEl.value.trim();
+
+    if (sugerencia.tipo === 'comida') {
+      let pesoObjetivo: number | undefined;
+      if (pesoTexto !== '') {
+        const parsed = parseFloat(pesoTexto);
+        if (!Number.isFinite(parsed) || parsed <= 0 || parsed > MAX_PESO_ALIMENTO_G) {
+          this.ui.mostrarToast(
+            parsed > MAX_PESO_ALIMENTO_G
+              ? 'El peso máximo permitido es de 1.000.000 g (1 tonelada).'
+              : 'Peso inválido. Ingresá un valor mayor a 0 o dejalo vacío para usar la porción guardada.',
+            3200,
+            'error',
+          );
+          setTimeout(() => pesoEl.focus(), 1000);
+          return;
+        }
+        pesoObjetivo = parsed;
+      }
+
+      const expandidos = expandirItemsComidaPersonalizada(sugerencia.comida, pesoObjetivo);
+      const res = this.store.agregarItemsDeComida(
+        this.comida(),
+        expandidos,
+        sugerencia.comida.nombre,
+      );
+      if (!res.ok) return;
+
+      buscar.value = '';
+      pesoEl.value = '';
+      this.buscadorActivo.set(false);
+      this.poolSugerencias.set([]);
+      this.limiteSugerencias.set(10);
+      const elemLabel = res.agregados === 1 ? '1 elemento' : `${res.agregados} elementos`;
+      this.ui.mostrarToast(
+        `Comida "${sugerencia.comida.nombre}" agregada`,
+        3200,
+        'exito',
+        `${elemLabel} en ${this.comida()}`,
+      );
+      return;
+    }
+
     const peso = pesoTexto === '' ? 100 : parseFloat(pesoTexto);
-    const res = this.store.agregarAlimento(this.comida(), alimento, peso);
+    const res = this.store.agregarAlimento(this.comida(), sugerencia.alimento, peso);
 
     if (!res.ok) {
       if (res.focusPeso) {
@@ -754,6 +948,13 @@ export class MealPage {
     this.buscadorActivo.set(false);
     this.poolSugerencias.set([]);
     this.limiteSugerencias.set(10);
+  }
+
+  guardarComoComida(): void {
+    const items = this.items();
+    if (items.length === 0) return;
+    this.mealsCatalog.prepararBorradorDesdeComida(this.comida(), items);
+    this.ui.openPanel('custom-meal');
   }
 
   eliminarItem(index: number): void {
@@ -811,9 +1012,5 @@ export class MealPage {
 
   compartirAlimentos(): void {
     this.store.compartirAlimentos(this.comida());
-  }
-
-  compartirResultados(): void {
-    this.store.compartirResultados(this.comida());
   }
 }

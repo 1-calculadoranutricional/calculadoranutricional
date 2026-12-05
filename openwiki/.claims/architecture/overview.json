@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:75378138bc8737f6f91a1f932ffa41e9138008dd05c46ccb86d9d074b32517b8",
+  "pageVersion": "sha256:39a9c27093fb5dda135b1b7fd8f6a85bf575fd64ad38b45ac3294c9d5d0ffae0",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
       "statement": "El componente raíz App usa consultas viewChild para inicializar DrawerController con afterNextRender y delega Escape a UiOverlay.closeTopOverlay().",
       "evidence": [
         {
-          "resource": "repo://src/app/app.ts#L55-L103",
+          "resource": "repo://src/app/app.ts#L57-L105",
           "version": "repo-lines-v1:a01d45fd2f807d1cb2fb5f1f88bea79c315e8d3f132e57c7fe8956bd43cda5a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YzExZTRkOTk2NTZkMDVhZGQwODVkMTIyNGJlZGMwZTdmNDJjNzE0OGFjYjRmN2ZmYTUzMmIxOGU5YTE3MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MjM4M2JjMzU2Y2Y1NmNlYzZkNmJmY2QwOWQ5ZGEyN2MyNjY3NDVlNTM5MjY3NjE2YzFmMjdmZjg4NzQ5ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -28,11 +28,11 @@
     },
     {
       "id": "arch-left-sidebar-navigation",
-      "statement": "LeftSidebar gestiona la sección superior Perfiles (#sidebar-lista-usuarios, botón de ojo #btn-toggle-vista-perfiles para ocultar otros perfiles y el botón crear centrando el perfil activo, creador/editor inline con BirthDatePicker y arrastre), accesos a las 4 comidas, Resumen total condicional, configuración y Mapa OpenWiki.",
+      "statement": "LeftSidebar gestiona la sección superior Perfiles (#sidebar-lista-usuarios, título-botón discreto #btn-toggle-vista-perfiles sin botón de ojo lateral para ocultar otros perfiles y el botón crear centrando el perfil activo, creador/editor inline con BirthDatePicker y arrastre), accesos a las 4 comidas, Resumen total condicional, configuración y Mapa OpenWiki.",
       "evidence": [
         {
           "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L336",
-          "version": "repo-lines-v1:103462bf0d5ef591f4d3b8c43a1a68339c73d7125d64759aa73524757fa9f0ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5YjM5MjFhODNhZGIzMzI0ZThhODllMWU4NDk0NDcyM2I5ZjA1NzUyZGEwMzNmY2ZlNTcxMmE2Yzg3MzhlZTUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjMDczNTM3YTJjM2Y2YTQwNDFkNTc2ZDAzZjgzZWViNmI3YTU3YmVmZTM4YzlhZDYxNDI5MTcxYjU4MmZmMzY4In0"
+          "version": "repo-lines-v1:a14b97cd569a03c3718c6b63755056025f6273a68ae69631c42b35a8229cbed9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3MjljZWUxNDhhY2U2NmNjMmM3MzFjMzlmZDQ2MmVlOThhMTEyYWMyM2U2MWZmZTAwNjExNGU0YTY4OTRlMjUwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NzVjYjA3NjQ5YTUzYzk0YTM1NDZlNTU3MzNkYmY3MGRkZmEyNmY0Y2MyYzFhNDBhYjNkZjRlMjU5NDdlNzI3In0"
         }
       ]
     },
@@ -52,11 +52,21 @@
     },
     {
       "id": "arch-right-sidebar-summary",
-      "statement": "RightSidebar agrupa la fila Historial de Comidas con el botón Hoy a la derecha sobre MealCalendar, Distribución VDR%, Personalizar VDR%, Crear alimento y el bloque Metas activas con Perfil mostrando únicamente el nombre sin emoji conectado a NutritionStore.",
+      "statement": "RightSidebar agrupa la fila Historial de Comidas con el título-botón discreto (.menu-section-title-action sin botón Hoy adicional, ejecutando irAHoy()) sobre MealCalendar, Distribución VDR%, Personalizar VDR%, Alimentos y comidas (Crear alimento y Crear comida) y el bloque Metas activas con Perfil mostrando únicamente el nombre sin emoji conectado a NutritionStore.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/right-sidebar/right-sidebar.ts#L1-L131",
-          "version": "repo-lines-v1:a7c65609df4849d7e42b4b28731c0b956567528bee70f08ccb25e64ccb095e0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MDYyZDY3OGZkNWVmOTUxZTBiM2UxODBhMDYxOWY5ZTYyMjQ4ZmFlYzAxNzBlZGQzYTlhNzczZGVkMzdjYTI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/right-sidebar/right-sidebar.ts#L1-L141",
+          "version": "repo-lines-v1:52b443a64fdc3a5abbade5e97360017037066f58654e1cc32516d87380820cb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MDYyZDY3OGZkNWVmOTUxZTBiM2UxODBhMDYxOWY5ZTYyMjQ4ZmFlYzAxNzBlZGQzYTlhNzczZGVkMzdjYTI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "arch-custom-meal-modal",
+      "statement": "CustomMealModal (#custom-meal) se monta en el nivel superior de App junto a CustomFoodModal para crear, editar y eliminar comidas guardadas compuestas por alimentos y suplementos.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/custom-meal-modal/custom-meal-modal.ts#L74-L106",
+          "version": "repo-lines-v1:47628dcb44b72660399fa75e3d010b9145432db3aa6add466d6eb278d11ea766:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NTM3YWYwZTQ0MGIzMjVkNjc5NWU1YzdiNjJhNjE0MDJlZTRlZTQ1MzdmNzA0YWYxOWU2NTFjMDk5N2UyNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzOGNkZDY1ZTZhMGE2MWE5Mzk1MDViNzBiODVjYjQ2Mjc0YjcwODg3MDFhMmEzMWEwYTM1Zjk2MGM3N2E2M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwMDk3NjU1MTgwYjQzMmNjNTAzY2FjY2I0Mjc2ZGM1Y2NhZWI5NjA4ZGY1Mjk3N2RlYWNhZmE4OTBjMGIwNWIifQ"
         }
       ]
     },
@@ -91,6 +101,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T06:58:20.871Z"
+    "at": "2026-12-05T22:54:29.828Z"
   }
 }

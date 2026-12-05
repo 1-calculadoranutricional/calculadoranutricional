@@ -41,28 +41,22 @@ import { EmojiPicker } from '../emoji-picker/emoji-picker';
     <div class="sidebar-content">
       <div class="menu-section">
         <div class="menu-section-header-row">
-          <div class="menu-section-title">Perfiles</div>
           <button
             type="button"
             id="btn-toggle-vista-perfiles"
-            class="sidebar-profiles-eye-btn"
+            class="menu-section-title menu-section-title-action"
             [disabled]="!store.esPerfilHumanoActivo()"
             [attr.aria-pressed]="soloPerfilActual()"
             [attr.aria-label]="
-              soloPerfilActual()
-                ? 'Mostrar todos los perfiles y botón crear'
-                : 'Ocultar otros perfiles y botón crear'
-            "
-            [title]="
-              soloPerfilActual()
-                ? 'Mostrar todos los perfiles y botón crear'
-                : 'Ocultar otros perfiles y botón crear'
+              store.esPerfilHumanoActivo()
+                ? soloPerfilActual()
+                  ? 'Perfiles: mostrar todos los perfiles y botón crear'
+                  : 'Perfiles: ocultar otros perfiles y botón crear'
+                : 'Perfiles'
             "
             (click)="toggleVistaSoloPerfil()"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">
-              {{ soloPerfilActual() ? 'visibility_off' : 'visibility' }}
-            </span>
+            Perfiles
           </button>
         </div>
 
