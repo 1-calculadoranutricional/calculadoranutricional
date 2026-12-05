@@ -9,6 +9,7 @@ import { COMIDAS } from '../../data/nutrients.data';
 import { NutritionStore } from '../../services/nutrition-store';
 import {
   CeldaCalendario,
+  EstadoResumenCalendario,
   formatDateReadable,
   formatMonthYearHeader,
   generarGrillaMes,
@@ -65,6 +66,9 @@ const DIAS_CABECERA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
             [class.cal-today]="celda.esHoy"
             [class.cal-selected]="celda.esSeleccionada"
             [class.cal-has-meals]="info && info.comidas.length > 0"
+            [class.cal-status-verde]="info?.estadoResumen === 'verde'"
+            [class.cal-status-amarillo]="info?.estadoResumen === 'amarillo'"
+            [class.cal-status-rojo]="info?.estadoResumen === 'rojo'"
             [attr.aria-label]="obtenerEtiquetaCelda(celda, info)"
             [attr.aria-selected]="celda.esSeleccionada"
             [title]="obtenerTituloCelda(celda, info)"
@@ -91,35 +95,22 @@ const DIAS_CABECERA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
         }
       </div>
 
-      <div class="cal-actions-bar">
-        <button
-          type="button"
-          class="cal-today-action"
-          [disabled]="store.fechaActiva() === store.fechaHoy()"
-          (click)="irAHoy()"
-          title="Ir a la fecha de hoy"
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">today</span>
-          <span>Hoy</span>
-        </button>
-      </div>
-
       <div class="cal-legend" aria-hidden="true">
         <span class="cal-legend-item">
           <span class="cal-dot cal-dot-desayuno"></span>
-          <span>Des</span>
+          <span>Desayuno</span>
         </span>
         <span class="cal-legend-item">
           <span class="cal-dot cal-dot-almuerzo"></span>
-          <span>Alm</span>
+          <span>Almuerzo</span>
         </span>
         <span class="cal-legend-item">
           <span class="cal-dot cal-dot-merienda"></span>
-          <span>Mer</span>
+          <span>Merienda</span>
         </span>
         <span class="cal-legend-item">
           <span class="cal-dot cal-dot-cena"></span>
-          <span>Cen</span>
+          <span>Cena</span>
         </span>
       </div>
     </div>
@@ -196,9 +187,16 @@ export class MealCalendar {
     return lista.some((c) => c.toLowerCase() === lower);
   }
 
+  private descripcionEstadoResumen(estado: EstadoResumenCalendario | null | undefined): string {
+    if (estado === 'verde') return 'Objetivo cumplido';
+    if (estado === 'amarillo') return 'Cerca del objetivo';
+    if (estado === 'rojo') return 'Fuera de objetivo';
+    return '';
+  }
+
   obtenerTituloCelda(
     celda: CeldaCalendario,
-    info: { comidas: string[]; totalKcal: number } | undefined,
+    info: { comidas: string[]; totalKcal: number; estadoResumen?: EstadoResumenCalendario | null } | undefined,
   ): string {
     const readable = formatDateReadable(celda.fechaStr, this.store.fechaHoy());
     if (!info || info.comidas.length === 0) {
@@ -206,16 +204,22 @@ export class MealCalendar {
     }
     const comidasTexto = info.comidas.join(', ');
     const kcalTexto = Math.round(info.totalKcal);
-    return `${readable} · ${comidasTexto} (${kcalTexto} kcal)`;
+    const estadoTexto = this.descripcionEstadoResumen(info.estadoResumen);
+    return estadoTexto
+      ? `${readable} · ${comidasTexto} (${kcalTexto} kcal) · ${estadoTexto}`
+      : `${readable} · ${comidasTexto} (${kcalTexto} kcal)`;
   }
 
   obtenerEtiquetaCelda(
     celda: CeldaCalendario,
-    info: { comidas: string[]; totalKcal: number } | undefined,
+    info: { comidas: string[]; totalKcal: number; estadoResumen?: EstadoResumenCalendario | null } | undefined,
   ): string {
     const base = formatDateReadable(celda.fechaStr, this.store.fechaHoy());
     if (info && info.comidas.length > 0) {
-      return `${base}, ${info.comidas.join(', ')}`;
+      const estadoTexto = this.descripcionEstadoResumen(info.estadoResumen);
+      return estadoTexto
+        ? `${base}, ${info.comidas.join(', ')}, ${estadoTexto}`
+        : `${base}, ${info.comidas.join(', ')}`;
     }
     return base;
   }

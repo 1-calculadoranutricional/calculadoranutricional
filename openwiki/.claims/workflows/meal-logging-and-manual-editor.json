@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9d589ba767fc69a14bc94ad2d50109ef17a06d6751006fc9c484bdc0f716a664",
+  "pageVersion": "sha256:32f0a304459aa9ccc3d6f1e43e2238180c97066a887cb1c8225ab3bad1b4e0c3",
   "claims": [
     {
       "id": "meal-section-summary-card",
@@ -27,7 +27,7 @@
       "statement": "NutritionStore aplica el límite MAX_PESO_ALIMENTO_G de 1,000,000 g y valida límites de 7 dígitos al agregar alimentos.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L32-L39",
+          "resource": "repo://src/app/services/nutrition-store.ts#L34-L41",
           "version": "repo-lines-v1:44d052df34d038686c1f2fc4c3e1790ec6f3a99df3d4bca5cf46151b07ae34ac:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1OGU2YjlmNTRlY2IyY2FkMmM4MjAzZWJlZWRjOTJkNDVkYTZiNmU5ZDY3ZThkZjdiMTI1Y2FhNzc3NjhhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZkMjgzZGYyYjk2ZjgwYzVhZTU1MDgyODI4OGQyZjU3ZDQ3ODA1ODdkMWYzZWQ5ZmQ0NWFjNWVjNTRjMGY4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWViZGJmNjA5ZDRlNzZkYjVjMTczODgwZTIwYWRhZmY5MWM2NjNhNWVlNjFiMmM3ZDA5YThjMDg1NDdiYTk0ZSJ9"
         }
       ]
@@ -37,11 +37,11 @@
       "statement": "ManualEditor y CustomFoodModal escuchan eventos passive en window.visualViewport para reposicionar su barra de acciones sobre el teclado virtual móvil.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L363-L376",
+          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L364-L377",
           "version": "repo-lines-v1:57f78161c66215b9d4bca46af5d4697ca2c073377dff579385ff44ae5ba2d311:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMTI3YmNjYjNmY2I1YTY0NWZkNmM1NjZkZGJmMTAyNjg3NDc1MjQ5YmExMTgxZDkyYTJkN2M4YjJjYjQ2YTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMjVlODUxOGE0N2M2MjY3ZjFlY2RmZTE0MjY3MjZhYmNjYThlYmMwZDc2YWYzNTYyYmU5ZTFiYzRjN2VjNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNTNmOWIwZWM0M2NjZGY2NDIwMDNiY2FiZDExZTA2ZGI1MTkxMWIwZDRmNGQyNWNkMmRiMDNiMGIyOWJlNjEifQ"
         },
         {
-          "resource": "repo://src/app/components/custom-food-modal/custom-food-modal.ts#L618-L632",
+          "resource": "repo://src/app/components/custom-food-modal/custom-food-modal.ts#L623-L637",
           "version": "repo-lines-v1:9871a5ea0912f4a0c02d04c0b35ceacf0fb389d55b8dc08d41f31eb3a9277b31:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NGIzM2QwZjI1YmQ5NDQ3ZjQyNDVjZmI4MTFhNTY4YTc4ZDRlNGMzMWJhMTg4OGU0Y2UyNmMzMWM0ZjBiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNzA2ZTc4MjUyYmRjOTAxMDE3YjkyNTk4ODJiMjk5OThhYzY0N2FlZTk1NjlhMjI1OGU2ZWU0MGE1ZWYyZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiMmMzNjRkOWQyNGIxODYxOGI5ODM0NTE0YWE0YWIyMTA4ODYwM2ExNjI4MTQ2MDlmMDRkZmViNzBmOWFkNmEifQ"
         }
       ]
@@ -49,6 +49,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T02:20:39.066Z"
+    "at": "2026-12-05T04:18:55.095Z"
   }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { COMIDAS, DISTRIBUCION_VDR_BASE, VDR_BASE } from '../../data/nutrients.data';
 import { DrawerController } from '../../services/drawer-controller';
 import { NutritionStore } from '../../services/nutrition-store';
@@ -12,7 +12,19 @@ import { MealCalendar } from '../meal-calendar/meal-calendar';
   template: `
     <div class="sidebar-content">
       <div class="menu-section menu-calendar-section">
-        <div class="menu-section-title">Historial de Comidas</div>
+        <div class="menu-section-header-row">
+          <div class="menu-section-title">Historial de Comidas</div>
+          <button
+            type="button"
+            class="cal-today-action"
+            [disabled]="store.fechaActiva() === store.fechaHoy()"
+            (click)="irAHoy()"
+            title="Ir a la fecha de hoy"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">today</span>
+            <span>Hoy</span>
+          </button>
+        </div>
         <app-meal-calendar />
       </div>
 
@@ -81,6 +93,8 @@ export class RightSidebar {
   readonly store = inject(NutritionStore);
   private readonly drawer = inject(DrawerController);
 
+  private readonly calendar = viewChild(MealCalendar);
+
   readonly comidas = COMIDAS;
 
   readonly metaEnergia = computed(() => {
@@ -95,6 +109,15 @@ export class RightSidebar {
     const dist = this.distribucion();
     return COMIDAS.reduce((acc, c) => acc + (Number(dist[c]) || 0), 0);
   });
+
+  irAHoy(): void {
+    const cal = this.calendar();
+    if (cal) {
+      cal.irAHoy();
+    } else {
+      this.store.seleccionarFechaHoy();
+    }
+  }
 
   abrirDistribucion(): void {
     this.drawer.closeAll();

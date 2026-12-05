@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d32acce678565b1564a4c42bdb196f6407115127741ca6c1530ce829b17fffe1",
+  "pageVersion": "sha256:a8538bd08d290b236118a660762d895e9110f828776360a1047a6e09c6f2b453",
   "claims": [
     {
       "id": "sec-foods-prototype-guard",
@@ -14,15 +14,15 @@
     },
     {
       "id": "sec-nutrition-store-hydration-bounds",
-      "statement": "NutritionStore aplica acotación numérica (MAX_PESO_ALIMENTO_G, MAX_NUTRIENTE_TOTAL), FORBIDDEN_KEYS y Object.hasOwn al sanitizar perfiles e ingestas persistidas.",
+      "statement": "NutritionStore aplica acotación numérica (MAX_PESO_ALIMENTO_G, MAX_NUTRIENTE_TOTAL), FORBIDDEN_KEYS y Object.hasOwn al sanitizar perfiles, ingestas y lluviasIniciadas persistidas.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L32-L43",
+          "resource": "repo://src/app/services/nutrition-store.ts#L34-L45",
           "version": "repo-lines-v1:d2ad190350e5b0096820f1726a99be37849f0334a9d924ae1babc23f7e88cf94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNThlNmI5ZjU0ZWNiMmNhZDJjODIwM2ViZWVkYzkyZDQ1ZGE2YjZlOWQ2N2U4ZGY3YjEyNWNhYTc3NzY4YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZDI4M2RmMmI5NmY4MGM1YWU1NTA4MjgyODhkMmY1N2Q0NzgwNTg3ZDFmM2VkOWZkNDVhYzVlYzU0YzBmOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZTQ2NDA5YWU4Zjg3NjQxZmYyODdjY2M0MzA2ZmEzZGEyZmI2N2JjNGViOTkwMWM0OTM5OTMzOTg5MThjNzgifQ"
         },
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L473-L764",
-          "version": "repo-lines-v1:bb978215318b43acb6eda71f81a1ae8c68d31339da0bdd95e8ade8d7124aa13f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjkyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4Y2QyMTFlZmRhNGFjYzk3MmNhYjIxNjI1Zjk5ZjNiZjFhNzk1NzI1NWQ1OTM0MGI0M2IwOGM0MjIyMmFkMmM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmY2ViMjcwMTRmOTI5ZTNkZDAxYjQ2ZDJlNTQ5YjIwOGZhOGY3YWQxYmNjMzBjNDgyMWRkMmEwYmRhZmFjODczIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZDRiMWQ5YThjNDczNjVmNDYwNGVjNjUzYTZmMmVkNTMwMTg2NWNkYzY1YWZjZDViM2QxYzVjMjVlNzIzNmRjIn0"
+          "resource": "repo://src/app/services/nutrition-store.ts#L501-L804",
+          "version": "repo-lines-v1:2905680b7397d7026a377fd9b928d9f778d365448ae53ccfae5c40f18f1975c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4Y2QyMTFlZmRhNGFjYzk3MmNhYjIxNjI1Zjk5ZjNiZjFhNzk1NzI1NWQ1OTM0MGI0M2IwOGM0MjIyMmFkMmM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMGNhNzE4NWE2NzAzNjEzMzA1MzcwNDI3ZGY2YjUxMjE4MzAyMDJlYTc2N2QxNWZmYmUyZDY0Mjc4OGFjNzI4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NDdhZGNjM2QyOTBiN2QwODA0ZjQ0ZmUwMGZhMDIyZTUzMGI1N2Q5Y2Y3OGIzYmJkOTBmM2ZiYjhhOTAzZmVhIn0"
         }
       ]
     },
@@ -49,6 +49,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T02:20:39.066Z"
+    "at": "2026-12-05T04:18:55.095Z"
   }
 }

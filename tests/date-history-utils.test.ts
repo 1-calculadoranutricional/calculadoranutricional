@@ -9,7 +9,8 @@ import {
   getMsUntilNextMidnight,
   construirClaveComida,
   desglosarClaveComida,
-  generarGrillaMes
+  generarGrillaMes,
+  evaluarEstadoResumenCalendario
 } from '../src/app/utils/date-history.utils.js';
 
 describe('Date History Utils (node:test)', () => {
@@ -103,5 +104,29 @@ describe('Date History Utils (node:test)', () => {
     assert.equal(celda4.esMesActual, true);
     assert.equal(celda4.esHoy, true);
     assert.equal(celda4.esSeleccionada, true);
+  });
+
+  it('evalúa el estado del calendario en verde, amarillo, rojo o null según Resumen Total', () => {
+    // Menos de 2 comidas (Resumen Total oculto) o sin meta VDR -> null
+    assert.equal(evaluarEstadoResumenCalendario(2000, 2000, 1), null);
+    assert.equal(evaluarEstadoResumenCalendario(2000, 0, 4), null);
+    assert.equal(evaluarEstadoResumenCalendario(0, 2000, 4), null);
+
+    // 100% y rango 95% - 105% -> verde
+    assert.equal(evaluarEstadoResumenCalendario(2000, 2000, 4), 'verde');
+    assert.equal(evaluarEstadoResumenCalendario(1900, 2000, 4), 'verde'); // 95.0%
+    assert.equal(evaluarEstadoResumenCalendario(2100, 2000, 4), 'verde'); // 105.0%
+    assert.equal(evaluarEstadoResumenCalendario(2000, 2000, 2), 'verde'); // >=2 comidas
+
+    // 90% - <95% y >105% - 110% -> amarillo
+    assert.equal(evaluarEstadoResumenCalendario(1800, 2000, 4), 'amarillo'); // 90.0%
+    assert.equal(evaluarEstadoResumenCalendario(1898, 2000, 4), 'amarillo'); // 94.9%
+    assert.equal(evaluarEstadoResumenCalendario(2102, 2000, 4), 'amarillo'); // 105.1%
+    assert.equal(evaluarEstadoResumenCalendario(2200, 2000, 4), 'amarillo'); // 110.0%
+
+    // <90% o >110% -> rojo
+    assert.equal(evaluarEstadoResumenCalendario(1798, 2000, 4), 'rojo'); // 89.9%
+    assert.equal(evaluarEstadoResumenCalendario(1000, 2000, 4), 'rojo'); // 50.0%
+    assert.equal(evaluarEstadoResumenCalendario(2202, 2000, 4), 'rojo'); // 110.1%
   });
 });

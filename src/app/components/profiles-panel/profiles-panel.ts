@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import Sortable from 'sortablejs';
 import { EmojiCatalog } from '../../services/emoji-catalog';
-import { EmojiRain } from '../../services/emoji-rain';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
 import { dividirNombrePerfil, NombrePerfilPartes } from '../../utils/nutrition.utils';
@@ -146,7 +145,6 @@ import { ProfileEditor } from '../profile-editor/profile-editor';
 export class ProfilesPanel {
   readonly store = inject(NutritionStore);
   readonly ui = inject(UiOverlay);
-  private readonly rain = inject(EmojiRain);
   private readonly catalog = inject(EmojiCatalog);
   private readonly doc = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
@@ -224,7 +222,6 @@ export class ProfilesPanel {
   abrirDistribucion(): void {
     this.store.cerrarEditorUsuario();
     this.ui.openPanel('panel2');
-    this.rain.detenerLluvia();
   }
 
   seleccionarUsuario(clave: string): void {

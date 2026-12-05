@@ -19,6 +19,7 @@ import {
   SUBCATEGORIAS_POR_CATEGORIA,
 } from '../../data/nutrients.data';
 import { Alimento, NutrienteInfo } from '../../models/nutrition.model';
+import { EditableInput } from '../../directives/editable-input';
 import { FoodsCatalog } from '../../services/foods-catalog';
 import { UiOverlay } from '../../services/ui-overlay';
 import { convertir, NUTRIENTE_METADATOS_MAP } from '../../utils/nutrition.utils';
@@ -79,6 +80,7 @@ function formatearNumeroInput(valor: number): string {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-custom-food-modal',
+  imports: [EditableInput],
   template: `
     @if (ui.activePanel() === 'custom-food') {
       <div
@@ -476,6 +478,9 @@ function formatearNumeroInput(valor: number): string {
                                 <input
                                   type="text"
                                   inputmode="decimal"
+                                  enterkeyhint="next"
+                                  appEditableInput
+                                  [permitirDecimales]="true"
                                   class="tabla-num-input"
                                   [attr.data-nutriente]="n.nombre"
                                   [attr.aria-label]="n.nombre + ' por porción'"

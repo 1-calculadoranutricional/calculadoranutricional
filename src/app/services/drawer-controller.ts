@@ -23,6 +23,7 @@ interface DrawerFrame {
   menuWidth: number;
   rightValueShiftX: number;
   sidebarProfileWidth: number;
+  rightDrawerWidth: number;
   overlayProgress: number;
   phase: 'slide' | 'resize';
 }
@@ -81,6 +82,8 @@ export class DrawerController {
   private lastLeftInnerWidth = '';
   private lastSidebarProfileWidth = '';
   private lastSidebarProfileDuration = '';
+  private lastRightDrawerWidth = '';
+  private lastRightDrawerDuration = '';
   private lastTransitionMode: 'none' | 'animate' | null = null;
 
   private readonly onOverlayClick = () => {
@@ -425,6 +428,7 @@ export class DrawerController {
         menuWidth: fullWidth,
         rightValueShiftX,
         sidebarProfileWidth,
+        rightDrawerWidth: Number(innerWidth.toFixed(2)),
         overlayProgress,
         phase,
       };
@@ -438,6 +442,7 @@ export class DrawerController {
       menuWidth: fullWidth,
       rightValueShiftX: 0,
       sidebarProfileWidth,
+      rightDrawerWidth: Number(effectivePartial.toFixed(2)),
       overlayProgress,
       phase,
     };
@@ -624,6 +629,8 @@ export class DrawerController {
     this.lastLeftInnerWidth = '';
     this.lastSidebarProfileWidth = '';
     this.lastSidebarProfileDuration = '';
+    this.lastRightDrawerWidth = '';
+    this.lastRightDrawerDuration = '';
     this.lastTransitionMode = null;
   }
 
@@ -657,6 +664,8 @@ export class DrawerController {
     if (sidebarInner) sidebarInner.style.transition = 'none';
     if (sidebarShadow) sidebarShadow.style.transition = 'none';
     rightSidebar.style.transition = 'none';
+    this.lastRightDrawerDuration = '0s';
+    rightSidebar.style.setProperty('--right-drawer-duration', '0s');
     if (this.rightMenuState === 0) {
       rightSidebar.style.width = '';
       rightSidebar.style.transform = 'translateX(100%)';
@@ -723,6 +732,8 @@ export class DrawerController {
     rightSidebar.style.width = '';
     rightSidebar.style.transition = '';
     rightSidebar.style.pointerEvents = '';
+    rightSidebar.style.removeProperty('--right-drawer-width');
+    rightSidebar.style.removeProperty('--right-drawer-duration');
     for (const valEl of this.getRightSummaryValues()) {
       valEl.style.transform = '';
       valEl.style.transition = '';
@@ -835,6 +846,16 @@ export class DrawerController {
     if (nextProfileDuration !== this.lastSidebarProfileDuration) {
       this.lastSidebarProfileDuration = nextProfileDuration;
       sidebar.style.setProperty('--sidebar-profile-duration', nextProfileDuration);
+    }
+    if (nextProfileDuration !== this.lastRightDrawerDuration) {
+      this.lastRightDrawerDuration = nextProfileDuration;
+      rightSidebar.style.setProperty('--right-drawer-duration', nextProfileDuration);
+    }
+
+    const nextRightDrawerWidth = `${frame.rightDrawerWidth}px`;
+    if (nextRightDrawerWidth !== this.lastRightDrawerWidth) {
+      this.lastRightDrawerWidth = nextRightDrawerWidth;
+      rightSidebar.style.setProperty('--right-drawer-width', nextRightDrawerWidth);
     }
 
     if (side === 'left') {

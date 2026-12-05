@@ -19,6 +19,8 @@ import {
 import {
   construirClaveComida,
   desglosarClaveComida,
+  EstadoResumenCalendario,
+  evaluarEstadoResumenCalendario,
   formatDateReadable,
   getLocalDateString,
   getMsUntilNextMidnight,
@@ -56,6 +58,7 @@ interface PersistedMultiProfileState {
   usuarioActivo: string;
   datosComidas: Record<string, ComidaItem[]>;
   datosOriginales: Record<string, ComidaItem[]>;
+  lluviasIniciadas?: Record<string, boolean>;
 }
 
 @Injectable({
@@ -81,6 +84,7 @@ export class NutritionStore {
   private readonly mostrarTodosMap = signal<Record<string, boolean>>({});
   private readonly datosManualesMap = signal<Record<string, Record<string, number>>>({});
   private readonly datosManualesUnidadesMap = signal<Record<string, Record<string, string>>>({});
+  private readonly lluviasIniciadasMap = signal<Record<string, boolean>>({});
 
   readonly esFechaHistorica = computed<boolean>(() => {
     return this.fechaActiva() !== this.fechaHoy();
@@ -91,28 +95,61 @@ export class NutritionStore {
   });
 
   readonly resumenFechasUsuarioActivo = computed<
-    Record<string, { comidas: string[]; totalKcal: number }>
+    Record<string, { comidas: string[]; totalKcal: number; estadoResumen: EstadoResumenCalendario | null }>
   >(() => {
     const activo = this.usuarioActivo();
     const map = this.datosComidasMap();
     const hoy = this.fechaHoy();
-    const resumen: Record<string, { comidas: string[]; totalKcal: number }> = {};
+    const vdrEnergia = this.vdr()['Energía'] || 0;
+    const acum: Record<string, { comidas: string[]; totalKcal: number }> = {};
+    const comidasProcesadas = new Set<string>();
 
+    const registrarEntrada = (fecha: string, comida: string, items: ComidaItem[]): void => {
+      const dedupKey = `${fecha}\0${comida}`;
+      if (comidasProcesadas.has(dedupKey)) return;
+      comidasProcesadas.add(dedupKey);
+
+      if (!Object.hasOwn(acum, fecha)) {
+        acum[fecha] = { comidas: [], totalKcal: 0 };
+      }
+      if (!acum[fecha].comidas.includes(comida)) {
+        acum[fecha].comidas.push(comida);
+      }
+      const totales = calcularTotalesComida(items);
+      acum[fecha].totalKcal += Number(totales['Energía']) || 0;
+    };
+
+    const legadas: { comida: string; items: ComidaItem[] }[] = [];
     for (const [clave, items] of Object.entries(map)) {
       if (!items || items.length === 0) continue;
       const desglose = desglosarClaveComida(clave);
       if (!desglose || desglose.userKey !== activo) continue;
 
-      const fecha = desglose.fecha || hoy;
-      if (!Object.hasOwn(resumen, fecha)) {
-        resumen[fecha] = { comidas: [], totalKcal: 0 };
+      if (desglose.esFechada && desglose.fecha) {
+        registrarEntrada(desglose.fecha, desglose.comida, items);
+      } else {
+        legadas.push({ comida: desglose.comida, items });
       }
+    }
 
-      if (!resumen[fecha].comidas.includes(desglose.comida)) {
-        resumen[fecha].comidas.push(desglose.comida);
-      }
-      const totales = calcularTotalesComida(items);
-      resumen[fecha].totalKcal += (totales['Energía (kcal)'] as number) || 0;
+    for (const { comida, items } of legadas) {
+      registrarEntrada(hoy, comida, items);
+    }
+
+    const resumen: Record<
+      string,
+      { comidas: string[]; totalKcal: number; estadoResumen: EstadoResumenCalendario | null }
+    > = {};
+    for (const [fecha, entry] of Object.entries(acum)) {
+      resumen[fecha] = {
+        comidas: entry.comidas,
+        totalKcal: entry.totalKcal,
+        estadoResumen: evaluarEstadoResumenCalendario(
+          entry.totalKcal,
+          vdrEnergia,
+          entry.comidas.length,
+        ),
+      };
     }
 
     return resumen;
@@ -288,16 +325,6 @@ export class NutritionStore {
       if (!cargado || catalogo.length === 0) return;
       untracked(() => this.sincronizarAlimentosDesdeCatalogo(catalogo));
     });
-
-    effect(() => {
-      const hasOverlay = this.ui.hasOpenOverlay();
-      if (!isPlatformBrowser(this.platformId)) return;
-      if (hasOverlay) {
-        untracked(() => this.rain.detenerLluvia());
-      } else {
-        untracked(() => this.verificarLluvia());
-      }
-    });
   }
 
   seleccionarFecha(fechaStr: string): void {
@@ -468,6 +495,7 @@ export class NutritionStore {
     this.mostrarTodosMap.set({});
     this.datosManualesMap.set({});
     this.datosManualesUnidadesMap.set({});
+    this.lluviasIniciadasMap.set({});
   }
 
   private sanitizarUsuarioPerfil(key: string, raw: unknown): UsuarioPerfil | null {
@@ -610,11 +638,24 @@ export class NutritionStore {
       }
     }
 
+    const nextLluvias: Record<string, boolean> = {};
+    const rawLluvias = parsed['lluviasIniciadas'];
+    if (isPlainRecord(rawLluvias)) {
+      let count = 0;
+      for (const [clave, valor] of Object.entries(rawLluvias)) {
+        if (count >= 2000) break;
+        if (FORBIDDEN_KEYS.has(clave) || clave.length > 160 || valor !== true) continue;
+        nextLluvias[clave] = true;
+        count++;
+      }
+    }
+
     this.usuariosMap.set(usuariosSanitizados);
     this.ordenUsuarios.set(ordenSanitizada);
     this.usuarioActivo.set(activo);
     this.datosComidasMap.set(nextComidas);
     this.datosOriginales.set(nextOriginales);
+    this.lluviasIniciadasMap.set(nextLluvias);
     return true;
   }
 
@@ -771,6 +812,7 @@ export class NutritionStore {
         usuarioActivo: this.usuarioActivo(),
         datosComidas: this.datosComidasMap(),
         datosOriginales: this.datosOriginales(),
+        lluviasIniciadas: this.lluviasIniciadasMap(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
@@ -1280,6 +1322,15 @@ export class NutritionStore {
         }
         return next;
       });
+      this.lluviasIniciadasMap.update((map) => {
+        const next = { ...map };
+        for (const k of Object.keys(next)) {
+          if (k.startsWith(`${GHOST_USER_KEY}-`)) {
+            delete next[k];
+          }
+        }
+        return next;
+      });
       this.usuarioActivo.set(clave);
     }
 
@@ -1325,6 +1376,15 @@ export class NutritionStore {
         });
 
         this.ordenUsuarios.update((ord) => ord.filter((x) => x !== usuarioAEliminar));
+        this.lluviasIniciadasMap.update((lluvias) => {
+          const next = { ...lluvias };
+          for (const k of Object.keys(next)) {
+            if (k.startsWith(`${usuarioAEliminar}-`)) {
+              delete next[k];
+            }
+          }
+          return next;
+        });
 
         const restantes = this.ordenUsuarios().filter(
           (k) => k !== GHOST_USER_KEY && Object.hasOwn(this.usuariosMap(), k),
@@ -1458,13 +1518,24 @@ export class NutritionStore {
   verificarLluvia(): void {
     const activo = this.usuarioActivo();
     const u = this.usuariosMap()[activo];
-    if (!u || this.ui.hasOpenOverlay()) {
+    if (!u) {
       this.rain.detenerLluvia();
       return;
     }
     const comMap = this.datosComidas();
-    const activar = COMIDAS.every((c) => (comMap[c]?.length ?? 0) >= 1);
-    this.rain.verificarLluvia(activar);
+    const completas = COMIDAS.every((c) => (comMap[c]?.length ?? 0) >= 1);
+    if (!completas) {
+      this.rain.detenerLluvia();
+      return;
+    }
+    const rainKey = `${activo}-${this.fechaActiva()}`;
+    if (Object.hasOwn(this.lluviasIniciadasMap(), rainKey)) {
+      return;
+    }
+    this.lluviasIniciadasMap.update((map) => ({ ...map, [rainKey]: true }));
+    this.guardarEnStorage();
+    this.rain.verificarLluvia(false);
+    this.rain.verificarLluvia(true);
   }
 
   compartirAlimentos(

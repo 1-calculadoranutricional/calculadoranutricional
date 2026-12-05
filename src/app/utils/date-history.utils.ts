@@ -226,3 +226,37 @@ export function generarGrillaMes(
 
   return celdas;
 }
+
+export type EstadoResumenCalendario = 'verde' | 'amarillo' | 'rojo';
+
+/**
+ * Evalúa el estado de cumplimiento diario del Resumen Total para marcar el día en el calendario.
+ * Replica los umbrales de colorPorcentajeVDR(p, 100, false) de TotalSection:
+ * - Requiere al menos 2 comidas registradas (visibilidad de Resumen Total), totalKcal > 0 y vdrEnergia > 0.
+ * - 95% a 105% -> 'verde'
+ * - 90% a <95% o >105% a 110% -> 'amarillo'
+ * - <90% o >110% -> 'rojo'
+ */
+export function evaluarEstadoResumenCalendario(
+  totalKcal: number,
+  vdrEnergia: number,
+  comidasCount: number,
+): EstadoResumenCalendario | null {
+  if (
+    comidasCount < 2 ||
+    !Number.isFinite(totalKcal) ||
+    totalKcal <= 0 ||
+    !Number.isFinite(vdrEnergia) ||
+    vdrEnergia <= 0
+  ) {
+    return null;
+  }
+
+  const porcentajeDisplay = ((totalKcal / vdrEnergia) * 100).toFixed(1);
+  const p = parseFloat(porcentajeDisplay) || 0;
+  if (p <= 0) return null;
+  if (p >= 95 && p <= 105) return 'verde';
+  if ((p >= 90 && p < 95) || (p > 105 && p <= 110)) return 'amarillo';
+  return 'rojo';
+}
+

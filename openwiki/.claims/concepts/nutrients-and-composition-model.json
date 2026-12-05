@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9904404e8fc61d5ff7241bc176034190cc65f6cf641eec754dd664561cd79d09",
+  "pageVersion": "sha256:7bf39fd41e8b5d6e3def93bb0f20263eaa08375238d5fefa4fc13bed93e16708",
   "claims": [
     {
       "id": "nutrients-json-70-entries",
@@ -41,7 +41,7 @@
           "version": "repo-lines-v1:d27bb9eddf5674ca31d74fd0174455197f9776e5399b4637ef599b4d0883a18b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWQ0OTQyNDBkODZjNWQ2ODYyZGQ1MzM3NzhmOGMxYjc2NTllMTBjNzdiZjllZTA2NDdiNTQxODI0MTc0NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZGIzNmQwMmIwZGNmZTJkN2Q4NTY0ODNjYzIxZDJmMmRmMjZlMDE1NjU3NThmZmRmMTU2YzdiOGU2ODcyODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NDI4MjE4MzM3ZmI0NDkyMmE3NTZkNzRkOTgzYWE0ZjU4ZmUxNjgzOTdiNjJiMGFjMTNkMTdmODhkY2FmMjAifQ"
         },
         {
-          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L704-L753",
+          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L705-L754",
           "version": "repo-lines-v1:3af7529f66231cfd7980f9d1d790bc9a4e32b1d79e70b8d570cd71a42120e2e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNWFkZjFjMTM2ZjEyZmE3YjU0NzkyYTdkMGE2NTc1ZDllY2I4ODdkYWQ2OWY1NGU0MzM3YTAyOWM2YjQyNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmYTA5OTNlZTZkNThmNTQ4MmM1N2JhYWUyOGU2ZDgwNTBjNjE1MmU4MGM5ZTdkZDA1N2E1YWY1NDlkZjk0NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZjEyNTljOTAyYzE0NzU2YzNhNDE2NjhhZDIxZmE2Y2Q1MTA2ZjgxNWFmZmI0ZWNmMzY1NjgxNGUyMWU4NzYifQ"
         }
       ]
@@ -49,6 +49,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T02:20:39.066Z"
+    "at": "2026-12-05T04:18:55.095Z"
   }
 }

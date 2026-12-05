@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5c483fa0e3dd05b5fdbb517cedd1ab681b200a9a896d7c4183110374985dd549",
+  "pageVersion": "sha256:98cf8c1e484c4f95e8b1de8800a8ed5108b73448b04f3ce191778a0955d1da4d",
   "claims": [
     {
       "id": "vdr-panel-presets-and-draft",
       "statement": "VdrPanel mantiene un borrador local, aplica calcularLimitesPreset según la energía activa y confirma cambios antes de llamar a NutritionStore.actualizarVDR.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/vdr-panel/vdr-panel.ts#L219-L420",
+          "resource": "repo://src/app/components/vdr-panel/vdr-panel.ts#L220-L421",
           "version": "repo-lines-v1:e0289195cce88d129a83af812c891d06231b83cc08a1beb93df16df1e3813bd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZTdhYmYzOGU3MmVkYzEyZjcwMWY5OTFiNTdlNTljMjU4ZWUxMDE0OGJhMTA1MWUyMTRmNzJjMDIzMDAyN2NhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OTEzZjE4MGJhMWFiM2NiMDk1OTlhN2U3MzdiNjA3YzAxM2IwMzg3YWVjOTk1N2IxMTliZGZiZTgxYjRiNTgxIn0"
         }
       ]
@@ -34,17 +34,17 @@
     },
     {
       "id": "editable-input-directive",
-      "statement": "EditableInput sincroniza inputs numéricos editables y navegación por Enter/Shift+Enter dentro de #editor-usuario, #panel1, #panel, #panel2 y #meal-page sin FormsModule.",
+      "statement": "EditableInput sincroniza inputs numéricos editables y navegación secuencial por Enter/NumpadEnter/Shift+Enter y beforeinput (insertLineBreak) con scrollIntoView dentro de .editor-manual-root, #custom-food, #sidebar-profile-creator, #editor-usuario, #panel1, #panel, #panel2 y #meal-page sin FormsModule.",
       "evidence": [
         {
-          "resource": "repo://src/app/directives/editable-input.ts#L19-L112",
-          "version": "repo-lines-v1:fc8af568b7844b925d9b410f9e67efe827dd234a52b684707e4bc1b949df26a4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZTkxZDUyNjA2ZWIzMGZkZjg2ZWEyZDg3NTA3ZjM4YWExMmFhMzVlNzMzYmNlMjI0MDczZjNlMjcyM2NlNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYzZhZmE0ODcyNjcxOTkwYzYzNmRjZDQ1MTI2YzEyYTU2Yzk4MzQ2OThiNjNiYzdiM2RhMGVhNmNhOTM1MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/directives/editable-input.ts#L20-L132",
+          "version": "repo-lines-v1:e7d57b693a40a20165a4f66f54f80797e8624d5be6278ddc9bec0b98e7acc2ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5Y2U5MWQ1MjYwNmViMzBmZGY4NmVhMmQ4NzUwN2YzOGFhMTJhYTM1ZTczM2JjZTIyNDA3M2YzZTI3MjNjZTQ3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2NTBlMTJjMGRhZGNkOGE4YmU1YzUwMDFmYTM4YjkyNjAyMzExMTM2M2IxYzczZTY3MGE4ZDkyYWNhNzUyYzIyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T02:20:39.066Z"
+    "at": "2026-12-05T04:18:55.095Z"
   }
 }

@@ -13,10 +13,10 @@ sources:
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T02:20:39.066Z"
+  at: "2026-12-05T04:18:55.095Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T02:20:39.066Z"
+    at: "2026-12-05T04:18:55.095Z"
 ---
 
 # Persistencia en `localStorage` y migración v1/v2

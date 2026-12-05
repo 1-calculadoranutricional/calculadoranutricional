@@ -17,10 +17,10 @@ sources:
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T02:20:39.066Z"
+  at: "2026-12-05T04:18:55.095Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T02:20:39.066Z"
+    at: "2026-12-05T04:18:55.095Z"
 ---
 
 # Seguridad cliente, sanitización DOM y prevención de prototipos
@@ -38,7 +38,7 @@ Toda hidratación de estructuras clave-valor en [`NutritionStore`](../../src/app
 
 1. **Lista explícita de bloqueo (`FORBIDDEN_KEYS`):** Rechaza sistemáticamente las claves `__proto__`, `constructor` y `prototype` antes de asignar propiedades en `usuariosMap`, `ordenUsuarios`, `usuarioActivo`, `datosComidas`, mapas numéricos `groups`/`subgroups` de emojis o composiciones de alimentos. Al crear un perfil cuya clave coincida con una palabra reservada, `guardarPerfil` aplica prefijo seguro (`perfil_${nombreLimpio}`).
 2. **Verificación de propiedad propia (`Object.hasOwn`):** Evita iterar o copiar propiedades heredadas de `Object.prototype` al normalizar nutrientes, resolver destinatarios de alimentos compartidos o migrar desde `calculadora_nutricional_state_v1`.
-3. **Validación de tipo y rango numérico:** Descarta objetos no planos (`isPlainRecord`), valores `NaN`, `Infinity`, negativos o fuera de cota al restaurar perfiles (`edad` 0–150, `peso`/`altura` 0–999), `datosComidas`, `datosOriginales`, `vdr`, `distribucionVDR` y caché de Emojibase.
+3. **Validación de tipo y rango numérico:** Descarta objetos no planos (`isPlainRecord`), valores `NaN`, `Infinity`, negativos o fuera de cota al restaurar perfiles (`edad` 0–150, `peso`/`altura` 0–999), `datosComidas`, `datosOriginales`, `lluviasIniciadas` (claves ≤ 160 caracteres, valor booleano estricto `true`, tope de 2000 entradas y filtrado `FORBIDDEN_KEYS`), `vdr`, `distribucionVDR` y caché de Emojibase.
 
 ## Reglas de seguridad en entorno y pruebas
 

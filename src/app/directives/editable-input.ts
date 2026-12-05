@@ -14,6 +14,7 @@ import {
     '(input)': 'onInput()',
     '(paste)': 'onPaste($event)',
     '(keydown)': 'onKeydown($event)',
+    '(beforeinput)': 'onBeforeInput($event)',
   },
 })
 export class EditableInput implements OnInit {
@@ -86,26 +87,45 @@ export class EditableInput implements OnInit {
     el.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
+  onBeforeInput(e: InputEvent): void {
+    if (this.esBuscador()) return;
+    if (e.inputType === 'insertLineBreak') {
+      e.preventDefault();
+      this.enfocarSiguienteInput(false);
+    }
+  }
+
   onKeydown(e: KeyboardEvent): void {
+    const esEnter = e.key === 'Enter' || e.code === 'NumpadEnter' || e.keyCode === 13;
     if (this.esBuscador()) {
-      if (e.key === 'Enter') e.preventDefault();
+      if (esEnter) e.preventDefault();
       return;
     }
 
-    if (e.key === 'Enter') {
+    if (esEnter) {
       e.preventDefault();
-      const contenedor =
-        this.inputEl.closest(
-          '#sidebar-profile-creator, #editor-usuario, #panel1, #panel, #panel2, #meal-page',
-        ) || this.doc.body;
-      const visibles = Array.from(
-        contenedor.querySelectorAll<HTMLInputElement>('input[data-input-activado="true"]'),
-      ).filter((x) => !x.disabled && x.offsetParent !== null);
-      const idx = visibles.indexOf(this.inputEl);
+      this.enfocarSiguienteInput(e.shiftKey);
+    }
+  }
 
-      const siguiente = e.shiftKey ? visibles[idx - 1] : visibles[idx + 1];
-      if (siguiente) {
-        siguiente.focus();
+  private enfocarSiguienteInput(retroceder: boolean): void {
+    const contenedor =
+      this.inputEl.closest(
+        '.editor-manual-root, #custom-food, #sidebar-profile-creator, #editor-usuario, #panel1, #panel, #panel2, #meal-page',
+      ) || this.doc.body;
+    const visibles = Array.from(
+      contenedor.querySelectorAll<HTMLInputElement>('input[data-input-activado="true"]'),
+    ).filter(
+      (x) => !x.disabled && !x.closest('[hidden], .hidden') && x.offsetParent !== null,
+    );
+    const idx = visibles.indexOf(this.inputEl);
+    if (idx === -1) return;
+
+    const siguiente = retroceder ? visibles[idx - 1] : visibles[idx + 1];
+    if (siguiente) {
+      siguiente.focus();
+      if (typeof siguiente.scrollIntoView === 'function') {
+        siguiente.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
     }
   }

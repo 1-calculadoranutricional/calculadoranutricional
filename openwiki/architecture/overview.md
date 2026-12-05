@@ -4,7 +4,7 @@ title: "Visión general de la arquitectura"
 description: "Topología de componentes standalone, capa de overlays apilados, sistema multiusuario de perfiles, barra lateral izquierda/derecha y organización de módulos en Angular 21."
 language: "es"
 tags: ["architecture", "angular-components", "ui-overlays", "profiles", "sidebar"]
-updated: "2026-12-03"
+updated: "2026-12-04"
 related: ["state-and-reactivity.md", "../quickstart.md", "../workflows/mobile-drawers-and-overlays.md"]
 sources:
   - id: "openwiki-source-407c70ba325b6f9e6aa4707e"
@@ -29,10 +29,10 @@ sources:
     resource: "repo://src/app/utils/birth-date.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T02:20:39.066Z"
+  at: "2026-12-05T04:18:55.095Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T02:20:39.066Z"
+    at: "2026-12-05T04:18:55.095Z"
 ---
 
 # Visión general de la arquitectura
@@ -68,8 +68,8 @@ flowchart TB
 ### Contenedor principal (`App` y barras laterales)
 
 - **`App`** ([`src/app/app.ts`](../../src/app/app.ts), [`src/app/app.html`](../../src/app/app.html)) coordina las consultas signal `viewChild(...)` hacia `#sidebar`, `#rightSidebar`, `#envoltorio`, botones de cabecera y `#overlay` para inicializar `DrawerController` tras el render (`afterNextRender`), presenta en la cabecera únicamente el título `<h1>Calculadora Nutricional</h1>` sin botones ni disparadores de perfil, y responde a `document:keydown.escape` cerrando el overlay superior activo mediante `UiOverlay.closeTopOverlay()`.
-- **`LeftSidebar`** ([`left-sidebar.ts`](../../src/app/components/left-sidebar/left-sidebar.ts)) gestiona directamente la sección superior `Perfiles` (`#sidebar-lista-usuarios`, creación/edición inline mediante `BirthDatePicker` con calendario Angular Material `multi-year` y cálculo automático de edad, y reordenamiento/eliminación), navegación rápida hacia las 4 secciones de comida, el botón condicional `Resumen total` (visible cuando hay al menos 2 comidas con alimentos para abrir `TotalPage`), configuración (`Objetivos`, `Ajustes`) y `Mapa OpenWiki`, cerrando los drawers móviles antes de activar la vista destino.
-- **`RightSidebar`** ([`right-sidebar.ts`](../../src/app/components/right-sidebar/right-sidebar.ts)) muestra `Distribución VDR%` (`panel2`), `Personalizar VDR%` (`panel`), acceso a `Crear alimento` (`custom-food`) y el bloque `Metas activas` incluyendo la fila `Perfil`, la meta energética diaria y el reparto porcentual vivo de `NutritionStore`.
+- **`LeftSidebar`** ([`left-sidebar.ts`](../../src/app/components/left-sidebar/left-sidebar.ts)) gestiona directamente la sección superior `Perfiles` (`#sidebar-lista-usuarios`, botón de ojo `#btn-toggle-vista-perfiles` en la fila de cabecera para ocultar otros perfiles y `+ Crear perfil` dejando centrado el perfil activo, creación/edición inline mediante `BirthDatePicker` con calendario Angular Material `multi-year` y cálculo automático de edad, y reordenamiento/eliminación), navegación rápida hacia las 4 secciones de comida, el botón condicional `Resumen total` (visible cuando hay al menos 2 comidas con alimentos para abrir `TotalPage`), configuración (`Objetivos`, `Ajustes`) y `Mapa OpenWiki`, cerrando los drawers móviles antes de activar la vista destino.
+- **`RightSidebar`** ([`right-sidebar.ts`](../../src/app/components/right-sidebar/right-sidebar.ts)) encabeza la sección `Historial de Comidas` con el botón `Hoy` alineado a la derecha en la misma fila (`.menu-section-header-row`) sobre [`MealCalendar`](../../src/app/components/meal-calendar/meal-calendar.ts) (tarjeta con borde superior multicolor `--app-gradient`, selección sin contorno azul y leyenda con nombres completos `Desayuno`, `Almuerzo`, `Merienda`, `Cena`), seguido de `Distribución VDR%` (`panel2`), `Personalizar VDR%` (`panel`), acceso a `Crear alimento` (`custom-food`) y el bloque `Metas activas` con `Fecha`, `Perfil`, meta energética diaria y reparto porcentual vivo de `NutritionStore`.
 - **`[inert]="ui.hasOpenOverlay()"`:** Cuando existe una página (`activePage()`) o un panel (`activePanel()`) abierto, el contenedor `.app-container` principal recibe el atributo nativo `inert` para impedir navegación por teclado o lectores de pantalla fuera del diálogo activo.
 
 ### Jerarquía de overlays y `z-index`

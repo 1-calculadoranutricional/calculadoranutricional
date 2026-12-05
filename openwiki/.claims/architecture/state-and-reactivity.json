@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7b5c4e8e7f08d1119c39aea4fc9ca6fa0ec6c713a359f95db3246c83ced550c6",
+  "pageVersion": "sha256:41da27127eb99763fa99370c57167c71087be13a8a6ede18558d5645758b1f64",
   "claims": [
     {
       "id": "state-nutrition-store-cache",
-      "statement": "NutritionStore mantiene señales multi-perfil (usuariosMap, ordenUsuarios, usuarioActivo, datosComidasMap, datosOriginales) y usa mealTotalsCache indexado por ${userKey}-${comida} y referencia de ComidaItem[].",
+      "statement": "NutritionStore mantiene señales multi-perfil e historial fechado (usuariosMap, ordenUsuarios, usuarioActivo, datosComidasMap, datosOriginales, lluviasIniciadasMap), calcula resumenFechasUsuarioActivo con estadoResumen y usa mealTotalsCache indexado por ${userKey}-${fecha}-${comida}.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L72-L274",
-          "version": "repo-lines-v1:b6c7fd5067c0e6059d8e0c1ad1316589c1b7d50191b58ceed55b6598a3b833c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzIyOGE2YTgzNzJhMTVhZmFhYzc5MjY4ZTFkODFhNTE1MzUzZWMxZjRhZjc0NWM4YzU3YjZhMDQxMjRkYzM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMWM4NzI1NzQ5OGJkNmI0NTYwODdkYzdjYjRmNGRjNTExZDFlYjMxNWNmY2RhNGZlOWY5NGQ1M2YwMzliYmMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NWU5NDJmMTYzZWZkOTNhMThmYzI4ZDk1Y2U4NmU4NWM2Yzk3MDIxZWMzM2Y2OTlmMzM0ZTc2OTg5MWQwOWRiIn0"
+          "resource": "repo://src/app/services/nutrition-store.ts#L75-L312",
+          "version": "repo-lines-v1:ec7fc06dde3e09a21ed2a4b80f102a896e9d058a6acd41cc9ca50c82c9938173:eyJzZWxlY3RlZExpbmVDb3VudCI6MjM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzIyOGE2YTgzNzJhMTVhZmFhYzc5MjY4ZTFkODFhNTE1MzUzZWMxZjRhZjc0NWM4YzU3YjZhMDQxMjRkYzM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMWM4NzI1NzQ5OGJkNmI0NTYwODdkYzdjYjRmNGRjNTExZDFlYjMxNWNmY2RhNGZlOWY5NGQ1M2YwMzliYmMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZmFiMDM2NmIwMmVmNGVlYzIyMjcyNzQ0MWE2YzMyNTFhODY1OGU2YWU0ZTIzOWVjNGRjYTNmYzUwMTJlNDc4In0"
         }
       ]
     },
@@ -24,11 +24,15 @@
     },
     {
       "id": "state-emoji-rain-limit",
-      "statement": "EmojiRain genera como máximo MAX_EMOJIS_LLUVIA = 20 emojis por ciclo y se desactiva al vaciarse el contenedor hasta que las comidas completas bajen de 4.",
+      "statement": "EmojiRain renderiza #lluvia-emojis con z-index 2100 sobre toda la interfaz con hasta MAX_EMOJIS_LLUVIA = 20 emojis, y NutritionStore.verificarLluvia registra lluviasIniciadasMap por ${usuario}-${fecha} para iniciarla una única vez.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/emoji-rain.ts#L8-L173",
-          "version": "repo-lines-v1:ecfe069773dcf53399eaaeebde1474ab9293ebfbf531de88cc777a1099e73443:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxOGM5OWYwNmYxZDI0NjJjZWZhNzY2MzE0MjJiOGFlMmEyMDlkMWJjZmZiMWQ0M2ZjZmYyYjcwNmEwMDEzNzA2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZTdlNjY1ZDBjYjVlYTFhZTVlYzEwMDAzZTgxOTU1MzkwZTJjZjFmZjVlZjBjMzk5MzNmZWVkZmUyOTQ1MzM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+          "resource": "repo://src/app/services/emoji-rain.ts#L8-L174",
+          "version": "repo-lines-v1:44e7f606fe11bd88272a5461ef41708659abd461c914aebd9afc3c829d8f6acb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxOGM5OWYwNmYxZDI0NjJjZWZhNzY2MzE0MjJiOGFlMmEyMDlkMWJjZmZiMWQ0M2ZjZmYyYjcwNmEwMDEzNzA2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZTdlNjY1ZDBjYjVlYTFhZTVlYzEwMDAzZTgxOTU1MzkwZTJjZjFmZjVlZjBjMzk5MzNmZWVkZmUyOTQ1MzM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/app/services/nutrition-store.ts#L1518-L1540",
+          "version": "repo-lines-v1:76fca94535d0b980cb3f158996aad1f62aea2fcfc830d0c8f4e70cc5a084fe0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NDM2Y2U0NjViNDdkMTdhNmM2NGJmZGJlZTNiNGE4ZmM2ZDI0YmM3ZjIxYTIwNDBlNjNjMDFjZDVmOGJmOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZDMwMzdmODliMmYxODI3YmJmYmIyYmEwMGEzMTAwYTU1NjNkMjhjN2UyODFhYzA0MWMwMTRjZjc5YTEzYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhOTU4Y2Y2YjVmODUxNGEzOGQ5NGI0OTkzZGYyOGY0ZDNkYmE3N2I4MjUwN2Y3MTE5MTgzZmMxNjYxYjY0MTUifQ"
         }
       ]
     },
@@ -55,6 +59,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T02:20:39.066Z"
+    "at": "2026-12-05T04:18:55.095Z"
   }
 }

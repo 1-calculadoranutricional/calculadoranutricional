@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2c7ed21e3037f38d51f2bb286ab9b79523fcaec48a66b984e322b4d6a8b4d843",
+  "pageVersion": "sha256:c8d40b45b36a50451363ad7c1ebf9af3d63bd4697cc0b0ac9c8963c0a0c5423c",
   "claims": [
     {
       "id": "foods-json-reference-catalog",
@@ -37,7 +37,7 @@
       "statement": "ManualEditor.calcularEnergiaManualKcal calcula la energía automática con factores 4/4/9/7 sobre proteínas, carbohidratos totales, grasas y alcohol.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L654-L679",
+          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L655-L680",
           "version": "repo-lines-v1:d0dc214f629ec42445a2f20ac964e62fcc7b805632dc2061f92aaa917f41f248:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMzQyZDkxNTgyZWUxYjhhM2U0YjU2MjU2MjM2NDE4NzY5OTA3ZGUzMDlhNGE1MGE4NzI2MTU5MmQ3ZGVhZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZGJlNDgzMGU4ZmU3MDU3NGZmYzc5OTQ3ZTVhNzViMTUwOTZkNTJlNmY3ZjUxZDJkMzE3NTA4NDA2NzRiMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNjcwMGU4YmQ5YWM5MmQ3OGRiY2NiYWMyNTZkZWRiYmM1YmQ4ODVlM2UwYTIyYTZjYjEzNzJmOTJiZjI3YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MTg1ZTA0ODk1MzEzYTA1MDA4OGIyYmEzODY3ZGRlNjZlNmMxMWUwZjRlOWM0OTBkNTdlNGM2ODMxMGQwNjkifQ"
         }
       ]
@@ -45,6 +45,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T02:20:39.066Z"
+    "at": "2026-12-05T04:18:55.095Z"
   }
 }

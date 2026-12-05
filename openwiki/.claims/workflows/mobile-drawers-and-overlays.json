@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:379cb8a1f0f94ed53490199f278435af5f8061e03bfb92ad35d139d623511327",
+  "pageVersion": "sha256:0f62577880bb2bac31ae302a60e3c4caa8fe08e669db63f9b992ca37e75c86a2",
   "claims": [
     {
       "id": "drawer-controller-three-states-gpu",
-      "statement": "DrawerController gestiona estados 0, 1 y 2 para #rightSidebar y #sidebar con transformaciones translateX en GPU, interpola --sidebar-profile-width sin rebote entre 290 px y pantalla completa, y evita getComputedStyle cuando scrollWidth <= clientWidth + 1.",
+      "statement": "DrawerController gestiona estados 0, 1 y 2 para #rightSidebar y #sidebar con transformaciones translateX en GPU, interpola --sidebar-profile-width y --right-drawer-width/--right-drawer-duration entre 290 px y pantalla completa, y evita getComputedStyle cuando scrollWidth <= clientWidth + 1.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/drawer-controller.ts#L42-L445",
-          "version": "repo-lines-v1:5c22a3cde06b98e326b73327e5343a6d71f0c892809ba241bf28f5cc403f4f39:eyJzZWxlY3RlZExpbmVDb3VudCI6NDA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkOTdiOTJhZGE3MGFlMWNhN2U3YTVkMGM3Y2ZiMWFmNTA5ZWUwM2FiODk5NDA2MzQ3YjJkMTU0Mzg1MTJlNTkxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDEzNTNkNDUyNjRlNzU3NzgxZjliZmM5OTRkMGQ4MjA3OTc2ZjE4Yzc0M2NkOGEyMWVkMWU4Mzg4MzQ0ZGM2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZjQzNjc4NzMwNTAyN2E1ZjM0YzE0YTFhYmE4YzY3NTZkNTU3OGEwYjVjYWJiZDkxODI3NWE3YzRiNmMyN2RkIn0"
+          "resource": "repo://src/app/services/drawer-controller.ts#L43-L449",
+          "version": "repo-lines-v1:e11b251e5d73eb0d0e71edac7c7a92e22f447dafe38a60ac8c6acedc24b212f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkOTdiOTJhZGE3MGFlMWNhN2U3YTVkMGM3Y2ZiMWFmNTA5ZWUwM2FiODk5NDA2MzQ3YjJkMTU0Mzg1MTJlNTkxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDEzNTNkNDUyNjRlNzU3NzgxZjliZmM5OTRkMGQ4MjA3OTc2ZjE4Yzc0M2NkOGEyMWVkMWU4Mzg4MzQ0ZGM2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMDJiYWZjZTM0NzUyZjg0ZTVkNGQ4YWUxYWIzODIyZDA0NGEzYWZjYTM4ZDk3MzJmYWQ5ZGQ2OTk0YmI3NTA0In0"
         }
       ]
     },
@@ -17,7 +17,7 @@
       "statement": "DrawerController coordina aria-hidden, inert, aria-expanded y señales leftOpen/rightOpen sobre #sidebar y #rightSidebar junto con drawer-scroll-locked y #overlay.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/drawer-controller.ts#L944-L969",
+          "resource": "repo://src/app/services/drawer-controller.ts#L965-L990",
           "version": "repo-lines-v1:d42d8dfcb08d875d53575ad2e7dd632a1595e7258dc2e484c7cf1deb0a4ac4e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNjdiMzQ0NmU3ZGRmMTI0ODZhYjA5NGY0MTMzZjI5ZDI1Yjc1NmU4MzRhYWY5YjMwY2ZjNzIwMDM0ZjRiYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0ZTkyMTMwMmMyNzlmMGU4YzE1ZDNkNGVmYzYyMjQ2NWViYzg1Nzk3MjhhMTBiNzNhNjIzYWNmODA5NzJhOGIifQ"
         }
       ]
@@ -31,10 +31,24 @@
           "version": "repo-lines-v1:cc057718a5fc9f4674debd2e82a3bd698965a1cb530cd1ac6c24de7dfa285ebb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NTc1NzkzODVkYzMwNzk3NTc5ZGYwOGFmYTc4NzE1Yjg2ODQ1YmI1OThiN2ViNWI4M2UzODNlMTIyN2MwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmNzVhYzdlNDQzY2I1MGU4YmNjZDZhZmM3NTRjMDYxOTA4OTE4NTk1NDM1ZDFjODdhNTlkMzFmOWQ4ZGQ4NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "meal-calendar-status-colors",
+      "statement": "MealCalendar aplica clases cal-status-verde, cal-status-amarillo y cal-status-rojo mediante evaluarEstadoResumenCalendario con umbrales equivalentes a TotalSection cuando hay al menos 2 comidas, y muestra los nombres completos Desayuno, Almuerzo, Merienda y Cena en .cal-legend.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/utils/date-history.utils.ts#L230-L261",
+          "version": "repo-lines-v1:6b260271dee3243ff09ab2958ccc21ec4ba16178d44a093eb2aab0ce1d62cb82:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiODlkNzJlZjhiYWYxNWE0MzVhYmI5NTFmMTc5YWNmMjdiOWMzMGM2NWJhNjAxYTgyN2IzN2NlNDFkYzZjYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5MmNhZjA0NzJjNTY3ZTZjM2I4ZGI5YTU2YTA1ZDgxYmM3ODBlNzAyZGEzNWMwYWMxZDRkZDMyOWYyOThmZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIifQ"
+        },
+        {
+          "resource": "repo://src/app/components/meal-calendar/meal-calendar.ts#L58-L116",
+          "version": "repo-lines-v1:cd7a5637649ba8f49fb415b92440788b22d985cb09a899c7f81d4f9ebda15700:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMGZmZjI4YzAwMjI2YWM2OWZhYmUzMzEwOGNmNDc0OWIzNWRkNmNjNDlmYTU4MDRlOWU1ODNmOGE2NzkzMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNTYzMDRiMGVlYWJkODhhZDRjYmRkNjBiZGY0NjY1MWFkODU3YWQxZTAxMDRlNDJhYmZmNmIwNDNhZThlYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NzA1ZjRlODJlMjQzNDg1ZDQyZDhkYTM4MGUyYmY0MzE3Njc0NjQ5OTU1ZjZkOGM5NDBjM2RkMmEzZjA4YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1YTU5MDE5ZDc3ZDg3N2Q2ZmMwOWM1MWU1MWYyNzU3OTZiMmRkZDMwZTRhMjJhYjgyYTI5MWZmNWYzZTM5ZTIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T02:20:39.066Z"
+    "at": "2026-12-05T04:18:55.095Z"
   }
 }
