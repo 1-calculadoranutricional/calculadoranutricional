@@ -19,10 +19,10 @@ sources:
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T04:58:27.462Z"
+  at: "2026-12-05T06:58:20.871Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T04:58:27.462Z"
+    at: "2026-12-05T06:58:20.871Z"
 ---
 
 # Registro de comidas, buscador, división y perfiles
@@ -49,7 +49,7 @@ flowchart LR
 2. **Filtrado jerárquico y búsqueda instantánea:** El usuario puede filtrar por categoría y subcategoría (`Lácteos` → `Leches`) y escribir consultas que se comparan contra `searchIndex()` precalculado sin asignaciones Unicode repetidas.
 3. **Topes numéricos de seguridad:** `NutritionStore.agregarAlimento` acota la masa por ítem hasta `MAX_PESO_ALIMENTO_G = 1_000_000` g (1 tonelada) y evita desbordar `MAX_NUTRIENTE_TOTAL` en la comida ni en el acumulado diario.
 4. **División de porciones (`.divisor-box`):** Permite dividir toda la comida entre un divisor positivo (ajustando pesos de alimentos normales o cantidades y `displayManual` en ítems manuales), resguardando una copia en `datosOriginales` para restaurarla con el botón **Revertir**.
-5. **Compartir alimentos entre perfiles (`.btn-compartir-perfiles`):** Abre `AlertModal` con la lista interactiva de checkboxes de los otros perfiles humanos (`perfilesHumanos`), clona las ingestas al destinatario si ningún nutriente (incluyendo `Sólidos totales`) supera los 7 dígitos enteros (`MAX_NUTRIENTE_TOTAL`), y notifica destinatarios aceptados y bloqueados mediante `Toast` con viñetas.
+5. **Compartir alimentos entre perfiles (`.btn-compartir-perfiles`):** Abre `AlertModal` (`tipo: 'info'`, ícono informativo azul) con la lista interactiva de checkboxes coloreados según la comida de origen (`Desayuno` azul, `Almuerzo` rojo, `Merienda` amarillo, `Cena` verde) mostrando únicamente los nombres (sin emoji) de los otros perfiles humanos (`perfilesHumanos`), clona las ingestas al destinatario si ningún nutriente (incluyendo `Sólidos totales`) supera los 7 dígitos enteros (`MAX_NUTRIENTE_TOTAL`), y notifica destinatarios aceptados y bloqueados mediante `Toast` con viñetas.
 
 ## Editor manual de nutrientes (`ManualEditor`)
 

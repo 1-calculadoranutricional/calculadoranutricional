@@ -235,7 +235,7 @@ The system adapts automatically to OS preference via `<meta name="color-scheme" 
 ## Layout
 
 ### Viewport & Shell Topology
-- **Sticky Top Header (`.main-content > header` & `.barra`):** Fixed `52px` height, `padding: 0 12px`, `background: var(--bg)`. Centers the plain app `<h1>` title (`"Calculadora Nutricional"`) flanked on mobile (`< 768px`) by `34×34px` left/right panel toggles. Modal/page `.barra` overlays use the identical `52px` bar with left `cerrar` (`close`) button, centered title, and optional right action (`btn-guardar-icono` or `pie_chart`).
+- **Sticky Top Header (`.main-content > header` & `.barra`):** Fixed `52px` height, `padding: 0 12px`, `background: var(--bg)`. Centers the plain app `<h1>` title (`store.tituloCalculadora()`: active profile name or `"Calculadora Nutricional"` in ghost mode) flanked on mobile (`< 768px`) by `34×34px` left/right panel toggles. Modal/page `.barra` overlays use the identical `52px` bar with left `cerrar` (`close`) button, centered title, and optional right action (`btn-guardar-icono` or `pie_chart`).
 - **Desktop Dual-Rail Frame (`>= 768px`):**
   - Left `#sidebar` and right `#rightSidebar` lock persistently at `width: clamp(190px, 16vw, 220px)` (`180px` specifically in `768px–999px` to prevent main-column compression).
   - `.main-content` shifts via `margin-left` and `margin-right` matching the rail width; drawer toggle icons (`#openSidebar`, `#openRightSidebar`) and mobile overlays hide.
@@ -274,7 +274,7 @@ Calculadora Nutricional uses a **flat, border-defined surface model** rather tha
   - Floating Manual Editor / Custom Food Docks: `--dock-shadow` (`0 4px 16px rgba(0, 0, 0, 0.1)` light / `0 6px 20px rgba(0, 0, 0, 0.36)` dark).
   - Angular Material Datepicker Popup/Dialog (`.nutri-mat-datepicker-panel .mat-datepicker-content`, `.mat-datepicker-dialog .mat-mdc-dialog-surface`): `1px solid var(--border)`, `14px` radius, `var(--dock-shadow)`.
   - Native `<dialog id="alerta-modal">`: `0 12px 28px rgba(0, 0, 0, 0.18)` over `rgba(0, 0, 0, 0.45)` `::backdrop`.
-  - `#toast` Popover: `0 8px 24px rgba(0, 0, 0, 0.16)` + `1px solid var(--border)`.
+  - `#toast` Popover: `light-dark(0 6px 20px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.42))` + `1px` frosted border and `blur(12px)` backdrop.
   - Skin Tone Picker (`.tone-picker`): `0 8px 24px rgba(0, 0, 0, 0.2)`.
   - Mobile Drawer Edge Shadow: `18px`-wide linear gradient (`rgba(0, 0, 0, 0.24)` → `transparent`) rendered on a dedicated GPU layer (`#sidebarShadow`, `#rightSidebarShadow`).
   - Active Profile Card Ring (`#lista-usuarios .perfil-card.active`, `#sidebar-lista-usuarios .sidebar-perfil-item.active`): `inset 0 0 0 1px var(--blue)` + `border-color: var(--blue)`.
@@ -336,7 +336,7 @@ Motion communicates spatial continuity (sliding drawers, keyboard-aware docks, c
   - Horizontal `.prog-bar` segments animate width changes via `width 0.25s ease`.
   - `Chart.js` doughnut chart (`DonutChart`) renders at `-90°` top start, `68%` cutout, `duration: 0` on initial mount and `400ms` smooth transitions on subsequent updates or legend slice toggles.
 - **Native Top-Layer Transitions (`@starting-style` + `allow-discrete`):**
-  - `dialog#alerta-modal` and `#toast` (`popover="manual"`) enter/exit with `0.16s ease` opacity and `6px`/`10px` vertical translateY motion.
+  - `dialog#alerta-modal` and `#toast` (`popover="manual"`) enter/exit with `0.16s ease` opacity and `6px`/`-10px` vertical translateY motion.
 - **Sortable Profile Reordering & Trash Drop (`LeftSidebar` & `ProfilesPanel`):**
   - Powered by `SortableJS` (`animation: 300`, touch `delay: 100`, `delayOnTouchOnly: true`). Dragging activates centered trash targets (`#trash-bin` and `#sidebar-trash-bin`, `z-index: 1650`) and smooth edge auto-scrolling (`profile-drag.utils.ts`).
 - **Celebratory Emoji Rain (`EmojiRain`):**
@@ -368,7 +368,7 @@ Motion communicates spatial continuity (sliding drawers, keyboard-aware docks, c
 ## Components
 
 ### 1. Sticky App Header (`App`)
-- Height `52px`, centered static `<h1>Calculadora Nutricional</h1>` title without buttons, profile triggers, or decorative icons (all profile management lives in `LeftSidebar`).
+- Height `52px`, centered plain `<h1>` showing `store.tituloCalculadora()` (active profile name or `"Calculadora Nutricional"` when no human profile is active) without buttons, emojis, or decorative icons (all profile management lives in `LeftSidebar`).
 - Mobile (`< 768px`) renders `#openSidebar` (`left_panel_open` / `left_panel_close`) and `#openRightSidebar` (`right_panel_open` / `right_panel_close`).
 
 ### 2. Meal Summary Card (`MealSection`) & Total Summary Card (`TotalSection`)
@@ -413,8 +413,8 @@ Motion communicates spatial continuity (sliding drawers, keyboard-aware docks, c
 - **Reader Pane:** Metadata header, tag chips, syntax blocks, blockquotes (`3px solid var(--blue)`), and container-query responsive `.ow-table-wrap` tables (`@container (width < 500px)` vertical cards).
 
 ### 8. Native Top-Layer Feedback (`AlertModal`, `Toast`)
-- **`AlertModal` (`dialog#alerta-modal`):** Native modal `<dialog>` (`max-width: 340px`, `14px` radius) with semantic icon (`delete_sweep`/`restart_alt`/`save`/`error`/`info`), title, descriptive body, optional `.compartir-opciones` checkbox list, and right-aligned `Cancelar` + primary confirm buttons.
-- **`Toast` (`#toast`, `popover="manual"`):** Bottom-centered floating card (`max-width: 360px`, `12px` radius, `20px` bottom offset) supporting `exito` (`--green`), `error` (`--red`), `copiado` (`--title-color`), optional subtitle/bullet list (`.toast-lista`), and manual close button.
+- **`AlertModal` (`dialog#alerta-modal`):** Native modal `<dialog>` (`max-width: 340px`, `14px` radius) with semantic icon (`delete_sweep`/`restart_alt`/`save`/`error` in `--red` for delete/alert, `info` in `--blue`), title, descriptive body, optional `.compartir-opciones` checkbox list colored by source meal (`Desayuno` `--blue`, `Almuerzo` `--red`, `Merienda` `--yellow` with `#1f1f1f` checkmark, `Cena` `--green`, profile names without emojis), and right-aligned `Cancelar` + primary confirm buttons.
+- **`Toast` (`#toast`, `popover="manual"`):** Top-centered frosted floating card (`max-width: 400px`, `12px` radius, `16px` top offset) with `400`-weight body text, semantic icons (`info` in `--blue`, `exito` in `--green`, `error` in `--red`, `copiado` in `--text`), optional subtitle/bullet list (`.toast-lista`), and `16px` subtle close button.
 
 ---
 
@@ -433,7 +433,7 @@ Motion communicates spatial continuity (sliding drawers, keyboard-aware docks, c
 - **DON'T** add ambient `box-shadow` to static cards, table cells, or sidebars—preserve the crisp flat border-and-tonal-surface aesthetic.
 - **DON'T** render `#card-total` (`Resumen Total`) or the `Análisis -> Resumen total` nav shortcut when fewer than 2 meals have logged foods.
 - **DON'T** apply `hidden="until-found"` (`content-visibility: hidden`) directly onto `<tr>` table rows; use `.hidden` (`display: none !important`) on `<tr>` so collapsed nutrient subcategories do not break table layout.
-- **DON'T** wrap the main app `<h1>` (`"Calculadora Nutricional"`) in a button or add decorative icons/profile badges beside it; keep the header title plain and centered.
+- **DON'T** wrap the main app `<h1>` in a button or add decorative icons/emojis/profile badges beside it; keep the header title plain and centered.
 - **DON'T** add hover/active blue highlights to the `+` icon inside `#btn-crear-perfil-sidebar`.
 - **DON'T** add hover, focus, or selection highlights/outlines to `.sidebar-perfil-item`, `.sidebar-perfil-emoji-btn`, or `.sidebar-perfil-nombre-btn`.
 - **DON'T** wrap `.ow-domain-filters` domain filter chips into multiple lines; maintain a single-row horizontal scroll carousel.

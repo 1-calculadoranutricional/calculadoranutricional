@@ -824,7 +824,7 @@ export class ManualEditor {
             : superaSolidos
               ? `No se puede agregar más "${n.nombre}", Sólidos totales superaría el límite de 7 dígitos enteros.`
               : `No se puede agregar más "${n.nombre}", superaría el límite de 7 dígitos enteros.`,
-          2500,
+          3200,
         );
       }, 200);
       target.value = '';
@@ -859,7 +859,7 @@ export class ManualEditor {
         setTimeout(() => {
           this.ui.mostrarToast(
             `No se puede convertir "${n.nombre}", superaría el límite de 7 dígitos enteros.`,
-            2500,
+            3200,
           );
         }, 200);
         selectEl.value = unidadActual;
@@ -880,7 +880,7 @@ export class ManualEditor {
       setTimeout(() => {
         this.ui.mostrarToast(
           `No se puede convertir "${n.nombre}", superaría el límite de 7 dígitos enteros.`,
-          2500,
+          3200,
         );
       }, 200);
       selectEl.value = unidadActual;

@@ -63,12 +63,7 @@ import { MealCalendar } from '../meal-calendar/meal-calendar';
         </div>
         <div class="right-summary-row">
           <span>Perfil</span>
-          <strong>
-            @if (store.esPerfilHumanoActivo() && store.usuarioActualObj()?.emoji; as emoji) {
-              {{ emoji }}
-            }
-            {{ store.tituloCalculadora() }}
-          </strong>
+          <strong>{{ store.tituloCalculadora() }}</strong>
         </div>
         <div class="right-summary-row">
           <span>Energía diaria</span>
