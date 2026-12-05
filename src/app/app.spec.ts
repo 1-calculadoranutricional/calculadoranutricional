@@ -4,6 +4,7 @@ import foodsJson from '../../public/assets/data/foods.json';
 import { App } from './app';
 import { parseFoodsJson } from './data/foods.data';
 import { EmojiCatalog } from './services/emoji-catalog';
+import { EmojiRain } from './services/emoji-rain';
 import { FoodsCatalog } from './services/foods-catalog';
 import { NutritionStore } from './services/nutrition-store';
 import { UiOverlay } from './services/ui-overlay';
@@ -809,6 +810,8 @@ describe('App', () => {
       expect(rightSidebar.getAttribute('data-state')).toBe('1');
       expect(rightSidebar.style.width).toBe('');
       expect(rightSidebar.style.transform).toBe('translateX(85px)');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-width')).toBe('290px');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-duration')).toBe('0.25s');
       expect(summaryVal.style.transform).toBe('translateX(-85px)');
       expect(rightInner.style.width).toBe('');
       expect(rightInner.style.transform).toBe('');
@@ -829,6 +832,8 @@ describe('App', () => {
 
       expect(rightSidebar.style.width).toBe('');
       expect(rightSidebar.style.transform).toBe('translateX(25px)');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-width')).toBe('350px');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-duration')).toBe('0s');
       expect(summaryVal.style.transform).toBe('translateX(-25px)');
       expect(rightInner.style.width).toBe('');
       expect(rightInner.style.transform).toBe('');
@@ -839,6 +844,8 @@ describe('App', () => {
       expect(rightSidebar.getAttribute('data-state')).toBe('2');
       expect(rightSidebar.style.width).toBe('');
       expect(rightSidebar.style.transform).toBe('translateX(0px)');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-width')).toBe('375px');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-duration')).toBe('0.25s');
       expect(summaryVal.style.transform).toBe('translateX(0px)');
 
       // 4. Clicking an action in RightSidebar closes from fullscreen via pure transform then resets
@@ -847,12 +854,22 @@ describe('App', () => {
       expect(rightSidebar.getAttribute('data-state')).toBe('0');
       expect(rightSidebar.style.width).toBe('');
       expect(rightSidebar.style.transform).toBe('translateX(375px)');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-width')).toBe('290px');
       expect(summaryVal.style.transform).toBe('translateX(-85px)');
 
       await new Promise((r) => setTimeout(r, 300));
       expect(rightSidebar.style.width).toBe('');
       expect(rightSidebar.style.transform).toBe('translateX(100%)');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-duration')).toBe('0s');
       expect(summaryVal.style.transform).toBe('');
+
+      // 5. Resizing back to desktop clears mobile drawer CSS custom properties
+      Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1024 });
+      window.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+      expect(rightSidebar.getAttribute('data-state')).toBe('desktop');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-width')).toBe('');
+      expect(rightSidebar.style.getPropertyValue('--right-drawer-duration')).toBe('');
     } finally {
       Object.defineProperty(window, 'innerWidth', {
         configurable: true,
@@ -1929,7 +1946,188 @@ describe('App', () => {
 
     expect(store.usuariosMap()['Lucía']?.fechaNacimiento).toBe('14/01/1997');
   });
+
+  it('should trigger food emoji rain only once and keep it unstopped over overlays, meal navigation, deletions, and reload', () => {
+    const rain = TestBed.inject(EmojiRain);
+    const rainSpy = vi.spyOn(rain, 'verificarLluvia').mockImplementation(() => undefined);
+    const stopSpy = vi.spyOn(rain, 'detenerLluvia').mockImplementation(() => undefined);
+
+    const fixture = TestBed.createComponent(App);
+    const store = TestBed.inject(NutritionStore);
+    const ui = TestBed.inject(UiOverlay);
+    fixture.detectChanges();
+
+    const arroz = ALIMENTOS.find((a) => a.id === 'arroz_blanco_cocido')!;
+
+    // 1. Completar las 4 comidas incluso dentro de una página de comida -> dispara la lluvia una única vez sin detenerse por el overlay
+    ui.openMealPage('Cena');
+    fixture.detectChanges();
+    stopSpy.mockClear();
+
+    store.agregarAlimento('Desayuno', arroz, 100);
+    store.agregarAlimento('Almuerzo', arroz, 100);
+    store.agregarAlimento('Merienda', arroz, 100);
+    expect(rainSpy).not.toHaveBeenCalledWith(true);
+
+    stopSpy.mockClear();
+    store.agregarAlimento('Cena', arroz, 100);
+    expect(rainSpy.mock.calls.filter(([activar]) => activar === true).length).toBe(1);
+    expect(stopSpy).not.toHaveBeenCalled();
+
+    // 2. Navegar a otra comida, paneles y volver -> no se detiene ni se vuelve a iniciar
+    ui.openMealPage('Almuerzo');
+    fixture.detectChanges();
+    ui.openPanel('panel');
+    fixture.detectChanges();
+    ui.closePanel('panel');
+    ui.closePage();
+    fixture.detectChanges();
+    expect(stopSpy).not.toHaveBeenCalled();
+    expect(rainSpy.mock.calls.filter(([activar]) => activar === true).length).toBe(1);
+
+    // 3. Borrar dos comidas y volver a agregarlas -> no se vuelve a iniciar
+    store.eliminarItem('Almuerzo', 0);
+    store.eliminarItem('Merienda', 0);
+    store.agregarAlimento('Almuerzo', arroz, 100);
+    store.agregarAlimento('Merienda', arroz, 100);
+    expect(rainSpy.mock.calls.filter(([activar]) => activar === true).length).toBe(1);
+
+    // 4. Recargar la página (nueva instancia desde localStorage) -> no se vuelve a iniciar
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [App] });
+    const reloadedRain = TestBed.inject(EmojiRain);
+    const reloadedRainSpy = vi.spyOn(reloadedRain, 'verificarLluvia').mockImplementation(() => undefined);
+    TestBed.inject(NutritionStore);
+    expect(reloadedRainSpy).not.toHaveBeenCalledWith(true);
+  });
+
+  it('positions Hoy button in the Historial de Comidas header row and renders full meal names in calendar legend', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const store = TestBed.inject(NutritionStore);
+
+    const headerRow = fixture.nativeElement.querySelector(
+      '#rightSidebar .menu-calendar-section .menu-section-header-row',
+    ) as HTMLElement;
+    expect(headerRow).toBeTruthy();
+    expect(headerRow.querySelector('.menu-section-title')?.textContent?.trim()).toBe(
+      'Historial de Comidas',
+    );
+    const hoyBtn = headerRow.querySelector('.cal-today-action') as HTMLButtonElement;
+    expect(hoyBtn).toBeTruthy();
+    expect(hoyBtn.disabled).toBe(true);
+
+    expect(
+      fixture.nativeElement.querySelector('#rightSidebar .meal-calendar-root .cal-today-action'),
+    ).toBeNull();
+
+    const legendItems = Array.from(
+      fixture.nativeElement.querySelectorAll('#rightSidebar .cal-legend-item'),
+    ).map((el) => (el as HTMLElement).textContent?.trim());
+    expect(legendItems).toEqual(['Desayuno', 'Almuerzo', 'Merienda', 'Cena']);
+
+    store.seleccionarFecha('2026-11-15');
+    fixture.detectChanges();
+    expect(hoyBtn.disabled).toBe(false);
+
+    hoyBtn.click();
+    fixture.detectChanges();
+    expect(store.fechaActiva()).toBe(store.fechaHoy());
+    expect(hoyBtn.disabled).toBe(true);
+  });
+
+  it('toggles profile eye button to hide create button and other profiles while centering active profile', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const store = TestBed.inject(NutritionStore);
+
+    const eyeBtn = () =>
+      fixture.nativeElement.querySelector('#btn-toggle-vista-perfiles') as HTMLButtonElement;
+    const lista = () =>
+      fixture.nativeElement.querySelector('#sidebar-lista-usuarios') as HTMLElement;
+    const crearBtn = () =>
+      fixture.nativeElement.querySelector('#btn-crear-perfil-sidebar') as HTMLElement | null;
+    const visibleProfiles = () =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll(
+          '#sidebar-lista-usuarios .sidebar-perfil-item:not(.add)',
+        ),
+      ).map((el) => (el as HTMLElement).getAttribute('data-nombre'));
+
+    // Sin perfiles humanos creados: el botón de ojo está deshabilitado
+    expect(eyeBtn()).toBeTruthy();
+    expect(eyeBtn().disabled).toBe(true);
+    expect(crearBtn()).toBeTruthy();
+
+    // Con 1 perfil creado (Ana): ocultar botón crear y centrar el perfil actual
+    store.guardarPerfil({
+      nombreInput: 'Ana',
+      emoji: '🙂',
+      fechaNacimiento: '',
+      edad: null,
+      peso: null,
+      altura: null,
+      editandoKey: null,
+    });
+    fixture.detectChanges();
+    expect(eyeBtn().disabled).toBe(false);
+    expect(visibleProfiles()).toEqual(['Ana']);
+    expect(crearBtn()).toBeTruthy();
+
+    eyeBtn().click();
+    fixture.detectChanges();
+    expect(eyeBtn().getAttribute('aria-pressed')).toBe('true');
+    expect(eyeBtn().textContent?.trim()).toBe('visibility_off');
+    expect(crearBtn()).toBeNull();
+    expect(lista().classList.contains('solo-perfil')).toBe(true);
+    expect(visibleProfiles()).toEqual(['Ana']);
+
+    // Volver a mostrar todos
+    eyeBtn().click();
+    fixture.detectChanges();
+    expect(eyeBtn().getAttribute('aria-pressed')).toBe('false');
+    expect(eyeBtn().textContent?.trim()).toBe('visibility');
+    expect(crearBtn()).toBeTruthy();
+    expect(lista().classList.contains('solo-perfil')).toBe(false);
+
+    // Con 2 perfiles (Ana y Luis, Luis activo): ocultar otros perfiles y el botón crear
+    store.guardarPerfil({
+      nombreInput: 'Luis',
+      emoji: '😎',
+      fechaNacimiento: '',
+      edad: null,
+      peso: null,
+      altura: null,
+      editandoKey: null,
+    });
+    fixture.detectChanges();
+    expect(visibleProfiles()).toEqual(['Ana', 'Luis']);
+    expect(store.usuarioActivo()).toBe('Luis');
+
+    eyeBtn().click();
+    fixture.detectChanges();
+    expect(crearBtn()).toBeNull();
+    expect(lista().classList.contains('solo-perfil')).toBe(true);
+    expect(visibleProfiles()).toEqual(['Luis']);
+
+    // Si se eliminan los perfiles hasta volver al perfil fantasma, se restaura Crear perfil
+    store.eliminarUsuario('Ana');
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 20));
+    (fixture.nativeElement.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+    expect(visibleProfiles()).toEqual(['Luis']);
+
+    store.eliminarUsuario('Luis');
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 20));
+    (fixture.nativeElement.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+    expect(store.esPerfilHumanoActivo()).toBe(false);
+    expect(eyeBtn().disabled).toBe(true);
+    expect(crearBtn()).toBeTruthy();
+    expect(lista().classList.contains('solo-perfil')).toBe(false);
+  });
 });
-
-
-

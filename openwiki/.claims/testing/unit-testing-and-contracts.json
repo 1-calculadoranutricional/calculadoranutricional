@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8bf84ec34163e3c080b68dae1cd9e6c72988d117f344a8433e4c0c596939b5d9",
+  "pageVersion": "sha256:b69cef110263f80b27d56176935d79d2cd1aa71c5fe1bc3ec61256605d2f73d3",
   "claims": [
     {
       "id": "test-app-spec-integration",
       "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario, selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, envío con checklist, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.spec.ts#L1112-L1931",
+          "resource": "repo://src/app/app.spec.ts#L1129-L1948",
           "version": "repo-lines-v1:294283e2b719458ce1ca521c43282ddcf24fc78d15e7cf0063d7b6864dbbe580:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODQ4YWE1ZTk5MGMxNzNjZjYwY2EzZjNhNDYxNDA3YWNmZTQ0MmFiMTViOTg2MTYwYTg2MGY5OWFjZTEyZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDI5YWUxNjYxODQ2MmMyN2IxMDkyNjk2NTEzMjAyZGJmNTliMjQ3OWRiMzZhMWYyOWU1NDg3NTRhMjJhYmM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhMTg0ZmMwYTBhYzJlYjQ0MGY2YWE5YTBiODA4NzUzOWJhOGRkODQwMmI2OGZlZDRjYjQ1ZmFiMzFjNGFhMDJhIn0"
         }
       ]
@@ -81,6 +81,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T02:20:39.066Z"
+    "at": "2026-12-05T04:18:55.095Z"
   }
 }

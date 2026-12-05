@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:25e041959b8523fe80879873c8426a10688c65c1d8d0d545a4fdb651d66b9a8c",
+  "pageVersion": "sha256:7df51d5e5b73584f9b478e737ce542ec0273ed7643aacbd90c277d1c6479f439",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
@@ -24,11 +24,11 @@
     },
     {
       "id": "arch-left-sidebar-navigation",
-      "statement": "LeftSidebar gestiona la sección superior Perfiles (#sidebar-lista-usuarios, creador/editor inline con BirthDatePicker y arrastre), accesos a las 4 comidas, Resumen total condicional, configuración y Mapa OpenWiki.",
+      "statement": "LeftSidebar gestiona la sección superior Perfiles (#sidebar-lista-usuarios, botón de ojo #btn-toggle-vista-perfiles para ocultar otros perfiles y el botón crear centrando el perfil activo, creador/editor inline con BirthDatePicker y arrastre), accesos a las 4 comidas, Resumen total condicional, configuración y Mapa OpenWiki.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L311",
-          "version": "repo-lines-v1:9cee2cbb6453fa1cb461abcf36ca45f8fbf29aae2dc5338c47d42f76791e0a2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5YjM5MjFhODNhZGIzMzI0ZThhODllMWU4NDk0NDcyM2I5ZjA1NzUyZGEwMzNmY2ZlNTcxMmE2Yzg3MzhlZTUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjMDczNTM3YTJjM2Y2YTQwNDFkNTc2ZDAzZjgzZWViNmI3YTU3YmVmZTM4YzlhZDYxNDI5MTcxYjU4MmZmMzY4In0"
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L340",
+          "version": "repo-lines-v1:bcd7cce66ebd4a285e81799a1c851b7075c929a7dbc5eb172661b371dab921c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5YjM5MjFhODNhZGIzMzI0ZThhODllMWU4NDk0NDcyM2I5ZjA1NzUyZGEwMzNmY2ZlNTcxMmE2Yzg3MzhlZTUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjMDczNTM3YTJjM2Y2YTQwNDFkNTc2ZDAzZjgzZWViNmI3YTU3YmVmZTM4YzlhZDYxNDI5MTcxYjU4MmZmMzY4In0"
         }
       ]
     },
@@ -48,11 +48,11 @@
     },
     {
       "id": "arch-right-sidebar-summary",
-      "statement": "RightSidebar presenta Distribución VDR%, Personalizar VDR%, Crear alimento y el bloque Metas activas con la fila Perfil conectada a NutritionStore.",
+      "statement": "RightSidebar agrupa la fila Historial de Comidas con el botón Hoy a la derecha sobre MealCalendar, Distribución VDR%, Personalizar VDR%, Crear alimento y el bloque Metas activas conectado a NutritionStore.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/right-sidebar/right-sidebar.ts#L1-L113",
-          "version": "repo-lines-v1:6ae315a633011dbf1e962f77bb8c2c1a867c0b1d3918a456f47eb388f20d70db:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NDE0MDUwZDZkMzhlZTA5YTU0NzU4ODg1ZTA0ZWNlNmUwYTE0MGJhMGY1ZjhlY2YxY2JjNGI3YzUyNmZkMzQ4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/right-sidebar/right-sidebar.ts#L1-L136",
+          "version": "repo-lines-v1:a6754552e5000a55a52a509c102384c5a7c3a68a13e31228956cdf0503e2f5a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MDYyZDY3OGZkNWVmOTUxZTBiM2UxODBhMDYxOWY5ZTYyMjQ4ZmFlYzAxNzBlZGQzYTlhNzczZGVkMzdjYTI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -61,7 +61,7 @@
       "statement": "ProfilesPanel (#panel1) integra el carrusel horizontal #lista-usuarios con SortableJS, ProfileEditor (#editor-usuario) y EmojiPicker.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/profiles-panel/profiles-panel.ts#L31-L146",
+          "resource": "repo://src/app/components/profiles-panel/profiles-panel.ts#L30-L145",
           "version": "repo-lines-v1:b50248500fe3e00d34b7985ec4ee03ba628eaee74c4b29bbbb2d72161027b8df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhMjBiZGJhZjRhMzcxNDIwMzFmNTU4NTNjZmFlOTg5Zjc5NGQ2NGVmZDU0NTJlNTcxY2I4ZTI3YjdjNzM2OTk4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjZGEzY2QxODk2NGFlMzRjZTFlMDVhMWVhYmYzODhlZTdiNTM2YmE2ZTdjYmY0ZTNkYTA0NDU3ZmVjZDE0NGUxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkODhmZGMwNDliNTA3MDZmYjVjNDk4NzkzZjc4ZDI1YzQyODQzNjlkYTNiMmZmOTUzY2M5M2M0NzRjNTgxNmQ5In0"
         },
         {
@@ -87,6 +87,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T02:20:39.066Z"
+    "at": "2026-12-05T04:18:55.095Z"
   }
 }

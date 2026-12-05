@@ -4,19 +4,23 @@ title: "Drawers móviles GPU de 3 estados y capa de overlays"
 description: "Mecánica táctil de DrawerController en pantallas menores a 768 px, bloqueo de scroll, accesibilidad inert y cierre por Escape."
 language: "es"
 tags: ["drawer-controller", "mobile-gestures", "gpu-transform", "accessibility", "inert"]
-updated: "2026-12-02"
+updated: "2026-12-04"
 related: ["../architecture/overview.md", "../architecture/state-and-reactivity.md", "../testing/unit-testing-and-contracts.md"]
 sources:
+  - id: "openwiki-source-9621c20848b9d35eff15b629"
+    resource: "repo://src/app/components/meal-calendar/meal-calendar.ts"
   - id: "openwiki-source-6af2c48dc576476091ab7378"
     resource: "repo://src/app/services/drawer-controller.ts"
+  - id: "openwiki-source-2343ff165ad24230c7d763e1"
+    resource: "repo://src/app/utils/date-history.utils.ts"
   - id: "openwiki-source-23966c02319d381791d872fb"
     resource: "repo://src/app/utils/profile-drag.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T02:20:39.066Z"
+  at: "2026-12-05T04:18:55.095Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T02:20:39.066Z"
+    at: "2026-12-05T04:18:55.095Z"
 ---
 
 # Drawers móviles GPU de 3 estados y capa de overlays
@@ -35,10 +39,11 @@ stateDiagram-v2
   Completo --> Cerrado: cerrar todo
 ```
 
-- **Animación pura en compositor (`translateX()`):** `DrawerController` nunca modifica el `width` CSS de `#rightSidebar` durante el arrastre ni al alternar entre estado `1` (290 px visibles) y estado `2` (pantalla completa); desliza `#rightSidebar` y sincroniza la alineación de `.right-summary-row strong` con `transform: translateX(...)` evitando *reflows* en cada frame. En `#sidebar`, interpola continuamente `--sidebar-profile-width` y `--sidebar-profile-duration` entre 4 columnas (290 px) y 5 columnas (ancho completo) para evitar efecto rebote al abrir a pantalla completa, cacheando escrituras de `#sidebarInner`.
+- **Animación pura en compositor (`translateX()`):** `DrawerController` nunca modifica el `width` CSS de `#rightSidebar` durante el arrastre ni al alternar entre estado `1` (290 px visibles) y estado `2` (pantalla completa); desliza `#rightSidebar`, sincroniza la alineación de `.right-summary-row strong` con `transform: translateX(...)` y expone `--right-drawer-width` y `--right-drawer-duration` para que las secciones del menú derecho y `app-meal-calendar` (mediante `@container meal-calendar`) adapten únicamente el ancho horizontal manteniendo fija su altura (`34 px` por celda) al pasar de 290 px a pantalla completa evitando *reflows* en cada frame. En [`RightSidebar`](../../src/app/components/right-sidebar/right-sidebar.ts), el botón `Hoy` vive en la misma fila que `Historial de Comidas` (`.menu-section-header-row`, alineado a la derecha) y [`MealCalendar`](../../src/app/components/meal-calendar/meal-calendar.ts) muestra los nombres completos (`Desayuno`, `Almuerzo`, `Merienda`, `Cena`) en una fila a 290 px/pantalla completa y en cuadrícula 2×2 cuando el contenedor mide `<= 244 px`. En `#sidebar`, interpola continuamente `--sidebar-profile-width` y `--sidebar-profile-duration` entre 4 columnas (290 px) y 5 columnas (ancho completo) para evitar efecto rebote al abrir a pantalla completa, cacheando escrituras de `#sidebarInner`.
+- **Estado visual en `MealCalendar` (`cal-status-verde/amarillo/rojo`):** Cuando un día registra al menos 2 comidas, `evaluarEstadoResumenCalendario` proyecta sobre cada celda `.cal-day-cell` los mismos umbrales de cumplimiento calórico VDR% del `Resumen Total` (`95–105 %` verde, `90–<95 %` o `>105–110 %` amarillo, `<90 %` o `>110 %` rojo) manteniendo legibilidad y contraste en temas claro y oscuro.
 - **Umbral direccional de 4 px, filtro rápido y coalescencia rAF:** El listener `touchstart` es `passive: true` y descarta ancestros no desbordados con `scrollWidth <= clientWidth + 1` antes de invocar `getComputedStyle`, mientras `touchmove` bloquea el scroll vertical únicamente una vez superado un desplazamiento horizontal neto de 4 px y agrupa actualizaciones visuales dentro de `requestAnimationFrame`.
 - **Reordenamiento táctil de perfiles en 290 px (`computeProfileDragStep`):** Tanto [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) como [`ProfilesPanel`](../../src/app/components/profiles-panel/profiles-panel.ts) configuran `SortableJS` con `touchStartThreshold: 8`, bloquean `touch-action: none` en el asa `.perfil-avatar .emoji` y en el contenedor activo `.is-sorting-profiles`, y ejecutan un bucle rAF continuo mediante [`computeProfileDragStep`](../../src/app/utils/profile-drag.utils.ts) con `bridgeProfileOrderAtEdge` para desplazar y reordenar de principio a fin incluso cuando el dedo supera el borde de 280 px, suprimiendo el auto-scroll al situarse sobre la papelera.
-- **Respeto a `prefers-reduced-motion` y cierre seguro:** Al cambiar el tamaño de ventana por encima de 768 px o invocar `closeAll()`, limpia transformaciones en línea, propiedades `--sidebar-profile-*`, `drawer-scroll-locked` y restaura `aria-expanded` / `aria-hidden` / `inert` correctamente.
+- **Respeto a `prefers-reduced-motion` y cierre seguro:** Al cambiar el tamaño de ventana por encima de 768 px o invocar `closeAll()`, limpia transformaciones en línea, propiedades `--sidebar-profile-*` y `--right-drawer-*`, `drawer-scroll-locked` y restaura `aria-expanded` / `aria-hidden` / `inert` correctamente.
 
 ## Coordinación con `UiOverlay` y teclado
 

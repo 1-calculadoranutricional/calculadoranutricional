@@ -19,10 +19,10 @@ sources:
     resource: "repo://src/app/services/ui-overlay.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T02:20:39.066Z"
+  at: "2026-12-05T04:18:55.095Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T02:20:39.066Z"
+    at: "2026-12-05T04:18:55.095Z"
 ---
 
 # Estado y reactividad con Signals
@@ -50,11 +50,12 @@ flowchart LR
 - **Signals núcleo:**
   - `usuariosMap`: diccionario clave-valor de `UsuarioPerfil` (incluye perfil activo, `emoji`, `fechaNacimiento`, `edad`, `peso`, `altura`, metas `vdr` y `distribucionVDR` por usuario).
   - `ordenUsuarios` y `usuarioActivo`: orden personalizado del carrusel horizontal y clave del perfil seleccionado actualmente.
-  - `datosComidasMap` y `datosOriginales`: mapas indexados por `${usuario}-${comida}` que almacenan los ítems actuales y la copia previa a la última división para permitir revertirla.
+  - `datosComidasMap` y `datosOriginales`: mapas indexados por `${usuario}-${fecha}-${comida}` (con respaldo de migración para claves legadas de hoy) que almacenan los ítems actuales y la copia previa a la última división para permitir revertirla.
+  - `lluviasIniciadasMap`: diccionario persistido bajo `lluviasIniciadas` con claves `${usuario}-${fecha}` para garantizar que la lluvia de emojis se dispare una única vez por perfil y fecha.
   - `editorUsuario`: estado compartido de apertura, título, modo edición y `editandoKey` entre `ProfilesPanel` y `ProfileEditor`.
   - `datosManualesMap` y `datosManualesUnidadesMap`: estado persistido en memoria del editor manual aislado por `${usuario}-${comida}`.
-- **Proyecciones `computed` compatibles para el perfil activo:** `usuarioActualObj`, `tituloCalculadora`, `esPerfilHumanoActivo`, `perfilesHumanos`, `vdr`, `distribucionVDR`, `datosComidas` y `datosOriginalesActivo` derivan automáticamente al cambiar `usuarioActivo()`.
-- **Caché por identidad de arreglo (`mealTotalsCache`):** Como las comidas sin modificaciones conservan la misma referencia `ComidaItem[]` al actualizar otra comida o perfil con `.update(...)`, `totalesPorComida` indexa por `${userKey}-${comida}` y compara `cached?.items === items` antes de invocar `calcularTotalesComida(items)`.
+- **Proyecciones `computed` compatibles para el perfil activo:** `usuarioActualObj`, `tituloCalculadora`, `esPerfilHumanoActivo`, `perfilesHumanos`, `vdr`, `distribucionVDR`, `datosComidas`, `datosOriginalesActivo` y `resumenFechasUsuarioActivo` (que deduplica claves fechadas/legadas y calcula `estadoResumen` con `evaluarEstadoResumenCalendario`) derivan automáticamente al cambiar `usuarioActivo()`.
+- **Caché por identidad de arreglo (`mealTotalsCache`):** Como las comidas sin modificaciones conservan la misma referencia `ComidaItem[]` al actualizar otra comida o perfil con `.update(...)`, `totalesPorComida` indexa por `${userKey}-${fecha}-${comida}` y compara `cached?.items === items` antes de invocar `calcularTotalesComida(items)`.
 - **Signals derivados del día (`computed`):**
   - `totalItemsActivo`: concatena los ítems de las 4 comidas (`COMIDAS`) del usuario activo.
   - `totalesTotalActivo`: calcula los totales diarios agregados invocando `calcularTotalesComida(this.totalItemsActivo())`.
@@ -64,7 +65,7 @@ flowchart LR
 ### `EmojiCatalog` y `EmojiRain`
 
 - [`EmojiCatalog`](../../src/app/services/emoji-catalog.ts) carga de forma perezosa y deduplicada los archivos locales `/assets/emojibase/es/{data.json,messages.json}` (cacheando bajo `emojibase_es_18_0_0_local_v1`), combina `couple` y `face-hat-glasses`, excluye `1F46A`, repara secuencias sin `\uFE0F` (`normalizarEmojiGuardado`) y filtra emojis no soportados mediante una sonda Canvas2D dual (`initProbe` + `checkEmojiOnCanvas`).
-- [`EmojiRain`](../../src/app/services/emoji-rain.ts) proyecta una lluvia interactiva de hasta `MAX_EMOJIS_LLUVIA = 20` emojis alimentarios cuando el perfil activo tiene las 4 comidas completas y no hay overlays abiertos (`UiOverlay.hasOpenOverlay() === false`); tras el 20.º emoji (`lluviaFinalizada = true`) detiene la generación y se auto-desactiva al salir todos de pantalla o ser tocados, permaneciendo inactiva hasta bajar de 4 comidas con alimentos.
+- [`EmojiRain`](../../src/app/services/emoji-rain.ts) proyecta una lluvia interactiva de hasta `MAX_EMOJIS_LLUVIA = 20` emojis alimentarios sobre `#lluvia-emojis` (`z-index: 2100`, visible por encima de páginas, paneles y modales) cuando el perfil activo completa las 4 comidas por primera vez en una fecha; `NutritionStore.verificarLluvia()` registra `${activo}-${fechaActiva}` en `lluviasIniciadasMap` para no reiniciarla tras recargar, navegar entre vistas o borrar y volver a cargar comidas, y tras el 20.º emoji (`lluviaFinalizada = true`) se auto-desactiva al salir todos de pantalla o ser tocados.
 
 ### `FoodsCatalog`
 

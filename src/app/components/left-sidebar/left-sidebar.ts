@@ -40,55 +40,84 @@ import { EmojiPicker } from '../emoji-picker/emoji-picker';
   template: `
     <div class="sidebar-content">
       <div class="menu-section">
-        <div class="menu-section-title">Perfiles</div>
+        <div class="menu-section-header-row">
+          <div class="menu-section-title">Perfiles</div>
+          <button
+            type="button"
+            id="btn-toggle-vista-perfiles"
+            class="sidebar-profiles-eye-btn"
+            [disabled]="!store.esPerfilHumanoActivo()"
+            [attr.aria-pressed]="soloPerfilActual()"
+            [attr.aria-label]="
+              soloPerfilActual()
+                ? 'Mostrar todos los perfiles y botón crear'
+                : 'Ocultar otros perfiles y botón crear'
+            "
+            [title]="
+              soloPerfilActual()
+                ? 'Mostrar todos los perfiles y botón crear'
+                : 'Ocultar otros perfiles y botón crear'
+            "
+            (click)="toggleVistaSoloPerfil()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {{ soloPerfilActual() ? 'visibility_off' : 'visibility' }}
+            </span>
+          </button>
+        </div>
 
         <div
           #listaUsuarios
           id="sidebar-lista-usuarios"
           class="sidebar-lista-usuarios sin-scrollbar"
           [class.con-perfiles]="store.perfilesHumanos().length > 0"
+          [class.solo-perfil]="soloPerfilActual() && store.esPerfilHumanoActivo()"
         >
           @for (perfil of store.perfilesHumanos(); track perfil.nombre) {
+            @if (!soloPerfilActual() || perfil.nombre === store.usuarioActivo()) {
+              <div
+                class="sidebar-perfil-item"
+                [class.active]="perfil.nombre === store.usuarioActivo()"
+                [attr.data-nombre]="perfil.nombre"
+                tabindex="0"
+                role="button"
+                [attr.aria-pressed]="perfil.nombre === store.usuarioActivo()"
+                (click)="seleccionarPerfil(perfil.nombre)"
+                (keydown.enter)="seleccionarPerfil(perfil.nombre)"
+                (keydown.space)="$event.preventDefault(); seleccionarPerfil(perfil.nombre)"
+              >
+                <div class="perfil-avatar">
+                  <span class="emoji" aria-hidden="true">{{ perfil.emoji || '🙂' }}</span>
+                  <span class="perfil-nombre">
+                    @let partes = dividirNombre(perfil.nombreVisual);
+                    <span class="perfil-nombre-linea">{{ partes.nombrePrincipal }}</span>
+                    @if (partes.apellido) {
+                      {{ ' ' }}<span class="perfil-nombre-linea">{{ partes.apellido }}</span>
+                    }
+                  </span>
+                </div>
+              </div>
+            }
+          }
+
+          @if (!soloPerfilActual()) {
             <div
-              class="sidebar-perfil-item"
-              [class.active]="perfil.nombre === store.usuarioActivo()"
-              [attr.data-nombre]="perfil.nombre"
+              id="btn-crear-perfil-sidebar"
+              class="sidebar-perfil-item add"
               tabindex="0"
               role="button"
-              [attr.aria-pressed]="perfil.nombre === store.usuarioActivo()"
-              (click)="seleccionarPerfil(perfil.nombre)"
-              (keydown.enter)="seleccionarPerfil(perfil.nombre)"
-              (keydown.space)="$event.preventDefault(); seleccionarPerfil(perfil.nombre)"
+              [attr.aria-expanded]="creadorAbierto() && !editandoKey()"
+              aria-controls="sidebar-profile-creator"
+              (click)="toggleCreador()"
+              (keydown.enter)="toggleCreador()"
+              (keydown.space)="$event.preventDefault(); toggleCreador()"
             >
-              <div class="perfil-avatar">
-                <span class="emoji" aria-hidden="true">{{ perfil.emoji || '🙂' }}</span>
-                <span class="perfil-nombre">
-                  @let partes = dividirNombre(perfil.nombreVisual);
-                  <span class="perfil-nombre-linea">{{ partes.nombrePrincipal }}</span>
-                  @if (partes.apellido) {
-                    {{ ' ' }}<span class="perfil-nombre-linea">{{ partes.apellido }}</span>
-                  }
-                </span>
+              <div class="perfil-avatar add">
+                <span class="emoji" aria-hidden="true">+</span>
+                <span class="perfil-nombre">Crear perfil</span>
               </div>
             </div>
           }
-
-          <div
-            id="btn-crear-perfil-sidebar"
-            class="sidebar-perfil-item add"
-            tabindex="0"
-            role="button"
-            [attr.aria-expanded]="creadorAbierto() && !editandoKey()"
-            aria-controls="sidebar-profile-creator"
-            (click)="toggleCreador()"
-            (keydown.enter)="toggleCreador()"
-            (keydown.space)="$event.preventDefault(); toggleCreador()"
-          >
-            <div class="perfil-avatar add">
-              <span class="emoji" aria-hidden="true">+</span>
-              <span class="perfil-nombre">Crear perfil</span>
-            </div>
-          </div>
         </div>
 
         @if (store.perfilesHumanos().length > 0 && store.esPerfilHumanoActivo() && !creadorAbierto()) {
@@ -329,6 +358,7 @@ export class LeftSidebar {
   readonly editandoKey = signal<string | null>(null);
   readonly avatarSeleccionado = signal<string>('🙂');
   readonly fechaNacimiento = signal<string>('');
+  readonly soloPerfilActual = signal(false);
 
   private focusTimer: ReturnType<typeof setTimeout> | null = null;
   private sortableInstance: Sortable | null = null;
@@ -355,6 +385,17 @@ export class LeftSidebar {
         this.resetScrollPerfiles();
       } else {
         requestAnimationFrame(() => this.resetScrollPerfiles());
+      }
+    });
+
+    effect(() => {
+      const esHumano = this.store.esPerfilHumanoActivo();
+      const solo = this.soloPerfilActual();
+      if (!esHumano && solo) {
+        this.soloPerfilActual.set(false);
+      }
+      if (this.sortableInstance) {
+        this.sortableInstance.option('disabled', solo && esHumano);
       }
     });
 
@@ -387,6 +428,19 @@ export class LeftSidebar {
 
   dividirNombre(nombre: string): NombrePerfilPartes {
     return dividirNombrePerfil(nombre);
+  }
+
+  toggleVistaSoloPerfil(): void {
+    if (!this.store.esPerfilHumanoActivo()) return;
+    const next = !this.soloPerfilActual();
+    this.soloPerfilActual.set(next);
+    if (next && this.creadorAbierto() && !this.editandoKey()) {
+      this.cancelarCreador();
+    }
+    this.resetScrollPerfiles();
+    if (isPlatformBrowser(this.platformId)) {
+      requestAnimationFrame(() => this.resetScrollPerfiles());
+    }
   }
 
   toggleCreador(): void {

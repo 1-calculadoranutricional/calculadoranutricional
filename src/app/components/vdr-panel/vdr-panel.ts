@@ -180,6 +180,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
                               <input
                                 type="text"
                                 [attr.inputmode]="fila.permiteDecimales ? 'decimal' : 'numeric'"
+                                enterkeyhint="next"
                                 appEditableInput
                                 [permitirDecimales]="true"
                                 [attr.data-nutriente]="n.nombre"

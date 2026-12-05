@@ -17,10 +17,10 @@ sources:
     resource: "repo://src/app/directives/editable-input.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T02:20:39.066Z"
+  at: "2026-12-05T04:18:55.095Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T02:20:39.066Z"
+    at: "2026-12-05T04:18:55.095Z"
 ---
 
 # Configuración VDR, perfiles clínicos y distribución por comidas
@@ -43,7 +43,7 @@ sequenceDiagram
   Store-->>Panel: Persiste perfil activo en localStorage y dispara Toast
 ```
 
-- **Borrador aislado con detección de cambios:** Al abrirse `#panel`, `VdrPanel` copia los valores vigentes de `store.vdr()` a un estado local editable mediante `EditableInput` ([`editable-input.ts`](../../src/app/directives/editable-input.ts)), que también gestiona el avance por `Enter`/`Shift+Enter` dentro de `#editor-usuario, #panel1, #panel, #panel2, #meal-page`.
+- **Borrador aislado con detección de cambios:** Al abrirse `#panel`, `VdrPanel` copia los valores vigentes de `store.vdr()` a un estado local editable mediante `EditableInput` ([`editable-input.ts`](../../src/app/directives/editable-input.ts)), que también gestiona el avance por `Enter`/`NumpadEnter`/`Shift+Enter` (y `beforeinput` `insertLineBreak` en móviles con `scrollIntoView`) dentro del contenedor más cercano de `.editor-manual-root, #custom-food, #sidebar-profile-creator, #editor-usuario, #panel1, #panel, #panel2, #meal-page`.
 - **Presets clínicos escalados (`data-preset`):** Los botones `Adulto sano` (`adulto_sano`), `Control lipídico` (`control_lipidico`) y `Sin colesterol / Estricto` (`estricto_cero`) invocan `calcularLimitesPreset()` usando la meta actual de `Energía` para ajustar en bloque **12 nutrientes** (los 10 marcados con `esLimite: true` más `Grasas monoinsaturadas` y `Grasas poliinsaturadas totales`).
 - **Tolerancia cero (`Lím. 0`):** Fijar `0` en nutrientes límite (`Colesterol`, `Grasas trans`, `Alcohol`) muestra el indicador explícito `Lím. 0` en lugar de tratarlo como meta vacía, manteniendo el control activo al evaluar comidas.
 - **Restauración a valores por defecto en `SettingsModal`:** La acción **Restaurar metas VDR% por defecto** dentro de [`SettingsModal`](../../src/app/components/settings-modal/settings-modal.ts) (`#settings`) solicita confirmación mediante `UiOverlay.mostrarConfirmacion` antes de ejecutar `store.restaurarMetas()` y restablecer `VDR_BASE` (`{}`) y `DISTRIBUCION_VDR_BASE` en el perfil activo.

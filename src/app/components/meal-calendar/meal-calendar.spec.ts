@@ -33,6 +33,12 @@ describe('MealCalendar Component', () => {
     expect(weekdayLabels.length).toBe(7);
     expect(weekdayLabels[0].textContent?.trim()).toBe('L');
     expect(weekdayLabels[6].textContent?.trim()).toBe('D');
+
+    const legendLabels = Array.from(compiled.querySelectorAll('.cal-legend-item')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(legendLabels).toEqual(['Desayuno', 'Almuerzo', 'Merienda', 'Cena']);
+    expect(compiled.querySelector('.cal-today-action')).toBeNull();
   });
 
   it('navigates across months with previous and next buttons', () => {
@@ -83,5 +89,45 @@ describe('MealCalendar Component', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const dotDesayuno = compiled.querySelector('.cal-today .cal-dot-desayuno');
     expect(dotDesayuno).toBeTruthy();
+  });
+
+  it('applies green, yellow, and red status classes matching Resumen Total VDR% without double-counting today', () => {
+    store.actualizarVDR({ Energía: 2000 });
+    const hoy = store.fechaHoy();
+
+    // Con solo 1 comida (500 kcal), Resumen Total aún no se muestra -> sin clase de estado
+    store.agregarAlimento(
+      'Desayuno',
+      { nombre: 'Comida 1', composicion: { Energía: 500 } },
+      100,
+    );
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const hoyBtn = () => compiled.querySelector('.cal-today') as HTMLButtonElement;
+    expect(hoyBtn().classList.contains('cal-status-verde')).toBe(false);
+    expect(hoyBtn().classList.contains('cal-status-amarillo')).toBe(false);
+    expect(hoyBtn().classList.contains('cal-status-rojo')).toBe(false);
+    expect(store.resumenFechasUsuarioActivo()[hoy].totalKcal).toBe(500);
+
+    // Completar 4 comidas llegando a 1000 kcal (50% < 90%) -> rojo
+    store.agregarAlimento('Almuerzo', { nombre: 'Comida 2', composicion: { Energía: 200 } }, 100);
+    store.agregarAlimento('Merienda', { nombre: 'Comida 3', composicion: { Energía: 150 } }, 100);
+    store.agregarAlimento('Cena', { nombre: 'Comida 4', composicion: { Energía: 150 } }, 100);
+    fixture.detectChanges();
+    expect(store.resumenFechasUsuarioActivo()[hoy].totalKcal).toBe(1000);
+    expect(hoyBtn().classList.contains('cal-status-rojo')).toBe(true);
+
+    // Subir Cena a 1000 kcal -> total 1850 kcal (92.5%) -> amarillo
+    store.agregarAlimento('Cena', { nombre: 'Extra amarilla', composicion: { Energía: 850 } }, 100);
+    fixture.detectChanges();
+    expect(hoyBtn().classList.contains('cal-status-amarillo')).toBe(true);
+    expect(hoyBtn().classList.contains('cal-status-rojo')).toBe(false);
+
+    // Subir Cena 150 kcal más -> total 2000 kcal (100.0%) -> verde
+    store.agregarAlimento('Cena', { nombre: 'Meta exacta', composicion: { Energía: 150 } }, 100);
+    fixture.detectChanges();
+    expect(store.resumenFechasUsuarioActivo()[hoy].totalKcal).toBe(2000);
+    expect(hoyBtn().classList.contains('cal-status-verde')).toBe(true);
+    expect(hoyBtn().classList.contains('cal-status-amarillo')).toBe(false);
   });
 });

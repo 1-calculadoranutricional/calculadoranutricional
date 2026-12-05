@@ -59,7 +59,7 @@ export class EmojiRain {
       height: '100%',
       pointerEvents: 'none',
       overflow: 'hidden',
-      zIndex: '1300',
+      zIndex: '2100',
     });
     this.doc.body.appendChild(this.lluviaContainer);
 

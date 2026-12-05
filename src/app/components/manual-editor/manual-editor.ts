@@ -224,6 +224,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
                               <input
                                 type="text"
                                 inputmode="decimal"
+                                enterkeyhint="next"
                                 appEditableInput
                                 [permitirDecimales]="true"
                                 [attr.data-nutriente]="n.nombre"
