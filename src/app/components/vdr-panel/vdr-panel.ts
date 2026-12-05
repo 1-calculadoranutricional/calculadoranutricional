@@ -375,7 +375,7 @@ export class VdrPanel {
     const info = this.perfilesLimites.find((p) => p.id === perfilId);
     this.ui.mostrarToast(
       `Perfil "${info?.etiqueta || perfilId}" aplicado. Tocá guardar para confirmar.`,
-      2200,
+      3200,
       'info',
     );
   }
@@ -483,11 +483,11 @@ export class VdrPanel {
           this.store.actualizarVDR(nuevoVdr);
           this.cerrarVDR();
           this.ui.syncScroll();
-          this.ui.mostrarToast('Metas VDR% guardadas correctamente.', 2000, 'exito');
+          this.ui.mostrarToast('Metas VDR% guardadas correctamente.', 3200, 'exito');
           this.store.enfocarPrimerPeso();
         },
         () => {
-          this.ui.mostrarToast('Operación cancelada.', 1600, 'info');
+          this.ui.mostrarToast('Operación cancelada.', 3200, 'info');
         },
         {
           titulo: 'Guardar VDR%',

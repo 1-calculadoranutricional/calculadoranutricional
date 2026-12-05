@@ -245,11 +245,11 @@ export class DistributionPanel {
           this.store.actualizarDistribucion(finalDist);
 
           this.ui.closePanel('panel2');
-          this.ui.mostrarToast('Distribución VDR% guardada correctamente.', 2000, 'exito');
+          this.ui.mostrarToast('Distribución VDR% guardada correctamente.', 3200, 'exito');
           this.store.enfocarPrimerPeso();
         },
         () => {
-          this.ui.mostrarToast('Operación cancelada.', 1600, 'info');
+          this.ui.mostrarToast('Operación cancelada.', 3200, 'info');
         },
         {
           titulo: 'Guardar distribución VDR%',

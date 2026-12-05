@@ -1061,7 +1061,7 @@ export class CustomFoodModal {
           if (this.editandoId() === id) {
             this.resetearFormulario();
           }
-          this.ui.mostrarToast(`Alimento "${alimento.nombre}" eliminado.`, 2000, 'exito');
+          this.ui.mostrarToast(`Alimento "${alimento.nombre}" eliminado.`, 3200, 'exito');
         }
       },
       undefined,
@@ -1102,7 +1102,7 @@ export class CustomFoodModal {
       if (!Number.isFinite(parsed) || parsed < 0) {
         const msg = `El valor de "${n.nombre}" debe ser un número válido.`;
         this.errorMensaje.set(msg);
-        this.ui.mostrarToast(msg, 2400, 'error');
+        this.ui.mostrarToast(msg, 3200, 'error');
         return;
       }
 
@@ -1134,7 +1134,7 @@ export class CustomFoodModal {
 
     if (!res.ok) {
       this.errorMensaje.set(res.error);
-      this.ui.mostrarToast(res.error, 2600, 'error');
+      this.ui.mostrarToast(res.error, 3200, 'error');
       return;
     }
 
@@ -1148,7 +1148,7 @@ export class CustomFoodModal {
 
     this.resetearFormulario();
     this.ui.closePanel('custom-food');
-    this.ui.mostrarToast(mensaje, 2400, 'exito', subtitulo);
+    this.ui.mostrarToast(mensaje, 3200, 'exito', subtitulo);
   }
 
   formatearKcalResumen(alimento: Alimento): string {

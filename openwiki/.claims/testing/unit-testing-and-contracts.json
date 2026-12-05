@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:54ecdd6bf2585b84d7942804fc0dab9e7e715674b2243358b368062c1c53d848",
+  "pageVersion": "sha256:f4c9fe0183ab1b1702293d14a524ed1d3dcb049233eec4d0c7c202e9e04ea508",
   "claims": [
     {
       "id": "test-app-spec-integration",
-      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario, selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, envío con checklist, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
+      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario (sin foco automático en el input de nombre al crear o editar perfil, título dinámico en header h1 y perfil sin emoji en RightSidebar), selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, compartir con checklist AlertModal (tipo info, color por comida, sin emojis), migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.spec.ts#L1129-L2190",
-          "version": "repo-lines-v1:85ba48ccc376f26dd14cf13ebbf73d61e351754fe12507545d74dbc81f137182:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBhZGU3MjFiMWJiNjQ4ZDhmMDA2ZmE4MzUzYzUzYWQ5YTU3OTA3ZDVhY2NlMzBlNTAwODk2OWRlZDZmMjRmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://src/app/app.spec.ts#L1129-L2302",
+          "version": "repo-lines-v1:b0285dc024ae473c53b787f7b7cf42c73e3874b05a18b6b7932da2497b3c1c84:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBhZGU3MjFiMWJiNjQ4ZDhmMDA2ZmE4MzUzYzUzYWQ5YTU3OTA3ZDVhY2NlMzBlNTAwODk2OWRlZDZmMjRmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -81,6 +81,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T04:58:27.462Z"
+    "at": "2026-12-05T06:58:20.871Z"
   }
 }

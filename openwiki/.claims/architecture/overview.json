@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:147f873c400cfb0bf3a68023219c7e6f20c5ca5dff0d1fad89e11c93c02e1850",
+  "pageVersion": "sha256:75378138bc8737f6f91a1f932ffa41e9138008dd05c46ccb86d9d074b32517b8",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
@@ -14,8 +14,12 @@
     },
     {
       "id": "arch-app-inert-body",
-      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra únicamente el título <h1>Calculadora Nutricional</h1> en la cabecera sin botones ni disparadores de perfil, monta app-total-section cuando hay >= 2 comidas con alimentos y aloja los paneles modales.",
+      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra únicamente el título <h1>{{ store.tituloCalculadora() }}</h1> (nombre del perfil activo o Calculadora Nutricional en modo fantasma) en la cabecera sin botones, emojis ni disparadores de perfil, monta app-total-section cuando hay >= 2 comidas con alimentos y aloja los paneles modales.",
       "evidence": [
+        {
+          "resource": "repo://src/app/app.html#L40-L103",
+          "version": "repo-lines-v1:569643756b69ae03568db359ee53f9ef69e6e368b89e5528bdeca49ea37d1569:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYTMzMzA2MDlmMDgxNDdlNDFlNzU1NTQxY2Y3ZDY3MDcyMzcxNDNlYzgzOGZjMTY0MTZlYzQ3YjgyMTVmNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlYjUxNjU4YzRmZjAzNWZlY2RlYjRjMjY5ZWZiMmQzM2E2N2FjOTkyOGEyYTZjMmQyZDlhMTQ2MzBhMGVjMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NDgxZDlmODhhM2UxNmQ5ZmU2OWE3YzJiZTU1ZGJjZDcxNGE2OWY4OTQ1OWYxZWE1YTFjNjFhMmQ0NGNjMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYTYzM2YzNDNjM2M2Yzk4M2E1NTE3ZjYyOTg2NzAzYzgzYWQ5M2UyMmVhNDA2YWFmMmY4NDk4MDVhYjVkNzIifQ"
+        },
         {
           "resource": "repo://src/app/components/total-section/total-section.ts#L11-L148",
           "version": "repo-lines-v1:b0299c1e3f946e24a1407bbe135e65457329e4c69e0a038588a6989e90910b08:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDE3MWJlZTZmMWVmZDA1M2M2MTc5Mzc0YmNkZDYzODRhZDQxNWI2ZjA1NWIxZGY3NjI2Y2RhNDA5Mzg3M2Q0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
@@ -48,11 +52,11 @@
     },
     {
       "id": "arch-right-sidebar-summary",
-      "statement": "RightSidebar agrupa la fila Historial de Comidas con el botón Hoy a la derecha sobre MealCalendar, Distribución VDR%, Personalizar VDR%, Crear alimento y el bloque Metas activas conectado a NutritionStore.",
+      "statement": "RightSidebar agrupa la fila Historial de Comidas con el botón Hoy a la derecha sobre MealCalendar, Distribución VDR%, Personalizar VDR%, Crear alimento y el bloque Metas activas con Perfil mostrando únicamente el nombre sin emoji conectado a NutritionStore.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/right-sidebar/right-sidebar.ts#L1-L136",
-          "version": "repo-lines-v1:a6754552e5000a55a52a509c102384c5a7c3a68a13e31228956cdf0503e2f5a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MDYyZDY3OGZkNWVmOTUxZTBiM2UxODBhMDYxOWY5ZTYyMjQ4ZmFlYzAxNzBlZGQzYTlhNzczZGVkMzdjYTI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/right-sidebar/right-sidebar.ts#L1-L131",
+          "version": "repo-lines-v1:a7c65609df4849d7e42b4b28731c0b956567528bee70f08ccb25e64ccb095e0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MDYyZDY3OGZkNWVmOTUxZTBiM2UxODBhMDYxOWY5ZTYyMjQ4ZmFlYzAxNzBlZGQzYTlhNzczZGVkMzdjYTI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -87,6 +91,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T04:58:27.462Z"
+    "at": "2026-12-05T06:58:20.871Z"
   }
 }

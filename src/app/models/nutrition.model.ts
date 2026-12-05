@@ -51,6 +51,7 @@ export type PanelId = 'panel' | 'panel1' | 'panel2' | 'settings' | 'custom-food'
 
 export type ConfirmTipo = 'guardar' | 'eliminar' | 'restaurar' | 'alerta' | 'info';
 export type ToastTipo = 'exito' | 'error' | 'info' | 'copiado';
+export type ConfirmCheckboxColor = 'blue' | 'red' | 'yellow' | 'green';
 
 export interface ConfirmCheckboxOption {
   value: string;
@@ -66,6 +67,7 @@ export interface ConfirmOpcionesBoton {
   textoAceptar?: string;
   colorAceptar?: string;
   colorTexto?: string;
+  checkboxColor?: ConfirmCheckboxColor;
   checkboxOpciones?: ConfirmCheckboxOption[];
   onAceptarSeleccion?: (seleccionados: string[]) => void;
 }
@@ -80,6 +82,7 @@ export interface ConfirmacionState {
   textoAceptar: string;
   colorAceptar: string;
   colorTexto: string;
+  checkboxColor?: ConfirmCheckboxColor;
   checkboxOpciones?: ConfirmCheckboxOption[];
   onAceptar?: () => void;
   onAceptarSeleccion?: (seleccionados: string[]) => void;

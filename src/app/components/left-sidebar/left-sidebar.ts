@@ -450,7 +450,7 @@ export class LeftSidebar {
     this.datosColapsados.set(false);
     this.creadorAbierto.set(true);
 
-    this.programarFocoYLimpiarCampos();
+    this.programarLimpiarCampos();
   }
 
   editarPerfil(clave: string): void {
@@ -476,17 +476,17 @@ export class LeftSidebar {
     this.creadorAbierto.set(true);
 
     if (isPlatformBrowser(this.platformId)) {
-      if (this.focusTimer !== null) clearTimeout(this.focusTimer);
+      if (this.focusTimer !== null) {
+        clearTimeout(this.focusTimer);
+        this.focusTimer = null;
+      }
       this.focusTimer = setTimeout(() => {
         const nombreEl = this.nombreRef()?.nativeElement;
         const edadEl = this.edadRef()?.nativeElement;
         const alturaEl = this.alturaRef()?.nativeElement;
         const pesoEl = this.pesoRef()?.nativeElement;
 
-        if (nombreEl) {
-          nombreEl.value = u.nombreVisual || '';
-          nombreEl.focus();
-        }
+        if (nombreEl) nombreEl.value = u.nombreVisual || '';
         if (edadEl) edadEl.value = u.edad != null ? String(u.edad) : '';
         if (alturaEl) alturaEl.value = u.altura != null ? String(u.altura) : '';
         if (pesoEl) pesoEl.value = u.peso != null ? String(u.peso) : '';
@@ -494,9 +494,12 @@ export class LeftSidebar {
     }
   }
 
-  private programarFocoYLimpiarCampos(): void {
+  private programarLimpiarCampos(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    if (this.focusTimer !== null) clearTimeout(this.focusTimer);
+    if (this.focusTimer !== null) {
+      clearTimeout(this.focusTimer);
+      this.focusTimer = null;
+    }
     this.focusTimer = setTimeout(() => {
       const nombreEl = this.nombreRef()?.nativeElement;
       const edadEl = this.edadRef()?.nativeElement;
@@ -505,10 +508,7 @@ export class LeftSidebar {
       if (edadEl) edadEl.value = '';
       if (alturaEl) alturaEl.value = '';
       if (pesoEl) pesoEl.value = '';
-      if (nombreEl) {
-        nombreEl.value = '';
-        nombreEl.focus();
-      }
+      if (nombreEl) nombreEl.value = '';
     }, 0);
   }
 
@@ -566,7 +566,7 @@ export class LeftSidebar {
 
     if (!nombreInput) {
       this.expandirDatos();
-      this.ui.mostrarToast('Escribí un nombre para el perfil.', 2000, 'error');
+      this.ui.mostrarToast('Escribí un nombre para el perfil.', 3200, 'error');
       nombreEl.focus();
       return;
     }
@@ -579,7 +579,7 @@ export class LeftSidebar {
 
     if (existe) {
       this.expandirDatos();
-      this.ui.mostrarToast('Ese nombre ya existe.', 2000, 'error');
+      this.ui.mostrarToast('Ese nombre ya existe.', 3200, 'error');
       nombreEl.focus();
       return;
     }
@@ -619,7 +619,7 @@ export class LeftSidebar {
         this.drawer.closeAll();
       },
       () => {
-        this.ui.mostrarToast('Operación cancelada.', 1600, 'info');
+        this.ui.mostrarToast('Operación cancelada.', 3200, 'info');
       },
       {
         titulo: 'Guardar perfil',

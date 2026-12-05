@@ -1266,6 +1266,7 @@ describe('App', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     expect(store.tituloCalculadora()).toBe('Calculadora Nutricional');
+    expect(host.querySelector('header h1')?.textContent?.trim()).toBe('Calculadora Nutricional');
     expect(store.esPerfilHumanoActivo()).toBe(false);
 
     // Seed a meal in ghost mode first; creating the first human profile clears ghost meals
@@ -1310,7 +1311,7 @@ describe('App', () => {
 
     expect(store.esPerfilHumanoActivo()).toBe(true);
     expect(store.tituloCalculadora()).toBe('Ana');
-    expect(host.querySelector('header h1')?.textContent?.trim()).toBe('Calculadora Nutricional');
+    expect(host.querySelector('header h1')?.textContent?.trim()).toBe('Ana');
     expect(host.querySelector('header .header-profile-emoji')).toBeNull();
     expect(store.perfilesHumanos().length).toBe(1);
     expect(store.usuarioActualObj()?.edad).toBe(30);
@@ -1329,6 +1330,11 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(store.tituloCalculadora()).toBe('Beto');
+    expect(host.querySelector('header h1')?.textContent?.trim()).toBe('Beto');
+    const rightPerfilValue = Array.from(host.querySelectorAll('#rightSidebar .right-summary-row'))
+      .find((row) => row.querySelector('span')?.textContent?.trim() === 'Perfil')
+      ?.querySelector('strong')?.textContent?.trim();
+    expect(rightPerfilValue).toBe('Beto');
     expect(store.perfilesHumanos().map((p) => p.nombre)).toEqual(['Ana', 'Beto']);
 
     // Verify div.perfil-card[role="button"] structure and scrollLeft stability on reorder while #panel1 is open
@@ -1379,12 +1385,19 @@ describe('App', () => {
     ui.cerrarToastActual();
     await new Promise((r) => setTimeout(r, 220));
 
-    // Share Beto's Desayuno with Ana via AlertModal checkboxes
+    // Share Beto's Desayuno with Ana via AlertModal checkboxes (blue accent)
     (host.querySelector('#meal-page .btn-compartir-perfiles') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(ui.confirmacion().visible).toBe(true);
+    expect(ui.confirmacion().tipo).toBe('info');
+    expect(ui.confirmacion().checkboxColor).toBe('blue');
+    expect(host.querySelector('#alerta-modal .compartir-opciones')?.getAttribute('data-color')).toBe('blue');
+    expect(host.querySelector('#alerta-modal .alerta-tipo-info .alerta-icono')).toBeTruthy();
+    expect(host.querySelector('#alerta-modal .compartir-emoji')).toBeNull();
+    expect(host.querySelector('#alerta-modal .compartir-label')?.textContent?.trim()).toBe('Ana');
     expect(ui.confirmacion().checkboxOpciones?.length).toBe(1);
     expect(ui.confirmacion().checkboxOpciones?.[0].value).toBe('Ana');
+    expect(ui.confirmacion().checkboxOpciones?.[0].emoji).toBeUndefined();
 
     (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
     await new Promise((r) => setTimeout(r, 130));
@@ -1394,12 +1407,33 @@ describe('App', () => {
     expect(ui.toastMensaje()).toBe('Alimentos compartidos con:');
     expect(ui.toastItems()).toEqual(['Ana']);
 
-    // Exceeding 7 digits blocks sharing to Ana
+    // Verify Merienda (yellow) and Cena (green) checkbox colors
+    store.agregarAlimento('Merienda', arroz, 100, 'Beto');
+    store.compartirAlimentos('Merienda', 'Beto');
+    fixture.detectChanges();
+    expect(ui.confirmacion().checkboxColor).toBe('yellow');
+    expect(host.querySelector('#alerta-modal .compartir-opciones')?.getAttribute('data-color')).toBe('yellow');
+    (host.querySelector('#alerta-cancelar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+
+    store.agregarAlimento('Cena', arroz, 100, 'Beto');
+    store.compartirAlimentos('Cena', 'Beto');
+    fixture.detectChanges();
+    expect(ui.confirmacion().checkboxColor).toBe('green');
+    expect(host.querySelector('#alerta-modal .compartir-opciones')?.getAttribute('data-color')).toBe('green');
+    (host.querySelector('#alerta-cancelar') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
+
+    // Exceeding 7 digits blocks sharing to Ana (Almuerzo -> red accent)
     store.agregarAlimento('Almuerzo', { nombre: 'Concentrado A', composicion: { Energía: 500000 } }, 400, 'Ana');
     store.agregarAlimento('Almuerzo', { nombre: 'Concentrado B', composicion: { Energía: 900000 } }, 900, 'Beto');
 
     store.compartirAlimentos('Almuerzo', 'Beto');
     fixture.detectChanges();
+    expect(ui.confirmacion().checkboxColor).toBe('red');
+    expect(host.querySelector('#alerta-modal .compartir-opciones')?.getAttribute('data-color')).toBe('red');
     (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
     await new Promise((r) => setTimeout(r, 130));
     ui.cerrarToastActual();
@@ -1423,6 +1457,8 @@ describe('App', () => {
       altura: 165,
     });
     expect(store.tituloCalculadora()).toBe('Ana Editada');
+    fixture.detectChanges();
+    expect(host.querySelector('header h1')?.textContent?.trim()).toBe('Ana Editada');
 
     store.eliminarUsuario('Ana');
     await new Promise((r) => setTimeout(r, 20));
@@ -1435,10 +1471,12 @@ describe('App', () => {
     await new Promise((r) => setTimeout(r, 20));
     (host.querySelector('#alerta-aceptar') as HTMLButtonElement).click();
     await new Promise((r) => setTimeout(r, 130));
+    fixture.detectChanges();
 
     expect(store.perfilesHumanos().length).toBe(0);
     expect(store.usuarioActivo()).toBe('Calculadora Nutricional');
     expect(store.tituloCalculadora()).toBe('Calculadora Nutricional');
+    expect(host.querySelector('header h1')?.textContent?.trim()).toBe('Calculadora Nutricional');
   });
 
   it('should migrate single-user v2 and legacy v1 multi-profile storage safely and ignore prototype-pollution keys', () => {
@@ -2186,5 +2224,79 @@ describe('App', () => {
     expect(eyeBtn().disabled).toBe(true);
     expect(crearBtn()).toBeTruthy();
     expect(lista().classList.contains('solo-perfil')).toBe(false);
+  });
+
+  it('does not auto-focus the name input when clicking Crear perfil or editing a profile in sidebar or profiles panel', async () => {
+    const fixture = TestBed.createComponent(App);
+    const store = TestBed.inject(NutritionStore);
+    const ui = TestBed.inject(UiOverlay);
+    store.guardarPerfil({
+      nombreInput: 'Ana',
+      emoji: '🙂',
+      fechaNacimiento: '',
+      edad: 28,
+      peso: 60,
+      altura: 165,
+      editandoKey: null,
+    });
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const crearSidebarBtn = host.querySelector('#btn-crear-perfil-sidebar') as HTMLElement;
+    expect(crearSidebarBtn).toBeTruthy();
+
+    crearSidebarBtn.focus();
+    crearSidebarBtn.click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+
+    const sidebarNombreInput = host.querySelector('#sidebar-input-nombre-usuario') as HTMLInputElement;
+    expect(sidebarNombreInput).toBeTruthy();
+    expect(document.activeElement).not.toBe(sidebarNombreInput);
+    expect(sidebarNombreInput.closest('#sidebar-profile-creator')?.contains(document.activeElement)).toBe(false);
+
+    // Switch to editing Ana via profile name button -> populates fields without focusing input
+    const anaNombreBtn = host.querySelector(
+      '#sidebar-lista-usuarios .sidebar-perfil-item[data-nombre="Ana"] .sidebar-perfil-nombre-btn',
+    ) as HTMLButtonElement;
+    anaNombreBtn.focus();
+    anaNombreBtn.click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+    expect(sidebarNombreInput.value).toBe('Ana');
+    expect(document.activeElement).not.toBe(sidebarNombreInput);
+    expect(sidebarNombreInput.closest('#sidebar-profile-creator')?.contains(document.activeElement)).toBe(false);
+
+    crearSidebarBtn.focus();
+    crearSidebarBtn.click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+    expect(sidebarNombreInput.value).toBe('');
+    expect(document.activeElement).not.toBe(sidebarNombreInput);
+
+    // Also verify legacy #panel1 create and edit profile flows do not auto-focus #input-nombre-usuario
+    ui.openPanel('panel1');
+    fixture.detectChanges();
+    const crearPanelBtn = host.querySelector('#lista-usuarios .perfil-card.add') as HTMLElement;
+    crearPanelBtn.click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+
+    const panelNombreInput = host.querySelector('#input-nombre-usuario') as HTMLInputElement;
+    expect(panelNombreInput).toBeTruthy();
+    expect(document.activeElement).not.toBe(panelNombreInput);
+
+    (host.querySelector('#btn-cancelar') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (host.querySelector('#btn-editar-perfiles') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+    expect(panelNombreInput.value).toBe('Ana');
+    expect(document.activeElement).not.toBe(panelNombreInput);
   });
 });

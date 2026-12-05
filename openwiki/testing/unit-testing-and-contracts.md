@@ -4,7 +4,7 @@ title: "Pruebas unitarias con Vitest, node:test y contratos DOM"
 description: "Cobertura de app.spec.ts, profile-logic.spec.ts, nutrition.utils.test.ts, nutrients.data.spec.ts y foods-catalog.spec.ts, junto con los contratos DOM síncronos."
 language: "es"
 tags: ["vitest", "node-test", "unit-tests", "jsdom", "dom-contracts", "regression-suite"]
-updated: "2026-12-03"
+updated: "2026-12-04"
 related: ["../architecture/overview.md", "../concepts/nutrients-and-composition-model.md", "../workflows/mobile-drawers-and-overlays.md"]
 sources:
   - id: "openwiki-source-46765014c454f37f94d95d13"
@@ -29,10 +29,10 @@ sources:
     resource: "repo://tests/profile-drag.test.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T04:58:27.462Z"
+  at: "2026-12-05T06:58:20.871Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T04:58:27.462Z"
+    at: "2026-12-05T06:58:20.871Z"
 ---
 
 # Pruebas unitarias con Vitest, `node:test` y contratos DOM
@@ -43,7 +43,7 @@ La suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=fals
 
 | Archivo de pruebas | Alcance principal | Verificaciones destacadas |
 | --- | --- | --- |
-| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, calendario Material de fecha de nacimiento (`BirthDatePicker`) con botón izquierdo de apertura y botón derecho de limpieza, reordenamiento de borde a borde en menú izquierdo a 290 px, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |
+| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación y edición de perfiles sin foco automático en el input de nombre, título dinámico en `header h1` y `RightSidebar` `Perfil` sin emoji, cambio/reorden/eliminación de perfiles, calendario Material de fecha de nacimiento (`BirthDatePicker`) con botón izquierdo de apertura y botón derecho de limpieza, reordenamiento de borde a borde en menú izquierdo a 290 px, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist `AlertModal` (`tipo: 'info'`, color por comida, sin emojis) y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |
 | [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |
 | [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts), [`birth-date-utils.test.ts`](../../tests/birth-date-utils.test.ts), [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) y [`profile-drag.test.ts`](../../tests/profile-drag.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, validación/formateo `DD/MM/AAAA` (`birth-date.utils.ts`), derivación en runtime de `Sólidos totales`, límites VDR, ajuste del grafo (`computeGraphFitView`) y paso continuo de arrastre en bordes (`computeProfileDragStep`) |
 | [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes, `foods.json` y carga de catálogo | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas, presets clínicos y carga asíncrona/reintento de `FoodsCatalog.cargarAlimentos()` |
@@ -59,7 +59,7 @@ Cualquier refactorización visual o de ciclo de vida debe respetar estos contrat
 2. **Índices y resumen del menú derecho (`#rightSidebar`):** Las pruebas inspeccionan los accesos y filas de `Metas activas` (incluyendo la fila `Perfil`, energía diaria y reparto por comida).
 3. **Drawer táctil GPU sin cambio de `width`:** Las pruebas simulan eventos `touchstart`/`touchmove`/`touchend` sobre `#rightSidebar` en viewport móvil validando desplazamiento continuo con `translateX()` entre los estados `0`, `1` (290 px) y `2` (pantalla completa).
 4. **Tabla de nutrientes no esenciales y `Lím. 0`:** Se comprueba explícitamente que la cuarta `.seccion-card` corresponda a `Nutrientes no esenciales`, muestre `Límite%` o `VDR%` según `esLimite`, y marque `Excedido` en `--red` cuando un límite `0` es superado.
-5. **Flujo multi-perfil en `#panel1` y `#meal-page`:** Valida cabecera sin botón de perfiles (`<h1>Calculadora Nutricional</h1>`), autocalculado de `#input-edad` desde `#input-fecha`, aislamiento de comidas entre perfiles, `.divisor-box` / `.btn-divisor-revertir` y `.btn-compartir-perfiles` con checklist `AlertModal`.
+5. **Flujo multi-perfil en `#panel1` y `#meal-page`:** Valida cabecera sin botón de perfiles (`<h1>{{ store.tituloCalculadora() }}</h1>` con el nombre del perfil activo o `Calculadora Nutricional` en modo fantasma), autocalculado de `#input-edad` desde `#input-fecha`, aislamiento de comidas entre perfiles, `.divisor-box` / `.btn-divisor-revertir` y `.btn-compartir-perfiles` con checklist `AlertModal` (`tipo: 'info'`, color por comida y nombres sin emoji).
 
 ## Enlaces relacionados
 

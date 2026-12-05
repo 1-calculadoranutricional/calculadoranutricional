@@ -44,7 +44,12 @@ const ICONOS_TIPO: Record<string, string> = {
         <p id="alerta-texto" class="alerta-texto">{{ ui.confirmacion().mensaje }}</p>
 
         @if (ui.confirmacion().checkboxOpciones; as opciones) {
-          <div class="compartir-opciones" role="group" aria-label="Perfiles destinatarios">
+          <div
+            class="compartir-opciones"
+            role="group"
+            aria-label="Perfiles destinatarios"
+            [attr.data-color]="ui.confirmacion().checkboxColor || null"
+          >
             @for (opt of opciones; track opt.value) {
               <label class="compartir-opcion">
                 <input

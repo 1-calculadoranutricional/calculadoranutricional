@@ -873,14 +873,14 @@ export class NutritionStore {
     fecha = this.fechaActiva(),
   ): { ok: boolean; focusPeso?: boolean } {
     if (!peso || isNaN(peso) || peso <= 0) {
-      this.ui.mostrarToast('Peso inválido. Ingresá un valor mayor a 0.', 2000, 'error');
+      this.ui.mostrarToast('Peso inválido. Ingresá un valor mayor a 0.', 3200, 'error');
       return { ok: false, focusPeso: true };
     }
 
     if (peso > MAX_PESO_ALIMENTO_G) {
       this.ui.mostrarToast(
         'El peso máximo por alimento es de 1.000.000 g (1 tonelada).',
-        2400,
+        3200,
         'error',
       );
       return { ok: false, focusPeso: true };
@@ -903,7 +903,7 @@ export class NutritionStore {
       if (nuevoValorComida > MAX_NUTRIENTE_TOTAL || nuevoValorDia > MAX_NUTRIENTE_TOTAL) {
         this.ui.mostrarToast(
           `No se puede agregar "${alimento.nombre}" porque "${nutriente}" superaría el límite de 7 dígitos enteros.`,
-          2600,
+          3200,
           'error',
         );
         return { ok: false };
@@ -918,7 +918,7 @@ export class NutritionStore {
       if (nuevoSolidosComida > MAX_NUTRIENTE_TOTAL || nuevoSolidosDia > MAX_NUTRIENTE_TOTAL) {
         this.ui.mostrarToast(
           `No se puede agregar "${alimento.nombre}" porque "Sólidos totales" superaría el límite de 7 dígitos enteros.`,
-          2600,
+          3200,
           'error',
         );
         return { ok: false };
@@ -1034,7 +1034,7 @@ export class NutritionStore {
 
     const divisor = parseFloat(divisorTexto.replace(',', '.'));
     if (isNaN(divisor) || !Number.isFinite(divisor) || divisor <= 0) {
-      this.ui.mostrarToast('Ingresá un número válido mayor a 0 para dividir.', 2000, 'error');
+      this.ui.mostrarToast('Ingresá un número válido mayor a 0 para dividir.', 3200, 'error');
       return { ok: false };
     }
 
@@ -1338,7 +1338,7 @@ export class NutritionStore {
     this.ui.closePanel('panel1');
     this.guardarEnStorage();
     this.verificarLluvia();
-    this.ui.mostrarToast('Perfil guardado correctamente', 2000, 'exito');
+    this.ui.mostrarToast('Perfil guardado correctamente', 3200, 'exito');
     this.enfocarPrimerPeso();
   }
 
@@ -1401,11 +1401,11 @@ export class NutritionStore {
         }
         this.guardarEnStorage();
         this.verificarLluvia();
-        this.ui.mostrarToast('Usuario eliminado correctamente', 2000, 'exito');
+        this.ui.mostrarToast('Usuario eliminado correctamente', 3200, 'exito');
         this.enfocarPrimerPeso();
       },
       () => {
-        this.ui.mostrarToast('Operación cancelada', 1600, 'info');
+        this.ui.mostrarToast('Operación cancelada', 3200, 'info');
       },
       {
         titulo: 'Eliminar perfil',
@@ -1488,7 +1488,7 @@ export class NutritionStore {
     });
     this.guardarEnStorage();
     this.verificarLluvia();
-    this.ui.mostrarToast('Comidas vaciadas correctamente.', 2000, 'exito');
+    this.ui.mostrarToast('Comidas vaciadas correctamente.', 3200, 'exito');
   }
 
   restaurarMetas(): void {
@@ -1504,7 +1504,7 @@ export class NutritionStore {
       },
     }));
     this.guardarEnStorage();
-    this.ui.mostrarToast('Metas VDR% restauradas a los valores iniciales.', 2000, 'exito');
+    this.ui.mostrarToast('Metas VDR% restauradas a los valores iniciales.', 3200, 'exito');
   }
 
   enfocarPrimerPeso(): void {
@@ -1548,13 +1548,13 @@ export class NutritionStore {
       .filter((u) => u !== usuarioOrigen && u !== GHOST_USER_KEY);
 
     if (otrosUsuarios.length === 0) {
-      this.ui.mostrarToast('No hay otros usuarios para compartir', 2000, 'info');
+      this.ui.mostrarToast('No hay otros usuarios para compartir', 3200, 'info');
       return;
     }
 
     const items = this.obtenerItemsComida(comida, usuarioOrigen, fecha);
     if (items.length === 0) {
-      this.ui.mostrarToast('No hay alimentos para compartir', 2000, 'info');
+      this.ui.mostrarToast('No hay alimentos para compartir', 3200, 'info');
       return;
     }
 
@@ -1565,10 +1565,16 @@ export class NutritionStore {
       return {
         value: u,
         label: nombreSoloLetras,
-        emoji: mapa[u]?.emoji || '🙂',
         checked: true,
       };
     });
+
+    const colorPorComida: Record<string, 'blue' | 'red' | 'yellow' | 'green'> = {
+      Desayuno: 'blue',
+      Almuerzo: 'red',
+      Merienda: 'yellow',
+      Cena: 'green',
+    };
 
     this.ui.mostrarConfirmacion(
       'Compartir alimentos con:',
@@ -1578,16 +1584,17 @@ export class NutritionStore {
         titulo: 'Compartir alimentos',
         tipo: 'info',
         textoAceptar: 'Compartir',
+        checkboxColor: colorPorComida[comida] ?? 'green',
         checkboxOpciones: opciones,
         onAceptarSeleccion: (seleccionados) => {
           if (seleccionados.length === 0) {
-            this.ui.mostrarToast('No seleccionaste ningún usuario', 1800, 'info');
+            this.ui.mostrarToast('No seleccionaste ningún usuario', 3200, 'info');
             return;
           }
 
           const itemsActuales = this.obtenerItemsComida(comida, usuarioOrigen, fecha);
           if (itemsActuales.length === 0) {
-            this.ui.mostrarToast('No hay alimentos para compartir', 1800, 'info');
+            this.ui.mostrarToast('No hay alimentos para compartir', 3200, 'info');
             return;
           }
 
@@ -1675,7 +1682,7 @@ export class NutritionStore {
             );
             this.ui.mostrarToast(
               'Alimentos compartidos con:',
-              2400,
+              3200,
               'exito',
               '',
               nombresExitos,
@@ -1759,7 +1766,7 @@ export class NutritionStore {
 
     this.ui.mostrarToast(
       mensajeToast,
-      2200,
+      3200,
       'copiado',
       'Listo para pegar y compartir donde quieras.',
     );

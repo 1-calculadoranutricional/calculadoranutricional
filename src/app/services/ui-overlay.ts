@@ -219,13 +219,19 @@ export class UiOverlay {
 
   mostrarToast(
     mensaje: string,
-    duracion = 1800,
+    duracion = 3200,
     tipo?: ToastTipo,
     subtitulo = '',
     items: string[] = [],
   ): void {
     const tipoResuelto = tipo ?? this.inferirToastTipo(mensaje);
-    this.toastQueue.push({ mensaje, duracion, tipo: tipoResuelto, subtitulo, items });
+    this.toastQueue.push({
+      mensaje,
+      duracion: Number.isFinite(duracion) && duracion > 0 ? duracion : 3200,
+      tipo: tipoResuelto,
+      subtitulo,
+      items,
+    });
     this.procesarToast();
   }
 
@@ -329,6 +335,7 @@ export class UiOverlay {
       textoAceptar: opcionesBoton.textoAceptar ?? 'Aceptar',
       colorAceptar: opcionesBoton.colorAceptar ?? '',
       colorTexto: opcionesBoton.colorTexto ?? '',
+      checkboxColor: opcionesBoton.checkboxColor,
       checkboxOpciones: opcionesBoton.checkboxOpciones?.map((opt) => ({ ...opt })),
       onAceptar,
       onAceptarSeleccion: opcionesBoton.onAceptarSeleccion,
@@ -358,6 +365,7 @@ export class UiOverlay {
       this.confirmacion.update((s) => ({
         ...s,
         visible: false,
+        checkboxColor: undefined,
         checkboxOpciones: undefined,
         onAceptar: undefined,
         onAceptarSeleccion: undefined,

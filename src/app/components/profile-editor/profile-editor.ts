@@ -201,7 +201,6 @@ export class ProfileEditor {
   private modoFocoBloqueado = false;
   private lenguaTimeout1: ReturnType<typeof setTimeout> | null = null;
   private lenguaTimeout2: ReturnType<typeof setTimeout> | null = null;
-  private focusTimer: ReturnType<typeof setTimeout> | null = null;
   private wasAbierto = false;
   private wasModalVisible = false;
 
@@ -230,7 +229,6 @@ export class ProfileEditor {
 
     this.destroyRef.onDestroy(() => {
       this.limpiarTimersLengua();
-      if (this.focusTimer !== null) clearTimeout(this.focusTimer);
     });
   }
 
@@ -280,15 +278,6 @@ export class ProfileEditor {
       }, 2000);
     }
 
-    if (this.focusTimer !== null) clearTimeout(this.focusTimer);
-    this.focusTimer = setTimeout(() => {
-      if (!nombreEl) return;
-      nombreEl.focus();
-      const len = nombreEl.value.length;
-      if (typeof nombreEl.setSelectionRange === 'function') {
-        nombreEl.setSelectionRange(len, len);
-      }
-    }, 0);
   }
 
   private limpiarTimersLengua(): void {
@@ -397,7 +386,7 @@ export class ProfileEditor {
 
     if (!nombreInput) {
       setTimeout(() => {
-        this.ui.mostrarToast('Escribí un nombre para el perfil.', 2000, 'error');
+        this.ui.mostrarToast('Escribí un nombre para el perfil.', 3200, 'error');
         this.modoFocoBloqueado = false;
       }, 200);
 
@@ -415,7 +404,7 @@ export class ProfileEditor {
 
     if (existe) {
       setTimeout(() => {
-        this.ui.mostrarToast('Ese nombre ya existe.', 2000, 'error');
+        this.ui.mostrarToast('Ese nombre ya existe.', 3200, 'error');
         this.modoFocoBloqueado = false;
       }, 200);
 
@@ -458,7 +447,7 @@ export class ProfileEditor {
           this.restaurarModoFoco();
         },
         () => {
-          this.ui.mostrarToast('Operación cancelada.', 1600, 'info');
+          this.ui.mostrarToast('Operación cancelada.', 3200, 'info');
           this.restaurarModoFoco();
         },
         {
