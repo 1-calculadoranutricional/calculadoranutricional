@@ -79,22 +79,31 @@ import { EmojiPicker } from '../emoji-picker/emoji-picker';
                 class="sidebar-perfil-item"
                 [class.active]="perfil.nombre === store.usuarioActivo()"
                 [attr.data-nombre]="perfil.nombre"
-                tabindex="0"
-                role="button"
-                [attr.aria-pressed]="perfil.nombre === store.usuarioActivo()"
-                (click)="seleccionarPerfil(perfil.nombre)"
-                (keydown.enter)="seleccionarPerfil(perfil.nombre)"
-                (keydown.space)="$event.preventDefault(); seleccionarPerfil(perfil.nombre)"
               >
                 <div class="perfil-avatar">
-                  <span class="emoji" aria-hidden="true">{{ perfil.emoji || '🙂' }}</span>
-                  <span class="perfil-nombre">
+                  <button
+                    type="button"
+                    class="emoji sidebar-perfil-emoji-btn"
+                    [attr.aria-label]="'Abrir página principal de ' + perfil.nombreVisual"
+                    [attr.aria-pressed]="perfil.nombre === store.usuarioActivo()"
+                    (click)="seleccionarPerfil(perfil.nombre)"
+                  >
+                    {{ perfil.emoji || '🙂' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="perfil-nombre sidebar-perfil-nombre-btn"
+                    [attr.aria-label]="'Editar perfil ' + perfil.nombreVisual"
+                    [attr.aria-expanded]="creadorAbierto() && editandoKey() === perfil.nombre"
+                    aria-controls="sidebar-profile-creator"
+                    (click)="editarPerfil(perfil.nombre)"
+                  >
                     @let partes = dividirNombre(perfil.nombreVisual);
                     <span class="perfil-nombre-linea">{{ partes.nombrePrincipal }}</span>
                     @if (partes.apellido) {
                       {{ ' ' }}<span class="perfil-nombre-linea">{{ partes.apellido }}</span>
                     }
-                  </span>
+                  </button>
                 </div>
               </div>
             }
@@ -119,19 +128,6 @@ import { EmojiPicker } from '../emoji-picker/emoji-picker';
             </div>
           }
         </div>
-
-        @if (store.perfilesHumanos().length > 0 && store.esPerfilHumanoActivo() && !creadorAbierto()) {
-          <button
-            #btnEditar
-            type="button"
-            id="sidebar-btn-editar-perfiles"
-            class="menu-item sidebar-edit-profile-btn"
-            (click)="editarPerfilActivo()"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-            <span>Editar perfil</span>
-          </button>
-        }
 
         @if (creadorAbierto()) {
           <div id="sidebar-profile-creator" class="sidebar-profile-creator">
@@ -347,7 +343,6 @@ export class LeftSidebar {
   readonly store = inject(NutritionStore);
 
   private readonly listaUsuariosRef = viewChild<ElementRef<HTMLDivElement>>('listaUsuarios');
-  private readonly btnEditarRef = viewChild<ElementRef<HTMLButtonElement>>('btnEditar');
   private readonly nombreRef = viewChild<ElementRef<HTMLInputElement>>('nombreEl');
   private readonly edadRef = viewChild<ElementRef<HTMLInputElement>>('edadEl');
   private readonly alturaRef = viewChild<ElementRef<HTMLInputElement>>('alturaEl');
@@ -458,15 +453,23 @@ export class LeftSidebar {
     this.programarFocoYLimpiarCampos();
   }
 
-  editarPerfilActivo(): void {
-    const activo = this.store.usuarioActivo();
-    const u = this.store.usuariosMap()[activo];
-    if (!u || !this.store.esPerfilHumanoActivo()) return;
+  editarPerfil(clave: string): void {
+    if (this.creadorAbierto() && this.editandoKey() === clave) {
+      this.cancelarCreador();
+      return;
+    }
+
+    const u = this.store.usuariosMap()[clave];
+    if (!u || u.fantasma) return;
+
+    if (this.store.usuarioActivo() !== clave) {
+      this.store.seleccionarUsuario(clave);
+    }
 
     const emojiCandidato = u.emoji ? this.catalog.normalizarEmojiGuardado(u.emoji) : '🙂';
     const emojiInicial = this.catalog.isEmojiSupported(emojiCandidato) ? emojiCandidato : '🙂';
 
-    this.editandoKey.set(activo);
+    this.editandoKey.set(clave);
     this.avatarSeleccionado.set(emojiInicial);
     this.fechaNacimiento.set(u.fechaNacimiento || '');
     this.datosColapsados.set(false);
@@ -627,9 +630,15 @@ export class LeftSidebar {
   }
 
   seleccionarPerfil(nombre: string): void {
-    this.creadorAbierto.set(false);
-    this.editandoKey.set(null);
+    this.cancelarCreador();
     this.store.seleccionarUsuario(nombre);
+    if (this.ui.activePage() !== null) {
+      this.ui.closePage();
+    }
+    const activePanel = this.ui.activePanel();
+    if (activePanel !== null) {
+      this.ui.closePanel(activePanel);
+    }
     this.drawer.closeAll();
   }
 
@@ -682,29 +691,18 @@ export class LeftSidebar {
 
   private toggleTrashAnchor(opacity: string): void {
     const avatar = this.doc.getElementById('sidebar-avatar-preview');
-    const btnEditar = this.btnEditarRef()?.nativeElement || null;
-    [avatar, btnEditar].forEach((el) => {
-      if (!el) return;
-      el.style.transition = 'opacity 0s ease';
-      el.style.opacity = opacity;
-    });
+    if (!avatar) return;
+    avatar.style.transition = 'opacity 0s ease';
+    avatar.style.opacity = opacity;
   }
 
   private posicionarTrashBin(): void {
     if (!this.trashBin) return;
     const avatar = this.doc.getElementById('sidebar-avatar-preview');
-    const btnEditar = this.btnEditarRef()?.nativeElement || null;
     const lista = this.listaUsuariosRef()?.nativeElement || null;
 
-    let targetEl: HTMLElement | null = null;
     if (avatar && avatar.offsetParent !== null) {
-      targetEl = avatar;
-    } else if (btnEditar && btnEditar.offsetParent !== null) {
-      targetEl = btnEditar;
-    }
-
-    if (targetEl) {
-      const rect = targetEl.getBoundingClientRect();
+      const rect = avatar.getBoundingClientRect();
       Object.assign(this.trashBin.style, {
         position: 'fixed',
         top: `${rect.top + rect.height / 2}px`,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7df51d5e5b73584f9b478e737ce542ec0273ed7643aacbd90c277d1c6479f439",
+  "pageVersion": "sha256:147f873c400cfb0bf3a68023219c7e6f20c5ca5dff0d1fad89e11c93c02e1850",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
@@ -27,8 +27,8 @@
       "statement": "LeftSidebar gestiona la sección superior Perfiles (#sidebar-lista-usuarios, botón de ojo #btn-toggle-vista-perfiles para ocultar otros perfiles y el botón crear centrando el perfil activo, creador/editor inline con BirthDatePicker y arrastre), accesos a las 4 comidas, Resumen total condicional, configuración y Mapa OpenWiki.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L340",
-          "version": "repo-lines-v1:bcd7cce66ebd4a285e81799a1c851b7075c929a7dbc5eb172661b371dab921c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5YjM5MjFhODNhZGIzMzI0ZThhODllMWU4NDk0NDcyM2I5ZjA1NzUyZGEwMzNmY2ZlNTcxMmE2Yzg3MzhlZTUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjMDczNTM3YTJjM2Y2YTQwNDFkNTc2ZDAzZjgzZWViNmI3YTU3YmVmZTM4YzlhZDYxNDI5MTcxYjU4MmZmMzY4In0"
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L336",
+          "version": "repo-lines-v1:103462bf0d5ef591f4d3b8c43a1a68339c73d7125d64759aa73524757fa9f0ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5YjM5MjFhODNhZGIzMzI0ZThhODllMWU4NDk0NDcyM2I5ZjA1NzUyZGEwMzNmY2ZlNTcxMmE2Yzg3MzhlZTUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjMDczNTM3YTJjM2Y2YTQwNDFkNTc2ZDAzZjgzZWViNmI3YTU3YmVmZTM4YzlhZDYxNDI5MTcxYjU4MmZmMzY4In0"
         }
       ]
     },
@@ -87,6 +87,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T04:18:55.095Z"
+    "at": "2026-12-05T04:58:27.462Z"
   }
 }
