@@ -19,10 +19,10 @@ sources:
     resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T04:18:55.095Z"
+  at: "2026-12-05T04:58:27.462Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T04:18:55.095Z"
+    at: "2026-12-05T04:58:27.462Z"
 ---
 
 # Registro de comidas, buscador, división y perfiles

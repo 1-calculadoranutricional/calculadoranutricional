@@ -17,10 +17,10 @@ sources:
     resource: "repo://src/app/utils/profile-drag.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T04:18:55.095Z"
+  at: "2026-12-05T04:58:27.462Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T04:18:55.095Z"
+    at: "2026-12-05T04:58:27.462Z"
 ---
 
 # Drawers móviles GPU de 3 estados y capa de overlays

@@ -23,10 +23,10 @@ sources:
     resource: "repo://src/app/components/openwiki-modal/openwiki-modal.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T04:18:55.095Z"
+  at: "2026-12-05T04:58:27.462Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T04:18:55.095Z"
+    at: "2026-12-05T04:58:27.462Z"
 ---
 
 # Ecosistema de skills para agentes y mantenimiento OpenWiki

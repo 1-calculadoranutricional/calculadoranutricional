@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "okfVersion": "0.2",
-  "generatedAt": "2026-12-05T04:18:55.095Z",
+  "generatedAt": "2026-12-05T04:58:27.462Z",
   "language": "es",
   "stats": {
     "pages": 16,
@@ -47,7 +47,7 @@
         "repo://src/app/components/total-section/total-section.ts",
         "repo://src/app/utils/birth-date.utils.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 7,
       "headings": [
         {
@@ -121,7 +121,7 @@
         "repo://src/app/services/nutrition-store.ts",
         "repo://src/app/services/ui-overlay.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -193,7 +193,7 @@
       "sources": [
         "repo://src/app/utils/nutrition.utils.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -259,7 +259,7 @@
         "repo://src/app/components/manual-editor/manual-editor.ts",
         "repo://src/app/data/foods.data.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -329,7 +329,7 @@
         "repo://src/app/data/nutrients.json",
         "repo://src/app/utils/nutrition.utils.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -396,7 +396,7 @@
         "repo://src/index.html",
         "repo://src/styles.css"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -465,7 +465,7 @@
         "repo://src/app/components/openwiki-modal/openwiki-markdown.ts",
         "repo://src/app/components/openwiki-modal/openwiki-modal.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -536,7 +536,7 @@
         "repo://src/app/services/emoji-catalog.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -603,7 +603,7 @@
         "repo://metadata.json",
         "repo://package.json"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -666,7 +666,7 @@
         "repo://src/app/services/foods-catalog.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 2,
       "headings": [
         {
@@ -735,7 +735,7 @@
         "repo://src/app/components/total-section/total-section.ts",
         "repo://src/app/data/nutrients.data.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 5,
       "headings": [
         {
@@ -812,7 +812,7 @@
         "repo://tests/openwiki-graph-fit.test.ts",
         "repo://tests/profile-drag.test.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 6,
       "headings": [
         {
@@ -876,7 +876,7 @@
         "repo://src/app/components/meal-section/meal-section.ts",
         "repo://src/app/services/nutrition-store.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -942,7 +942,7 @@
         "repo://src/app/utils/date-history.utils.ts",
         "repo://src/app/utils/profile-drag.utils.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 4,
       "headings": [
         {
@@ -1002,7 +1002,7 @@
         "repo://src/app/components/total-page/total-page.ts",
         "repo://src/app/components/total-section/total-section.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 3,
       "headings": [
         {
@@ -1063,7 +1063,7 @@
         "repo://src/app/components/vdr-panel/vdr-panel.ts",
         "repo://src/app/directives/editable-input.ts"
       ],
-      "verifiedAt": "2026-12-05T04:18:55.095Z",
+      "verifiedAt": "2026-12-05T04:58:27.462Z",
       "claimsCount": 4,
       "headings": [
         {

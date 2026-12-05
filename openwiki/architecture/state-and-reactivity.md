@@ -19,10 +19,10 @@ sources:
     resource: "repo://src/app/services/ui-overlay.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T04:18:55.095Z"
+  at: "2026-12-05T04:58:27.462Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T04:18:55.095Z"
+    at: "2026-12-05T04:58:27.462Z"
 ---
 
 # Estado y reactividad con Signals

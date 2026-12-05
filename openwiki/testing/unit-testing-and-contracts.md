@@ -29,10 +29,10 @@ sources:
     resource: "repo://tests/profile-drag.test.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T04:18:55.095Z"
+  at: "2026-12-05T04:58:27.462Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T04:18:55.095Z"
+    at: "2026-12-05T04:58:27.462Z"
 ---
 
 # Pruebas unitarias con Vitest, `node:test` y contratos DOM

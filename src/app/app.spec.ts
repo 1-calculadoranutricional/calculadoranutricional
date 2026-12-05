@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import foodsJson from '../../public/assets/data/foods.json';
 import { App } from './app';
 import { parseFoodsJson } from './data/foods.data';
+import { DrawerController } from './services/drawer-controller';
 import { EmojiCatalog } from './services/emoji-catalog';
 import { EmojiRain } from './services/emoji-rain';
 import { FoodsCatalog } from './services/foods-catalog';
@@ -1535,9 +1536,10 @@ describe('App', () => {
     expect(host.querySelector('#card-total')).toBeNull();
   });
 
-  it('should render profile first name and surname on separate lines and keep sidebar edit icon monochrome', () => {
+  it('should render profile first name and surname on separate lines, edit on name click, open main view on emoji click, and keep edit icon monochrome', async () => {
     const fixture = TestBed.createComponent(App);
     const store = TestBed.inject(NutritionStore);
+    const drawer = TestBed.inject(DrawerController);
     store.guardarPerfil({
       nombreInput: 'Alejandro Díaz',
       emoji: '🧊',
@@ -1546,23 +1548,52 @@ describe('App', () => {
       peso: 72,
       altura: 175,
     });
+    store.guardarPerfil({
+      nombreInput: 'Sofía Gómez',
+      emoji: '🥑',
+      fechaNacimiento: '',
+      edad: 25,
+      peso: 60,
+      altura: 165,
+    });
     fixture.detectChanges();
 
     const host: HTMLElement = fixture.nativeElement;
     const sidebarLines = Array.from(
       host.querySelectorAll('#sidebar-lista-usuarios .sidebar-perfil-item:not(.add) .perfil-nombre-linea'),
     ).map((el) => el.textContent?.trim());
-    expect(sidebarLines).toEqual(['Alejandro', 'Díaz']);
+    expect(sidebarLines).toEqual(['Alejandro', 'Díaz', 'Sofía', 'Gómez']);
 
     const panelLines = Array.from(
       host.querySelectorAll('#lista-usuarios .perfil-card:not(.add) .perfil-nombre-linea'),
     ).map((el) => el.textContent?.trim());
-    expect(panelLines).toEqual(['Alejandro', 'Díaz']);
+    expect(panelLines).toEqual(['Alejandro', 'Díaz', 'Sofía', 'Gómez']);
 
-    const editBtn = host.querySelector('#sidebar-btn-editar-perfiles') as HTMLButtonElement;
-    expect(editBtn).toBeTruthy();
-    editBtn.click();
+    // El botón separado "Editar perfil" fue eliminado
+    expect(host.querySelector('#sidebar-btn-editar-perfiles')).toBeNull();
+
+    // Tocar el nombre de Alejandro (cuando Sofía estaba activa) selecciona a Alejandro y abre Editar perfil
+    expect(store.usuarioActivo()).toBe('Sofía Gómez');
+    const alejandroItem = host.querySelector(
+      '#sidebar-lista-usuarios .sidebar-perfil-item[data-nombre="Alejandro Díaz"]',
+    ) as HTMLElement;
+    const alejandroNombreBtn = alejandroItem.querySelector(
+      '.sidebar-perfil-nombre-btn',
+    ) as HTMLButtonElement;
+    expect(alejandroNombreBtn).toBeTruthy();
+
+    const closeAllSpy = vi.spyOn(drawer, 'closeAll');
+    alejandroNombreBtn.click();
     fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+
+    expect(store.usuarioActivo()).toBe('Alejandro Díaz');
+    expect(closeAllSpy).not.toHaveBeenCalled();
+    expect(host.querySelector('#sidebar-profile-creator')).toBeTruthy();
+    expect(
+      (host.querySelector('#sidebar-input-nombre-usuario') as HTMLInputElement).value,
+    ).toBe('Alejandro Díaz');
 
     const editCardIcon = host.querySelector(
       '#sidebar-profile-creator .sidebar-profile-card .seccion-meal-icon',
@@ -1570,6 +1601,32 @@ describe('App', () => {
     expect(editCardIcon).toBeTruthy();
     expect(editCardIcon.textContent?.trim()).toBe('edit');
     expect(editCardIcon.classList.contains('google-gradient')).toBe(false);
+
+    // Tocar nuevamente el nombre de Alejandro cierra la tarjeta de edición (toggle)
+    alejandroNombreBtn.click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+    expect(host.querySelector('#sidebar-profile-creator')).toBeNull();
+
+    // Tocar el nombre de Alejandro otra vez la vuelve a abrir
+    alejandroNombreBtn.click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+    expect(host.querySelector('#sidebar-profile-creator')).toBeTruthy();
+
+    // Tocar el emoji de Sofía selecciona a Sofía, cierra el editor y abre su vista principal
+    const sofiaEmojiBtn = host.querySelector(
+      '#sidebar-lista-usuarios .sidebar-perfil-item[data-nombre="Sofía Gómez"] .sidebar-perfil-emoji-btn',
+    ) as HTMLButtonElement;
+    expect(sofiaEmojiBtn).toBeTruthy();
+    sofiaEmojiBtn.click();
+    fixture.detectChanges();
+
+    expect(store.usuarioActivo()).toBe('Sofía Gómez');
+    expect(host.querySelector('#sidebar-profile-creator')).toBeNull();
+    expect(closeAllSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should interpolate left drawer profile width monotonically without bounce between 290px and fullscreen', async () => {
