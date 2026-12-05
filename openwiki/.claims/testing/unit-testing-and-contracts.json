@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e560cdd3e25fccfe249b6892c81ef8057ab506253dbb3f387a308a61cb03e246",
+  "pageVersion": "sha256:8bf84ec34163e3c080b68dae1cd9e6c72988d117f344a8433e4c0c596939b5d9",
   "claims": [
     {
       "id": "test-app-spec-integration",
-      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, envío con checklist, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
+      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario, selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, envío con checklist, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.spec.ts#L1108-L1834",
-          "version": "repo-lines-v1:7acf5a8b3bb72cc9a58cd898f13c93ae332f0ef39da4042bc95d2f5e2168c9de:eyJzZWxlY3RlZExpbmVDb3VudCI6NzI3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODQ4YWE1ZTk5MGMxNzNjZjYwY2EzZjNhNDYxNDA3YWNmZTQ0MmFiMTViOTg2MTYwYTg2MGY5OWFjZTEyZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDI5YWUxNjYxODQ2MmMyN2IxMDkyNjk2NTEzMjAyZGJmNTliMjQ3OWRiMzZhMWYyOWU1NDg3NTRhMjJhYmM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiNzc5ZDExOGQ2ZTNjYmY0NTA1Mzk3NDhkZWU3YTQzMDdhY2JlNjQ0NmNiYTI5N2YyNzYwZmE1ZDBiYmExYmMyIn0"
+          "resource": "repo://src/app/app.spec.ts#L1112-L1931",
+          "version": "repo-lines-v1:294283e2b719458ce1ca521c43282ddcf24fc78d15e7cf0063d7b6864dbbe580:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODQ4YWE1ZTk5MGMxNzNjZjYwY2EzZjNhNDYxNDA3YWNmZTQ0MmFiMTViOTg2MTYwYTg2MGY5OWFjZTEyZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDI5YWUxNjYxODQ2MmMyN2IxMDkyNjk2NTEzMjAyZGJmNTliMjQ3OWRiMzZhMWYyOWU1NDg3NTRhMjJhYmM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhMTg0ZmMwYTBhYzJlYjQ0MGY2YWE5YTBiODA4NzUzOWJhOGRkODQwMmI2OGZlZDRjYjQ1ZmFiMzFjNGFhMDJhIn0"
         }
       ]
     },
     {
       "id": "test-profile-logic-spec",
-      "statement": "profile-logic.spec.ts, tests/nutrition-utils.test.ts y tests/profile-drag.test.ts cubren calcularEdadDesdeTexto, soloLetras, dividirNombrePerfil, conversiones métricas, solidos_totales, evaluarMetaOLimite y computeProfileDragStep.",
+      "statement": "profile-logic.spec.ts, tests/nutrition-utils.test.ts, tests/birth-date-utils.test.ts y tests/profile-drag.test.ts cubren calcularEdadDesdeTexto, soloLetras, dividirNombrePerfil, conversiones métricas, validación/formateo de fecha de nacimiento, solidos_totales, evaluarMetaOLimite y computeProfileDragStep.",
       "evidence": [
         {
           "resource": "repo://src/app/utils/profile-logic.spec.ts#L1-L39",
@@ -23,6 +23,10 @@
         {
           "resource": "repo://tests/nutrition-utils.test.ts#L1-L92",
           "version": "repo-lines-v1:261b882a208bbb3342b3ab671d25a5435ba96450e28e65d752187b3314a988cb:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/birth-date-utils.test.ts#L1-L42",
+          "version": "repo-lines-v1:0881bd9390e99be3169a46e533a395ac4eba299f760ea6ffbf6eb3fffae2bbd6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/profile-drag.test.ts#L1-L108",
@@ -77,6 +81,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T23:46:44.354Z"
+    "at": "2026-12-05T02:20:39.066Z"
   }
 }

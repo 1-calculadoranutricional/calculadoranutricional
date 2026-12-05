@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:85ee8cf8f417b9e4d9a459e8f97240ec31bfb86bc468856de12465a3cadb8e2e",
+  "pageVersion": "sha256:2c059774b90f237e94485f32ead6892e312193cd6ff28b63a36ad425d235c289",
   "claims": [
     {
       "id": "quickstart-zoneless-app-config",
@@ -37,8 +37,8 @@
       "statement": "La quinta tarjeta multicolor TotalSection (#card-total) aparece únicamente cuando al menos dos comidas tienen alimentos cargados (store.mostrarResumenTotal()).",
       "evidence": [
         {
-          "resource": "repo://src/app/app.html#L86-L93",
-          "version": "repo-lines-v1:91ba6954165ee585b7b39396e2db4ac1d123714076ce230d4830f34f99217c8f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmZkMDg4ZmRjYTJlMDhjOGU5ODA1NjQ0YWNhOGZmODY3NDRhOTI2ZjRhOTU3YWZkOTc5MjgyOGIzOTcwNTM0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTUyMGEwYWVjNWNlMDg5MWY3MWZhOTNhZGQ5ZThkNzg1ZGU2ODc3ZmM0ZjUyYTZiNTBkMDJhMWM0ZjkxMTdlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGVkMTI5YjYzNWQxMjI1MWIxZDZlMDlkMzAyNmE4ZjE3MmQyODI4MmVmYWVkMDA1M2UzMjJjNjAxMzIzYjMxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjQ5ODFlNjI3NDEwNjg5MGI0NDJhODIzNzhmNmU2ZjhiY2IyMTNiNmU3ZTAyYWJkNzYzNjJhNjQyNGM0ZDM5MiJ9"
+          "resource": "repo://src/app/app.html#L74-L101",
+          "version": "repo-lines-v1:98eb4d1555834f8275fcf6da69980ac5c377ad8fd6814d84fd2a8608d09d4f5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZDA4OGZkY2EyZTA4YzhlOTgwNTY0NGFjYThmZjg2NzQ0YTkyNmY0YTk1N2FmZDk3OTI4MjhiMzk3MDUzNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MjBhMGFlYzVjZTA4OTFmNzFmYTkzYWRkOWU4ZDc4NWRlNjg3N2ZjNGY1MmE2YjUwZDAyYTFjNGY5MTE3ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlZDEyOWI2MzVkMTIyNTFiMWQ2ZTA5ZDMwMjZhOGYxNzJkMjgyODJlZmFlZDAwNTNlMzIyYzYwMTMyM2IzMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0OTgxZTYyNzQxMDY4OTBiNDQyYTgyMzc4ZjZlNmY4YmNiMjEzYjZlN2UwMmFiZDc2MzYyYTY0MjRjNGQzOTIifQ"
         },
         {
           "resource": "repo://src/app/components/total-section/total-section.ts#L11-L32",
@@ -48,17 +48,17 @@
     },
     {
       "id": "quickstart-invariants-agents",
-      "statement": "AGENTS.md documenta la regla de los 70 nutrientes, la protección de prototipos, la restricción de hidden=\"until-found\" sobre filas <tr> y la política Zoneless.",
+      "statement": "AGENTS.md documenta la regla de los 70 nutrientes, la protección de prototipos sobre 4 claves persistidas, aislamiento de tablas Material/OpenWiki, restricción de hidden=\"until-found\" sobre <tr> y la política Zoneless.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L23-L34",
-          "version": "repo-lines-v1:86206699c9f48237b9c19adf68f76a53104908917b845a734b4c4ed1d759672b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmOTkwMWU5OWE0Y2EzZTQwZjdkNWIzN2ViZmUwNWZlMmU3ODFiNzcwYmQ4MjIyZjcwOTk5OGQ0MTBkNzBmMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNmQ5YWM5ZGU2MmVmMjU0ZDk0MGRmMjNiZTNmYTg4Y2ZhMTRiMWU1ZWMxZDhiNTY1ZDg1NWZlZjM3ZmFkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZDY1NjhiY2YwNzkxYTMyN2ZhNDc2MzM3MTU2ZmJiYWVlZGUyZjU1NzY0ZGI1MDM0YWI3MzQyOWI1ODhjOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYWM0MGYxYzBmZTA5ZjhlMzg2MzVkZTc0ZmNmNGQxYzg5MTI1MzhlNmY3M2M3NDQ5ODlmYjRmMjQ4NzE5YjQifQ"
+          "resource": "repo://AGENTS.md#L27-L45",
+          "version": "repo-lines-v1:fa1baa7fcdfedf997b6f5e0b2606507b4da8068470d39b0014772a0ce4aec7f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ODgzYzg0Yzk3Zjk3ZGZiMWMxNDc1ZmIzN2I0MGRhMGYwNmE0M2EwYjc1NjExNjlhNWM2MzE4MDlmMzVjOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NzBjNmFiMzUxMTJmNGM4Mjc0ZmE1ZDY1MzFhNTA1YzAwMWNhY2E1MTFhMDhmMDQ4NjcwZTU5MTdhYTA5MTAifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T23:46:44.354Z"
+    "at": "2026-12-05T02:20:39.066Z"
   }
 }

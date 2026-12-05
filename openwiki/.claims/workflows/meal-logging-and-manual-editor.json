@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:39c267661fcf1ed5f86ca97e9cb0e48d87c5a85961ac49e9e2edd8f992aeb82f",
+  "pageVersion": "sha256:9d589ba767fc69a14bc94ad2d50109ef17a06d6751006fc9c484bdc0f716a664",
   "claims": [
     {
       "id": "meal-section-summary-card",
@@ -27,26 +27,8 @@
       "statement": "NutritionStore aplica el límite MAX_PESO_ALIMENTO_G de 1,000,000 g y valida límites de 7 dígitos al agregar alimentos.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L24-L31",
+          "resource": "repo://src/app/services/nutrition-store.ts#L32-L39",
           "version": "repo-lines-v1:44d052df34d038686c1f2fc4c3e1790ec6f3a99df3d4bca5cf46151b07ae34ac:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1OGU2YjlmNTRlY2IyY2FkMmM4MjAzZWJlZWRjOTJkNDVkYTZiNmU5ZDY3ZThkZjdiMTI1Y2FhNzc3NjhhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZkMjgzZGYyYjk2ZjgwYzVhZTU1MDgyODI4OGQyZjU3ZDQ3ODA1ODdkMWYzZWQ5ZmQ0NWFjNWVjNTRjMGY4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWViZGJmNjA5ZDRlNzZkYjVjMTczODgwZTIwYWRhZmY5MWM2NjNhNWVlNjFiMmM3ZDA5YThjMDg1NDdiYTk0ZSJ9"
-        },
-        {
-          "resource": "repo://src/app/services/nutrition-store.ts#L651-L720",
-          "version": "repo-lines-v1:9811d59fb2bb527cb313b63171edfd1c0d3bb4ecc0458081d88ab56dcb2c353f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZmM5MjdlOGU0MWVkNjRjNDJjZDM1OGZkYTBhNjE2MDQ2MmE0M2Y3YjllYTkzYTNhOTBmYTQ2ZGRkZjQwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1MWRmNWFmODk3Y2FjYTU2MzQzM2NlNjdjYTc0Y2VhYmM1NjNjM2E4NjI0NzhjYTIzZjE5NjBhYWQ0ZTA1YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmZGQ2MjQ2M2QwNDdkZGUzY2VjM2YzN2Q3NDI0YjljOGYzOWU5ZDRlZGM1MjdjOTE3MmY0YTQxMmQxNzNkODMifQ"
-        }
-      ]
-    },
-    {
-      "id": "meal-split-and-share-profiles",
-      "statement": "NutritionStore.dividirAlimentos y revertirDivision escalan porciones con respaldo en datosOriginales, mientras compartirAlimentos clona comidas hacia otros perfiles verificando límites de 7 dígitos.",
-      "evidence": [
-        {
-          "resource": "repo://src/app/services/nutrition-store.ts#L776-L865",
-          "version": "repo-lines-v1:1518b950c1fbc2d6ada4b2a9f3fa72d2733d3c7d701d7174e97c332d27c929bb:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MGI1MzNjMTg4N2Y1NTYwODFlNjdjYWFjZDAzOGI3NTUzYWFkZjI5MTU0NTAzNGM1ZjUzOThkM2U4ZGYyMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNTU2MGNmZDBhYTBlZjBlODE5NmJlYmUzNTE2NWNlZGFmNGUxMWU5YTU5ZWJiZDYzMzNkMjVmNjNjZDllYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwOGM0NmNmOWE2ZDEyODI5OGQ1MGNhODMyYjZiMjEyNTFiYzdiNjA0OTYyODgzNmY4YmFjMTg4NGUwYzg4MDAifQ"
-        },
-        {
-          "resource": "repo://src/app/services/nutrition-store.ts#L1212-L1358",
-          "version": "repo-lines-v1:7af143cc2c3e127497bbd5ccd66146968000ee227c5632c45c7fe6bd9fa989dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNjI5MTczYThkMTExN2ZlODQwMmI1M2Q3MDBlNTY3NjlmZDIyZTQ4MjY1OThhNTg4YWIyZDE4NDJhMjNkZTk2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3ZDY5NTZlNTQzNWRmZmQ3NjUwMDEzZTYxOTAwYjBiMDc4NjE2MjRiYzg2MzUyNmM4OTFlODQ5ZTg3MzA5MjM0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhM2JkOTkwN2MwNTY5OWQxMzIzMzA3YjhhY2VjZmJiMmU0YzJmZGVlZDIyNDIxNWQwZDMyNzQxZmU4N2FlZjAxIn0"
         }
       ]
     },
@@ -67,6 +49,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T23:46:44.354Z"
+    "at": "2026-12-05T02:20:39.066Z"
   }
 }

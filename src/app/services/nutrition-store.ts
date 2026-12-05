@@ -16,6 +16,14 @@ import {
   evaluarMetaOLimite,
   soloLetras,
 } from '../utils/nutrition.utils';
+import {
+  construirClaveComida,
+  desglosarClaveComida,
+  formatDateReadable,
+  getLocalDateString,
+  getMsUntilNextMidnight,
+  isValidDateString,
+} from '../utils/date-history.utils';
 import { EmojiCatalog } from './emoji-catalog';
 import { EmojiRain } from './emoji-rain';
 import { FoodsCatalog } from './foods-catalog';
@@ -65,11 +73,50 @@ export class NutritionStore {
   readonly ordenUsuarios = signal<string[]>([]);
   readonly usuarioActivo = signal<string>(GHOST_USER_KEY);
 
+  readonly fechaHoy = signal<string>(getLocalDateString());
+  readonly fechaActiva = signal<string>(getLocalDateString());
+
   readonly datosComidasMap = signal<Record<string, ComidaItem[]>>({});
   readonly datosOriginales = signal<Record<string, ComidaItem[]>>({});
   private readonly mostrarTodosMap = signal<Record<string, boolean>>({});
   private readonly datosManualesMap = signal<Record<string, Record<string, number>>>({});
   private readonly datosManualesUnidadesMap = signal<Record<string, Record<string, string>>>({});
+
+  readonly esFechaHistorica = computed<boolean>(() => {
+    return this.fechaActiva() !== this.fechaHoy();
+  });
+
+  readonly fechaActivaLegible = computed<string>(() => {
+    return formatDateReadable(this.fechaActiva(), this.fechaHoy());
+  });
+
+  readonly resumenFechasUsuarioActivo = computed<
+    Record<string, { comidas: string[]; totalKcal: number }>
+  >(() => {
+    const activo = this.usuarioActivo();
+    const map = this.datosComidasMap();
+    const hoy = this.fechaHoy();
+    const resumen: Record<string, { comidas: string[]; totalKcal: number }> = {};
+
+    for (const [clave, items] of Object.entries(map)) {
+      if (!items || items.length === 0) continue;
+      const desglose = desglosarClaveComida(clave);
+      if (!desglose || desglose.userKey !== activo) continue;
+
+      const fecha = desglose.fecha || hoy;
+      if (!Object.hasOwn(resumen, fecha)) {
+        resumen[fecha] = { comidas: [], totalKcal: 0 };
+      }
+
+      if (!resumen[fecha].comidas.includes(desglose.comida)) {
+        resumen[fecha].comidas.push(desglose.comida);
+      }
+      const totales = calcularTotalesComida(items);
+      resumen[fecha].totalKcal += (totales['Energía (kcal)'] as number) || 0;
+    }
+
+    return resumen;
+  });
 
   readonly editorUsuario = signal<EditorUsuarioState>({
     abierto: false,
@@ -123,20 +170,30 @@ export class NutritionStore {
 
   readonly datosComidas = computed<Record<string, ComidaItem[]>>(() => {
     const userKey = this.usuarioActivo();
+    const fecha = this.fechaActiva();
     const map = this.datosComidasMap();
     const res: Record<string, ComidaItem[]> = {};
     for (const c of COMIDAS) {
-      res[c] = map[`${userKey}-${c}`] || [];
+      const claveFechada = construirClaveComida(userKey, fecha, c);
+      res[c] =
+        map[claveFechada] ||
+        (fecha === this.fechaHoy() ? map[`${userKey}-${c}`] : undefined) ||
+        [];
     }
     return res;
   });
 
   readonly datosOriginalesActivo = computed<Record<string, ComidaItem[]>>(() => {
     const userKey = this.usuarioActivo();
+    const fecha = this.fechaActiva();
     const map = this.datosOriginales();
     const res: Record<string, ComidaItem[]> = {};
     for (const c of COMIDAS) {
-      res[c] = map[`${userKey}-${c}`] || [];
+      const claveFechada = construirClaveComida(userKey, fecha, c);
+      res[c] =
+        map[claveFechada] ||
+        (fecha === this.fechaHoy() ? map[`${userKey}-${c}`] : undefined) ||
+        [];
     }
     return res;
   });
@@ -185,11 +242,12 @@ export class NutritionStore {
 
   readonly totalesPorComida = computed<Record<string, Record<string, number | null>>>(() => {
     const userKey = this.usuarioActivo();
+    const fecha = this.fechaActiva();
     const comidasMap = this.datosComidas();
     const result: Record<string, Record<string, number | null>> = {};
     for (const c of COMIDAS) {
       const items = comidasMap[c] || [];
-      const cacheKey = `${userKey}-${c}`;
+      const cacheKey = `${userKey}-${fecha}-${c}`;
       const cached = this.mealTotalsCache.get(cacheKey);
       if (cached && cached.items === items) {
         result[c] = cached.totales;
@@ -218,6 +276,7 @@ export class NutritionStore {
   constructor() {
     this.inicializarEstado();
     this.cargarDesdeStorage();
+    this.registrarObservadoresTiempo();
 
     if (isPlatformBrowser(this.platformId)) {
       void this.emojiCatalog.ensureLoaded().then(() => this.normalizarEmojisPerfiles());
@@ -239,6 +298,62 @@ export class NutritionStore {
         untracked(() => this.verificarLluvia());
       }
     });
+  }
+
+  seleccionarFecha(fechaStr: string): void {
+    if (!isValidDateString(fechaStr)) return;
+    this.fechaActiva.set(fechaStr);
+    this.verificarLluvia();
+  }
+
+  seleccionarFechaHoy(): void {
+    this.fechaActiva.set(this.fechaHoy());
+    this.verificarLluvia();
+  }
+
+  private midnightTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private visibilityHandler: (() => void) | null = null;
+
+  private programarTemporizadorMedianoche(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (this.midnightTimeoutId !== null) {
+      clearTimeout(this.midnightTimeoutId);
+      this.midnightTimeoutId = null;
+    }
+    const ms = getMsUntilNextMidnight();
+    this.midnightTimeoutId = setTimeout(() => {
+      this.actualizarFechaHoy();
+      this.programarTemporizadorMedianoche();
+    }, ms);
+  }
+
+  private actualizarFechaHoy(): void {
+    const nuevaHoy = getLocalDateString();
+    const anteriorHoy = this.fechaHoy();
+    if (nuevaHoy !== anteriorHoy) {
+      const estabaEnHoy = this.fechaActiva() === anteriorHoy;
+      this.fechaHoy.set(nuevaHoy);
+      if (estabaEnHoy) {
+        this.fechaActiva.set(nuevaHoy);
+      }
+    }
+  }
+
+  private registrarObservadoresTiempo(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.programarTemporizadorMedianoche();
+
+    this.visibilityHandler = () => {
+      if (this.doc.visibilityState === 'visible') {
+        this.actualizarFechaHoy();
+        this.programarTemporizadorMedianoche();
+      }
+    };
+    this.doc.addEventListener('visibilitychange', this.visibilityHandler);
+    const win = this.doc.defaultView;
+    if (win) {
+      win.addEventListener('focus', this.visibilityHandler);
+    }
   }
 
   private crearUsuarioObjeto(nombre: string, nombreVisual?: string, fantasma = false): UsuarioPerfil {
@@ -336,9 +451,12 @@ export class NutritionStore {
     };
     const defaultComidas: Record<string, ComidaItem[]> = {};
     const defaultOriginales: Record<string, ComidaItem[]> = {};
+    const hoy = this.fechaHoy();
 
     COMIDAS.forEach((c) => {
+      defaultComidas[construirClaveComida(GHOST_USER_KEY, hoy, c)] = [];
       defaultComidas[`${GHOST_USER_KEY}-${c}`] = [];
+      defaultOriginales[construirClaveComida(GHOST_USER_KEY, hoy, c)] = [];
       defaultOriginales[`${GHOST_USER_KEY}-${c}`] = [];
     });
 
@@ -436,21 +554,59 @@ export class NutritionStore {
 
     const nextComidas: Record<string, ComidaItem[]> = {};
     const nextOriginales: Record<string, ComidaItem[]> = {};
+    const hoy = this.fechaHoy();
 
     const rawComidas = isPlainRecord(parsed['datosComidas']) ? parsed['datosComidas'] : null;
     const rawOriginales = isPlainRecord(parsed['datosOriginales']) ? parsed['datosOriginales'] : null;
 
+    if (rawComidas) {
+      for (const [clave, rawList] of Object.entries(rawComidas)) {
+        if (FORBIDDEN_KEYS.has(clave)) continue;
+        const desglose = desglosarClaveComida(clave);
+        if (!desglose || !Object.hasOwn(usuariosSanitizados, desglose.userKey)) continue;
+        const items = this.sanitizarItemsComida(rawList);
+        if (desglose.esFechada && desglose.fecha) {
+          nextComidas[clave] = items;
+        } else {
+          const claveFechada = construirClaveComida(desglose.userKey, hoy, desglose.comida);
+          nextComidas[claveFechada] = items;
+          nextComidas[clave] = items;
+        }
+      }
+    }
+
+    if (rawOriginales) {
+      for (const [clave, rawList] of Object.entries(rawOriginales)) {
+        if (FORBIDDEN_KEYS.has(clave)) continue;
+        const desglose = desglosarClaveComida(clave);
+        if (!desglose || !Object.hasOwn(usuariosSanitizados, desglose.userKey)) continue;
+        const items = this.sanitizarItemsComida(rawList);
+        if (desglose.esFechada && desglose.fecha) {
+          nextOriginales[clave] = items;
+        } else {
+          const claveFechada = construirClaveComida(desglose.userKey, hoy, desglose.comida);
+          nextOriginales[claveFechada] = items;
+          nextOriginales[clave] = items;
+        }
+      }
+    }
+
     for (const userKey of Object.keys(usuariosSanitizados)) {
       for (const c of COMIDAS) {
-        const clave = `${userKey}-${c}`;
-        nextComidas[clave] =
-          rawComidas && Object.hasOwn(rawComidas, clave)
-            ? this.sanitizarItemsComida(rawComidas[clave])
-            : [];
-        nextOriginales[clave] =
-          rawOriginales && Object.hasOwn(rawOriginales, clave)
-            ? this.sanitizarItemsComida(rawOriginales[clave])
-            : [];
+        const claveFechada = construirClaveComida(userKey, hoy, c);
+        const claveLegada = `${userKey}-${c}`;
+        if (!Object.hasOwn(nextComidas, claveFechada)) {
+          nextComidas[claveFechada] = [];
+        }
+        if (!Object.hasOwn(nextComidas, claveLegada)) {
+          nextComidas[claveLegada] = [];
+        }
+        if (!Object.hasOwn(nextOriginales, claveFechada)) {
+          nextOriginales[claveFechada] = [];
+        }
+        if (!Object.hasOwn(nextOriginales, claveLegada)) {
+          nextOriginales[claveLegada] = [];
+        }
       }
     }
 
@@ -489,11 +645,14 @@ export class NutritionStore {
             const rawComidas = parsed['datosComidas'];
             const nextComidas: Record<string, ComidaItem[]> = {};
             const nextOriginales: Record<string, ComidaItem[]> = {};
+            const hoy = this.fechaHoy();
             COMIDAS.forEach((c) => {
               const items = Object.hasOwn(rawComidas, c)
                 ? this.sanitizarItemsComida(rawComidas[c])
                 : [];
+              nextComidas[construirClaveComida(GHOST_USER_KEY, hoy, c)] = items;
               nextComidas[`${GHOST_USER_KEY}-${c}`] = items;
+              nextOriginales[construirClaveComida(GHOST_USER_KEY, hoy, c)] = [];
               nextOriginales[`${GHOST_USER_KEY}-${c}`] = [];
             });
             this.usuariosMap.set({ [GHOST_USER_KEY]: fantasma });
@@ -619,24 +778,40 @@ export class NutritionStore {
     }
   }
 
-  obtenerItemsComida(comida: string, usuario = this.usuarioActivo()): ComidaItem[] {
+  obtenerItemsComida(
+    comida: string,
+    usuario = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
+  ): ComidaItem[] {
     if (comida === 'total') {
-      if (usuario === this.usuarioActivo()) {
+      if (usuario === this.usuarioActivo() && fecha === this.fechaActiva()) {
         return this.totalItemsActivo();
       }
       const map = this.datosComidasMap();
       const result: ComidaItem[] = [];
       for (const c of COMIDAS) {
-        const lista = map[`${usuario}-${c}`];
+        const claveFechada = construirClaveComida(usuario, fecha, c);
+        const lista =
+          map[claveFechada] || (fecha === this.fechaHoy() ? map[`${usuario}-${c}`] : undefined);
         if (lista && lista.length > 0) result.push(...lista);
       }
       return result;
     }
-    return this.datosComidasMap()[`${usuario}-${comida}`] || [];
+    const map = this.datosComidasMap();
+    const claveFechada = construirClaveComida(usuario, fecha, comida);
+    return (
+      map[claveFechada] ||
+      (fecha === this.fechaHoy() ? map[`${usuario}-${comida}`] : undefined) ||
+      []
+    );
   }
 
-  calcularComida(comida: string, usuario = this.usuarioActivo()): Record<string, number | null> {
-    if (usuario === this.usuarioActivo()) {
+  calcularComida(
+    comida: string,
+    usuario = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
+  ): Record<string, number | null> {
+    if (usuario === this.usuarioActivo() && fecha === this.fechaActiva()) {
       if (comida === 'total') {
         return this.totalesTotalActivo();
       }
@@ -645,7 +820,7 @@ export class NutritionStore {
         return cached;
       }
     }
-    return calcularTotalesComida(this.obtenerItemsComida(comida, usuario));
+    return calcularTotalesComida(this.obtenerItemsComida(comida, usuario, fecha));
   }
 
   agregarAlimento(
@@ -653,6 +828,7 @@ export class NutritionStore {
     alimento: Alimento,
     peso: number,
     usuario = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
   ): { ok: boolean; focusPeso?: boolean } {
     if (!peso || isNaN(peso) || peso <= 0) {
       this.ui.mostrarToast('Peso inválido. Ingresá un valor mayor a 0.', 2000, 'error');
@@ -668,8 +844,8 @@ export class NutritionStore {
       return { ok: false, focusPeso: true };
     }
 
-    const totalesActuales = this.calcularComida(comida, usuario);
-    const totalesDia = this.calcularComida('total', usuario);
+    const totalesActuales = this.calcularComida(comida, usuario, fecha);
+    const totalesDia = this.calcularComida('total', usuario, fecha);
 
     let aguaPor100 = 0;
     let tieneSolidosExplicito = false;
@@ -707,11 +883,19 @@ export class NutritionStore {
       }
     }
 
-    const key = `${usuario}-${comida}`;
-    this.datosComidasMap.update((map) => ({
-      ...map,
-      [key]: [...(map[key] || []), { alimento, peso }],
-    }));
+    const key = construirClaveComida(usuario, fecha, comida);
+    this.datosComidasMap.update((map) => {
+      const anteriores =
+        map[key] || (fecha === this.fechaHoy() ? map[`${usuario}-${comida}`] : undefined) || [];
+      const updated = {
+        ...map,
+        [key]: [...anteriores, { alimento, peso }],
+      };
+      if (fecha === this.fechaHoy()) {
+        updated[`${usuario}-${comida}`] = [...anteriores, { alimento, peso }];
+      }
+      return updated;
+    });
 
     this.guardarEnStorage();
     this.verificarLluvia();
@@ -725,9 +909,10 @@ export class NutritionStore {
     unidadIngresada: string,
     cantidadConvertida: number,
     usuario = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
   ): boolean {
-    const totalesActuales = this.calcularComida(comida, usuario);
-    const totalesDia = this.calcularComida('total', usuario);
+    const totalesActuales = this.calcularComida(comida, usuario, fecha);
+    const totalesDia = this.calcularComida('total', usuario, fecha);
     const actualEnBase = (totalesActuales[nombre] as number) || 0;
     const actualEnDia = (totalesDia[nombre] as number) || 0;
     if (
@@ -737,7 +922,7 @@ export class NutritionStore {
       return false;
     }
 
-    const key = `${usuario}-${comida}`;
+    const key = construirClaveComida(usuario, fecha, comida);
     const nuevoItem: ComidaItem = {
       alimento: {
         nombre,
@@ -749,24 +934,43 @@ export class NutritionStore {
       peso: 100,
     };
 
-    this.datosComidasMap.update((map) => ({
-      ...map,
-      [key]: [...(map[key] || []), nuevoItem],
-    }));
+    this.datosComidasMap.update((map) => {
+      const anteriores =
+        map[key] || (fecha === this.fechaHoy() ? map[`${usuario}-${comida}`] : undefined) || [];
+      const updated = {
+        ...map,
+        [key]: [...anteriores, nuevoItem],
+      };
+      if (fecha === this.fechaHoy()) {
+        updated[`${usuario}-${comida}`] = [...anteriores, nuevoItem];
+      }
+      return updated;
+    });
 
     this.guardarEnStorage();
     this.verificarLluvia();
     return true;
   }
 
-  eliminarItem(comida: string, index: number, usuario = this.usuarioActivo()): void {
-    const key = `${usuario}-${comida}`;
+  eliminarItem(
+    comida: string,
+    index: number,
+    usuario = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
+  ): void {
+    const key = construirClaveComida(usuario, fecha, comida);
     this.datosComidasMap.update((map) => {
-      const actuales = [...(map[key] || [])];
+      const actuales = [
+        ...(map[key] || (fecha === this.fechaHoy() ? map[`${usuario}-${comida}`] : undefined) || []),
+      ];
       if (index >= 0 && index < actuales.length) {
         actuales.splice(index, 1);
       }
-      return { ...map, [key]: actuales };
+      const updated = { ...map, [key]: actuales };
+      if (fecha === this.fechaHoy()) {
+        updated[`${usuario}-${comida}`] = actuales;
+      }
+      return updated;
     });
 
     this.guardarEnStorage();
@@ -777,9 +981,13 @@ export class NutritionStore {
     comida: string,
     divisorTexto: string,
     usuario = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
   ): { ok: boolean } {
-    const key = `${usuario}-${comida}`;
-    const items = this.datosComidasMap()[key] || [];
+    const key = construirClaveComida(usuario, fecha, comida);
+    const items =
+      this.datosComidasMap()[key] ||
+      (fecha === this.fechaHoy() ? this.datosComidasMap()[`${usuario}-${comida}`] : undefined) ||
+      [];
     if (items.length === 0) return { ok: true };
 
     const divisor = parseFloat(divisorTexto.replace(',', '.'));
@@ -788,20 +996,24 @@ export class NutritionStore {
       return { ok: false };
     }
 
-    const actualesOrig = this.datosOriginales()[key];
+    const actualesOrig =
+      this.datosOriginales()[key] ||
+      (fecha === this.fechaHoy() ? this.datosOriginales()[`${usuario}-${comida}`] : undefined);
     if (!actualesOrig || actualesOrig.length === 0) {
-      this.datosOriginales.update((orig) => ({
-        ...orig,
-        [key]: items.map((item) => ({
-          alimento: {
-            ...item.alimento,
-            composicion: item.alimento?.composicion
-              ? { ...item.alimento.composicion }
-              : {},
-          },
-          peso: item.peso,
-        })),
+      const clonOrig = items.map((item) => ({
+        alimento: {
+          ...item.alimento,
+          composicion: item.alimento?.composicion ? { ...item.alimento.composicion } : {},
+        },
+        peso: item.peso,
       }));
+      this.datosOriginales.update((orig) => {
+        const updated = { ...orig, [key]: clonOrig };
+        if (fecha === this.fechaHoy()) {
+          updated[`${usuario}-${comida}`] = clonOrig;
+        }
+        return updated;
+      });
     }
 
     const divididos = items.map((item) => {
@@ -828,17 +1040,32 @@ export class NutritionStore {
       return nuevo;
     });
 
-    this.datosComidasMap.update((map) => ({ ...map, [key]: divididos }));
+    this.datosComidasMap.update((map) => {
+      const updated = { ...map, [key]: divididos };
+      if (fecha === this.fechaHoy()) {
+        updated[`${usuario}-${comida}`] = divididos;
+      }
+      return updated;
+    });
     this.guardarEnStorage();
     return { ok: true };
   }
 
-  revertirDivision(comida: string, usuario = this.usuarioActivo()): void {
-    const key = `${usuario}-${comida}`;
-    const originales = this.datosOriginales()[key];
+  revertirDivision(
+    comida: string,
+    usuario = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
+  ): void {
+    const key = construirClaveComida(usuario, fecha, comida);
+    const originales =
+      this.datosOriginales()[key] ||
+      (fecha === this.fechaHoy() ? this.datosOriginales()[`${usuario}-${comida}`] : undefined);
     if (!originales || originales.length === 0) return;
 
-    const items = this.datosComidasMap()[key] || [];
+    const items =
+      this.datosComidasMap()[key] ||
+      (fecha === this.fechaHoy() ? this.datosComidasMap()[`${usuario}-${comida}`] : undefined) ||
+      [];
     const revertidos = items.map((item, idx) => {
       const exactMatch =
         originales[idx]?.alimento?.nombre === item.alimento?.nombre ? originales[idx] : undefined;
@@ -859,8 +1086,20 @@ export class NutritionStore {
       return item;
     });
 
-    this.datosComidasMap.update((map) => ({ ...map, [key]: revertidos }));
-    this.datosOriginales.update((orig) => ({ ...orig, [key]: [] }));
+    this.datosComidasMap.update((map) => {
+      const updated = { ...map, [key]: revertidos };
+      if (fecha === this.fechaHoy()) {
+        updated[`${usuario}-${comida}`] = revertidos;
+      }
+      return updated;
+    });
+    this.datosOriginales.update((orig) => {
+      const updated = { ...orig, [key]: [] };
+      if (fecha === this.fechaHoy()) {
+        updated[`${usuario}-${comida}`] = [];
+      }
+      return updated;
+    });
     this.guardarEnStorage();
   }
 
@@ -1008,24 +1247,37 @@ export class NutritionStore {
       this.ordenUsuarios.update((ord) => [...ord, clave]);
 
       // Inicializar comidas vacías para el nuevo usuario y limpiar Calculadora Nutricional
+      // Inicializar comidas vacías para el nuevo usuario y limpiar Calculadora Nutricional
+      const hoy = this.fechaHoy();
       this.datosComidasMap.update((comMap) => {
         const next = { ...comMap };
         COMIDAS.forEach((c) => {
+          next[construirClaveComida(clave, hoy, c)] = [];
           next[`${clave}-${c}`] = [];
-          if (Object.hasOwn(next, `${GHOST_USER_KEY}-${c}`)) {
-            next[`${GHOST_USER_KEY}-${c}`] = [];
-          }
+          next[construirClaveComida(GHOST_USER_KEY, hoy, c)] = [];
+          next[`${GHOST_USER_KEY}-${c}`] = [];
         });
+        // Limpiar cualquier otra clave fechada del usuario fantasma
+        for (const k of Object.keys(next)) {
+          if (k.startsWith(`${GHOST_USER_KEY}-`)) {
+            next[k] = [];
+          }
+        }
         return next;
       });
       this.datosOriginales.update((origMap) => {
         const next = { ...origMap };
         COMIDAS.forEach((c) => {
+          next[construirClaveComida(clave, hoy, c)] = [];
           next[`${clave}-${c}`] = [];
-          if (Object.hasOwn(next, `${GHOST_USER_KEY}-${c}`)) {
-            next[`${GHOST_USER_KEY}-${c}`] = [];
-          }
+          next[construirClaveComida(GHOST_USER_KEY, hoy, c)] = [];
+          next[`${GHOST_USER_KEY}-${c}`] = [];
         });
+        for (const k of Object.keys(next)) {
+          if (k.startsWith(`${GHOST_USER_KEY}-`)) {
+            next[k] = [];
+          }
+        }
         return next;
       });
       this.usuarioActivo.set(clave);
@@ -1152,19 +1404,25 @@ export class NutritionStore {
     }));
   }
 
-  vaciarComidas(): void {
-    const activo = this.usuarioActivo();
+  vaciarComidas(usuario = this.usuarioActivo(), fecha = this.fechaActiva()): void {
+    const activo = usuario;
     this.datosComidasMap.update((map) => {
       const next = { ...map };
       COMIDAS.forEach((c) => {
-        next[`${activo}-${c}`] = [];
+        next[construirClaveComida(activo, fecha, c)] = [];
+        if (fecha === this.fechaHoy()) {
+          next[`${activo}-${c}`] = [];
+        }
       });
       return next;
     });
     this.datosOriginales.update((map) => {
       const next = { ...map };
       COMIDAS.forEach((c) => {
-        next[`${activo}-${c}`] = [];
+        next[construirClaveComida(activo, fecha, c)] = [];
+        if (fecha === this.fechaHoy()) {
+          next[`${activo}-${c}`] = [];
+        }
       });
       return next;
     });
@@ -1204,12 +1462,16 @@ export class NutritionStore {
       this.rain.detenerLluvia();
       return;
     }
-    const comMap = this.datosComidasMap();
-    const activar = COMIDAS.every((c) => (comMap[`${activo}-${c}`]?.length ?? 0) >= 1);
+    const comMap = this.datosComidas();
+    const activar = COMIDAS.every((c) => (comMap[c]?.length ?? 0) >= 1);
     this.rain.verificarLluvia(activar);
   }
 
-  compartirAlimentos(comida: string, usuarioOrigen = this.usuarioActivo()): void {
+  compartirAlimentos(
+    comida: string,
+    usuarioOrigen = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
+  ): void {
     const otrosUsuarios = this.perfilesHumanos()
       .map((u) => u.nombre)
       .filter((u) => u !== usuarioOrigen && u !== GHOST_USER_KEY);
@@ -1219,7 +1481,7 @@ export class NutritionStore {
       return;
     }
 
-    const items = this.datosComidasMap()[`${usuarioOrigen}-${comida}`] || [];
+    const items = this.obtenerItemsComida(comida, usuarioOrigen, fecha);
     if (items.length === 0) {
       this.ui.mostrarToast('No hay alimentos para compartir', 2000, 'info');
       return;
@@ -1252,7 +1514,7 @@ export class NutritionStore {
             return;
           }
 
-          const itemsActuales = this.datosComidasMap()[`${usuarioOrigen}-${comida}`] || [];
+          const itemsActuales = this.obtenerItemsComida(comida, usuarioOrigen, fecha);
           if (itemsActuales.length === 0) {
             this.ui.mostrarToast('No hay alimentos para compartir', 1800, 'info');
             return;
@@ -1263,8 +1525,8 @@ export class NutritionStore {
 
           for (const destUser of seleccionados) {
             if (!Object.hasOwn(mapa, destUser)) continue;
-            const totalesDestino = this.calcularComida(comida, destUser) || {};
-            const totalesDestinoDia = this.calcularComida('total', destUser) || {};
+            const totalesDestino = this.calcularComida(comida, destUser, fecha) || {};
+            const totalesDestinoDia = this.calcularComida('total', destUser, fecha) || {};
             let falla = false;
             const motivos = new Set<string>();
 
@@ -1309,7 +1571,7 @@ export class NutritionStore {
             if (falla) {
               bloqueados.push({ usuario: destUser, motivos: Array.from(motivos) });
             } else {
-              const keyDestino = `${destUser}-${comida}`;
+              const keyDestino = construirClaveComida(destUser, fecha, comida);
               const clonados = itemsActuales.map((i) => ({
                 alimento: {
                   ...i.alimento,
@@ -1317,10 +1579,20 @@ export class NutritionStore {
                 },
                 peso: i.peso,
               }));
-              this.datosComidasMap.update((map) => ({
-                ...map,
-                [keyDestino]: [...(map[keyDestino] || []), ...clonados],
-              }));
+              this.datosComidasMap.update((map) => {
+                const anteriores =
+                  map[keyDestino] ||
+                  (fecha === this.fechaHoy() ? map[`${destUser}-${comida}`] : undefined) ||
+                  [];
+                const updated = {
+                  ...map,
+                  [keyDestino]: [...anteriores, ...clonados],
+                };
+                if (fecha === this.fechaHoy()) {
+                  updated[`${destUser}-${comida}`] = [...anteriores, ...clonados];
+                }
+                return updated;
+              });
               exitos.push(destUser);
             }
           }
@@ -1357,22 +1629,27 @@ export class NutritionStore {
     );
   }
 
-  compartirResultados(comida: string, usuario = this.usuarioActivo()): string {
-    const totales = this.calcularComida(comida, usuario);
+  compartirResultados(
+    comida: string,
+    usuario = this.usuarioActivo(),
+    fecha = this.fechaActiva(),
+  ): string {
+    const totales = this.calcularComida(comida, usuario, fecha);
     const uObj = this.usuariosMap()[usuario];
     const vdrMap = uObj?.vdr ?? this.vdr();
     const distMap = uObj?.distribucionVDR ?? this.distribucionVDR();
     const nombreUsuario =
       usuario !== GHOST_USER_KEY ? soloLetras(uObj?.nombreVisual || usuario).trim() : '';
+    const fechaTexto = formatDateReadable(fecha, this.fechaHoy());
 
     const titulo =
       comida === 'total'
         ? nombreUsuario
-          ? `📊 Resultados Totales de ${nombreUsuario}`
-          : '📊 Resultados Totales'
+          ? `📊 Resultados Totales de ${nombreUsuario} (${fechaTexto})`
+          : `📊 Resultados Totales (${fechaTexto})`
         : nombreUsuario
-          ? `🍽️ ${comida} de ${nombreUsuario}`
-          : `🍽️ ${comida}`;
+          ? `🍽️ ${comida} de ${nombreUsuario} (${fechaTexto})`
+          : `🍽️ ${comida} (${fechaTexto})`;
     let texto = `${titulo}\n\n`;
 
     NUTRIENTES_PLANOS.forEach((n) => {

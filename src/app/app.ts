@@ -100,8 +100,4 @@ export class App {
       });
     });
   }
-
-  abrirPerfiles(): void {
-    this.ui.openPanel('panel1');
-  }
 }

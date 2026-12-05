@@ -30,12 +30,13 @@ import {
   PROFILE_SCROLL_INTERVAL_MS,
   ProfileDragStepResult,
 } from '../../utils/profile-drag.utils';
+import { BirthDatePicker } from '../birth-date-picker/birth-date-picker';
 import { EmojiPicker } from '../emoji-picker/emoji-picker';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-left-sidebar',
-  imports: [EditableInput, EmojiPicker],
+  imports: [EditableInput, EmojiPicker, BirthDatePicker],
   template: `
     <div class="sidebar-content">
       <div class="menu-section">
@@ -75,7 +76,6 @@ import { EmojiPicker } from '../emoji-picker/emoji-picker';
           <div
             id="btn-crear-perfil-sidebar"
             class="sidebar-perfil-item add"
-            [class.active]="creadorAbierto() && !editandoKey()"
             tabindex="0"
             role="button"
             [attr.aria-expanded]="creadorAbierto() && !editandoKey()"
@@ -151,22 +151,10 @@ import { EmojiPicker } from '../emoji-picker/emoji-picker';
                     />
                   </div>
 
-                  <div class="custom-food-field">
-                    <label class="custom-food-label" for="sidebar-input-fecha">Fecha de nacimiento</label>
-                    <input
-                      #fechaEl
-                      id="sidebar-input-fecha"
-                      type="text"
-                      class="custom-food-input sidebar-profile-input sidebar-profile-input-date"
-                      appEditableInput
-                      [maxDigitos]="10"
-                      maxlength="10"
-                      inputmode="numeric"
-                      placeholder="Ej: 14/01/1997"
-                      autocomplete="off"
-                      (input)="onFechaInput()"
-                    />
-                  </div>
+                  <app-birth-date-picker
+                    [fecha]="fechaNacimiento()"
+                    (fechaChange)="onFechaNacimientoChange($event)"
+                  />
 
                   <div class="sidebar-profile-metrics">
                     <div class="sidebar-profile-metric-row">
@@ -332,7 +320,6 @@ export class LeftSidebar {
   private readonly listaUsuariosRef = viewChild<ElementRef<HTMLDivElement>>('listaUsuarios');
   private readonly btnEditarRef = viewChild<ElementRef<HTMLButtonElement>>('btnEditar');
   private readonly nombreRef = viewChild<ElementRef<HTMLInputElement>>('nombreEl');
-  private readonly fechaRef = viewChild<ElementRef<HTMLInputElement>>('fechaEl');
   private readonly edadRef = viewChild<ElementRef<HTMLInputElement>>('edadEl');
   private readonly alturaRef = viewChild<ElementRef<HTMLInputElement>>('alturaEl');
   private readonly pesoRef = viewChild<ElementRef<HTMLInputElement>>('pesoEl');
@@ -341,6 +328,7 @@ export class LeftSidebar {
   readonly datosColapsados = signal(false);
   readonly editandoKey = signal<string | null>(null);
   readonly avatarSeleccionado = signal<string>('🙂');
+  readonly fechaNacimiento = signal<string>('');
 
   private focusTimer: ReturnType<typeof setTimeout> | null = null;
   private sortableInstance: Sortable | null = null;
@@ -409,6 +397,7 @@ export class LeftSidebar {
 
     this.editandoKey.set(null);
     this.avatarSeleccionado.set('🙂');
+    this.fechaNacimiento.set('');
     this.datosColapsados.set(false);
     this.creadorAbierto.set(true);
 
@@ -425,6 +414,7 @@ export class LeftSidebar {
 
     this.editandoKey.set(activo);
     this.avatarSeleccionado.set(emojiInicial);
+    this.fechaNacimiento.set(u.fechaNacimiento || '');
     this.datosColapsados.set(false);
     this.creadorAbierto.set(true);
 
@@ -432,7 +422,6 @@ export class LeftSidebar {
       if (this.focusTimer !== null) clearTimeout(this.focusTimer);
       this.focusTimer = setTimeout(() => {
         const nombreEl = this.nombreRef()?.nativeElement;
-        const fechaEl = this.fechaRef()?.nativeElement;
         const edadEl = this.edadRef()?.nativeElement;
         const alturaEl = this.alturaRef()?.nativeElement;
         const pesoEl = this.pesoRef()?.nativeElement;
@@ -441,7 +430,6 @@ export class LeftSidebar {
           nombreEl.value = u.nombreVisual || '';
           nombreEl.focus();
         }
-        if (fechaEl) fechaEl.value = u.fechaNacimiento || '';
         if (edadEl) edadEl.value = u.edad != null ? String(u.edad) : '';
         if (alturaEl) alturaEl.value = u.altura != null ? String(u.altura) : '';
         if (pesoEl) pesoEl.value = u.peso != null ? String(u.peso) : '';
@@ -454,11 +442,9 @@ export class LeftSidebar {
     if (this.focusTimer !== null) clearTimeout(this.focusTimer);
     this.focusTimer = setTimeout(() => {
       const nombreEl = this.nombreRef()?.nativeElement;
-      const fechaEl = this.fechaRef()?.nativeElement;
       const edadEl = this.edadRef()?.nativeElement;
       const alturaEl = this.alturaRef()?.nativeElement;
       const pesoEl = this.pesoRef()?.nativeElement;
-      if (fechaEl) fechaEl.value = '';
       if (edadEl) edadEl.value = '';
       if (alturaEl) alturaEl.value = '';
       if (pesoEl) pesoEl.value = '';
@@ -484,16 +470,16 @@ export class LeftSidebar {
     }
     this.creadorAbierto.set(false);
     this.editandoKey.set(null);
+    this.fechaNacimiento.set('');
     this.datosColapsados.set(false);
   }
 
-  onFechaInput(): void {
-    const fechaEl = this.fechaRef()?.nativeElement;
+  onFechaNacimientoChange(fecha: string): void {
+    this.fechaNacimiento.set(fecha);
     const edadEl = this.edadRef()?.nativeElement;
-    if (!fechaEl || !edadEl) return;
+    if (!edadEl) return;
 
-    const fecha = fechaEl.value.trim();
-    const edad = calcularEdadDesdeTexto(fecha);
+    const edad = calcularEdadDesdeTexto(fecha.trim());
     edadEl.value = edad !== null ? String(edad) : '';
   }
 
@@ -514,7 +500,6 @@ export class LeftSidebar {
 
   guardarPerfil(): void {
     const nombreEl = this.nombreRef()?.nativeElement;
-    const fechaEl = this.fechaRef()?.nativeElement;
     const edadEl = this.edadRef()?.nativeElement;
     const pesoEl = this.pesoRef()?.nativeElement;
     const alturaEl = this.alturaRef()?.nativeElement;
@@ -557,7 +542,7 @@ export class LeftSidebar {
 
         const peso = limpiarNumero(pesoEl);
         const altura = limpiarNumero(alturaEl);
-        const fechaNacimiento = fechaEl ? fechaEl.value.trim() : '';
+        const fechaNacimiento = this.fechaNacimiento().trim();
         const edadDesdeFecha = calcularEdadDesdeTexto(fechaNacimiento);
         const edad = fechaNacimiento ? edadDesdeFecha : limpiarNumero(edadEl);
 
@@ -572,6 +557,7 @@ export class LeftSidebar {
         });
         this.creadorAbierto.set(false);
         this.editandoKey.set(null);
+        this.fechaNacimiento.set('');
         this.datosColapsados.set(false);
         this.drawer.closeAll();
       },

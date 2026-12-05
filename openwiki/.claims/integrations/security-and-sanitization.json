@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:10df84ee30d1e74979e2d1d69f42549fea53b3675e55df9111d90f4528265dd0",
+  "pageVersion": "sha256:d32acce678565b1564a4c42bdb196f6407115127741ca6c1530ce829b17fffe1",
   "claims": [
     {
       "id": "sec-foods-prototype-guard",
@@ -17,12 +17,12 @@
       "statement": "NutritionStore aplica acotación numérica (MAX_PESO_ALIMENTO_G, MAX_NUTRIENTE_TOTAL), FORBIDDEN_KEYS y Object.hasOwn al sanitizar perfiles e ingestas persistidas.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L24-L35",
+          "resource": "repo://src/app/services/nutrition-store.ts#L32-L43",
           "version": "repo-lines-v1:d2ad190350e5b0096820f1726a99be37849f0334a9d924ae1babc23f7e88cf94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNThlNmI5ZjU0ZWNiMmNhZDJjODIwM2ViZWVkYzkyZDQ1ZGE2YjZlOWQ2N2U4ZGY3YjEyNWNhYTc3NzY4YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZDI4M2RmMmI5NmY4MGM1YWU1NTA4MjgyODhkMmY1N2Q0NzgwNTg3ZDFmM2VkOWZkNDVhYzVlYzU0YzBmOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZTQ2NDA5YWU4Zjg3NjQxZmYyODdjY2M0MzA2ZmEzZGEyZmI2N2JjNGViOTkwMWM0OTM5OTMzOTg5MThjNzgifQ"
         },
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L355-L605",
-          "version": "repo-lines-v1:c2cac143c4469f5cffb5a43e5e9bf18113b1593518478d5d6f160e35d521b0fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4Y2QyMTFlZmRhNGFjYzk3MmNhYjIxNjI1Zjk5ZjNiZjFhNzk1NzI1NWQ1OTM0MGI0M2IwOGM0MjIyMmFkMmM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmY2ViMjcwMTRmOTI5ZTNkZDAxYjQ2ZDJlNTQ5YjIwOGZhOGY3YWQxYmNjMzBjNDgyMWRkMmEwYmRhZmFjODczIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZDRiMWQ5YThjNDczNjVmNDYwNGVjNjUzYTZmMmVkNTMwMTg2NWNkYzY1YWZjZDViM2QxYzVjMjVlNzIzNmRjIn0"
+          "resource": "repo://src/app/services/nutrition-store.ts#L473-L764",
+          "version": "repo-lines-v1:bb978215318b43acb6eda71f81a1ae8c68d31339da0bdd95e8ade8d7124aa13f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjkyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4Y2QyMTFlZmRhNGFjYzk3MmNhYjIxNjI1Zjk5ZjNiZjFhNzk1NzI1NWQ1OTM0MGI0M2IwOGM0MjIyMmFkMmM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmY2ViMjcwMTRmOTI5ZTNkZDAxYjQ2ZDJlNTQ5YjIwOGZhOGY3YWQxYmNjMzBjNDgyMWRkMmEwYmRhZmFjODczIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZDRiMWQ5YThjNDczNjVmNDYwNGVjNjUzYTZmMmVkNTMwMTg2NWNkYzY1YWZjZDViM2QxYzVjMjVlNzIzNmRjIn0"
         }
       ]
     },
@@ -38,17 +38,17 @@
     },
     {
       "id": "sec-agents-ban-unsafe-dom",
-      "statement": "AGENTS.md prohíbe bypassSecurityTrust* y exige Object.hasOwn más bloqueo de claves prototipo sobre toda deserialización.",
+      "statement": "AGENTS.md prohíbe bypassSecurityTrust* y exige Object.hasOwn más bloqueo de claves prototipo sobre las 4 claves de localStorage y toda deserialización JSON.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L25-L34",
-          "version": "repo-lines-v1:fb1a2676b0535c15ebb9c472f9a2cdf2cd31069924d5848626a91ed092f51b2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNmQ5YWM5ZGU2MmVmMjU0ZDk0MGRmMjNiZTNmYTg4Y2ZhMTRiMWU1ZWMxZDhiNTY1ZDg1NWZlZjM3ZmFkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxMjhmNGZlM2Y1ODEyM2UxMzhlZmU0ZTA5YjlmZWU0MWMwMDFiNjIxMmM1MjQ5NWRiY2FmMTQ5NjdkOTEzMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYWM0MGYxYzBmZTA5ZjhlMzg2MzVkZTc0ZmNmNGQxYzg5MTI1MzhlNmY3M2M3NDQ5ODlmYjRmMjQ4NzE5YjQifQ"
+          "resource": "repo://AGENTS.md#L27-L45",
+          "version": "repo-lines-v1:fa1baa7fcdfedf997b6f5e0b2606507b4da8068470d39b0014772a0ce4aec7f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ODgzYzg0Yzk3Zjk3ZGZiMWMxNDc1ZmIzN2I0MGRhMGYwNmE0M2EwYjc1NjExNjlhNWM2MzE4MDlmMzVjOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NzBjNmFiMzUxMTJmNGM4Mjc0ZmE1ZDY1MzFhNTA1YzAwMWNhY2E1MTFhMDhmMDQ4NjcwZTU5MTdhYTA5MTAifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T23:46:44.354Z"
+    "at": "2026-12-05T02:20:39.066Z"
   }
 }

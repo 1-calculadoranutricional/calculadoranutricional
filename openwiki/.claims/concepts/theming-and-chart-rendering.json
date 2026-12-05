@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7bee496c72006d2a4070b7abcb176ced8ef4d455bc1c676b581e1afac7948d0a",
+  "pageVersion": "sha256:2ac5bbb60ceaa23d3cb9a6ec8ed1028352b483e37ec71d212bed5a218f3fd3c4",
   "claims": [
     {
       "id": "theme-donut-matchmedia-scheme-sync",
@@ -14,11 +14,11 @@
     },
     {
       "id": "theme-styles-css-variables",
-      "statement": "src/styles.css define la paleta completa claro/oscuro mediante tokens CSS, @media (prefers-color-scheme: dark) y light-dark().",
+      "statement": "src/styles.css define la paleta completa claro/oscuro mediante tokens CSS, @media (prefers-color-scheme: dark), light-dark() y el mapeo --mat-sys-* / .nutri-mat-datepicker-panel.",
       "evidence": [
         {
-          "resource": "repo://src/styles.css#L1-L101",
-          "version": "repo-lines-v1:631f31dc412002b9ad185e8eb61883d0d34c3ea3d9ef593d971a030d5fde9806:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MjA3MGUwYjQ1YmIyMDFiMmI4MzhhNTJhYWFhNmU5NjVmOTY0ZTBiNTQyZDk3ZjFmZTUxN2ZlNTljNGI3NWE4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNGUyNjNiOWQ5Y2JjZDE3OWI0ZGJlOThjNTUzYTlmZTVmYTJmMjNjZGM4MGJmNjllODBjMzUyYTZmYWU0MDZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MGNjMmM3ZjY0ZjlmYTU2YmQ0OGU4ZjBkMGQ2Y2FhM2RlYWJiN2ZjMTQ1MGNkNTY3MDE2ZjRlZmU1OTdiMDAxIn0"
+          "resource": "repo://src/styles.css#L1-L130",
+          "version": "repo-lines-v1:c65b8fd82e2b82fa3aebd4e4900d5b84bef6ae4f964a12e9e6aaa4fa525a56c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MjA3MGUwYjQ1YmIyMDFiMmI4MzhhNTJhYWFhNmU5NjVmOTY0ZTBiNTQyZDk3ZjFmZTUxN2ZlNTljNGI3NWE4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTAzNWU3OWQ1MTQ0ZTE2M2FlMzhjZGM5NDJlOWY1MTA4NTdmNzExYTM1MTdjZmE0ODRiZDZiY2IwZmZhN2Y2In0"
         }
       ]
     },
@@ -45,6 +45,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T23:46:44.354Z"
+    "at": "2026-12-05T02:20:39.066Z"
   }
 }

@@ -53,19 +53,7 @@
             {{ drawer.leftOpen() ? 'left_panel_close' : 'left_panel_open' }}
           </span>
         </button>
-        <button
-          type="button"
-          id="btn-header-perfiles"
-          class="header-profile-trigger"
-          aria-label="Abrir perfiles"
-          title="Perfiles"
-          (click)="abrirPerfiles()"
-        >
-          @if (store.esPerfilHumanoActivo() && store.usuarioActualObj()?.emoji; as emoji) {
-            <span class="header-profile-emoji" aria-hidden="true">{{ emoji }}</span>
-          }
-          <h1>{{ store.tituloCalculadora() }}</h1>
-        </button>
+        <h1>Calculadora Nutricional</h1>
         <button
           #openRightBtnEl
           type="button"
@@ -84,6 +72,26 @@
     </header>
 
     <main>
+      @if (store.esFechaHistorica()) {
+        <div class="historial-banner" role="status">
+          <div class="historial-banner-content">
+            <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+            <div class="historial-banner-text">
+              <span class="historial-tag">Registro histórico</span>
+              <strong class="historial-fecha">{{ store.fechaActivaLegible() }}</strong>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn-volver-hoy"
+            (click)="store.seleccionarFechaHoy()"
+            title="Volver a los registros de hoy"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">today</span>
+            <span>Volver a hoy</span>
+          </button>
+        </div>
+      }
       @for (comida of comidas; track comida) {
         <app-meal-section [comida]="comida" />
       }

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a3003bbb78bc16f718d79c3d04bdf153a01246ad9a26559bde7ff8403d4504eb",
+  "pageVersion": "sha256:0eab640458a7596957ebea00b9b6c912c4d4a675bfa33cd934dfb5932cb3088a",
   "claims": [
     {
       "id": "left-sidebar-total-summary-gate",
       "statement": "LeftSidebar habilita el acceso Resumen total según store.mostrarResumenTotal() (>= 2 comidas con alimentos) y dispara ui.requestTotalView().",
       "evidence": [
         {
-          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L281-L290",
-          "version": "repo-lines-v1:c851e184d3b06de6fd86c0663c69da8648eba6d03e0b1aafb53b6d4c0b6dff5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMWMzMWRjZGNiMGY0ZWFmODhjY2I2YThjYTg5OTJjNzUzMzUwMzZlYjk5NzMxZGE4N2E4MjEzY2Q5NzQzMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhMGJlMWE4MTBiYTQ2OTc3NDJmYzBiMmJhNWUyOGVlYjVhMWYyYzg5OTYyYjkxZGIxYTZhZjdhY2Q4ZDA2MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhOWRhY2E1ZDIxODJhZGI1YTk4NDczOGI0MDY4MjI0MDIyYmE1MmE0MTM0ZGM3OTBkMTFmM2M3MTA2ZDhkZWIifQ"
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L279-L287",
+          "version": "repo-lines-v1:00d206d10e38fac015cd2093053613a2b84c17d121f750de22dd12be5c10fefa:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ5YWEzZmE4NWQyYzljNDgzOGQ3YTVhNmI5YTAxMGYzNGIyNGM4OGJmNWQzOWUxOWY3ZGIwYmM3Nzk4MDNiZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MmY2MGQ4NTkwYTU3OWNmNDZmOGQ2NzM3OGM0YzU3MmI5NjJjZWNjZGI5MGM3YTVmN2I0MmI5NjA3ODJhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjlmYTE2Y2Q3NDliMGQ1N2E0ZjhjZTA0YzM1NDUyOGM2ZTEwMTZkMmYzYWYzNDY0N2I3Yjk1N2E0ZjIxMWQyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTgwNThhNmIwYjdlNmFkN2VkNTA1NTJjZDdmY2Y4ZmZhOTg1OGYzNmFiMGYxYThjMWQwOWI3NWI1NTM2OWJmMCJ9"
         }
       ]
     },
@@ -31,20 +31,10 @@
           "version": "repo-lines-v1:b0299c1e3f946e24a1407bbe135e65457329e4c69e0a038588a6989e90910b08:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDE3MWJlZTZmMWVmZDA1M2M2MTc5Mzc0YmNkZDYzODRhZDQxNWI2ZjA1NWIxZGY3NjI2Y2RhNDA5Mzg3M2Q0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
-    },
-    {
-      "id": "total-compartir-clipboard-formatter",
-      "statement": "NutritionStore.compartirResultados incluye el nombre del perfil activo si no es fantasma, exporta nutrientes con consumo != 0 o límites en 0 con iconos ✔️, ❗ y ❌, y copia el reporte al portapapeles.",
-      "evidence": [
-        {
-          "resource": "repo://src/app/services/nutrition-store.ts#L1360-L1419",
-          "version": "repo-lines-v1:55a14d96341f5f1e96c24e9a4da1a548de033fdef71c0f5ed367c81330691ea7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiY2Y5ZTc3NjY3OTNhODgyMTE1ODdjOWVhMjRjOGUwNzZjNmU0NGU2NThkODk4NzJhMmZkNTg3Y2UzOGUyYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
-        }
-      ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T23:46:44.354Z"
+    "at": "2026-12-05T02:20:39.066Z"
   }
 }

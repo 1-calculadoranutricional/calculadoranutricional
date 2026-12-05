@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/app/data/foods.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T23:46:44.354Z"
+  at: "2026-12-05T02:20:39.066Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T23:46:44.354Z"
+    at: "2026-12-05T02:20:39.066Z"
 ---
 
 # Catálogo de alimentos y validación bioquímica

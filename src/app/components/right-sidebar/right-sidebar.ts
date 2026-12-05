@@ -3,12 +3,19 @@ import { COMIDAS, DISTRIBUCION_VDR_BASE, VDR_BASE } from '../../data/nutrients.d
 import { DrawerController } from '../../services/drawer-controller';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
+import { MealCalendar } from '../meal-calendar/meal-calendar';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MealCalendar],
   selector: 'app-right-sidebar',
   template: `
     <div class="sidebar-content">
+      <div class="menu-section menu-calendar-section">
+        <div class="menu-section-title">Historial de Comidas</div>
+        <app-meal-calendar />
+      </div>
+
       <div class="menu-section">
         <div class="menu-section-title">Valores Diarios (VDR%)</div>
         <button type="button" class="menu-item" (click)="abrirDistribucion()">
@@ -36,6 +43,12 @@ import { UiOverlay } from '../../services/ui-overlay';
 
       <div class="menu-section right-summary-box">
         <div class="menu-section-title right-summary-title">Metas activas</div>
+        <div class="right-summary-row">
+          <span>Fecha</span>
+          <strong [title]="store.fechaActiva()">
+            {{ store.fechaActivaLegible() }}
+          </strong>
+        </div>
         <div class="right-summary-row">
           <span>Perfil</span>
           <strong>

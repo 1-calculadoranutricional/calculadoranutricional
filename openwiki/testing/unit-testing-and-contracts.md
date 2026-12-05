@@ -19,6 +19,8 @@ sources:
     resource: "repo://src/app/services/foods-catalog.spec.ts"
   - id: "openwiki-source-68d444f7bd925a0fadeb5ebc"
     resource: "repo://src/app/utils/profile-logic.spec.ts"
+  - id: "openwiki-source-ca6daf4e5abe6f3c318af4e1"
+    resource: "repo://tests/birth-date-utils.test.ts"
   - id: "openwiki-source-b60166ff20ddfb5bd61d2c57"
     resource: "repo://tests/nutrition-utils.test.ts"
   - id: "openwiki-source-d39d7918c0109b52ba82ae96"
@@ -27,10 +29,10 @@ sources:
     resource: "repo://tests/profile-drag.test.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-04T23:46:44.354Z"
+  at: "2026-12-05T02:20:39.066Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-04T23:46:44.354Z"
+    at: "2026-12-05T02:20:39.066Z"
 ---
 
 # Pruebas unitarias con Vitest, `node:test` y contratos DOM
@@ -41,9 +43,9 @@ La suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=fals
 
 | Archivo de pruebas | Alcance principal | Verificaciones destacadas |
 | --- | --- | --- |
-| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, reordenamiento de borde a borde en menú izquierdo a 290 px, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |
+| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación/edición/cambio/reorden/eliminación de perfiles, calendario Material de fecha de nacimiento (`BirthDatePicker`) con botón izquierdo de apertura y botón derecho de limpieza, reordenamiento de borde a borde en menú izquierdo a 290 px, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist VDR y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |
 | [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |
-| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts), [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) y [`profile-drag.test.ts`](../../tests/profile-drag.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, derivación en runtime de `Sólidos totales`, límites VDR, ajuste del grafo (`computeGraphFitView`) y paso continuo de arrastre en bordes (`computeProfileDragStep`) |
+| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts), [`birth-date-utils.test.ts`](../../tests/birth-date-utils.test.ts), [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) y [`profile-drag.test.ts`](../../tests/profile-drag.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, validación/formateo `DD/MM/AAAA` (`birth-date.utils.ts`), derivación en runtime de `Sólidos totales`, límites VDR, ajuste del grafo (`computeGraphFitView`) y paso continuo de arrastre en bordes (`computeProfileDragStep`) |
 | [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes, `foods.json` y carga de catálogo | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas, presets clínicos y carga asíncrona/reintento de `FoodsCatalog.cargarAlimentos()` |
 | [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | `construirAlimentoPersonalizado`, CRUD propio y endurecimiento | Validaciones bioquímicas y fórmula Atwater por 100 g, CRUD de alimentos personalizados con recarga en `localStorage` y bloqueo anti-prototipos en `normalizarAlimento` y `NutritionStore` |
 | [`emoji-rain.spec.ts`](../../src/app/services/emoji-rain.spec.ts) | Servicio `EmojiRain` | Tope estricto `MAX_EMOJIS_LLUVIA = 20`, auto-desactivación al caer o hacer clic en el 20.º emoji y reinicio de ciclo tras bajar de 4 comidas |
@@ -57,7 +59,7 @@ Cualquier refactorización visual o de ciclo de vida debe respetar estos contrat
 2. **Índices y resumen del menú derecho (`#rightSidebar`):** Las pruebas inspeccionan los accesos y filas de `Metas activas` (incluyendo la fila `Perfil`, energía diaria y reparto por comida).
 3. **Drawer táctil GPU sin cambio de `width`:** Las pruebas simulan eventos `touchstart`/`touchmove`/`touchend` sobre `#rightSidebar` en viewport móvil validando desplazamiento continuo con `translateX()` entre los estados `0`, `1` (290 px) y `2` (pantalla completa).
 4. **Tabla de nutrientes no esenciales y `Lím. 0`:** Se comprueba explícitamente que la cuarta `.seccion-card` corresponda a `Nutrientes no esenciales`, muestre `Límite%` o `VDR%` según `esLimite`, y marque `Excedido` en `--red` cuando un límite `0` es superado.
-5. **Flujo multi-perfil en `#panel1` y `#meal-page`:** Valida apertura desde `#btn-header-perfiles`, autocalculado de `#input-edad` desde `#input-fecha`, aislamiento de comidas entre perfiles, `.divisor-box` / `.btn-divisor-revertir` y `.btn-compartir-perfiles` con checklist `AlertModal`.
+5. **Flujo multi-perfil en `#panel1` y `#meal-page`:** Valida cabecera sin botón de perfiles (`<h1>Calculadora Nutricional</h1>`), autocalculado de `#input-edad` desde `#input-fecha`, aislamiento de comidas entre perfiles, `.divisor-box` / `.btn-divisor-revertir` y `.btn-compartir-perfiles` con checklist `AlertModal`.
 
 ## Enlaces relacionados
 

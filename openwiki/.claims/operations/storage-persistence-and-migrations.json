@@ -1,24 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2980f06b66275657b86c18163a0cd1e60e2245932f2857602210a7c18a525347",
+  "pageVersion": "sha256:5f1414bb4f41e93363208dbb30b2688b9c347b99f7d7155493a1edfb86bd0952",
   "claims": [
     {
       "id": "storage-v2-v1-keys",
       "statement": "NutritionStore define STORAGE_KEY='calculadora_nutricional_state_v2', LEGACY_STORAGE_KEY='calculadora_nutricional_state_v1' y GHOST_USER_KEY='Calculadora Nutricional'.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L24-L31",
+          "resource": "repo://src/app/services/nutrition-store.ts#L32-L39",
           "version": "repo-lines-v1:44d052df34d038686c1f2fc4c3e1790ec6f3a99df3d4bca5cf46151b07ae34ac:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1OGU2YjlmNTRlY2IyY2FkMmM4MjAzZWJlZWRjOTJkNDVkYTZiNmU5ZDY3ZThkZjdiMTI1Y2FhNzc3NjhhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZkMjgzZGYyYjk2ZjgwYzVhZTU1MDgyODI4OGQyZjU3ZDQ3ODA1ODdkMWYzZWQ5ZmQ0NWFjNWVjNTRjMGY4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWViZGJmNjA5ZDRlNzZkYjVjMTczODgwZTIwYWRhZmY5MWM2NjNhNWVlNjFiMmM3ZDA5YThjMDg1NDdiYTk0ZSJ9"
-        }
-      ]
-    },
-    {
-      "id": "storage-v1-migration-and-save",
-      "statement": "NutritionStore hidrata esquemas multi-perfil desde v2 o v1 mediante hidratarMultiPerfil y migra payloads v2 de usuario único hacia el perfil fantasma base.",
-      "evidence": [
-        {
-          "resource": "repo://src/app/services/nutrition-store.ts#L402-L620",
-          "version": "repo-lines-v1:6c816d864af41b8ca16615dea2d22cb1f438695056b364df08f0dfcf3a53825d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmZmJkZDQzYjI0MTljNTc5MjEzM2UyNDU0MWJjMDkwNzY1NTgzMTIyYjI4MDVhODU2MzhiYzRlYjI4NDM1NTYxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNjI2ZTk4ZWUzZGVhNDJlZWUyMzU3NzRjOTMwNjhlMjVhNjNiMjg4MDhmYzU4MWRhODZkNTVjOGU3NDU5M2M3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NWY3OTU0MWNkYjA2NTdmYTdlMjYxNWY4OWMzNGIwODFkOWFiMzEwODY0ZjE2YjE0MWI5YTY0ZGEwNGM1ZDlmIn0"
         }
       ]
     },
@@ -39,6 +29,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-04T23:46:44.354Z"
+    "at": "2026-12-05T02:20:39.066Z"
   }
 }

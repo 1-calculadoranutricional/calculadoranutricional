@@ -139,10 +139,14 @@ describe('App', () => {
     expect(rightBtn).toBeTruthy();
     expect(rightBtn.classList.contains('icon-button')).toBe(true);
 
-    const headerTitleBtn = host.querySelector('#btn-header-perfiles') as HTMLButtonElement;
-    expect(headerTitleBtn).toBeTruthy();
-    expect(headerTitleBtn.querySelector('h1')?.textContent?.trim()).toBe('Calculadora Nutricional');
-    expect(headerTitleBtn.querySelector('.header-profile-icon')).toBeNull();
+    const headerTitle = host.querySelector('header .header-content > h1') as HTMLHeadingElement;
+    expect(headerTitle).toBeTruthy();
+    expect(headerTitle.textContent?.trim()).toBe('Calculadora Nutricional');
+    expect(headerTitle.closest('button')).toBeNull();
+    expect(host.querySelector('#btn-header-perfiles')).toBeNull();
+    expect(host.querySelector('.header-profile-trigger')).toBeNull();
+    expect(host.querySelector('.header-profile-icon')).toBeNull();
+    expect(host.querySelector('.header-profile-emoji')).toBeNull();
   });
 
   it('should display card percentages with one decimal place (0.0%)', () => {
@@ -1250,8 +1254,8 @@ describe('App', () => {
     store.agregarAlimento('Desayuno', ALIMENTOS[0], 100);
     expect(store.obtenerItemsComida('Desayuno').length).toBe(1);
 
-    // Open Profiles panel from header trigger
-    (host.querySelector('#btn-header-perfiles') as HTMLButtonElement).click();
+    // Open Profiles panel
+    ui.openPanel('panel1');
     fixture.detectChanges();
     expect(ui.activePanel()).toBe('panel1');
 
@@ -1288,6 +1292,8 @@ describe('App', () => {
 
     expect(store.esPerfilHumanoActivo()).toBe(true);
     expect(store.tituloCalculadora()).toBe('Ana');
+    expect(host.querySelector('header h1')?.textContent?.trim()).toBe('Calculadora Nutricional');
+    expect(host.querySelector('header .header-profile-emoji')).toBeNull();
     expect(store.perfilesHumanos().length).toBe(1);
     expect(store.usuarioActualObj()?.edad).toBe(30);
     expect(store.obtenerItemsComida('Desayuno', 'Calculadora Nutricional').length).toBe(0);
@@ -1629,8 +1635,10 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
-    (host.querySelector('#btn-crear-perfil-sidebar') as HTMLElement).click();
+    const crearBtn = host.querySelector('#btn-crear-perfil-sidebar') as HTMLElement;
+    crearBtn.click();
     fixture.detectChanges();
+    expect(crearBtn.classList.contains('active')).toBe(false);
     await fixture.whenStable();
     fixture.detectChanges();
     await new Promise((r) => setTimeout(r, 40));
@@ -1832,6 +1840,94 @@ describe('App', () => {
         value: originalInnerWidth,
       });
     }
+  });
+
+  it('should select and clear birth date via Material multi-year calendar with left calendar button and right clear button', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const store = TestBed.inject(NutritionStore);
+
+    (host.querySelector('#btn-crear-perfil-sidebar') as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(host.querySelector('#sidebar-calendar-mode')).toBeNull();
+
+    const wrap = host.querySelector('.sidebar-date-input-wrap') as HTMLElement;
+    expect(wrap).toBeTruthy();
+    const openBtn = wrap.querySelector('#sidebar-date-open-material') as HTMLButtonElement;
+    const matInput = wrap.querySelector('#sidebar-input-fecha') as HTMLInputElement;
+    const edadInput = host.querySelector('#sidebar-input-edad') as HTMLInputElement;
+    expect(openBtn).toBeTruthy();
+    expect(matInput).toBeTruthy();
+    expect(openBtn.compareDocumentPosition(matInput) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(wrap.querySelector('#sidebar-date-clear-material')).toBeNull();
+
+    const selectDateViaMaterial = async () => {
+      openBtn.click();
+      fixture.detectChanges();
+      await new Promise((r) => setTimeout(r, 50));
+      fixture.detectChanges();
+
+      const cellsYear = Array.from(
+        document.body.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'),
+      );
+      const y1997 = cellsYear.find((c) => c.textContent?.trim() === '1997');
+      expect(y1997).toBeTruthy();
+      y1997!.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const cellsMonth = Array.from(
+        document.body.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'),
+      );
+      const jan = cellsMonth.find((c) => /ene/i.test(c.textContent || ''));
+      expect(jan).toBeTruthy();
+      jan!.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const cellsDay = Array.from(
+        document.body.querySelectorAll<HTMLButtonElement>('.mat-calendar-body-cell'),
+      );
+      const day14 = cellsDay.find((c) => c.textContent?.trim() === '14');
+      expect(day14).toBeTruthy();
+      day14!.click();
+      fixture.detectChanges();
+      await new Promise((r) => setTimeout(r, 250));
+      fixture.detectChanges();
+    };
+
+    await selectDateViaMaterial();
+    expect(matInput.value).toBe('14/01/1997');
+    expect(Number(edadInput.value)).toBeGreaterThanOrEqual(28);
+
+    const clearBtn = wrap.querySelector('#sidebar-date-clear-material') as HTMLButtonElement;
+    expect(clearBtn).toBeTruthy();
+    expect(matInput.compareDocumentPosition(clearBtn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    clearBtn.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(matInput.value).toBe('');
+    expect(edadInput.value).toBe('');
+    expect(wrap.querySelector('#sidebar-date-clear-material')).toBeNull();
+
+    await selectDateViaMaterial();
+    expect(matInput.value).toBe('14/01/1997');
+
+    const nombreInput = host.querySelector('#sidebar-input-nombre-usuario') as HTMLInputElement;
+    nombreInput.value = 'Lucía';
+    (host.querySelector('#sidebar-btn-guardar-perfil') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const confirmAccept = host.querySelector('#alerta-aceptar') as HTMLButtonElement;
+    confirmAccept.click();
+    await new Promise((r) => setTimeout(r, 150));
+    fixture.detectChanges();
+
+    expect(store.usuariosMap()['Lucía']?.fechaNacimiento).toBe('14/01/1997');
   });
 });
 
