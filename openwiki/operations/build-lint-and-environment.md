@@ -4,7 +4,7 @@ title: "Compilación, linting y restricciones de entorno"
 description: "Configuración de Angular CLI (@angular/build), activos de Emojibase ES, presupuestos CSS/JS, puerto 3000 y exclusiones .openwikiignore."
 language: "es"
 tags: ["build", "angular-cli", "eslint", "budgets", "emojibase"]
-updated: "2026-12-03"
+updated: "2026-12-05"
 related: ["../quickstart.md", "storage-persistence-and-migrations.md", "../integrations/agent-skills-and-tooling.md"]
 sources:
   - id: "openwiki-source-e119253b3c3737247dc63f2a"
@@ -15,12 +15,14 @@ sources:
     resource: "repo://metadata.json"
   - id: "openwiki-source-5b54a58d1b51cd490b0e7162"
     resource: "repo://package.json"
+  - id: "openwiki-source-7335dab2b9628607110f6b96"
+    resource: "repo://src/index.html"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T01:26:28.061Z"
+  at: "2026-12-06T03:21:16.679Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T01:26:28.061Z"
+    at: "2026-12-06T03:21:16.679Z"
 ---
 
 # Compilación, linting y restricciones de entorno
@@ -31,21 +33,22 @@ La aplicación utiliza el toolchain oficial de **Angular CLI 21** (`@angular/bui
 
 [`angular.json`](../../angular.json) define los siguientes parámetros clave en el objetivo `build`:
 
-- **Builder moderno:** `@angular/build:application` con `browser: "src/main.ts"`, `styles: ["src/styles.css"]`, publicación estática de `public/` (donde residen `assets/data/foods.json` y `assets/data/openwiki-graph.json`) y copia directa de `data.json` y `messages.json` de `node_modules/emojibase-data/es` hacia `/assets/emojibase/es` para mantener los datos de emojis fuera del bundle principal.
+- **Builder moderno:** `@angular/build:application` con `browser: "src/main.ts"`, `styles: ["src/styles.css"]`, publicación estática de `public/` (donde residen `assets/data/foods.json`, `assets/data/openwiki-graph.json` y las fuentes offline `assets/fonts/google-sans-flex-latin.woff2`, `google-sans-flex-latin-ext.woff2` y `material-symbols-outlined.woff2` precargadas desde [`src/index.html`](../../src/index.html)) y copia directa de `data.json` y `messages.json` de `node_modules/emojibase-data/es` hacia `/assets/emojibase/es` para mantener los datos de emojis fuera del bundle principal.
 - **Presupuestos de tamaño en producción:**
   - Bundle `initial`: advertencia en `1MB`, error en `2MB`.
   - `anyComponentStyle`: advertencia en `4kB`, error en `8kB`. Por esta razón los estilos compartidos y extensos (incluyendo el selector de perfiles, tarjetas de carrusel y filas de emojis) se centralizan en [`src/styles.css`](../../src/styles.css) en lugar de inflar hojas por componente.
+  - En configuración `development`, desactiva `optimization` y `extractLicenses` y habilita `sourceMap: true`.
 - **Servidor de desarrollo:** [`package.json`](../../package.json) fija `npm run dev` sobre `--port=3000 --host=0.0.0.0 --allowed-hosts=true` con soporte condicional `DISABLE_HMR` para entornos iFrame sin HMR activo.
 
 ## Linting estático y tipos estrictos
 
-- `npm run lint` invoca `ng lint` respaldado por `eslint` + `typescript-eslint` + `angular-eslint`.
-- `npm test -- --watch=false` ejecuta Vitest con entorno `jsdom` sobre todos los archivos `*.spec.ts`, mientras que `npx --yes tsx --test tests/nutrition-utils.test.ts` valida utilidades puras con `node:test`.
+- `npm run lint` invoca `ng lint` (respaldado por `eslint` + `typescript-eslint` + `angular-eslint`) seguido de `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check --strict`, bloqueando `lint_applet` si quedan archivos en `src/` o `tests/` sin cobertura o deriva sin sincronizar.
+- `npm test -- --watch=false` ejecuta Vitest con entorno `jsdom` sobre los 8 archivos `*.spec.ts` (**60 specs**), mientras que `npx --yes tsx --test tests/*.test.ts` valida utilidades puras con `node:test` en los 7 archivos de `tests/` (**36 tests**).
 - El documento [`metadata.json`](../../metadata.json) conserva el nombre oficial `"Calculadora Nutricional"` y la capacidad declarada `"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"`, sincronizados con `<title>` y metaetiquetas OpenGraph en [`src/index.html`](../../src/index.html).
 
 ## Control de alcance en OpenWiki (`.openwikiignore`)
 
-[`.openwikiignore`](../../.openwikiignore) excluye `node_modules/`, `dist/`, `.angular/`, `coverage/`, `openwiki/`, `public/assets/data/openwiki-graph.json`, adjuntos pesados de usuario en `public/assets/aistudio/` y las guías masivas externas en `.agents/skills/modern-web-guidance/guides/` para evitar auto-contaminación del `sourceFingerprint`.
+[`.openwikiignore`](../../.openwikiignore) excluye `node_modules/`, `dist/`, `.angular/`, `.vitest/`, `out-tsc/`, `coverage/`, `openwiki/`, `public/assets/data/openwiki-graph.json`, artefactos de sesión o captura (`.aistudio/`, `.playwright-cli/`), adjuntos pesados en `public/assets/aistudio/`, archivos `.env`/`.env.local` y las guías masivas externas en `.agents/skills/modern-web-guidance/guides/` para evitar auto-contaminación del `sourceFingerprint`.
 
 ## Enlaces relacionados
 

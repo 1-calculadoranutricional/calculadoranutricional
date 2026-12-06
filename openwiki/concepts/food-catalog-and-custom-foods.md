@@ -4,7 +4,7 @@ title: "Catálogo de alimentos y validación bioquímica"
 description: "Estructura del catálogo foods.json por 21 categorías, normalización segura de entradas y validaciones bioquímicas de alimentos personalizados por 100 g."
 language: "es"
 tags: ["foods-catalog", "custom-foods", "validation", "biochemistry", "atwater"]
-updated: "2026-12-02"
+updated: "2026-12-05"
 related: ["nutrients-and-composition-model.md", "../workflows/meal-logging-and-manual-editor.md", "../integrations/security-and-sanitization.md"]
 sources:
   - id: "openwiki-source-e167c510391e86ae2493392d"
@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/app/data/foods.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T01:26:28.061Z"
+  at: "2026-12-06T03:21:16.679Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T01:26:28.061Z"
+    at: "2026-12-06T03:21:16.679Z"
 ---
 
 # Catálogo de alimentos y validación bioquímica
@@ -34,13 +34,13 @@ El catálogo combina alimentos base inmutables almacenados en [`public/assets/da
 Cada entrada proveniente de `foods.json` o `localStorage` pasa por [`normalizarAlimento`](../../src/app/data/foods.data.ts):
 
 - Resuelve claves de composición tanto por `nombre` legible (`"Proteínas"`) como por `id` canónico (`"proteinas"`) mediante `NUTRIENTES_POR_ID` y `NUTRIENTES_POR_NOMBRE`.
-- Excluye explícitamente `Sólidos totales` y `solidos_totales` de `composicion` para mantener la invariante de almacenamiento.
 - Valida `Object.hasOwn` y bloquea claves prototipo (`__proto__`, `constructor`, `prototype`), garantizando valores finitos `>= 0`.
+- La exclusión de `Sólidos totales` y `solidos_totales` en la composición persistida la garantizan `foods.json`, [`construirAlimentoPersonalizado`](../../src/app/data/foods.data.ts), [`CustomFoodModal`](../../src/app/components/custom-food-modal/custom-food-modal.ts) y [`construirBorradorAlimentoDesdeComida`](../../src/app/utils/custom-meal.utils.ts).
 - Normaliza búsquedas en [`normalizarTextoBusqueda`](../../src/app/data/foods.data.ts) mediante descomposición NFD eliminando diacríticos y pasando a minúsculas.
 
 ## Reglas bioquímicas para alimentos personalizados (`construirAlimentoPersonalizado`)
 
-Al crear o editar un alimento propio desde [`CustomFoodModal`](../../src/app/components/custom-food-modal/custom-food-modal.ts), [`construirAlimentoPersonalizado`](../../src/app/data/foods.data.ts) exige una porción de referencia positiva (`porcionG > 0`), convierte todos los nutrientes introducidos a la base canónica **por 100 g** (`valor100 = valor * (100 / porcionG)`) y aplica controles fisiológicos estrictos con tolerancias para redondeo de etiquetas:
+Al crear o editar un alimento propio desde [`CustomFoodModal`](../../src/app/components/custom-food-modal/custom-food-modal.ts), [`construirAlimentoPersonalizado`](../../src/app/data/foods.data.ts) exige un nombre no vacío de hasta `MAX_FOOD_STRING_LENGTH = 120` caracteres, una `categoria` válida dentro de `CATEGORIAS` (y `subcategoria` perteneciente a `SUBCATEGORIAS_POR_CATEGORIA[categoria]` si se informa) y una porción de referencia positiva acotada (`0 < porcionG <= 100000` g, por defecto `100` g si se omite), convierte todos los nutrientes introducidos (omitiendo `Sólidos totales`) a la base canónica **por 100 g** (`valor100 = valor * (100 / porcionG)`) y aplica controles fisiológicos estrictos con tolerancias para redondeo de etiquetas:
 
 | Validación bioquímica | Restricción verificada (base 100 g) |
 | --- | --- |
@@ -53,9 +53,9 @@ Al crear o editar un alimento propio desde [`CustomFoodModal`](../../src/app/com
 
 ### Energía Atwater: diferencia documentada entre `CustomFoodModal` y `ManualEditor`
 
-- **`CustomFoodModal` / `construirAlimentoPersonalizado`:** Cuando el usuario deja la energía sin especificar o consulta `energiaEstimadaPorPorcion`, calcula la fibra a **2 kcal/g** y los carbohidratos disponibles (`max(0, carb - fibra)`) a **4 kcal/g**:
-  `prot * 4 + max(0, carb - fibra) * 4 + fibra * 2 + grasas * 9 + alcohol * 7`.
-- **`ManualEditor` (`calcularEnergiaManualKcal`):** Cuando el editor manual autocalcula calorías desde macros ingresados manualmente, aplica los factores clásicos sobre carbohidratos totales (`prot * 4 + carb * 4 + grasas * 9 + alcohol * 7`).
+- **`CustomFoodModal` / `construirAlimentoPersonalizado` y `construirItemSuplementoManual` (`custom-meal.utils.ts`):** Cuando se deja la energía sin especificar o se consulta `energiaEstimadaPorPorcion`, calcula la fibra a **2 kcal/g** y los carbohidratos disponibles (`max(0, carb - fibra)`) a **4 kcal/g**:
+  `prot * 4 + max(0, carb - fibra) * 4 + fibra * 2 + grasas * 9 + alcohol * 7` (y en suplementos individuales, `Fibra total` aporta `2 kcal/g`).
+- **`ManualEditor` (`calcularEnergiaManualKcal`) y `construirItemsDesdeEditorManual`:** Cuando el editor manual (en `MealPage` o embebido en `CustomMealModal`) autocalcula calorías desde macros ingresados manualmente, aplica los factores clásicos sobre carbohidratos totales (`prot * 4 + carb * 4 + grasas * 9 + alcohol * 7`).
 
 ## Enlaces relacionados
 

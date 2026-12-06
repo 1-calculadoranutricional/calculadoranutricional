@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:60f46b559a522da14b5a7f1998e72f5be67187be13c22c7dc7484216f752c24b",
+  "pageVersion": "sha256:37c955f3296ad38f50ab0fb21e4fbe5914eaff25cc19e2abf0637e3365c54b2a",
   "claims": [
     {
       "id": "theme-donut-matchmedia-scheme-sync",
@@ -41,10 +41,20 @@
           "version": "repo-lines-v1:53d2b3a60dcd0ffbc9a296cd1bd772ae13d73f904bd64d9c68f3b5646381e65d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNWZjYTg1NzRmMDYwZWVhMjRlYmNkYWU2Yjc4ZjMyNDE0ZjVkZTAzZGExMDg0ZmQwZTczZDcxMDc2OGUzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZWQ4MWNkMTZkZjg4ZDY5MjE2NjQ2ZDhkYWRhNzYzNGIzM2E2OTg2ZTljMjNhNzI2MzFkMTkzM2I2MzVhNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "theme-donut-chart-fallback-and-recovery",
+      "statement": "Cuando los 4 macros no tienen VDR > 0, DonutChart muestra porciones equitativas [25, 25, 25, 25] con tooltip (VDR: —), inicia en rotation: -90 con animación 0 ms / 400 ms y reemplaza el canvas tras 100 ms ante contextlost.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/donut-chart/donut-chart.ts#L252-L361",
+          "version": "repo-lines-v1:bda5beaa463a3dea7f4798858fed27582b8e2f9a43900ead40cc059598eb7718:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZjBiN2NlNjkyMzE0NWE2YTcxMzllYWI2ZmNiZDhiODNiZDA4MTI3NmEzZDIwOTIyMjVhNThiODcwNTM3NDAxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZDdkNzkxOTcyN2ZjZDYxYWIwMGJmYWZiMzE0MGVjYjJlMTE0NTE1MzZjNWI4YjJhNDRmNjVlNjdlYzA2YjIyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyYjlhOTFhMTcyZjJiNTk3N2Y1NjIyYWY1MWVhZjBmZTFlNDgzMjJhZWU2NmJkNjdiMTI3ZDFmMzI3OThjYmYyIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

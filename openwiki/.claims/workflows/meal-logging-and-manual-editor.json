@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1dd69553a50d955dff64ec94399c736e1d0865709fbc055a3038f4c7c7e84aba",
+  "pageVersion": "sha256:2cf0a4fb9f1c46fa0577c660be8881052970cb15ae9c7093b15fd6b361c1b58b",
   "claims": [
     {
       "id": "meal-section-summary-card",
@@ -14,17 +14,21 @@
     },
     {
       "id": "meal-page-catalog-filter-and-add",
-      "statement": "MealPage muestra en .barra el icono de la comida junto a store.tituloCalculadora(), titula su tarjeta principal Nutrientes y Alimentos con la columna Nutriente / Alimento en #lista-<Comida>, filtra alimentos por categoría/subcategoría y por Alimentos y comidas cuando hay alimentos propios o comidas guardadas (preservando 21 categorías base vacías), expone .divisor-box, .meal-secondary-actions (Compartir comida entre perfiles y Guardar como comida o alimento) y delega inserciones simples o por lote en NutritionStore.",
+      "statement": "MealPage muestra en .barra el icono de la comida junto a store.tituloCalculadora(), titula su tarjeta principal Nutrientes y Alimentos con la columna Nutriente / Alimento en #lista-<Comida> (acotando .lista-comida-scroll a 5 filas mediante afterRenderEffect), fusiona categorías personalizadas con ES_COLLATOR en gruposCategorias, filtra por Alimentos y comidas preservando 21 categorías base vacías, expone .divisor-box, .meal-secondary-actions (primero Guardar como comida o alimento con diálogo de elección entre CustomMealModal y CustomFoodModal vía FoodsCatalog.prepararBorradorDesdeComida, y segundo Compartir comida entre perfiles sobre fechaActiva) y delega inserciones simples o por lote en NutritionStore.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/meal-page/meal-page.ts#L59-L1047",
-          "version": "repo-lines-v1:1ec5fb63d019573e5ee9e75ecbcd92d67c88ec74dab3d1cdd7a42333f45217a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OTg5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlOTNkNzZkNzVhMzY0NjcxMDQ5ZWU0Y2IyZDk3ODE2M2JjZGE4OTlkMmYxMmFjMjY3NmQxOWYzMmJjZWUyM2Q5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/meal-page/meal-page.ts#L491-L1078",
+          "version": "repo-lines-v1:9e63dfd730ebc5fbc048d095fa4eb8ef8247263a3a28a06d00a69bc3a7ee69ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NTg4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjY2RjYjIzYjk4ZmU3ZmUwY2YwMDc5ZGMyNTk3MTAwZmE3YTNlOTVjZDQwOTRlNGQxZTI3MDk1NmY3MzdlNjE2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3Mjg1NGI1M2ZmOTIyYzI1ZGI1MWRjODM4ODEwMTM3MTVjNWYyZmZmMmJkMDE3ZTcwMDM4OGRkODdlYWZhZWFlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/app/utils/custom-meal.utils.ts#L809-L862",
+          "version": "repo-lines-v1:905c731b83438883ff741444cb218dc7e0001481263a6e25e77802560233a456:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NThlMjQ5ZWFhMDAwMWZlNTdlNjU0ODhiZDFkYTliY2FjZDE0ZDQ3MDA3OGZhNzFkNDcwYzIzZmRiYWMyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4Y2Y0MDYwYWQ3NzZhNDllMDkxMWU5YjNiMjkzZTFiODQxYmU4MTNmYmJhZjNmNDNkZjVhNGFjZGM4ZDJhN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMmFkMjA3MzVjYjU2MmI3OWU5MThjODJjMThjMzI2YWU3MzZjNmU4NzU3Njk2YTVlYTg0NmE5YmQyNzFlNGMifQ"
         }
       ]
     },
     {
       "id": "meal-custom-composite-expansion",
-      "statement": "MealsCatalog, custom-meal.utils.ts (incluyendo construirItemsDesdeEditorManual en CustomMealModal con coordinación de dock flotante) y NutritionStore.agregarItemsDeComida arman comidas con alimentos y nutrientes manuales independientes (nutriente, Energía Atwater y Sólidos totales), las expanden proporcionalmente y validan atómicamente los límites MAX_ITEMS_POR_COMIDA y MAX_NUTRIENTE_TOTAL antes de persistir.",
+      "statement": "MealsCatalog, custom-meal.utils.ts, CustomMealModal (incluyendo gruposCategorias, descarga automática de ManualEditor en guardarComida y coordinación de dock flotante) y NutritionStore.agregarItemsDeComida arman comidas con alimentos y nutrientes manuales independientes, las expanden proporcionalmente y validan atómicamente los límites MAX_ITEMS_POR_COMIDA y MAX_NUTRIENTE_TOTAL.",
       "evidence": [
         {
           "resource": "repo://src/app/services/meals-catalog.ts#L44-L174",
@@ -37,6 +41,14 @@
         {
           "resource": "repo://src/app/utils/custom-meal.utils.ts#L746-L807",
           "version": "repo-lines-v1:d3f7c1663d4620bf3e57b83b8b164939e34700146463857a3e6c718e361dfca6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5N2ZiZTAyMTE3MWQ3YTdiMmI0NzBiNTI3MDk5NDBkNzc3NDNkZGI2NGQ2MmEwMjVkMmFkODRjMjBiYWQ2ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMmFkMjA3MzVjYjU2MmI3OWU5MThjODJjMThjMzI2YWU3MzZjNmU4NzU3Njk2YTVlYTg0NmE5YmQyNzFlNGMifQ"
+        },
+        {
+          "resource": "repo://src/app/components/custom-meal-modal/custom-meal-modal.ts#L638-L658",
+          "version": "repo-lines-v1:2d8e73d0f53a7db1bcff55bdd2fbe5bf250f4b16152554f0153730834f05d134:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZGNiMjNiOThmZTdmZTBjZjAwNzlkYzI1OTcxMDBmYTdhM2U5NWNkNDA5NGU0ZDFlMjcwOTU2ZjczN2U2MTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTJiNjExODk0M2UzMGMwMDY4MzNlNzgxNjMwYTUzYjMyZjQxN2VmNWY5Nzk1YzNmMTJmMzMwODAyNGM1ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzN2ZkZjQyYjFmNjk5NWQ2MThhNTI4YTBlOWQwOTQ5NmMyNzExMjZmNmJlNjdmZDQzZmM3YmZjZTg2OWNlYmIifQ"
+        },
+        {
+          "resource": "repo://src/app/components/custom-meal-modal/custom-meal-modal.ts#L1098-L1121",
+          "version": "repo-lines-v1:da3f9ecb44a5a186e358157008806babd264bfb040a3ab2eda2c8be62af3e5f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0N2Y4NTI3Nzk4YTI0MmFkOGFhM2RhZGI3MmI3NWYyZTFiYWQ1NGNiYWFjNjc5MDVlODNjMjQxNzA5N2I1ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4MGVlOTcxNTE5NmQxOTIxMmNjOGZlMDFjZjkxODhhNTE1ODU2NmE4MWM1YTBmZGY2YTdlNzEwOGNmOGFhMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjNjk2YmVjOWI3NzMxZDQ1MDhmMDU1MzgxMzhlYTJhNDIyMWQ4ZTliZGQwOTE2OTQ3MjA0NjNmOTI1MjVmZjcifQ"
         },
         {
           "resource": "repo://src/app/services/nutrition-store.ts#L997-L1101",
@@ -56,21 +68,49 @@
     },
     {
       "id": "manual-editor-visual-viewport-dock",
-      "statement": "ManualEditor y CustomFoodModal escuchan eventos passive en window.visualViewport para reposicionar su barra de acciones sobre el teclado virtual móvil.",
+      "statement": "ManualEditor, CustomFoodModal y CustomMealModal escuchan eventos passive en window.visualViewport y calculan dockTransform para reposicionar su barra de acciones sobre el teclado virtual móvil.",
       "evidence": [
         {
           "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L372-L385",
           "version": "repo-lines-v1:57f78161c66215b9d4bca46af5d4697ca2c073377dff579385ff44ae5ba2d311:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMTI3YmNjYjNmY2I1YTY0NWZkNmM1NjZkZGJmMTAyNjg3NDc1MjQ5YmExMTgxZDkyYTJkN2M4YjJjYjQ2YTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMjVlODUxOGE0N2M2MjY3ZjFlY2RmZTE0MjY3MjZhYmNjYThlYmMwZDc2YWYzNTYyYmU5ZTFiYzRjN2VjNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNTNmOWIwZWM0M2NjZGY2NDIwMDNiY2FiZDExZTA2ZGI1MTkxMWIwZDRmNGQyNWNkMmRiMDNiMGIyOWJlNjEifQ"
         },
         {
-          "resource": "repo://src/app/components/custom-food-modal/custom-food-modal.ts#L650-L664",
+          "resource": "repo://src/app/components/custom-food-modal/custom-food-modal.ts#L651-L665",
           "version": "repo-lines-v1:9871a5ea0912f4a0c02d04c0b35ceacf0fb389d55b8dc08d41f31eb3a9277b31:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NGIzM2QwZjI1YmQ5NDQ3ZjQyNDVjZmI4MTFhNTY4YTc4ZDRlNGMzMWJhMTg4OGU0Y2UyNmMzMWM0ZjBiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNzA2ZTc4MjUyYmRjOTAxMDE3YjkyNTk4ODJiMjk5OThhYzY0N2FlZTk1NjlhMjI1OGU2ZWU0MGE1ZWYyZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiMmMzNjRkOWQyNGIxODYxOGI5ODM0NTE0YWE0YWIyMTA4ODYwM2ExNjI4MTQ2MDlmMDRkZmViNzBmOWFkNmEifQ"
+        },
+        {
+          "resource": "repo://src/app/components/custom-meal-modal/custom-meal-modal.ts#L722-L748",
+          "version": "repo-lines-v1:5c95c36cf89b682d7591aa14c4513137a757aa7d55f3630f19272b410e2509e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMGQ5NGQwZTcwNGFkYmE2YjIyMjBjNjFmYTNlZjNiMWRhM2E1MzA2NWNkOWI0NmViYjJhNzE4OWI0ODZjNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1NzE4NjFkNjMyZWNmOTBjOTEzZTk3YTE1ZGFkNjRiNjI2Yjg5ZjIwMGYwNGViMTZiOGQ5OTQ0NjM4ZjhmYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ZGM5NDljM2RjZmZjMGFlYmY5ZGNiODU2MTRkNzcwZGE0MTEwZWQ5ZDI3ZTE1OGZjNDBmNThjMDY3N2E1YzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "custom-food-modal-solidos-readonly",
+      "statement": "CustomFoodModal calcula en vivo Sólidos totales de solo lectura como porcion - aguaBaseG en la unidad activa sin persistirlo en la composición.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/custom-food-modal/custom-food-modal.ts#L753-L819",
+          "version": "repo-lines-v1:d1fb937e7e60d847b21e175b6721e88b44a5ceda29520537e6f2d10a63f67717:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjODIyM2FlMDIyY2U1MGQ1MDJjNTI2YWVjZTEzMTg0M2MxMzQ1M2ViNDExMWY4NWQyZGE5ZDQ2MTZjNzNiN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0YjlhMGIxNmI5OTEwYmFhNWQwYTRkY2FmZjhhNjBjNDI5NjMzYmYyYWUzY2JhY2M4MjAyOTA3NTgwZDEwY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNjdmYWUwZWY3OTU2OTE4NGNkYWY2MGU1YjJjYzRmMTY0NmRmYTcxZTZhNDVhOTZmNTE0YTlkMWQyYmRkZTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "nutrient-table-cards-and-limits",
+      "statement": "NutrientTable agrupa los 70 nutrientes evaluados por evaluarMetaOLimite en 4 tarjetas colapsables (Peso Total, Macronutrientes, Micronutrientes, Nutrientes no esenciales) con cabecera Límite%/VDR%, hidden=\"until-found\" en el contenedor y .hidden en filas tr.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/nutrient-table/nutrient-table.ts#L37-L120",
+          "version": "repo-lines-v1:bc70a6787a201ebae55e833fcf058877e199afafd5c69d40e65dfd24e24f0a3e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NTM3YWYwZTQ0MGIzMjVkNjc5NWU1YzdiNjJhNjE0MDJlZTRlZTQ1MzdmNzA0YWYxOWU2NTFjMDk5N2UyNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0Y2I3NjcwMGEwMGExOGE2ODU2N2YxNmI0Y2VkNjRmNDE3ZWFmZWRhMDQ3OTY2MmEzNGFhNDRjZjk5MTE3ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxYThiODc4YmNkYTRiYjI0NDM3NTgzNjdlZGMxY2EwYzNjYTMyYmZjNDdiNDMyNTk0NGJhM2Q5NDFjMDYzN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NTZkMDBmMDc0NjE4ZmZkYTU4YTQ2NDk1MmVmZTZiZThmMDY1YTZhMWMxNTRlN2YyM2JkN2Y3YWU2NDkwMWMifQ"
+        },
+        {
+          "resource": "repo://src/app/components/nutrient-table/nutrient-table.ts#L183-L339",
+          "version": "repo-lines-v1:f6c01ef2f9a740816dc392f910c4475d8df06982cb29bb946d6fb34016be3f21:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZWRhZWQxMzE3OWU0NmJmZWZmNGFiZDZjNTczOTJhY2ZhOGQ5YjUxOGM3MGM1NzhiZjg0NDAzZTMwZGJiNDk1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjMTAyNDM5ZjExOTk1Y2Q3YjVjNjBhY2ExNmEyN2I2ZDFkMjY1ZDRlYjVjYzk0Nzg2YzE0ZmQ5NzExZTc3ZTgwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

@@ -1,40 +1,52 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:69e74f0901c5967f65759d727e0dc6f8cb115699c0234f97b85bee8211154ef8",
+  "pageVersion": "sha256:c256909470b999f2b8904c7eb07f973933bd16e801c0941674b0a1aec2fb08e7",
   "claims": [
     {
       "id": "agents-skills-registry",
-      "statement": "AGENTS.md registra las workspace skills food-composition-research, modern-web-guidance, performance-bolt, security-sentinel y openwiki-sync junto al protocolo condicional de evolución (§5 para skills, AGENTS.md y DESIGN.md) y el protocolo OpenWiki-First (§6).",
+      "statement": "AGENTS.md orienta el flujo al 100 % para Google AI Studio Build (compile_applet, lint_applet con --check --strict, restart_dev_server, 60 specs Vitest y 36 tests node:test) y registra las workspace skills food-composition-research, modern-web-guidance, performance-bolt, security-sentinel y openwiki-sync junto al protocolo condicional de evolución (§5) y OpenWiki-First (§6).",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L12-L68",
-          "version": "repo-lines-v1:38c1a54295dc8b884b008398d87e4fbf80a3dc4a669a4ea427e96145f1b9b6ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNDg1ODdiZDlhMWNmMmRhZjE2MzIzMzNiY2I2YzdmMTc5YWQ5ZGI5ZGIyOGUwODgwOThiODBhZTNkNDBmNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMWQyYTQwN2JiNDk3NzVjOTJiMTAyMGI4ZWVhMTEzM2JjOTA0Y2JmYjUwZmVjMmE1ZGViMTcyZDllYTM2YTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://AGENTS.md#L1-L68",
+          "version": "repo-lines-v1:52234c50e22592e61a432d3546d3b73fb3f9a9513643413436bd7409815788a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NGY1ODI1NTk5NzdlYjkzYmY5NzgwNGZkNDg1ZmJhODdkNTM1YjA5ZDQ1ZGZkMjk3MjBiOTNlMGUzMzkwNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "openwiki-sync-skill-contract",
-      "statement": ".agents/skills/openwiki-sync/SKILL.md define el flujo incremental en 4 fases (--diff, edición quirúrgica, --write y --check) adaptado a Google AI Studio.",
+      "statement": ".agents/skills/openwiki-sync/SKILL.md define el flujo incremental en 4 fases (--diff sin Git por archivo, edición quirúrgica, --write y --check --strict integrado en npm run lint / lint_applet) al 100 % para Google AI Studio Build.",
       "evidence": [
         {
           "resource": "repo://.agents/skills/openwiki-sync/SKILL.md",
-          "version": "repo-file-v1:sha256:69b2230145e214b3b66e87afb143f793acdfd4fca3c75fdf89debfce4c9ae9f4"
+          "version": "repo-file-v1:sha256:d413ac091fecc068b0db1780a154ce285c6b13ed63e9817a4d176dc35b4a6631"
         }
       ]
     },
     {
       "id": "openwiki-sync-script-engine",
-      "statement": "sync-and-verify-openwiki.mjs implementa verificación Mermaid/enlaces, hashes repo-lines-v1, índices deterministas OKF v0.2 y exportación a openwiki-graph.json.",
+      "statement": "sync-and-verify-openwiki.mjs y strict-drift.mjs implementan sin Git el diagnóstico por archivo (--diff con addedSourceFiles, modifiedSourceFiles e impactedPages, removedSourceFiles y uncoveredCodeAndTestFiles respaldado por sourceFiles en .page-manifest.json), compuerta bloqueante --check --strict para npm run lint, verificación Mermaid/enlaces, hashes repo-lines-v1, índices deterministas OKF v0.2 y exportación a openwiki-graph.json.",
       "evidence": [
         {
-          "resource": "repo://.agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs#L1-L40",
-          "version": "repo-lines-v1:0740d8fd1260a73e8962a30f7152948084367ebc3dff05eda9a1530eaa8a0333:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyYzAzMmE4OWQwNGZkNmVmMDc0YjI3ODQ5NmQwMzhlMGUyMDA1NjhkM2FiYTZjZTM4NjQ4OTg1MjUxMGRmMGEifQ"
+          "resource": "repo://.agents/skills/openwiki-sync/scripts/strict-drift.mjs#L1-L159",
+          "version": "repo-lines-v1:a5f0858adcaa3542b5651f08e930e501d2f8c9158523927da2d3032b2972e5ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YTkwODI0YzAwZGNiOWQ4NmVkZTMzYzRmMTAyNDIzMWJiMjRhNzA0ZjY1ZTEzOTI2YmM5MTYxZGYxMTgzODIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://.agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs#L1-L39",
+          "version": "repo-lines-v1:f98544d602b0ac39a41ee874d2a3ea05d8e442e4e016b2812506db1f7def93ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2YmEyYjU5OTY3MzJlNzEzOTBkM2UwY2M1YjliZmRmZTU4YWUzZDZkMzgzY2VhYTMyNzRiMzc1OTY1NWRlYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhOTFkNjMxNDI3MmJlYWE3YTJkNjgyNDhkNDM2MmE3N2M5MDFkZDlmNWM1ZGYyOWExMDhmMjE5ZDlkY2RiMDkifQ"
+        },
+        {
+          "resource": "repo://.agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs#L1181-L1254",
+          "version": "repo-lines-v1:3bb1610c53a163f08a3eafc2ff38eb23eeadd4b68c8c94ef78db47e4623d4c08:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYzVhYjA0MjdkYjdkMDMwOTEyM2JhODQ2OTMyMDY1Njc4YWU2OGIzNTE3MmQzYzdmMmU4ZDJjZjZmODg4NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlOTE0NTg2MjJlMzJmYjJiZGQ1NTJmYzY1ODAxZWYxNmM0NDA4Nzc4NWI5ZjliYjg2ZTEzYmFkNGZlMmJkOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjYzU5NGMxMjU3MWEzNzFmNWViMGU5NTkwMTJjOGZhMDdhNWFkNzg5ODdkNGMwOWFiYjEzMGRhYWY0Y2JhMWYifQ"
+        },
+        {
+          "resource": "repo://.agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs#L1501-L1583",
+          "version": "repo-lines-v1:b22b55cdfb723b0a81b619e7d6a1212e667b0cc9f4cc4b1bcf0dc7903ea05a7f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxYzhkMzM3YjhmMThkY2ViNjZiMTI2NjMyM2NkM2I2NDlkMjhkMjA4NzkwOGMxOTVkN2E3NzdmYzNmN2FlYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "openwiki-modal-visualizer",
-      "statement": "OpenwikiModal carga perezosamente /assets/data/openwiki-graph.json, ejecuta una simulación force-directed con seguimiento de satélites al soltar el núcleo, calcula centrado/zoom por caja delimitadora en openwiki-graph-fit.ts (computeGraphFitView), soporta pantalla completa (.is-graph-fullscreen + Escape en UiOverlay), carrusel de dominios, tablas con data-label y reinicia el scroll lector mediante afterRenderEffect tras renderizar o activar la pestaña Documento preservando saltos #ancla.",
+      "statement": "OpenwikiModal carga perezosamente /assets/data/openwiki-graph.json, ejecuta una simulación force-directed con seguimiento de satélites al soltar el núcleo, calcula centrado/zoom por caja delimitadora en openwiki-graph-fit.ts (computeGraphFitView), soporta pantalla completa (.is-graph-fullscreen + UiOverlay.registerSubOverlayEscape para Escape), carrusel de dominios, tablas con data-label y reinicia el scroll lector mediante afterRenderEffect tras renderizar o activar la pestaña Documento preservando saltos #ancla.",
       "evidence": [
         {
           "resource": "repo://src/app/components/openwiki-modal/openwiki-graph-fit.ts#L1-L79",
@@ -47,6 +59,10 @@
         {
           "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.ts#L1731-L2100",
           "version": "repo-lines-v1:52941579a70b2de0cffeab1bc86be2ccc3a68b9e9360ed34ec53a08de8c28641:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NmRhZjBkZDdiYzNjMTJiOTE3NjgwMzU4MGZkNTY2MzM4ZGYyZDVjZGM0ZDViM2JiZjkyN2JlMWEzMDc5MzJhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2YThiYmI0MWYzODA5Njg0NzQzZmM4ZGU0NzJlYzZlMWZiM2VjMWQzZjliNTA4MjU1NTAyMWUwYmE3YWU0Zjg2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5N2Q4NjMyZTU0ZTkyOThhYmI5NTg3MjdlMmQ1MTQwOGFiYWYxMzY2MDM1Mzc5MTAxNDBhYmY2NWIzMGFiNjEzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkZDBiNmVhZTgxYjg1MDFkZjIwODIyMGRhYzU2ZWVlZDc0OTRiMWVhMWZkZjM2OWJkYWIzZDQxZmFmY2ExZmYxIn0"
+        },
+        {
+          "resource": "repo://src/app/services/ui-overlay.ts#L178-L198",
+          "version": "repo-lines-v1:c1d324c0023781be5d46528867bd7e68782c6cf4af2f511693daa507e5386380:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ZGIxNDljMGZhNDkyMTBmOWYyYjgzZGMxZDQzYmEyOWIwZjAxMzI2YTVhNTNjZjdkY2ZkNDViY2MyZGJmZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NWU4ZDIyNTBjNTg1MmIyNzBiNDA1MzAwYWY3ODhlZWYxZWE1ZTM2NTIyNDQ2YTc3ZTM2OGQyNjY0MTQ4ZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMGE5ZGM3OGNlNzBmYjAzZmU3OTExY2E4MzYzZGU2NjViODRhYmE1NmNmOTdkYzE3ZTNkMmIyOTBiMTI2YTcifQ"
         }
       ]
     },
@@ -71,6 +87,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

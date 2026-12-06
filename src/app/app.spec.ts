@@ -2666,11 +2666,54 @@ describe('App', () => {
     expect(vitCRow).toBeTruthy();
     expect(vitCRow?.querySelectorAll('td')[1].textContent?.trim()).toBe('500');
 
-    // Also test "Guardar como comida o alimento" from Desayuno active meal
-    const saveAsMealBtn = host.querySelector('#btn-guardar-como-comida-Desayuno') as HTMLButtonElement;
-    expect(saveAsMealBtn).toBeTruthy();
-    expect(saveAsMealBtn.textContent).toContain('Guardar como comida o alimento');
-    saveAsMealBtn.click();
+    // Verify secondary action button order: "Guardar como comida o alimento" first, "Compartir comida entre perfiles" second
+    const secondaryActionBtns = Array.from(
+      host.querySelectorAll('#meal-page .meal-secondary-actions > button'),
+    ) as HTMLButtonElement[];
+    expect(secondaryActionBtns.length).toBe(2);
+    expect(secondaryActionBtns[0]?.id).toBe('btn-guardar-como-comida-Desayuno');
+    expect(secondaryActionBtns[0]?.textContent).toContain('Guardar como comida o alimento');
+    expect(secondaryActionBtns[1]?.classList.contains('btn-compartir-perfiles')).toBe(true);
+    expect(secondaryActionBtns[1]?.textContent).toContain('Compartir comida entre perfiles');
+
+    // Click "Guardar como comida o alimento" -> opens choice modal asking Comida vs Alimento
+    secondaryActionBtns[0].click();
+    fixture.detectChanges();
+
+    expect(ui.activePanel()).toBeNull();
+    expect(ui.confirmacion().visible).toBe(true);
+    expect(host.querySelector('#alerta-aceptar')).toBeNull();
+    expect(host.querySelector('#alerta-cancelar')).toBeTruthy();
+
+    const opcionComidaBtn = host.querySelector('#alerta-opcion-comida') as HTMLButtonElement;
+    const opcionAlimentoBtn = host.querySelector('#alerta-opcion-alimento') as HTMLButtonElement;
+    expect(opcionComidaBtn).toBeTruthy();
+    expect(opcionAlimentoBtn).toBeTruthy();
+
+    // Branch A: Choose "Guardar como alimento" -> opens #custom-food pre-filled with meal's totals
+    opcionAlimentoBtn.click();
+    await new Promise((r) => setTimeout(r, 20));
+    fixture.detectChanges();
+
+    expect(ui.activePanel()).toBe('custom-food');
+    expect(host.querySelector('#custom-food')).toBeTruthy();
+    const vitCInputCustomFood = host.querySelector(
+      '#custom-food input[data-nutriente="Vitamina C"]',
+    ) as HTMLInputElement;
+    expect(vitCInputCustomFood?.value).toBe('500');
+    expect(parseFloat((host.querySelector('#custom-food-porcion') as HTMLInputElement).value)).toBeGreaterThan(0);
+
+    // Close #custom-food and re-open choice modal from Desayuno
+    (host.querySelector('#custom-food .cerrar') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(ui.activePanel()).toBeNull();
+
+    (host.querySelector('#btn-guardar-como-comida-Desayuno') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    // Branch B: Choose "Guardar como comida" -> opens #custom-meal with 6 items and Desayuno tag
+    (host.querySelector('#alerta-opcion-comida') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 20));
     fixture.detectChanges();
 
     expect(ui.activePanel()).toBe('custom-meal');

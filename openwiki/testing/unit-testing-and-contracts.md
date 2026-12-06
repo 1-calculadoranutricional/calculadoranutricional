@@ -1,7 +1,7 @@
 ---
 type: "Testing"
 title: "Pruebas unitarias con Vitest, node:test y contratos DOM"
-description: "Cobertura de app.spec.ts, profile-logic.spec.ts, nutrition.utils.test.ts, custom-meals.test.ts, nutrients.data.spec.ts, foods-catalog.spec.ts y meals-catalog.spec.ts, junto con contratos DOM síncronos."
+description: "Cobertura de app.spec.ts, meal-calendar.spec.ts, openwiki-modal.spec.ts, nutrients.data.spec.ts, foods-catalog.spec.ts, meals-catalog.spec.ts, emoji-rain.spec.ts, profile-logic.spec.ts y los 7 archivos node:test de tests/, junto con contratos DOM síncronos."
 language: "es"
 tags: ["vitest", "node-test", "unit-tests", "jsdom", "dom-contracts", "regression-suite"]
 updated: "2026-12-05"
@@ -9,6 +9,8 @@ related: ["../architecture/overview.md", "../concepts/nutrients-and-composition-
 sources:
   - id: "openwiki-source-46765014c454f37f94d95d13"
     resource: "repo://src/app/app.spec.ts"
+  - id: "openwiki-source-94ca376b8f6360823609b33e"
+    resource: "repo://src/app/components/meal-calendar/meal-calendar.spec.ts"
   - id: "openwiki-source-57fdfc46fe332fbb6d829c34"
     resource: "repo://src/app/components/openwiki-modal/openwiki-modal.spec.ts"
   - id: "openwiki-source-f9e1fe6e841854fb576fc7c9"
@@ -25,31 +27,36 @@ sources:
     resource: "repo://tests/birth-date-utils.test.ts"
   - id: "openwiki-source-4ca2cc48bf2a74f913ebe3d9"
     resource: "repo://tests/custom-meals.test.ts"
+  - id: "openwiki-source-4ba821ec7fd0c5798959d485"
+    resource: "repo://tests/date-history-utils.test.ts"
   - id: "openwiki-source-b60166ff20ddfb5bd61d2c57"
     resource: "repo://tests/nutrition-utils.test.ts"
   - id: "openwiki-source-d39d7918c0109b52ba82ae96"
     resource: "repo://tests/openwiki-graph-fit.test.ts"
+  - id: "openwiki-source-0c92eb0158ee7e2fc797d728"
+    resource: "repo://tests/openwiki-sync.test.ts"
   - id: "openwiki-source-d5d52fceeaec2329c8df8edf"
     resource: "repo://tests/profile-drag.test.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T01:26:28.061Z"
+  at: "2026-12-06T03:21:16.679Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T01:26:28.061Z"
+    at: "2026-12-06T03:21:16.679Z"
 ---
 
 # Pruebas unitarias con Vitest, `node:test` y contratos DOM
 
-La suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false`, complementada por pruebas puras con **`node:test`** (`npx --yes tsx --test tests/*.test.ts`), cubriendo desde integridad bioquímica de datos hasta interacciones multi-perfil completas en el DOM sin `zone.js`.
+La suite principal ejecuta **Vitest + jsdom** mediante `npm test -- --watch=false` (**60 specs en 8 archivos**), complementada por pruebas puras con **`node:test`** (`npx --yes tsx --test tests/*.test.ts`, **36 tests en 7 archivos**), cubriendo desde integridad bioquímica de datos hasta interacciones multi-perfil completas en el DOM sin `zone.js`.
 
 ## Mapa de archivos de prueba
 
 | Archivo de pruebas | Alcance principal | Verificaciones destacadas |
 | --- | --- | --- |
-| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes | Creación y edición de perfiles sin foco automático en el input de nombre, título dinámico en `header h1` y `RightSidebar` `Perfil` sin emoji, cambio/reorden/eliminación de perfiles, calendario Material de fecha de nacimiento (`BirthDatePicker`) con botón izquierdo de apertura y botón derecho de limpieza, reordenamiento de borde a borde en menú izquierdo a 290 px, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist `AlertModal` (`tipo: 'info'`, color por comida, sin emojis) y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `CustomMealModal` (búsqueda de alimentos, `ManualEditor` directo en `#editor-custom-meal` con alternancia de dock y cálculo de `Sólidos totales`/`Energía`, tarjeta `Nutrientes y Alimentos` con 4 macros/energía, filtrado en `Alimentos y comidas` para alimentos propios y comidas guardadas manteniendo 21 categorías vacías, `MealPage` con `Nutrientes y Alimentos` / columna `Nutriente / Alimento`, `Compartir comida entre perfiles` y `Guardar como comida o alimento`), `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |
-| [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras) y `soloLetras` Unicode |
-| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts), [`custom-meals.test.ts`](../../tests/custom-meals.test.ts), [`birth-date-utils.test.ts`](../../tests/birth-date-utils.test.ts), [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts) y [`profile-drag.test.ts`](../../tests/profile-drag.test.ts) | Lógica pura desacoplada (`node:test`) | Cálculo de edad, `soloLetras`, conversiones métricas, armado/expansión proporcional de comidas y `construirItemsDesdeEditorManual` sin doble conteo ni duplicación al editar ítems manuales (`custom-meal.utils.ts`), validación/formateo `DD/MM/AAAA` (`birth-date.utils.ts`), derivación en runtime de `Sólidos totales`, límites VDR, ajuste del grafo (`computeGraphFitView`) y paso continuo de arrastre en bordes (`computeProfileDragStep`) |
+| [`app.spec.ts`](../../src/app/app.spec.ts) | Integración end-to-end de `App` y componentes (32 specs) | Creación y edición de perfiles sin foco automático en el input de nombre, título dinámico en `header h1` y `RightSidebar` `Perfil` sin emoji, cambio/reorden/eliminación de perfiles, calendario Material de fecha de nacimiento (`BirthDatePicker`) con botón izquierdo de apertura y botón derecho de limpieza, reordenamiento de borde a borde en menú izquierdo a 290 px, nombres divididos e ícono monocromo, visibilidad de la quinta tarjeta `TotalSection` (`#card-total`) con `>= 2` comidas, edad por fecha, división y reversión de comidas, compartir con checklist `AlertModal` (`tipo: 'info'`, color por comida, sin emojis) y tope 7 dígitos, migración `v2`/`v1` anti-prototipos, presets clínicos, `CustomFoodModal`, `CustomMealModal` (búsqueda de alimentos, `ManualEditor` directo en `#editor-custom-meal` con alternancia de dock y cálculo de `Sólidos totales`/`Energía`, tarjeta `Nutrientes y Alimentos` con 4 macros/energía, filtrado en `Alimentos y comidas` para alimentos propios y comidas guardadas manteniendo 21 categorías vacías, `MealPage` con `Nutrientes y Alimentos` / columna `Nutriente / Alimento`, orden `Guardar como comida o alimento` antes de `Compartir comida entre perfiles` y modal de elección hacia `CustomFoodModal` o `CustomMealModal`), `ManualEditor`, interpolación sin rebote de `DrawerController` y renderizado en ventana/delegado de `EmojiPicker` |
+| [`meal-calendar.spec.ts`](../../src/app/components/meal-calendar/meal-calendar.spec.ts) | Calendario mensual e historial (`MealCalendar`, 5 specs) | Grilla de 7 columnas Lunes–Domingo (`L`..`D`), leyenda completa (`Desayuno`, `Almuerzo`, `Merienda`, `Cena`), ausencia de `.cal-today-action`, navegación `mesAnterior`/`mesSiguiente`, selección de fecha histórica y retorno con `irAHoy()`, puntos `.cal-dot-desayuno` y clases `cal-status-verde`/`amarillo`/`rojo` equivalentes a `Resumen Total` sin doble conteo |
+| [`profile-logic.spec.ts`](../../src/app/utils/profile-logic.spec.ts) | Helpers puros de perfiles (Vitest) | Validación de `calcularEdadDesdeTexto` (años bisiestos, formatos inválidos, fechas futuras), `soloLetras` Unicode y `dividirNombrePerfil` en dos líneas |
+| [`nutrition-utils.test.ts`](../../tests/nutrition-utils.test.ts), [`date-history-utils.test.ts`](../../tests/date-history-utils.test.ts), [`custom-meals.test.ts`](../../tests/custom-meals.test.ts), [`birth-date-utils.test.ts`](../../tests/birth-date-utils.test.ts), [`openwiki-graph-fit.test.ts`](../../tests/openwiki-graph-fit.test.ts), [`openwiki-sync.test.ts`](../../tests/openwiki-sync.test.ts) y [`profile-drag.test.ts`](../../tests/profile-drag.test.ts) | Lógica pura desacoplada (`node:test`, 36 tests) | Cálculo de edad, `soloLetras`, conversiones métricas, utilidades de calendario/historial (`getLocalDateString` sin desfasaje UTC, `isValidDateString`, `parseDateString`, `formatDateReadable`, `formatMonthYearHeader`, `getMsUntilNextMidnight`, `construirClaveComida`/`desglosarClaveComida`, `generarGrillaMes` y `evaluarEstadoResumenCalendario`), armado/expansión proporcional de comidas, `construirItemsDesdeEditorManual` sin doble conteo ni duplicación al editar ítems manuales y `construirBorradorAlimentoDesdeComida` (`custom-meal.utils.ts`), validación/formateo `DD/MM/AAAA` (`birth-date.utils.ts`), derivación en runtime de `Sólidos totales`, límites VDR, ajuste del grafo (`computeGraphFitView`), evaluación estricta de deriva OpenWiki (`analyzeSourceDrift`/`evaluateStrictDriftErrors`) y paso continuo de arrastre en bordes (`computeProfileDragStep`) |
 | [`nutrients.data.spec.ts`](../../src/app/data/nutrients.data.spec.ts) | Integridad de 70 nutrientes, `foods.json` y carga de catálogo | Conteo exacto (69 editables + `solidos_totales`), ausencia de `solidos_totales` en `foods.json`, unidades válidas, presets clínicos y carga asíncrona/reintento de `FoodsCatalog.cargarAlimentos()` |
 | [`foods-catalog.spec.ts`](../../src/app/services/foods-catalog.spec.ts) | `construirAlimentoPersonalizado`, CRUD propio y endurecimiento | Validaciones bioquímicas y fórmula Atwater por 100 g, CRUD de alimentos personalizados con recarga en `localStorage` y bloqueo anti-prototipos en `normalizarAlimento` y `NutritionStore` |
 | [`meals-catalog.spec.ts`](../../src/app/services/meals-catalog.spec.ts) | `MealsCatalog` y expansión atómica por lote | Persistencia en `calculadora_nutricional_custom_meals_v1`, rechazo de duplicados/prototipos, escalado proporcional con suplementos e inserción atómica con tope de 7 dígitos |

@@ -4,17 +4,17 @@ title: "Conversiones de unidades y evaluación VDR"
 description: "Algoritmos puros de conversión métrica, puente masa-volumen para agua y reglas de coloración VDR%/Límite%."
 language: "es"
 tags: ["unit-conversion", "vdr-evaluation", "pure-functions"]
-updated: "2026-12-02"
+updated: "2026-12-05"
 related: ["nutrients-and-composition-model.md", "../workflows/total-summary-and-sharing.md", "../workflows/vdr-and-distribution-settings.md"]
 sources:
   - id: "openwiki-source-91a8042d4f3f22221bcbd3da"
     resource: "repo://src/app/utils/nutrition.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T01:26:28.061Z"
+  at: "2026-12-06T03:21:16.679Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T01:26:28.061Z"
+    at: "2026-12-06T03:21:16.679Z"
 ---
 
 # Conversiones de unidades y evaluación VDR
@@ -41,9 +41,11 @@ Toda la aritmética nutricional reutilizable reside en funciones puras dentro de
 
 - Para **límite estricto `0`** (como `Grasas trans`, `Colesterol` o `Alcohol = 0` en perfil `Control lipídico` o `Sin colesterol / Estricto`): si el consumo es `0`, muestra `0.0%` en verde (`--green`, icono `✔️`); si el consumo supera `0`, muestra **`Excedido`** en rojo (`--red`, icono `❌`).
 
-## Porcentajes VDR de macronutrientes y barra segmentada
+## Agregación por comida y utilidades de perfil
 
-[`calcularPorcentajesMacrosVDR`](../../src/app/utils/nutrition.utils.ts) calcula el `% VDR` alcanzado de `Energía`, `Proteínas`, `Carbohidratos` y `Grasas totales` (`(valor / vdr[clave]) * 100`), mientras que [`calcularProporcionesBarraVDR`](../../src/app/utils/nutrition.utils.ts) determina el llenado total `min(100, (kcal / kcalObjetivo) * 100)` (recurriendo a `prot * 4 + carb * 4 + gras * 9` solo si `Energía <= 0`) y reparte ese ancho proporcionalmente entre los cuatro segmentos (`blue`, `red`, `yellow`, `green`) para que las barras de resumen nunca desborden el `100 %`.
+- **`calcularTotalesComida`:** Suma cada nutriente escalado por `(peso / 100)`, omite redondear ceros exactos y deriva `solidos_totales = Math.max(0, peso - aguaItem)` únicamente cuando `!alimento.esManual && !tieneSolidosExplicito`, permitiendo que entradas manuales o suplementos con `'Sólidos totales'` explícito conserven su valor sin doble conteo.
+- **`calcularPorcentajesMacrosVDR` y `calcularProporcionesBarraVDR`:** Calculan el `% VDR` alcanzado de `Energía`, `Proteínas`, `Carbohidratos` y `Grasas totales`, y acotan el llenado total de la barra segmentada (`min(100, (kcal / kcalObjetivo) * 100)`, recurriendo a `prot * 4 + carb * 4 + gras * 9` solo si `Energía <= 0`) repartido proporcionalmente entre las cuatro porciones (`blue`, `red`, `yellow`, `green`).
+- **Formato y perfiles:** También exporta `formatMacroValor` (sin ceros sobrantes decimales), `calcularEdadDesdeTexto`, `soloLetras` y `dividirNombrePerfil`.
 
 ## Enlaces relacionados
 

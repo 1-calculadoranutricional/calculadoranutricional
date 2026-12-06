@@ -8,7 +8,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint && node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check --strict"
   },
   "private": true,
   "dependencies": {

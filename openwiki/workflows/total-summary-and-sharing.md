@@ -4,7 +4,7 @@ title: "Resumen diario, tablas VDR y exportación compartida"
 description: "Flujo de consolidación en TotalPage desde LeftSidebar, alternancia de gráfico/tablas, gráficas DonutChart y exportación al portapapeles por perfil."
 language: "es"
 tags: ["total-summary", "sharing", "nutrient-table", "donut-chart", "vdr-progress"]
-updated: "2026-12-03"
+updated: "2026-12-05"
 related: ["meal-logging-and-manual-editor.md", "../concepts/conversions-and-vdr-evaluation.md", "../concepts/theming-and-chart-rendering.md"]
 sources:
   - id: "openwiki-source-3631d58e41a7edde431b567c"
@@ -13,17 +13,19 @@ sources:
     resource: "repo://src/app/components/total-page/total-page.ts"
   - id: "openwiki-source-90557abc3fcd113a1b1fe7ed"
     resource: "repo://src/app/components/total-section/total-section.ts"
+  - id: "openwiki-source-92eebe4c3495870e38d3f242"
+    resource: "repo://src/app/services/nutrition-store.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T01:26:28.061Z"
+  at: "2026-12-06T03:21:16.679Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T01:26:28.061Z"
+    at: "2026-12-06T03:21:16.679Z"
 ---
 
 # Resumen diario, tablas VDR y exportación compartida
 
-El consolidado diario reúne las ingestas de `Desayuno`, `Almuerzo`, `Merienda` y `Cena` del perfil activo en el overlay detallado [`TotalPage`](../../src/app/components/total-page/total-page.ts), accesible tanto desde la quinta tarjeta multicolor [`TotalSection`](../../src/app/components/total-section/total-section.ts) (`#card-total`) en el tablero principal como desde **Resumen total** en [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) cuando al menos dos comidas contienen alimentos (`store.mostrarResumenTotal()`).
+El consolidado diario reúne las ingestas de `Desayuno`, `Almuerzo`, `Merienda` y `Cena` del perfil activo y la `fechaActiva()` seleccionada en el overlay detallado [`TotalPage`](../../src/app/components/total-page/total-page.ts), accesible tanto desde la quinta tarjeta multicolor [`TotalSection`](../../src/app/components/total-section/total-section.ts) (`#card-total`) en el tablero principal como desde **Resumen total** en [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) cuando al menos dos comidas contienen alimentos (`store.mostrarResumenTotal()`).
 
 ## Vista completa (`TotalPage`) y alternancia Gráfico / Tablas
 
@@ -33,9 +35,9 @@ El consolidado diario reúne las ingestas de `Desayuno`, `Almuerzo`, `Merienda` 
 
 ## Exportación estructurada al portapapeles (`compartirResultados`)
 
-[`TotalPage`](../../src/app/components/total-page/total-page.ts) expone al final de sus tablas el botón **Compartir** (`.btn-compartir`) que invoca `NutritionStore.compartirResultados('total')` ([`nutrition-store.ts`](../../src/app/services/nutrition-store.ts)) —mientras [`MealPage`](../../src/app/components/meal-page/meal-page.ts) conserva únicamente `.btn-compartir-perfiles` para compartir alimentos entre perfiles—:
+[`TotalPage`](../../src/app/components/total-page/total-page.ts) expone al final de sus tablas el botón **Compartir** (`.btn-compartir`) que invoca `NutritionStore.compartirResultados('total')` ([`nutrition-store.ts`](../../src/app/services/nutrition-store.ts)) —mientras [`MealPage`](../../src/app/components/meal-page/meal-page.ts) conserva `.btn-guardar-como-comida` / `.btn-compartir-perfiles`—:
 
-1. Si el usuario activo es un perfil humano (`usuario !== GHOST_USER_KEY`), incluye su nombre filtrado con `soloLetras` tanto en el encabezado del reporte (`📊 Resultados Totales de <Nombre>`) como en el mensaje del `Toast`.
+1. Formatea la fecha activa mediante `formatDateReadable(fecha, this.fechaHoy())` e incluye el nombre del perfil humano filtrado con `soloLetras` (`usuario !== GHOST_USER_KEY`) tanto en el encabezado del reporte (`📊 Resultados Totales de <Nombre> (<fechaTexto>)`, o `📊 Resultados Totales (<fechaTexto>)` en modo fantasma; el mismo método también soporta comidas individuales como `🍽️ <Comida> de <Nombre> (<fechaTexto>)` / `🍽️ <Comida> (<fechaTexto>)`) como en el mensaje del `Toast`.
 2. Exporta los nutrientes con consumo distinto de `0` (más los nutrientes con `esLimite` y meta `0`) formateados con su unidad activa e icono de evaluación (`✔️`, `❗`, `❌`), incluyendo `Sólidos totales` si su valor acumulado supera `0`.
 3. Copia el reporte en texto plano mediante `navigator.clipboard.writeText(texto)` y dispara un `Toast` de confirmación (`tipo: 'copiado'`).
 

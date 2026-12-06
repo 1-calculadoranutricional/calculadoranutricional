@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5a939bf3be26c84c5a2fb98f738d4614fbde8747ab93a12f21041d745f75419f",
+  "pageVersion": "sha256:ea4eec75b9527b319ac895c18f31028259fb63476178f7f1a4a78343586f33e2",
   "claims": [
     {
       "id": "nutrients-json-70-entries",
@@ -14,7 +14,7 @@
     },
     {
       "id": "nutrients-flat-index-and-vdr-base",
-      "statement": "nutrients.data.ts construye NUTRIENTES_PLANOS (con niveles), NUTRIENTES_POR_ID, NUTRIENTES_POR_NOMBRE y VDR_BASE inicialmente vacío ({}).",
+      "statement": "nutrients.data.ts construye NUTRIENTES_PLANOS (con niveles), NUTRIENTES_POR_ID, NUTRIENTES_POR_NOMBRE, VDR_BASE inicialmente vacío ({}) y DISTRIBUCION_VDR_BASE (25 % por comida).",
       "evidence": [
         {
           "resource": "repo://src/app/data/nutrients.data.ts#L227-L280",
@@ -34,7 +34,7 @@
     },
     {
       "id": "nutrients-solidos-runtime-derivation",
-      "statement": "calcularTotalesComida deriva Sólidos totales en tiempo de ejecución como peso total menos agua (>= 0), mientras ManualEditor.calcularSolidosManualG suma macros/subcomponentes y micronutrientes en gramos.",
+      "statement": "calcularTotalesComida deriva Sólidos totales en tiempo de ejecución como peso total menos agua (>= 0), mientras ManualEditor.calcularSolidosManualG y construirItemsDesdeEditorManual suman macros/subcomponentes y micronutrientes en gramos.",
       "evidence": [
         {
           "resource": "repo://src/app/utils/nutrition.utils.ts#L87-L129",
@@ -43,12 +43,16 @@
         {
           "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L748-L798",
           "version": "repo-lines-v1:68e3134e0cf619afb836459a4886bec6d3bdef473704dbc398a8ae0c01dbd7f3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNWFkZjFjMTM2ZjEyZmE3YjU0NzkyYTdkMGE2NTc1ZDllY2I4ODdkYWQ2OWY1NGU0MzM3YTAyOWM2YjQyNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmYTA5OTNlZTZkNThmNTQ4MmM1N2JhYWUyOGU2ZDgwNTBjNjE1MmU4MGM5ZTdkZDA1N2E1YWY1NDlkZjk0NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmMmFmNjIzYjE5YTgzZGI1NDBmNGU0ZWEzYjU1Y2Y5N2IzNjY1OTgyOTVmMzZkZDFjODUzZDAzMDNjMTBiNDgifQ"
+        },
+        {
+          "resource": "repo://src/app/utils/custom-meal.utils.ts#L324-L355",
+          "version": "repo-lines-v1:f1c7be61bf51365a61ae24afac81fd9d1b702570431658915d01915014f27527:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZTJiY2ZhODdhNDQyNjdmYzBhNDQ2ZTZlYjY1OTY1ZDY1NGNjZjk1Y2FmYjVmYzg3OTc1OWM2MTNhZTlkZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZGM4ZjQ2MDNkOTZmNmM3OTUxZDFhODc0OTY0NDlmOTI5M2JmYjc0MTBjZjg3ZTYyZTlmMGRiODNlODFjOTcifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

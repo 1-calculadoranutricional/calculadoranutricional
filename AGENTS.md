@@ -1,21 +1,21 @@
 # AGENTS.md — Calculadora Nutricional
 
-Angular 21 client SPA (Zoneless, Signals, `OnPush`, Tailwind CSS v4, `@angular/material/datepicker` M3, Chart.js, SortableJS) nutrition calculator built in Google AI Studio Build. Uses `isPlatformBrowser` guards for jsdom/server safety without SSR runtime entries.
+Angular 21 client SPA (Zoneless, Signals, `OnPush`, Tailwind CSS v4, `@angular/material/datepicker` M3, Chart.js, SortableJS) nutrition calculator built and maintained exclusively in **Google AI Studio Build**. Uses `isPlatformBrowser` guards for jsdom/server safety without SSR runtime entries.
 
-## 1. Verification Commands
-- **Build & Lint (AI Studio Build):** Co-execute `compile_applet` and `lint_applet` before finishing code changes (CLI: `npm run build`, `npm run lint`).
-- **Vitest Suite (`jsdom`):** `npm test -- --watch=false` (baseline: 60 passing specs across 8 files: `app.spec.ts`, `meal-calendar.spec.ts`, `openwiki-modal.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`, `meals-catalog.spec.ts`, `emoji-rain.spec.ts`, `profile-logic.spec.ts`).
-- **Pure Logic Tests (`node:test`):** `npx --yes tsx --test tests/*.test.ts` (baseline: 31 passing tests across 6 files: `birth-date-utils.test.ts`, `custom-meals.test.ts`, `date-history-utils.test.ts`, `nutrition-utils.test.ts`, `openwiki-graph-fit.test.ts`, `profile-drag.test.ts`).
-- **OpenWiki Verification:** `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check` (after `--write` when docs, claims, or tracked contracts change).
-- **Live Preview:** Run `restart_dev_server` after behavioral or UI runtime changes.
+## 1. Google AI Studio Build Verification & Tools
+- **Build & Lint:** Co-execute `compile_applet` and `lint_applet` before finishing code changes (`npm run lint` enforces both `ng lint` and `sync-and-verify-openwiki.mjs --check --strict`, blocking completion on undocumented `src/`/`tests/` files or un-synced source drift).
+- **Vitest Suite (`jsdom`):** Run `npm test -- --watch=false` via `run_command` (baseline: 60 passing specs across 8 files: `app.spec.ts`, `meal-calendar.spec.ts`, `openwiki-modal.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`, `meals-catalog.spec.ts`, `emoji-rain.spec.ts`, `profile-logic.spec.ts`).
+- **Pure Logic Tests (`node:test`):** Run `npx --yes tsx --test tests/*.test.ts` via `run_command` (baseline: 36 passing tests across 7 files: `birth-date-utils.test.ts`, `custom-meals.test.ts`, `date-history-utils.test.ts`, `nutrition-utils.test.ts`, `openwiki-graph-fit.test.ts`, `openwiki-sync.test.ts`, `profile-drag.test.ts`).
+- **OpenWiki Sync & Verification:** Run `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff`, `--write`, and `--check --strict` via `run_command` whenever architecture, components, docs, claims, or tracked contracts change.
+- **Live Preview:** Run `restart_dev_server` after behavioral, OpenWiki graph, or UI runtime changes.
 
 ## 2. Workspace Skills (`/.agents/skills/`) — Read Before Acting
-AI Studio Build preloads built-in system skills automatically, **not** workspace skills under `/.agents/skills/`. Read the matching `SKILL.md` with `view_file` **before** editing:
+Google AI Studio Build preloads built-in system skills automatically, **not** workspace skills under `/.agents/skills/`. Read the matching `SKILL.md` with `view_file` **before** editing:
 
 - **Food & Nutrient Data → `/.agents/skills/food-composition-research/SKILL.md`**
   - *Trigger:* Adding, auditing, or editing foods/nutrients in `public/assets/data/foods.json`, USDA FDC lookups, or 70-nutrient composition rules.
 - **UI, HTML, CSS & Client UX → `/.agents/skills/modern-web-guidance/SKILL.md`**
-  - *Trigger:* Modals (`<dialog>`), `popover`, `inert`, tables, dark mode (`light-dark()`), forms, accessibility, focus, animations, or client-side web APIs. Run its `npx -y modern-web-guidance@latest` check first.
+  - *Trigger:* Modals (`<dialog>`), `popover`, `inert`, tables, dark mode (`light-dark()`), forms, accessibility, focus, animations, or client-side web APIs. Run its `npx -y modern-web-guidance@latest` check via `run_command` first.
 - **Performance Optimization → `/.agents/skills/performance-bolt/SKILL.md`**
   - *Trigger:* Profiling, rendering/search/chart performance, memory overhead, or running a **Bolt** pass. Read `/.agents/skills/performance-bolt/references/journal.md` first.
 - **Security & Data Integrity → `/.agents/skills/security-sentinel/SKILL.md`**
@@ -40,12 +40,12 @@ AI Studio Build preloads built-in system skills automatically, **not** workspace
   - `header .header-content > h1` renders `store.tituloCalculadora()` (active profile name, or `"Calculadora Nutricional"` in ghost mode) as plain centered text with no buttons, emojis, or profile badges; profile creation, switching, reordering, and `BirthDatePicker` live in `LeftSidebar` (`#sidebar-lista-usuarios`) and `#panel1`. `MealCalendar` lives in `RightSidebar` (`#rightSidebar`) and manages client-side meal history.
 
 ## 4. Boundaries
-- **Always:** Follow Angular 21 Zoneless patterns (Signals, `OnPush`, Reactive Forms or direct signal/DOM bindings, `@if`/`@for`, `class`/`style` bindings), ESLint prefixes (`app` camelCase attributes, `app` kebab-case components), Material Symbols Outlined `<span class="material-symbols-outlined">` icons (`@angular/material` is used specifically for `MatDatepickerModule` + `SpanishBirthDateAdapter` in `BirthDatePicker`), and `DESIGN.md` design tokens. Run tests, build, and lint after code changes.
-- **Ask First:** Adding npm dependencies, changing persisted `localStorage` schemas, or adding backend API routes/external integrations.
-- **Never:** Import `zone.js`, `FormsModule`/`ngModel`, `@angular/animations`, `@HostBinding`/`@HostListener`, or `bypassSecurityTrust*`; create `.jules/` folders; or modify `package.json`/`tsconfig.json` unasked.
+- **Always:** Follow Angular 21 Zoneless patterns (Signals, `OnPush`, Reactive Forms or direct signal/DOM bindings, `@if`/`@for`, `class`/`style` bindings), ESLint prefixes (`app` camelCase attributes, `app` kebab-case components), Material Symbols Outlined `<span class="material-symbols-outlined">` icons (`@angular/material` is used specifically for `MatDatepickerModule` + `SpanishBirthDateAdapter` in `BirthDatePicker`), and `DESIGN.md` design tokens. Run `npx --yes tsx --test tests/*.test.ts`, `npm test -- --watch=false`, `compile_applet`, and `lint_applet` after code changes.
+- **Ask First:** Installing new npm dependencies (`install_applet_package`), changing persisted `localStorage` schemas, or adding backend API routes/external integrations.
+- **Never:** Import `zone.js`, `FormsModule`/`ngModel`, `@angular/animations`, `@HostBinding`/`@HostListener`, or `bypassSecurityTrust*`; or modify `package.json`/`tsconfig.json` unasked.
 
 ## 5. Living Evolution Protocol (`/.agents/skills/`, `AGENTS.md`, `DESIGN.md`)
-Skills, `AGENTS.md`, and `DESIGN.md` are living engineering contracts—**update them only when a durable, 100%-verified need arises; omit/skip updates entirely when existing rules already cover the change** (never add one-off preferences, changelog noise, or rules already enforced by TypeScript/`ng lint`/tests):
+Skills, `AGENTS.md`, and `DESIGN.md` are living engineering contracts—**update them only when a durable, 100%-verified need arises; omit/skip updates entirely when existing rules already cover the change** (never add one-off preferences, changelog noise, or rules already enforced by TypeScript/`lint_applet`/tests):
 
 - **Conditional Trigger Threshold (Update Only If True):**
   1. **Contract, Baseline, or Architecture Drift:** Verified facts change (`nutrients.json` keys, `localStorage` schemas, verification commands, test baselines, component/DOM contracts, or workspace skill triggers).
@@ -55,8 +55,8 @@ Skills, `AGENTS.md`, and `DESIGN.md` are living engineering contracts—**update
 - **Surgical Placement (Minimum Token Bloat):**
   - **Project-Owned Skills (`food-composition-research`, `performance-bolt`, `security-sentinel`, `openwiki-sync`):** Record learned invariants, regressions, and provenance in `references/` (`journal.md`, checklists, `foods-provenance.md`); edit `SKILL.md` or `scripts/*.mjs` only when triggers, workflows, or automated checks change, pruning stale rules in the same edit.
   - **Upstream-Managed Wrappers (`modern-web-guidance`):** Keep project-specific browser/CSS policies in `AGENTS.md` (§3–§4); modify the wrapper only on framework-adapter conflicts.
-  - **`AGENTS.md` & `DESIGN.md`:** Keep `AGENTS.md` strictly to verified commands, skill triggers, non-obvious invariants, and boundaries; update `DESIGN.md` only for real visual/token/component/layout changes, removing stale claims in the same edit.
-- **Verification & Cascade Sync:** Validate any modified skill scripts, run `npx --yes tsx --test tests/*.test.ts`, `npm test -- --watch=false`, `compile_applet`, and `lint_applet`, and synchronize `openwiki/` via `openwiki-sync` (`--diff` → `--write` → `--check`).
+  - **`AGENTS.md` & `DESIGN.md`:** Keep `AGENTS.md` strictly to verified Google AI Studio Build commands, skill triggers, non-obvious invariants, and boundaries; update `DESIGN.md` only for real visual/token/component/layout changes, removing stale claims in the same edit.
+- **Verification & Cascade Sync:** Validate any modified skill scripts, run `npx --yes tsx --test tests/*.test.ts`, `npm test -- --watch=false`, synchronize `openwiki/` via `openwiki-sync` (`--diff` → `--write` → `--check --strict`), and co-execute `compile_applet` and `lint_applet` (which enforces `--check --strict`).
 
 <!-- OPENWIKI:START -->
 ## 6. Protocolo OpenWiki-First
@@ -64,5 +64,5 @@ Antes de explorar o editar código a ciegas, fundamenta tu contexto en `/openwik
 
 1. **Enrutamiento con `view_file`:** Abre `/openwiki/quickstart.md` o el índice `/openwiki/index.md` (que organiza los 6 dominios: `architecture/`, `concepts/`, `workflows/`, `operations/`, `integrations/` y `testing/`) para localizar la única subpágina aplicable sin saturar tu contexto.
 2. **Lectura focalizada y símbolos ancla:** Lee solo esa subpágina y extrae los archivos/símbolos declarados en su bloque YAML `sources:` como puntos de entrada exactos.
-3. **Sincronización tras cambios:** Después de cambios en arquitectura, modelos, componentes, seguridad, tests, `AGENTS.md` o `DESIGN.md`, ejecuta `.agents/skills/openwiki-sync/SKILL.md` mediante `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` seguido de `--check`.
+3. **Sincronización tras cambios:** Después de cambios en arquitectura, modelos, componentes, seguridad, tests, `AGENTS.md` o `DESIGN.md`, ejecuta `.agents/skills/openwiki-sync/SKILL.md` mediante `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff`, `--write` y `--check --strict` (verificado automáticamente por `lint_applet`), y reinicia el preview con `restart_dev_server` si cambió `openwiki-graph.json`.
 <!-- OPENWIKI:END -->

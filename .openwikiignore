@@ -2,15 +2,20 @@
 node_modules/
 dist/
 .angular/
+.vitest/
+out-tsc/
 coverage/
 tmp/
 .cache/
+*.tsbuildinfo
 
 # Salidas del wiki y artefacto compilado del grafo visualizador
 openwiki/
 public/assets/data/openwiki-graph.json
 
-# Referencias externas pesadas o adjuntos del usuario que no son código fuente
+# Referencias externas pesadas, artefactos de sesión o adjuntos que no son código fuente
+.aistudio/
+.playwright-cli/
 public/assets/aistudio/
 .agents/skills/modern-web-guidance/guides/
 
@@ -18,5 +23,7 @@ public/assets/aistudio/
 .vscode/
 .DS_Store
 *.log
+.env
+.env.local
 package-lock.json
 bun.lock

@@ -7,7 +7,11 @@ import {
   normalizarTextoBusqueda,
   parseFoodsJson,
 } from '../data/foods.data';
-import { Alimento } from '../models/nutrition.model';
+import { Alimento, ComidaItem } from '../models/nutrition.model';
+import {
+  construirBorradorAlimentoDesdeComida,
+  CustomFoodDraft,
+} from '../utils/custom-meal.utils';
 
 const FOODS_JSON_URL = '/assets/data/foods.json';
 const CUSTOM_FOODS_STORAGE_KEY = 'calculadora_nutricional_custom_foods_v1';
@@ -49,11 +53,24 @@ export class FoodsCatalog {
   readonly cargando = signal<boolean>(false);
   readonly error = signal<string | null>(null);
   readonly cargado = signal<boolean>(false);
+  readonly pendingDraft = signal<CustomFoodDraft | null>(null);
 
   private cargaEnCurso: Promise<Alimento[]> | null = null;
 
   constructor() {
     this.cargarPersonalizadosDesdeStorage();
+  }
+
+  prepararBorradorDesdeComida(items: ComidaItem[]): void {
+    this.pendingDraft.set(construirBorradorAlimentoDesdeComida(items));
+  }
+
+  consumirBorrador(): CustomFoodDraft | null {
+    const draft = this.pendingDraft();
+    if (draft) {
+      this.pendingDraft.set(null);
+    }
+    return draft;
   }
 
   cargarAlimentos(forzar = false): Promise<Alimento[]> {

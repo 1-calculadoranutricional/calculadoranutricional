@@ -1,3 +1,3 @@
 ## Archivos
 
-- [Pruebas unitarias con Vitest, node:test y contratos DOM](unit-testing-and-contracts.md) — Cobertura de app.spec.ts, profile-logic.spec.ts, nutrition.utils.test.ts, custom-meals.test.ts, nutrients.data.spec.ts, foods-catalog.spec.ts y meals-catalog.spec.ts, junto con contratos DOM síncronos.
+- [Pruebas unitarias con Vitest, node:test y contratos DOM](unit-testing-and-contracts.md) — Cobertura de app.spec.ts, meal-calendar.spec.ts, openwiki-modal.spec.ts, nutrients.data.spec.ts, foods-catalog.spec.ts, meals-catalog.spec.ts, emoji-rain.spec.ts, profile-logic.spec.ts y los 7 archivos node:test de tests/, junto con contratos DOM síncronos.

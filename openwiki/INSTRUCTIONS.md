@@ -11,9 +11,9 @@ Este directorio (`openwiki/`) conforma la base de conocimiento técnica verifica
    - `workflows/` — Flujos de registro de comidas, editor manual, resumen diario, configuración VDR/distribución y drawers móviles.
    - `operations/` — Compilación, linting, configuración de puerto/SSR/entorno y persistencia/migración en `localStorage`.
    - `integrations/` — Endurecimiento de seguridad cliente, visualizador integrado de OpenWiki y ecosistema de skills para agentes.
-   - `testing/` — Suites Vitest + jsdom (`app.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`) y contratos DOM críticos.
+   - `testing/` — Suites Vitest + jsdom (`app.spec.ts`, `meal-calendar.spec.ts`, `openwiki-modal.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`, `meals-catalog.spec.ts`, `emoji-rain.spec.ts`, `profile-logic.spec.ts`), pruebas puras `node:test` (`tests/*.test.ts`) y contratos DOM críticos.
 3. **Índices deterministas:** Nunca edites manualmente `openwiki/index.md` ni los `index.md` de subcarpetas. Únicamente `openwiki/index.md` incluye `okf_version: "0.2"`.
 4. **Citas y frescura:** Cada página conceptual debe contar con su sidecar en `openwiki/.claims/<ruta>.json` respaldado por citas `repo://<archivo>#L<inicio>-L<fin>`.
 5. **Mantenimiento:** Consulta y ejecuta `/.agents/skills/openwiki-sync/SKILL.md` mediante:
    - `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write`
-   - `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check`
+   - `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check --strict`
