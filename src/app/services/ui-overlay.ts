@@ -3,6 +3,7 @@ import { computed, effect, inject, Injectable, PLATFORM_ID, signal, untracked } 
 import { Title } from '@angular/platform-browser';
 import {
   ConfirmacionState,
+  ConfirmChoiceOption,
   ConfirmOpcionesBoton,
   ConfirmTipo,
   PanelId,
@@ -331,6 +332,7 @@ export class UiOverlay {
       mostrar: false,
       titulo: opcionesBoton.titulo ?? 'Confirmar acción',
       tipo: opcionesBoton.tipo ?? 'info',
+      icono: opcionesBoton.icono,
       soloAviso: !!opcionesBoton.soloAviso,
       mensaje,
       textoAceptar: opcionesBoton.textoAceptar ?? 'Aceptar',
@@ -338,6 +340,7 @@ export class UiOverlay {
       colorTexto: opcionesBoton.colorTexto ?? '',
       checkboxColor: opcionesBoton.checkboxColor,
       checkboxOpciones: opcionesBoton.checkboxOpciones?.map((opt) => ({ ...opt })),
+      accionesOpciones: opcionesBoton.accionesOpciones?.map((opt) => ({ ...opt })),
       onAceptar,
       onAceptarSeleccion: opcionesBoton.onAceptarSeleccion,
       onCancelar,
@@ -366,14 +369,22 @@ export class UiOverlay {
       this.confirmacion.update((s) => ({
         ...s,
         visible: false,
+        icono: undefined,
         checkboxColor: undefined,
         checkboxOpciones: undefined,
+        accionesOpciones: undefined,
         onAceptar: undefined,
         onAceptarSeleccion: undefined,
         onCancelar: undefined,
       }));
       this.procesarToast();
     }, 0);
+  }
+
+  seleccionarOpcionConfirmacion(opcion: ConfirmChoiceOption): void {
+    const cb = opcion.onSelect;
+    this.cerrarConfirmacion();
+    cb();
   }
 
   aceptarConfirmacion(): void {

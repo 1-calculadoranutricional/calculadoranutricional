@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { createHash, randomUUID } from "node:crypto";
-import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { analyzeSourceDrift, evaluateStrictDriftErrors } from "./strict-drift.mjs";
 
 const REPO_ROOT = path.resolve(process.cwd());
 const WIKI_DIR = path.join(REPO_ROOT, "openwiki");
@@ -153,30 +153,20 @@ async function computeSourceFingerprint(rules) {
   const files = await collectRepoSourceFiles(rules);
   const hasher = createHash("sha256");
   const fileHashes = new Map();
+  const fileSizes = new Map();
   for (const rel of files) {
     const buf = await fs.readFile(path.join(REPO_ROOT, rel));
     const digest = sha256(buf);
     fileHashes.set(rel, digest);
+    fileSizes.set(rel, buf.length);
     hasher.update(`${rel}\0${digest}\n`);
   }
   return {
     fingerprint: `sha256:${hasher.digest("hex")}`,
     files,
     fileHashes,
+    fileSizes,
   };
-}
-
-function tryGetGitHead() {
-  try {
-    const out = execFileSync("git", ["rev-parse", "HEAD"], {
-      cwd: REPO_ROOT,
-      stdio: ["ignore", "pipe", "ignore"],
-      encoding: "utf8",
-    }).trim();
-    return out || undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1198,7 +1188,7 @@ function resolveRelatedIds(relPage, relatedArr, validNodeIds) {
 
 async function runDiff() {
   const rules = await loadIgnoreRules();
-  const { fingerprint, files } = await computeSourceFingerprint(rules);
+  const { fingerprint, files, fileHashes, fileSizes } = await computeSourceFingerprint(rules);
   const manifest = await readJsonOptional(MANIFEST_PATH);
   const lastUpdate = await readJsonOptional(LAST_UPDATE_PATH);
   const pages = await discoverConceptPages();
@@ -1208,6 +1198,7 @@ async function runDiff() {
   const relocatedClaims = [];
   const changedPages = [];
   const missingSidecars = [];
+  const citedFilesToPages = new Map();
 
   for (const relPage of pages) {
     const absMd = path.join(WIKI_DIR, relPage);
@@ -1225,6 +1216,10 @@ async function runDiff() {
     for (const claim of sidecar.claims ?? []) {
       for (const ev of claim.evidence ?? []) {
         try {
+          const parsed = parseRepositoryEvidenceResource(ev.resource);
+          const pageSet = citedFilesToPages.get(parsed.path) ?? new Set();
+          pageSet.add(relPage);
+          citedFilesToPages.set(parsed.path, pageSet);
           const res = await resolveEvidence(ev, "check");
           if (res.relocated) relocatedClaims.push({ page: relPage, id: claim.id, from: ev.resource, to: res.resource });
           else if (res.changed) staleClaims.push({ page: relPage, id: claim.id, resource: ev.resource });
@@ -1240,12 +1235,29 @@ async function runDiff() {
     }
   }
 
+  const manifestFingerprint = typeof manifest?.sourceFingerprint === "string" ? manifest.sourceFingerprint : null;
+  const drift = analyzeSourceDrift({
+    files,
+    fileHashes,
+    fileSizes,
+    prevSourceFiles: manifest?.sourceFiles,
+    manifestFingerprint,
+    currentFingerprint: fingerprint,
+    citedFilesToPages,
+  });
+
   const orphanSidecars = sidecars.filter((s) => !pages.includes(s));
   const report = {
     sourceFingerprintCurrent: fingerprint,
+    sourceFingerprintChanged: drift.sourceFingerprintChanged,
+    manifestHasFileHashes: drift.manifestHasFileHashes,
     lastUpdatedAt: lastUpdate?.updatedAt ?? null,
     trackedSourceFiles: files.length,
     wikiPages: pages.length,
+    addedSourceFiles: drift.addedSourceFiles,
+    modifiedSourceFiles: drift.modifiedSourceFiles,
+    removedSourceFiles: drift.removedSourceFiles,
+    uncoveredCodeAndTestFiles: drift.uncoveredCodeAndTestFiles,
     changedOrUncoveredPages: changedPages,
     missingSidecars,
     orphanSidecars,
@@ -1255,12 +1267,11 @@ async function runDiff() {
   console.log(JSON.stringify(report, null, 2));
 }
 
-async function runWriteOrCheck(mode) {
+async function runWriteOrCheck(mode, { strict = false } = {}) {
   const isWrite = mode === "write";
   const now = new Date().toISOString();
   const rules = await loadIgnoreRules();
-  const { fingerprint } = await computeSourceFingerprint(rules);
-  const gitHead = tryGetGitHead();
+  const { fingerprint, files, fileHashes, fileSizes } = await computeSourceFingerprint(rules);
 
   const pages = await discoverConceptPages();
   const sidecars = await discoverSidecarPages();
@@ -1315,6 +1326,7 @@ async function runWriteOrCheck(mode) {
   // Pass 2: validate links & claims, then project or verify
   const pagesMeta = [];
   const nextManifestPages = {};
+  const citedFilesToPages = new Map();
 
   for (const page of parsedPages) {
     const { relPage, absMd, rawContent, fields, body, headings } = page;
@@ -1347,6 +1359,9 @@ async function runWriteOrCheck(mode) {
           nextEvidence.push({ resource: resolved.resource, version: resolved.version });
           const whole = parseRepositoryEvidenceResource(resolved.resource);
           wholeResources.add(`repo://${whole.path}`);
+          const pageSet = citedFilesToPages.get(whole.path) ?? new Set();
+          pageSet.add(relPage);
+          citedFilesToPages.set(whole.path, pageSet);
         } catch (err) {
           errors.push(`${relPage} (${claim.id}): ${err instanceof Error ? err.message : String(err)}`);
         }
@@ -1417,7 +1432,6 @@ async function runWriteOrCheck(mode) {
           ? prevManifestEntry.completedRunId
           : randomUUID();
       nextManifestPages[`/openwiki/${relPage}`] = {
-        ...(gitHead ? { gitHead } : {}),
         sourceFingerprint: fingerprint,
         pageVersion,
         completedBy: PRODUCER_ACTOR,
@@ -1484,6 +1498,25 @@ async function runWriteOrCheck(mode) {
     }
   }
 
+  if (!isWrite && strict) {
+    const manifestFingerprint =
+      typeof existingManifest?.sourceFingerprint === "string"
+        ? existingManifest.sourceFingerprint
+        : null;
+    const drift = analyzeSourceDrift({
+      files,
+      fileHashes,
+      fileSizes,
+      prevSourceFiles: existingManifest?.sourceFiles,
+      manifestFingerprint,
+      currentFingerprint: fingerprint,
+      citedFilesToPages,
+    });
+    for (const strictError of evaluateStrictDriftErrors(drift)) {
+      errors.push(strictError);
+    }
+  }
+
   if (errors.length > 0) {
     console.error("Errores de validación OpenWiki:");
     for (const e of errors) console.error(` - ${e}`);
@@ -1492,8 +1525,13 @@ async function runWriteOrCheck(mode) {
   }
 
   if (isWrite) {
+    const sourceFilesObj = Object.fromEntries(
+      files.map((rel) => [rel, fileHashes.get(rel)]),
+    );
     const manifestObj = {
       schemaVersion: 1,
+      sourceFingerprint: fingerprint,
+      sourceFiles: sourceFilesObj,
       pages: Object.fromEntries(
         Object.entries(nextManifestPages).sort(([a], [b]) => a.localeCompare(b)),
       ),
@@ -1503,7 +1541,6 @@ async function runWriteOrCheck(mode) {
     const lastUpdateObj = {
       updatedAt: now,
       command: existingLastUpdate ? "update" : "init",
-      ...(gitHead ? { gitHead } : {}),
       model: MODEL_NAME,
       status: "complete",
       language: DEFAULT_LANGUAGE,
@@ -1530,16 +1567,17 @@ async function runWriteOrCheck(mode) {
       return;
     }
     console.log(
-      `OpenWiki verificado OK (${pages.length} páginas, ${existingGraphCheck.stats?.claims ?? 0} claims, OKF v0.2 válido).`,
+      `OpenWiki verificado OK${strict ? " [strict]" : ""} (${pages.length} páginas, ${existingGraphCheck.stats?.claims ?? 0} claims, OKF v0.2 válido).`,
     );
   }
 }
 
 const args = new Set(process.argv.slice(2));
+const strict = args.has("--strict");
 if (args.has("--diff")) {
   await runDiff();
 } else if (args.has("--write")) {
   await runWriteOrCheck("write");
 } else {
-  await runWriteOrCheck("check");
+  await runWriteOrCheck("check", { strict });
 }

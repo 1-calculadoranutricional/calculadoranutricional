@@ -43,6 +43,34 @@ const ICONOS_TIPO: Record<string, string> = {
 
         <p id="alerta-texto" class="alerta-texto">{{ ui.confirmacion().mensaje }}</p>
 
+        @if (ui.confirmacion().accionesOpciones; as opcionesAccion) {
+          <div class="alerta-opciones-eleccion" role="group" aria-label="Opciones para guardar">
+            @for (opt of opcionesAccion; track opt.id) {
+              <button
+                type="button"
+                [id]="opt.id"
+                class="alerta-opcion-btn"
+                (click)="ui.seleccionarOpcionConfirmacion(opt)"
+              >
+                @if (opt.icon) {
+                  <span class="material-symbols-outlined alerta-opcion-icono" aria-hidden="true">
+                    {{ opt.icon }}
+                  </span>
+                }
+                <span class="alerta-opcion-texto">
+                  <span class="alerta-opcion-titulo">{{ opt.label }}</span>
+                  @if (opt.description) {
+                    <span class="alerta-opcion-desc">{{ opt.description }}</span>
+                  }
+                </span>
+                <span class="material-symbols-outlined alerta-opcion-flecha" aria-hidden="true">
+                  chevron_right
+                </span>
+              </button>
+            }
+          </div>
+        }
+
         @if (ui.confirmacion().checkboxOpciones; as opciones) {
           <div
             class="compartir-opciones"
@@ -78,15 +106,17 @@ const ICONOS_TIPO: Record<string, string> = {
               Cancelar
             </button>
           }
-          <button
-            type="button"
-            id="alerta-aceptar"
-            class="alerta-btn-primario"
-            [style.color]="ui.confirmacion().colorTexto || null"
-            (click)="ui.aceptarConfirmacion()"
-          >
-            {{ ui.confirmacion().textoAceptar }}
-          </button>
+          @if (!ui.confirmacion().accionesOpciones?.length) {
+            <button
+              type="button"
+              id="alerta-aceptar"
+              class="alerta-btn-primario"
+              [style.color]="ui.confirmacion().colorTexto || null"
+              (click)="ui.aceptarConfirmacion()"
+            >
+              {{ ui.confirmacion().textoAceptar }}
+            </button>
+          }
         </div>
       </div>
     </dialog>
@@ -99,7 +129,9 @@ export class AlertModal {
 
   private readonly modalRef = viewChild<ElementRef<HTMLDialogElement>>('modalEl');
 
-  readonly iconoActual = computed(() => ICONOS_TIPO[this.ui.confirmacion().tipo] || 'info');
+  readonly iconoActual = computed(
+    () => this.ui.confirmacion().icono || ICONOS_TIPO[this.ui.confirmacion().tipo] || 'info',
+  );
 
   private pressedOutside = false;
   private listenersAttached = false;
@@ -139,9 +171,11 @@ export class AlertModal {
           } else {
             dialog.setAttribute('open', '');
           }
-          const targetSelector = this.ui.confirmacion().soloAviso
-            ? '#alerta-aceptar'
-            : '#alerta-cancelar';
+          const targetSelector = this.ui.confirmacion().accionesOpciones?.length
+            ? '.alerta-opcion-btn'
+            : this.ui.confirmacion().soloAviso
+              ? '#alerta-aceptar'
+              : '#alerta-cancelar';
           const focusTarget = dialog.querySelector<HTMLButtonElement>(targetSelector);
           focusTarget?.focus({ preventScroll: true });
         }

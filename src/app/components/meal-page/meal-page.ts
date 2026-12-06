@@ -305,20 +305,20 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
             <div class="meal-secondary-actions">
               <button
                 type="button"
-                class="btn-secundario btn-compartir-perfiles"
-                (click)="compartirAlimentos()"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
-                <span>Compartir comida entre perfiles</span>
-              </button>
-              <button
-                type="button"
                 [id]="'btn-guardar-como-comida-' + comida()"
                 class="btn-secundario btn-guardar-como-comida"
                 (click)="guardarComoComida()"
               >
                 <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
                 <span>Guardar como comida o alimento</span>
+              </button>
+              <button
+                type="button"
+                class="btn-secundario btn-compartir-perfiles"
+                (click)="compartirAlimentos()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+                <span>Compartir comida entre perfiles</span>
               </button>
             </div>
 
@@ -984,8 +984,39 @@ export class MealPage {
   guardarComoComida(): void {
     const items = this.items();
     if (items.length === 0) return;
-    this.mealsCatalog.prepararBorradorDesdeComida(this.comida(), items);
-    this.ui.openPanel('custom-meal');
+    const comidaActual = this.comida();
+    this.ui.mostrarConfirmacion(
+      `¿Cómo querés guardar los elementos de ${comidaActual}?`,
+      undefined,
+      undefined,
+      {
+        titulo: 'Guardar como comida o alimento',
+        tipo: 'info',
+        icono: 'bookmark_add',
+        accionesOpciones: [
+          {
+            id: 'alerta-opcion-comida',
+            label: 'Guardar como comida',
+            description: 'Abre Crear comida conservando cada elemento',
+            icon: 'restaurant_menu',
+            onSelect: () => {
+              this.mealsCatalog.prepararBorradorDesdeComida(comidaActual, items);
+              this.ui.openPanel('custom-meal');
+            },
+          },
+          {
+            id: 'alerta-opcion-alimento',
+            label: 'Guardar como alimento',
+            description: 'Abre Crear alimento con los nutrientes totales',
+            icon: 'add_circle',
+            onSelect: () => {
+              this.foodsCatalog.prepararBorradorDesdeComida(items);
+              this.ui.openPanel('custom-food');
+            },
+          },
+        ],
+      },
+    );
   }
 
   eliminarItem(index: number): void {

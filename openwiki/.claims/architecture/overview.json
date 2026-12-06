@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:036281c2dcacde4df70b46015f90d2ed1d9fca01ae3b7a1ae99fe8eb71268b6f",
+  "pageVersion": "sha256:8c0b6ae081df3aad6f563fc1b4f69d4e49f11757bc93df8fdf7ab6a2d1fc6426",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
@@ -14,11 +14,11 @@
     },
     {
       "id": "arch-app-inert-body",
-      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra únicamente el título <h1>{{ store.tituloCalculadora() }}</h1> (nombre del perfil activo o Calculadora Nutricional en modo fantasma) en la cabecera sin botones, emojis ni disparadores de perfil, monta app-total-section cuando hay >= 2 comidas con alimentos y aloja los paneles modales.",
+      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra únicamente el título <h1>{{ store.tituloCalculadora() }}</h1> (nombre del perfil activo o Calculadora Nutricional en modo fantasma) en la cabecera sin botones ni disparadores de perfil, renderiza .historial-banner cuando store.esFechaHistorica() es verdadero, monta app-total-section cuando hay >= 2 comidas con alimentos y declara los hosts de los paneles modales.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.html#L40-L103",
-          "version": "repo-lines-v1:569643756b69ae03568db359ee53f9ef69e6e368b89e5528bdeca49ea37d1569:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYTMzMzA2MDlmMDgxNDdlNDFlNzU1NTQxY2Y3ZDY3MDcyMzcxNDNlYzgzOGZjMTY0MTZlYzQ3YjgyMTVmNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlYjUxNjU4YzRmZjAzNWZlY2RlYjRjMjY5ZWZiMmQzM2E2N2FjOTkyOGEyYTZjMmQyZDlhMTQ2MzBhMGVjMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NDgxZDlmODhhM2UxNmQ5ZmU2OWE3YzJiZTU1ZGJjZDcxNGE2OWY4OTQ1OWYxZWE1YTFjNjFhMmQ0NGNjMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYTYzM2YzNDNjM2M2Yzk4M2E1NTE3ZjYyOTg2NzAzYzgzYWQ5M2UyMmVhNDA2YWFmMmY4NDk4MDVhYjVkNzIifQ"
+          "resource": "repo://src/app/app.html#L40-L129",
+          "version": "repo-lines-v1:50ab52050e622eef616c330ca6fa4e26051e5703f8399b345620149b1ea268b3:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYTMzMzA2MDlmMDgxNDdlNDFlNzU1NTQxY2Y3ZDY3MDcyMzcxNDNlYzgzOGZjMTY0MTZlYzQ3YjgyMTVmNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMDNiNDVlMGFjNTAwMjNlZmUwZDUwYTU1NTM4MGNhOTA5YzlkNmNjOGQ3ODI1MzNlM2ExODNlMjcyYjA0NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NDgxZDlmODhhM2UxNmQ5ZmU2OWE3YzJiZTU1ZGJjZDcxNGE2OWY4OTQ1OWYxZWE1YTFjNjFhMmQ0NGNjMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/app/components/total-section/total-section.ts#L11-L148",
@@ -97,10 +97,20 @@
           "version": "repo-lines-v1:c0d20fcf64711067fc90027c4a7e3c0f59f46ab7731395ae400678ebe1ca935e:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ5NDYxYjQwMDk2NzY3OWZiZTkzZjE4NTg2MmI5ODY1ODEzZmIyN2M3YmJmZmM0ZjI3ODlhMzk5YTY2MzQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NhNDkzZjM2ODgwMDBkZTQ1ZDVhODI1NjFmYThhZmI0ZDBhMTFkN2NmZTc5MmJlYzUyYTY4MDU1NDI0NDk5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
+    },
+    {
+      "id": "arch-main-bootstrap",
+      "statement": "src/main.ts arranca la aplicación standalone App con appConfig mediante bootstrapApplication sin zone.js.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.ts#L1-L5",
+          "version": "repo-lines-v1:cab25af4d5192e8a5786a1a8a7d2089e5b93a3b0b7116b613f2d050da2eb88be:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDI2NGM0YmRkNjA2NjZmMjg0OTFlZDMxNGMzNjU5YzlhZDc0Yzc5NTFlNDI4Y2Q2ZjU3M2FkNjk4ZDY3ZmRkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMThkYzYzMmViYmYzZDk5MWM3YzFhNjBlNDRmMjkyZWFjMWI4YTAzZTM0MGY4YmE4MWYyZTQ4ZDVkYjg3MjdjNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

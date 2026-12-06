@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:667749f19746545f59d80f09c12e2285e5ca0765d8a2e58a1dc1cf693178af49",
+  "pageVersion": "sha256:219f2b8879a2e592a2cf8452a2b052b1a29fd9a82e69a8e6534266fe3a7dde12",
   "claims": [
     {
       "id": "state-nutrition-store-cache",
-      "statement": "NutritionStore mantiene señales multi-perfil e historial fechado (usuariosMap, ordenUsuarios, usuarioActivo, datosComidasMap, datosOriginales, lluviasIniciadasMap), calcula resumenFechasUsuarioActivo con estadoResumen y usa mealTotalsCache indexado por ${userKey}-${fecha}-${comida}.",
+      "statement": "NutritionStore mantiene señales multi-perfil e historial fechado (usuariosMap, ordenUsuarios, usuarioActivo, fechaHoy, fechaActiva, datosComidasMap, datosOriginales, lluviasIniciadasMap, distribucionTemp), actualiza fechaHoy con observadores de medianoche y visibilidad, calcula resumenFechasUsuarioActivo con estadoResumen y usa mealTotalsCache indexado por ${userKey}-${fecha}-${comida}.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L75-L312",
-          "version": "repo-lines-v1:ec7fc06dde3e09a21ed2a4b80f102a896e9d058a6acd41cc9ca50c82c9938173:eyJzZWxlY3RlZExpbmVDb3VudCI6MjM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzIyOGE2YTgzNzJhMTVhZmFhYzc5MjY4ZTFkODFhNTE1MzUzZWMxZjRhZjc0NWM4YzU3YjZhMDQxMjRkYzM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMWM4NzI1NzQ5OGJkNmI0NTYwODdkYzdjYjRmNGRjNTExZDFlYjMxNWNmY2RhNGZlOWY5NGQ1M2YwMzliYmMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZmFiMDM2NmIwMmVmNGVlYzIyMjcyNzQ0MWE2YzMyNTFhODY1OGU2YWU0ZTIzOWVjNGRjYTNmYzUwMTJlNDc4In0"
+          "resource": "repo://src/app/services/nutrition-store.ts#L75-L384",
+          "version": "repo-lines-v1:dd88d82181f44378877a46121da1cf2881b654ef2111f60b65f4194fbf0ba696:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzIyOGE2YTgzNzJhMTVhZmFhYzc5MjY4ZTFkODFhNTE1MzUzZWMxZjRhZjc0NWM4YzU3YjZhMDQxMjRkYzM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMWM4NzI1NzQ5OGJkNmI0NTYwODdkYzdjYjRmNGRjNTExZDFlYjMxNWNmY2RhNGZlOWY5NGQ1M2YwMzliYmMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMjg0NzYyODRmM2Q0M2I2ODgxMWJmMTE0ZWQxZjMyMzU2ZjYwMzQ0ZWNlMDFlZTk3ZTFhMjUzNzk2ZDZmNmJiIn0"
         }
       ]
     },
@@ -38,27 +38,51 @@
     },
     {
       "id": "state-foods-catalog-search-index",
-      "statement": "FoodsCatalog precalcula searchIndex una sola vez por cambio de catálogo y carga /assets/data/foods.json de manera perezosa con promesa deduplicada.",
+      "statement": "FoodsCatalog precalcula searchIndex una sola vez por cambio de catálogo, carga /assets/data/foods.json de manera perezosa con promesa deduplicada y gestiona pendingDraft mediante prepararBorradorDesdeComida() y consumirBorrador().",
       "evidence": [
         {
-          "resource": "repo://src/app/services/foods-catalog.ts#L27-L110",
-          "version": "repo-lines-v1:e85300a47daa5e0154b329f65d3e88a7f0bbe20bcc27d9019a43998d6510048f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOTY2NTk3OGMxMGIyYzdmNDc2MzY0ZDgxMDVlMzBiYWI0OWRlZjM4ODk1YTZmZWQ2YjMyYjA1ZWFlOGZkYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhOTllMGZjZDhlNDBhNTVkOGMyN2I1OGU2M2E2MDA3MDhjOTM3ZjhkYzdkMjViMTIwMWEzZTU5ZWRjMDg4ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMTM1M2Q0NTI2NGU3NTc3ODFmOWJmYzk5NGQwZDgyMDc5NzZmMThjNzQzY2Q4YTIxZWQxZTgzODgzNDRkYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNzZiMTkyOWUxMjYyNDVkOWE4NTgwOGVlNzY0ZDc3MTMxODQ2YWRjYmM0NjVkZDc0NmM3YjU2NjBjNTdkNGYifQ"
+          "resource": "repo://src/app/services/foods-catalog.ts#L28-L119",
+          "version": "repo-lines-v1:96101c5d2d317dec41c5d02fd173d4a6aebd7fc913b57f004179b923448ad5f8:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5OWRmNTY3MzZlZTc2M2NhNDljOTdiZjY1ZWE1NmY3YzlmODFmYWE0YjI2ZDM3Zjg2Y2Y0Yzk3MWI2NzYyMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiNWM1MmI3NTU0YTEwOTU2ZTU3NTRhODIyY2E2NzI0MjhiNWRiN2YyMmFhYjRiMTViMTg3YTNhODM5NjYyZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3OWZkMDA4NTY1NGYxYWQzZTBjODcyNzMzMDljOGQxODYzMmQxMTQxNjgwNjdjZDhhZDIxNzY3N2E0NDEzNjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "state-meals-catalog-sync",
+      "statement": "MealsCatalog gestiona comidas guardadas (calculadora_nutricional_custom_meals_v1), precalcula searchIndex, transfiere borradores desde MealPage con prepararBorradorDesdeComida() y sincroniza alimentos al cargarse FoodsCatalog.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/meals-catalog.ts#L39-L234",
+          "version": "repo-lines-v1:5dff10301f5df0554e87ebe07172245cc4f3e563148af42a2b0a0c5718d38d50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMTc1MmVhZDM4MjZhMDljZGIxNjczYjcwNmM3MzFjYWJmOGRiNmE2ZWRkMjRiNDc5ZWUxNzc0NzNhMTdjZjdkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2YjVjNTJiNzU1NGExMDk1NmU1NzU0YTgyMmNhNjcyNDI4YjVkYjdmMjJhYWI0YjE1YjE4N2EzYTgzOTY2MmRkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NWJjMzBhZmVhZDBjNzkwYjkyODU5NmMzN2FhMzhhMzM3MjlkZDMzNGZjNjU5MTI2ZTkyOTcwMmI0MzA4NzkwIn0"
         }
       ]
     },
     {
       "id": "state-ui-overlay-lifo-focus",
-      "statement": "UiOverlay implementa closeTopOverlay() en orden LIFO (confirmación, panel, página), reinicia #lista-usuarios.scrollLeft al abrir panel1 y restaura el foco.",
+      "statement": "UiOverlay implementa closeTopOverlay() en orden LIFO (confirmación, subOverlayEscapeHandler registrado por OpenwikiModal, panel, página), reinicia #lista-usuarios.scrollLeft al abrir panel1, restaura el foco, gestiona pausado de toast y despacha accionesOpciones mediante seleccionarOpcionConfirmacion().",
       "evidence": [
         {
-          "resource": "repo://src/app/services/ui-overlay.ts#L91-L219",
+          "resource": "repo://src/app/services/ui-overlay.ts#L92-L220",
           "version": "repo-lines-v1:97c6668b04939bd9307c57409696ef51ee663829df382724808f8735a9834138:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlM2QwOTM0N2FmZWE1YmFjZGE0MjU1YmExNjA2OWMyMTZkZmZlNTMyZTlmNjU3ZDQ2ZTY0NDBhOWYyMzczYjEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWYwMDc2M2JlOWZmMDdlN2MxYzU3ZGEzZjE4NGU4Y2ZiM2EzYzIwZGNiYWZjOWEyNzI3NTViMWRjNmFlOTUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OWVmNWJlMDY0MTFjY2VhMzVjODIxNWFlMmJjZGNjMTFlODdkZTYzYmM1NDBmMzk1MDE1NzU5OWI5OWUwNGM4In0"
+        },
+        {
+          "resource": "repo://src/app/services/ui-overlay.ts#L324-L388",
+          "version": "repo-lines-v1:1cbaf28734904084aa38dc004d1441f149271ae0fd60113e0bda4ac33577c63c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkNmQxMjY5NjMzYzdmYWY3ODUyYmQ3Yjc4NTNkYzVlZWFhMDRmNjIxMjk1NmI2OGFiMDIyNTM1NTNlNDVjNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTJiNjExODk0M2UzMGMwMDY4MzNlNzgxNjMwYTUzYjMyZjQxN2VmNWY5Nzk1YzNmMTJmMzMwODAyNGM1ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzNzZhNDRlNmQ1NDNkZTM1MTdjYWYxOTc2YTEwYmRmNzg2NGJmYzllMDk0M2RmYWQyYWQ5MjQxMWJlYjA0NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "state-nutrition-models-contract",
+      "statement": "src/app/models/nutrition.model.ts define los contratos estrictos Alimento, ComidaItem, UsuarioPerfil, ComidaPersonalizada, PanelId y ConfirmacionState compartidos por los servicios Signals y componentes OnPush.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/models/nutrition.model.ts#L18-L120",
+          "version": "repo-lines-v1:9393f06a78f09dc1fcecd508e1c4d3463b1fc0def904bc0b70cb0ffcd1452ff7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMjcyZDVmYjdlNTczODM0MjA0NjFmMmI4NTI5ZGFkMmJmZDdmNGViYzFlNWVkMTBkMGZiNGI5NjdlYTZiNTgxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5MDMxZjg4ODFlNGRhYzczNDZiMDAwMzI2NTE1OWU3MzMxYWVhOTM4YjViYWY0N2JlMzI3MDViMTc0NjZjNzk3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxN2U1Yjg0OTYxZWNkZmI1ODEyMTZiM2U1OTVmZTIxZDBhNzFmMTRiNjg3MzMzZjliOTI1ZTU0MzlkM2IwMmRkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZjE0MzcyMjY4YWJlYmQwODA4YWZjMWUxZTY4Njc4YmFhOWRmMjQwM2Q2MmU5YjgzYjVmMmEwNzI5OWNjNjEyIn0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:29c5f828eb8c593cef6b37dd7e6b179daa304445a4abc4ca6f6dc9f3b096da7c",
+  "pageVersion": "sha256:1048d1b9042392a104c1e3ef2b7cf104aae19068ddb13161dbc22a6081b9bb85",
   "claims": [
     {
       "id": "foods-json-reference-catalog",
@@ -14,7 +14,7 @@
     },
     {
       "id": "foods-normalizer-prototype-safe",
-      "statement": "normalizarAlimento normaliza claves por ID o nombre, excluye Sólidos totales y filtra claves peligrosas de prototipo en foods.data.ts.",
+      "statement": "normalizarAlimento normaliza claves por ID o nombre y filtra claves peligrosas de prototipo y valores negativos/no finitos en foods.data.ts, mientras construirBorradorAlimentoDesdeComida y construirAlimentoPersonalizado omiten Sólidos totales.",
       "evidence": [
         {
           "resource": "repo://src/app/data/foods.data.ts#L46-L119",
@@ -24,7 +24,7 @@
     },
     {
       "id": "foods-biochemical-validation-100g",
-      "statement": "construirAlimentoPersonalizado normaliza las porciones a 100 g y valida topes de agua, balance de masa, subfracciones de proteínas/carbohidratos/grasas/PUFA y fórmula Atwater.",
+      "statement": "construirAlimentoPersonalizado valida nombre (<= 120), categoría/subcategoría y porción (0 < porcionG <= 100000), omite Sólidos totales, normaliza a 100 g y valida topes de agua, balance de masa, subfracciones y fórmula Atwater.",
       "evidence": [
         {
           "resource": "repo://src/app/data/foods.data.ts#L141-L358",
@@ -45,6 +45,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

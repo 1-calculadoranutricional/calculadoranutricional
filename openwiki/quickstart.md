@@ -4,7 +4,7 @@ title: "Guía rápida de Calculadora Nutricional"
 description: "Introducción práctica al stack Angular 21 Zoneless, comandos de desarrollo y verificación, e invariantes críticos del proyecto."
 language: "es"
 tags: ["angular-21", "zoneless", "quickstart", "vitest", "tailwind-v4"]
-updated: "2026-12-04"
+updated: "2026-12-05"
 related: ["architecture/overview.md", "operations/build-lint-and-environment.md", "testing/unit-testing-and-contracts.md"]
 sources:
   - id: "openwiki-source-8037e2358a2c4f9b2c722a11"
@@ -21,10 +21,10 @@ sources:
     resource: "repo://src/app/data/nutrients.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T01:26:28.061Z"
+  at: "2026-12-06T03:21:16.679Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T01:26:28.061Z"
+    at: "2026-12-06T03:21:16.679Z"
 ---
 
 # Guía rápida de Calculadora Nutricional
@@ -35,29 +35,30 @@ verified:
 
 ```mermaid
 flowchart LR
-  AppRoot["App Root Zoneless"] --> Store["NutritionStore Signals"]
-  AppRoot --> Catalog["FoodsCatalog Fetch + Custom"]
+  AppRoot["App Root Zoneless"] --> Store["NutritionStore Signals + Historial"]
+  AppRoot --> Catalog["FoodsCatalog + MealsCatalog"]
+  AppRoot --> Emojis["EmojiCatalog + EmojiRain"]
   AppRoot --> Overlay["UiOverlay Modals & Focus"]
   AppRoot --> Drawer["DrawerController GPU 3-Estados"]
-  Store --> Utils["nutrition.utils Conversiones y VDR"]
+  Store --> Utils["nutrition.utils + date-history.utils"]
   Store --> Local["localStorage v2 + Migracion v1"]
 ```
 
 - **Arranque sin `zone.js`:** [`appConfig`](../src/app/app.config.ts) registra únicamente `provideBrowserGlobalErrorListeners()` y `provideRouter(routes)`.
-- **Cuatro comidas fijas y resumen total condicional:** `Desayuno`, `Almuerzo`, `Merienda` y `Cena` definidas en [`COMIDAS`](../src/app/data/nutrients.data.ts), más una quinta tarjeta multicolor ([`TotalSection`](../src/app/components/total-section/total-section.ts), `#card-total`) y la vista consolidada [`TotalPage`](../src/app/components/total-page/total-page.ts) habilitadas cuando al menos 2 comidas tienen alimentos cargados.
+- **Cuatro comidas fijas, historial diario y resumen total condicional:** `Desayuno`, `Almuerzo`, `Merienda` y `Cena` definidas en [`COMIDAS`](../src/app/data/nutrients.data.ts), navegables por fecha local desde `MealCalendar` (mostrando `.historial-banner` en fechas pasadas o futuras), más una quinta tarjeta multicolor ([`TotalSection`](../src/app/components/total-section/total-section.ts), `#card-total`) y la vista consolidada [`TotalPage`](../src/app/components/total-page/total-page.ts) habilitadas cuando al menos 2 comidas tienen alimentos cargados.
 - **70 nutrientes modelados:** 69 nutrientes editables definidos en `nutrients.json` más `Sólidos totales`, derivado dinámicamente (`peso - agua`). Ver [Modelo de nutrientes y composición](concepts/nutrients-and-composition-model.md).
 
-## Comandos principales
+## Comandos y herramientas principales (Google AI Studio Build)
 
-| Propósito | Comando | Notas |
+| Propósito | Herramienta / Comando | Notas |
 | --- | --- | --- |
-| Servidor de desarrollo | `npm run dev` | Expone Vite/Angular en `0.0.0.0:3000` |
-| Compilación de producción | `npm run build` | Compila la SPA cliente (CSR) en `dist/` |
-| Linter del proyecto | `npm run lint` | Ejecuta `ng lint` (`angular-eslint`) |
-| Pruebas Vitest | `npm test -- --watch=false` | Ejecuta 46 specs en 6 archivos con `jsdom` |
-| Pruebas puras (`node:test`) | `npx --yes tsx --test tests/*.test.ts` | Ejecuta 17 tests en 4 archivos de utilidades |
-| Sincronizar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` | Recalcula claims, índices, manifiestos y `openwiki-graph.json` |
-| Verificar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check` | Gate de solo lectura para enlaces, Mermaid y SHA-256 |
+| Compilación y lint | `compile_applet` + `lint_applet` | Co-ejecutar en AI Studio Build (`npm run build` / `ng lint` + `--check --strict` en `package.json`) |
+| Pruebas Vitest | `npm test -- --watch=false` | Ejecuta 60 specs en 8 archivos con `jsdom` vía `run_command` |
+| Pruebas puras (`node:test`) | `npx --yes tsx --test tests/*.test.ts` | Ejecuta 36 tests en 7 archivos de utilidades vía `run_command` |
+| Diagnóstico OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff` | Detecta deriva por archivo sin Git y archivos en `src/`/`tests/` sin cobertura |
+| Sincronizar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` | Recalcula claims, índices, manifiestos (`sourceFiles`) y `openwiki-graph.json` |
+| Verificar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check --strict` | Gate estricto ejecutado por `npm run lint` contra deriva o archivos sin cobertura |
+| Vista previa en vivo | `restart_dev_server` | Reinicia el servidor Angular/Vite (`npm run dev` en `0.0.0.0:3000`) |
 
 ## Invariantes que no debes romper
 

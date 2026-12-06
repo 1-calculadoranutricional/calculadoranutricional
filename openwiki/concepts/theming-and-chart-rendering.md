@@ -4,7 +4,7 @@ title: "Tematización claro/oscuro y renderizado en Chart.js"
 description: "Sistema dual de variables CSS light-dark(), cambio reactivo de esquema de color y resolución Canvas2D cacheada en DonutChart."
 language: "es"
 tags: ["theming", "light-dark", "css-tokens", "chartjs", "canvas2d"]
-updated: "2026-12-02"
+updated: "2026-12-05"
 related: ["../architecture/overview.md", "../workflows/total-summary-and-sharing.md", "../integrations/security-and-sanitization.md"]
 sources:
   - id: "openwiki-source-216de0e44168aadbe2a01448"
@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/styles.css"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T01:26:28.061Z"
+  at: "2026-12-06T03:21:16.679Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T01:26:28.061Z"
+    at: "2026-12-06T03:21:16.679Z"
 ---
 
 # Tematización claro/oscuro y renderizado en Chart.js
@@ -51,12 +51,14 @@ Canvas2D (y por extensión `Chart.js`) **no evalúa expresiones `light-dark(...)
 - Mantiene un caché de colores resueltos por esquema de color (`cachedColors` / `cachedSchemeKey`), evitando crear nodos DOM en cada render de gráfico.
 - Cuando falta la entrada en caché, inserta brevemente un elemento sonda oculto conectado al DOM con `style.color = 'var(--token)'` y lee `getComputedStyle(probe).color` en formato `rgb(...)` válido para Canvas2D.
 - Escucha cambios del sistema operativo mediante `matchMedia(...).addEventListener('change', ...)` y re-renderiza el gráfico cuando cambian las porciones, el esquema claro/oscuro del navegador o la visibilidad de las porciones de `Energía`, `Proteínas`, `Grasas totales` y `Carbohidratos`.
+- **Estado neutro sin VDR, animación y recuperación de contexto:** Cuando ninguno de esos 4 macros tiene VDR `> 0`, dibuja porciones equitativas `[25, 25, 25, 25]` mostrando `(VDR: —)` en el tooltip. Inicia en `rotation: -90` con `animation: { duration: 0 }` en el primer pintado y `400 ms` en actualizaciones; ante el evento `contextlost` (`handleContextLost`), reemplaza el `<canvas>` en `.donut-canvas-wrap` y re-renderiza tras `100 ms`.
 
 ## Rendimiento de tablas extensas y renderizado diferido
 
 Para mantener interacciones fluidas al abrir listas de 70 nutrientes y múltiples tarjetas de sección:
 - Las tarjetas de sección posteriores a las dos primeras (`.seccion-card:nth-of-type(n+3)`) utilizan `content-visibility: auto` y `contain-intrinsic-size` en [`src/styles.css`](../../src/styles.css).
-- Las descripciones expandibles de nutrientes usan clase `.hidden` en `<tr>` dentro de tablas (`NutrientTable`, `VdrPanel`) para no interferir con la geometría tabular (`AGENTS.md` prohíbe `hidden="until-found"` en `<tr>`), mientras los bloques `div` colapsables de gráficos usan `hidden="until-found"` con `(beforematch)`.
+- `VdrPanel` (`#panel`) y `DistributionPanel` (`#panel2`) mantienen siempre su `.barra` en el DOM pero montan sus tablas extensas (`#tabla-vdr` y `#tabla-distribucion-vdr`) condicionalmente con `@if`.
+- Las descripciones expandibles y subsecciones en `<tr>` usan la clase `.hidden` dentro de tablas (`NutrientTable`, `VdrPanel`) para no distorsionar la geometría tabular (`AGENTS.md` prohíbe `hidden="until-found"` en `<tr>`), mientras los bloques `div` colapsables de gráficos y tarjetas usan `hidden="until-found"` con `(beforematch)`.
 
 ## Enlaces relacionados
 

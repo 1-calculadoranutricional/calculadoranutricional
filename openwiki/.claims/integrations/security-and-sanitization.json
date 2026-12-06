@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3de4ad65110825cbd816672d23d73461fe2509d31b41b40b39eac76a8a63300b",
+  "pageVersion": "sha256:784a4106bb4c9f0133c80d2e68aeb30c7002b6b1cd59fa0b72d00b07c941f51b",
   "claims": [
     {
       "id": "sec-foods-prototype-guard",
@@ -38,17 +38,35 @@
     },
     {
       "id": "sec-agents-ban-unsafe-dom",
-      "statement": "AGENTS.md prohíbe bypassSecurityTrust* y exige Object.hasOwn más bloqueo de claves prototipo sobre las 4 claves de localStorage y toda deserialización JSON.",
+      "statement": "AGENTS.md prohíbe bypassSecurityTrust* y exige Object.hasOwn más bloqueo de claves prototipo sobre las 5 claves de localStorage y toda deserialización JSON.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md#L27-L45",
-          "version": "repo-lines-v1:59c8929fdb2ff5434e7069584adc6e0d07bb97ad0e3c6da8cc81f754528d1312:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ODgzYzg0Yzk3Zjk3ZGZiMWMxNDc1ZmIzN2I0MGRhMGYwNmE0M2EwYjc1NjExNjlhNWM2MzE4MDlmMzVjOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NzBjNmFiMzUxMTJmNGM4Mjc0ZmE1ZDY1MzFhNTA1YzAwMWNhY2E1MTFhMDhmMDQ4NjcwZTU5MTdhYTA5MTAifQ"
+          "version": "repo-lines-v1:7ff2dfe0ee52911f4072369f67d0da6b0a8a197591b69772b7f43ecdb72f55ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMTdjZTgyYzQ5Yjg5YWJhNDNhNTBkZTQyNjUxY2M0YmE3MDJhZDY2NGY2OGEwYWFiOWU1MmNkZGQ2ZmM5NGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNzg2YjhjMDg0MmY1Yjg5ZDc5NzUyMjE5YjU2YmZkNDMzOTYzZmRjMDA4Y2JjZGVmZWZmNGQxZDJmMjY4NzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "sec-custom-meals-and-markdown",
+      "statement": "custom-meal.utils.ts sanea ítems y comidas guardadas bloqueando FORBIDDEN_KEYS con cotas estrictas, openwiki-markdown.ts bloquea esquemas javascript:/data:/vbscript: y rutas raíz /, y EditableInput sanitiza entrada y pegado en inputs.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/utils/custom-meal.utils.ts#L393-L469",
+          "version": "repo-lines-v1:6177b4ff38c3651c6492f72df24dd88bd6847feed157a7074106211b97d99d1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMDU4MDYwNzBkNjdmOGM0YTJjZWEyY2Y4NTA0OGY5Mzg2NzBiMTU4NWMyODMxYzdhZTAwMTVjYTk2MTJlNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5M2JkN2FjMDQ3MzM5NDFkNTFkMWQ5OGU2MWVjMGNjYTNlNWQxZDVjN2M1YjA2MjNmZWJjYWNmOTBhOWQ5M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0YjM2NTE0ZjhlNmE4YzYzODc1YzQ0OTFhNjViMjVhOWFiZDMyMWQ5M2ZkYTlmMzJiZDVhMzM0NzE0YzY4YWEifQ"
+        },
+        {
+          "resource": "repo://src/app/components/openwiki-modal/openwiki-markdown.ts#L61-L116",
+          "version": "repo-lines-v1:e218fd63b6f5f0ca979d4c4ca0dec8623305d9e4c2131fc180205a531b73f031:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNjk5ODhiODk1M2Y1ZTI0NmMyYmJkNmE4NGRjMGQ2Mjc5ZDMyNzIyYTY1ODI1OTkzN2E0YjlhMzYwZTc0OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlZTMxZjJiZmVmZmQ1MTk4NWNiOGU3Y2E2YjI1YzI1ZmFiOGQ2MmE4YjIyMTIyNTg3NzlhMmRlMzYwMzZkNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ODNmM2Y3ZWQ2MjYxMmY1MDQyNGU5MGFkNjMxM2U3MjA3MWE2ZGFjNzk4NzUwMDNkN2UwNGI4NTI4NjE4MzIifQ"
+        },
+        {
+          "resource": "repo://src/app/directives/editable-input.ts#L38-L88",
+          "version": "repo-lines-v1:34fa27f82658fcf01be4510f88e0a89e16f7ae58d535127ba94cd412ec650d64:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4OWZkNTUwMWQzMWEyNzdmZDQzNTRkNjY4NmM4MzE1ODY1MmUxODA2NWZlYTQ5YmJhOGEyZjYwOGNkMDAzNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyZjgwMWY5YTg4ZGY0ZDU0MGNlYTQ4YjVlNmRkZDhhNDg4YzA0OTJjZjViMTczOWM1ZmQzZDk1NTQ0OWI3NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNDNmOTFjNzFhYjZmNDMzMjAxZDBhZTRkNGQ5YWQ4MzFlMDQ5ZmJlNmM2ZmU4YTZlNDQyOWZhZmU3MDM0ZTYifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

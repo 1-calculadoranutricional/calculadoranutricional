@@ -4,7 +4,7 @@ title: "Modelo de 70 nutrientes y composición alimentaria"
 description: "Jerarquía de cuatro grupos en nutrients.json, derivación automática de Sólidos totales, clasificación de nutrientes límite y perfiles clínicos VDR."
 language: "es"
 tags: ["nutrients-schema", "solidos-totales", "vdr-presets", "food-composition"]
-updated: "2026-12-02"
+updated: "2026-12-05"
 related: ["food-catalog-and-custom-foods.md", "conversions-and-vdr-evaluation.md", "../testing/unit-testing-and-contracts.md"]
 sources:
   - id: "openwiki-source-8b6a5ec96e9e0f8c75621c54"
@@ -13,14 +13,16 @@ sources:
     resource: "repo://src/app/data/nutrients.data.ts"
   - id: "openwiki-source-e6cb719efa82b96fbce6cdb3"
     resource: "repo://src/app/data/nutrients.json"
+  - id: "openwiki-source-f0422d70b7a6e2e7d24760ec"
+    resource: "repo://src/app/utils/custom-meal.utils.ts"
   - id: "openwiki-source-91a8042d4f3f22221bcbd3da"
     resource: "repo://src/app/utils/nutrition.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T01:26:28.061Z"
+  at: "2026-12-06T03:21:16.679Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T01:26:28.061Z"
+    at: "2026-12-06T03:21:16.679Z"
 ---
 
 # Modelo de 70 nutrientes y composición alimentaria
@@ -40,6 +42,7 @@ Durante la carga del módulo [`nutrients.data.ts`](../../src/app/data/nutrients.
 - `NUTRIENTES_PLANOS`: arreglo ordenado con `id`, `nombre`, `unidad`, `descripcion`, `niveles` y `esLimite`.
 - `NUTRIENTES_POR_ID` y `NUTRIENTES_POR_NOMBRE`: diccionarios O(1) con resolución segura (`resolverNombreNutriente` + `esNutrienteLimite`).
 - `VDR_BASE`: diccionario inicialmente vacío (`{}`) que representa un perfil sin metas configuradas hasta que la persona ingresa sus valores VDR o aplica un preset clínico.
+- `DISTRIBUCION_VDR_BASE`: reparto equitativo por defecto (`{ Desayuno: 25, Almuerzo: 25, Merienda: 25, Cena: 25, Total: 100 }`).
 
 ## Cálculo automático de `Sólidos totales`
 
@@ -54,7 +57,7 @@ flowchart TB
 ```
 
 1. **Alimentos pesados del catálogo (`calcularTotalesComida`):** Suma `pesoTotal - totalAgua` acotado a `>= 0` (si falta agua explícita se descuenta `0`), manteniendo congruencia gravimétrica por cada 100 g.
-2. **Entradas del editor manual (`ManualEditor.calcularSolidosManualG`):** Como el editor manual permite introducir nutrientes aislados sin un peso total externo declarado, estima los sólidos mediante `Math.max(protG, compProtG) + Math.max(carbG, compCarbosG) + Math.max(grasG, compGrasasG) + microG`, sumando macronutrientes (o el máximo con sus subcomponentes en gramos) más micronutrientes en unidades de masa, sin incluir `Nutrientes no esenciales`.
+2. **Entradas del editor manual (`ManualEditor.calcularSolidosManualG` y `construirItemsDesdeEditorManual`):** Como el editor manual permite introducir nutrientes aislados sin un peso total externo declarado, estima los sólidos mediante `Math.max(protG, compProtG) + Math.max(carbG, compCarbosG) + Math.max(grasG, compGrasasG) + microG`, sumando macronutrientes (o el máximo con sus subcomponentes en gramos) más micronutrientes en unidades de masa, sin incluir `Nutrientes no esenciales`. En [`custom-meal.utils.ts`](../../src/app/utils/custom-meal.utils.ts), `construirItemsDesdeEditorManual` replica exactamente esta fórmula para `CustomMealModal` y `construirItemSuplementoManual` deriva `'Sólidos totales'` para nutrientes de masa (`!== 'Agua' && !== 'Energía'`).
 
 ## Perfiles clínicos para límites no esenciales (`PERFILES_LIMITES`)
 

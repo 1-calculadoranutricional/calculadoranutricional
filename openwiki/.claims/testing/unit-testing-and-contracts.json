@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c10830dca28fd287cd128fd8a7f52e7301eb7966e93097bdcf5ea70921e180a7",
+  "pageVersion": "sha256:643aa3b70198e1f82599af16ed828cb741766c22e105ec0a87d5d85cdddac3cc",
   "claims": [
     {
       "id": "test-app-spec-integration",
-      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario (sin foco automático en el input de nombre al crear o editar perfil, título dinámico en header h1 y perfil sin emoji en RightSidebar), títulos de MealPage y TotalPage con nombre del perfil activo e icono de comida/resumen, ejecución de irAHoy() desde el título Historial de Comidas sin botón Hoy y alternancia de vista solo perfil desde el título Perfiles (#btn-toggle-vista-perfiles) sin botón de ojo, selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, compartir con checklist AlertModal (tipo info, color por comida, sin emojis), creación de comidas con buscador y ManualEditor directo en #editor-custom-meal con coordinación de dock flotante y tarjeta Nutrientes y Alimentos (y en MealPage con columna Nutriente / Alimento), filtrado de alimentos propios y comidas bajo Alimentos y comidas preservando 21 categorías base vacías y Guardar como comida, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
+      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario (sin foco automático en el input de nombre al crear o editar perfil, título dinámico en header h1 y perfil sin emoji en RightSidebar), títulos de MealPage y TotalPage con nombre del perfil activo e icono de comida/resumen, ejecución de irAHoy() desde el título Historial de Comidas sin botón Hoy y alternancia de vista solo perfil desde el título Perfiles (#btn-toggle-vista-perfiles) sin botón de ojo, selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, compartir con checklist AlertModal (tipo info, color por comida, sin emojis), creación de comidas con buscador y ManualEditor directo en #editor-custom-meal con coordinación de dock flotante y tarjeta Nutrientes y Alimentos (y en MealPage con columna Nutriente / Alimento), filtrado de alimentos propios y comidas bajo Alimentos y comidas preservando 21 categorías base vacías y orden de acciones en MealPage (Guardar como comida o alimento antes de Compartir comida entre perfiles) con diálogo de elección hacia CustomFoodModal o CustomMealModal, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.spec.ts#L1154-L2692",
-          "version": "repo-lines-v1:0e763c6e5480aacb9776914a9d8f8383d18c2d38df24ab221a4e607cdc34b231:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUzOSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBhZGU3MjFiMWJiNjQ4ZDhmMDA2ZmE4MzUzYzUzYWQ5YTU3OTA3ZDVhY2NlMzBlNTAwODk2OWRlZDZmMjRmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiJ9"
+          "resource": "repo://src/app/app.spec.ts#L1154-L2736",
+          "version": "repo-lines-v1:81297f41e9febd0d8ef51b50c0639ccc642749037f2f9fa36120efba8f8e92b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU4MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBhZGU3MjFiMWJiNjQ4ZDhmMDA2ZmE4MzUzYzUzYWQ5YTU3OTA3ZDVhY2NlMzBlNTAwODk2OWRlZDZmMjRmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -56,15 +56,15 @@
     },
     {
       "id": "test-meals-catalog-spec",
-      "statement": "meals-catalog.spec.ts y tests/custom-meals.test.ts cubren armado de comidas con suplementos y construirItemsDesdeEditorManual (sin doble conteo ni duplicación al editar ítems de una sola clave), persistencia endurecida en localStorage, escalado proporcional e inserción atómica en NutritionStore.",
+      "statement": "meals-catalog.spec.ts y tests/custom-meals.test.ts cubren armado de comidas con suplementos, construirItemsDesdeEditorManual (sin doble conteo ni duplicación al editar ítems de una sola clave), construirBorradorAlimentoDesdeComida (con exclusión de Sólidos totales y normalización >100 000 g), persistencia endurecida en localStorage, escalado proporcional e inserción atómica en NutritionStore.",
       "evidence": [
         {
           "resource": "repo://src/app/services/meals-catalog.spec.ts#L1-L144",
           "version": "repo-lines-v1:aa4ba37a612bad2fc1c0de6c5bbe9763a06f2fc88898459e117d28c6cfff19e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWUxYWI2M2RjZDkwZTIyN2E2OTZmMjczNzEyYTRiMTNmOGNlOGY1NWVjMjgwOGQ4MTA5NWY5OTkwNTBjN2I0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0OTA5Y2Y4NmUwM2YwMDJiNzIwNTcwYTRlZmU1ODM3Njk5OTAyY2YxZDIyNDE2NWU0YjBlNzJiNmZmOTBjNTliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3M2NmYzk0MjY1OWE5Y2U2YjE4ODEzNGEzYzFmOWM2ZDI5MTBiZmQ0ZmJmMDc4M2JiODIzN2RjZjMyYjBhYzdmIn0"
         },
         {
-          "resource": "repo://tests/custom-meals.test.ts#L1-L217",
-          "version": "repo-lines-v1:c5b60bcbf776c908f7ec9abbc7acad3d0351970c9d328dcdf4e294e31ac3d016:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIn0"
+          "resource": "repo://tests/custom-meals.test.ts#L1-L258",
+          "version": "repo-lines-v1:cf405c13eae55501fc88841d8d9ed567c9b69cdcab9805584dd625965a747145:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -91,10 +91,40 @@
           "version": "repo-lines-v1:8920565d90f25622696bf8dc1e8f5c0223001a3b077d06a0c9c3edc2de4dacdc:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "test-meal-calendar-spec",
+      "statement": "meal-calendar.spec.ts valida en 5 specs la grilla Lunes–Domingo, la leyenda completa, la ausencia de .cal-today-action, la navegación mensual, la selección histórica con retorno mediante irAHoy() y los puntos y estados de color equivalentes a Resumen Total sin doble conteo.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/meal-calendar/meal-calendar.spec.ts#L1-L133",
+          "version": "repo-lines-v1:703b37871a82e6866bdc6d974f87a6ae0e4a5e41a44b54ae98bf06a8e07b032b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYWY5OWEwYTQ3YTQ4NjliY2EzOTQyY2YwM2ViZGYyZGQ3MzhmMmZkNGNhMjRjNDNmMTMwYzA0NjFmOTkwNGMzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "test-date-history-utils-test",
+      "statement": "tests/date-history-utils.test.ts cubre utilidades puras de calendario e historial (getLocalDateString sin desfasaje UTC, isValidDateString, parseDateString, formatDateReadable, formatMonthYearHeader, getMsUntilNextMidnight, construirClaveComida/desglosarClaveComida, generarGrillaMes y evaluarEstadoResumenCalendario).",
+      "evidence": [
+        {
+          "resource": "repo://tests/date-history-utils.test.ts#L1-L132",
+          "version": "repo-lines-v1:bb03912aeb4a24efc5bce0a91d9f3209c9bb0f8d0bdc9ec364d6a862cb87f61f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMjEyNjc0YmRmYjNkMzNjYzY3MDY3YTkzNGRhN2E3YzYxMDYxNzVkMGU3NzZiYTExZmE4M2Q4NzRlZWY4NzM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "test-openwiki-sync-test",
+      "statement": "tests/openwiki-sync.test.ts verifica analyzeSourceDrift y evaluateStrictDriftErrors ante ausencia de mapa sourceFiles, archivos nuevos sin cobertura bajo src/ o tests/ (ignorando archivos vacíos) y archivos modificados con impacto en páginas OpenWiki, DESIGN.md y AGENTS.md.",
+      "evidence": [
+        {
+          "resource": "repo://tests/openwiki-sync.test.ts#L1-L115",
+          "version": "repo-lines-v1:8d40ab6ede7cd32ee262f43a70f7108e3e35b99cc2e650c57506087890ac88fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

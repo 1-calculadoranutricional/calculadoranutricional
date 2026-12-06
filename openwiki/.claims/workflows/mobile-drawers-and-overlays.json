@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:aa9bad3f1f56d3b47f7ca95540348d6669ec115ae257771a554dd8b776129bca",
+  "pageVersion": "sha256:6847da81e4c2aee4a4b471897cd5bd809320b8dbc3b6da50a0e11a69894d3dac",
   "claims": [
     {
       "id": "drawer-controller-three-states-gpu",
@@ -34,7 +34,7 @@
     },
     {
       "id": "meal-calendar-status-colors",
-      "statement": "MealCalendar aplica clases cal-status-verde, cal-status-amarillo y cal-status-rojo mediante evaluarEstadoResumenCalendario con umbrales equivalentes a TotalSection cuando hay al menos 2 comidas, y muestra los nombres completos Desayuno, Almuerzo, Merienda y Cena en .cal-legend.",
+      "statement": "MealCalendar aplica clases cal-status-verde, cal-status-amarillo y cal-status-rojo mediante evaluarEstadoResumenCalendario con umbrales equivalentes a TotalSection cuando comidasCount >= 2, totalKcal > 0 y vdrEnergia > 0, y muestra los nombres completos Desayuno, Almuerzo, Merienda y Cena en .cal-legend.",
       "evidence": [
         {
           "resource": "repo://src/app/utils/date-history.utils.ts#L230-L261",
@@ -45,10 +45,42 @@
           "version": "repo-lines-v1:cd7a5637649ba8f49fb415b92440788b22d985cb09a899c7f81d4f9ebda15700:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMGZmZjI4YzAwMjI2YWM2OWZhYmUzMzEwOGNmNDc0OWIzNWRkNmNjNDlmYTU4MDRlOWU1ODNmOGE2NzkzMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNTYzMDRiMGVlYWJkODhhZDRjYmRkNjBiZGY0NjY1MWFkODU3YWQxZTAxMDRlNDJhYmZmNmIwNDNhZThlYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NzA1ZjRlODJlMjQzNDg1ZDQyZDhkYTM4MGUyYmY0MzE3Njc0NjQ5OTU1ZjZkOGM5NDBjM2RkMmEzZjA4YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1YTU5MDE5ZDc3ZDg3N2Q2ZmMwOWM1MWU1MWYyNzU3OTZiMmRkZDMwZTRhMjJhYjgyYTI5MWZmNWYzZTM5ZTIifQ"
         }
       ]
+    },
+    {
+      "id": "mobile-overlay-escape-and-sidebar-controls",
+      "statement": "UiOverlay.closeTopOverlay respeta el orden LIFO confirmacion -> subOverlayEscapeHandler -> activePanel -> activePage, mientras LeftSidebar crea #sidebar-trash-bin (z-index 1650) e integra BirthDatePicker con touchUi adaptativo.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/services/ui-overlay.ts#L178-L198",
+          "version": "repo-lines-v1:c1d324c0023781be5d46528867bd7e68782c6cf4af2f511693daa507e5386380:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ZGIxNDljMGZhNDkyMTBmOWYyYjgzZGMxZDQzYmEyOWIwZjAxMzI2YTVhNTNjZjdkY2ZkNDViY2MyZGJmZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NWU4ZDIyNTBjNTg1MmIyNzBiNDA1MzAwYWY3ODhlZWYxZWE1ZTM2NTIyNDQ2YTc3ZTM2OGQyNjY0MTQ4ZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMGE5ZGM3OGNlNzBmYjAzZmU3OTExY2E4MzYzZGU2NjViODRhYmE1NmNmOTdkYzE3ZTNkMmIyOTBiMTI2YTcifQ"
+        },
+        {
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L664-L684",
+          "version": "repo-lines-v1:7cd53c1593354fdc7d59746ca07f82865fcaeb0d022c9cbf5fc814c810268257:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzYjczOGUwMWZhZjJjOGExOGEwNjA3NGZmYjhhZjk3M2YyZTYzYTRiODEwYzllZGNkZWI3OGU2YTEyNDhjZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNWI2NDJkNTJmMDIwYWYyZGU3ZGZlNDI0MWI1YzYwZGM1NWY1MjY3ZjMwZjc5ZGUyYjdkZmZiYjI1M2RlNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiNzZjMmE3ZjM0ZjNiZTk4YTc0NDAzZTljZWUxOTcwZmE0MDIwYzljNWU4OGUwYjFlZDBhZmYzNWQ2NDMxNjQifQ"
+        },
+        {
+          "resource": "repo://src/app/components/birth-date-picker/birth-date-picker.ts#L106-L113",
+          "version": "repo-lines-v1:cefb721e01e905aa7763b746e1eb33a4b0a87ac84f5825c79c11d91eb466dafb:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzk2NzNmNTAxNGI2NjNlM2I5YjQ3NDMwNDBmNmEyMTI1NzhkMDE3YzM1MGM3MGM3ZTk5OTM1Y2IxOWRjNzVmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODJmM2NmZDExZGE2MTUwMTk3YWNlZWQwODQwNmFjNjRiMDUwMzQwZGU3YmMwNDEyNGE0Y2I3ZWZhNjcxMzQwYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODhjNzVjY2JjNjJhMzVhMmZlOWMwNjIyYTI4ZTk0YzNkOTU1OWE1ZWEyN2JkNjMyMDllYjM0MmU4YTFiOTQ5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDJmOGY5ZjgxNjdhOGZhMjMzZGRhNmM4ZDM3NGNjNDIyZWYwM2ViYWVlODY3MDNmMjZlZmZmMjQwM2UxYjRkNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "alert-modal-and-toast-overlays",
+      "statement": "AlertModal utiliza dialog#alerta-modal con closedby=\"any\", respaldo pointerdown/pointerup y soporte de accionesOpciones/checkboxOpciones, mientras Toast usa #toast con popover=\"manual\", pausa en hover/focusin, ariaNotify y restauración del foco al cerrar.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/alert-modal/alert-modal.ts#L23-L222",
+          "version": "repo-lines-v1:2caafe6fdddc4d21a039d952be93de5afdad0b4036981ca95aea7e87fd63f01c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhOGI4YTU2NGFlOGU4MDkyMmY4ODQzMGJjZDdiYTRhMTlmNmQ5MWU2NWI5YzEwZTM4NzAxOGYzODNmNWE3NWI3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/app/components/toast/toast.ts#L26-L150",
+          "version": "repo-lines-v1:2d99d80627f0d257407aae55d4940bf672c91d062628dad8b9682edc6869d77b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNGVlZmU1MzA2NTA3Mzc4YjVjYTI4NjNkMGEzMWEwYjNjYTVlNjI5NDY4ZWUzYTdmNTNjNGM2MTYzNDkzNWM5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

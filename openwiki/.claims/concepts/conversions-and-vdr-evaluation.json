@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8fed2b1d595206e286e1ef85a7e37709e8307da504c82ae3b8afec8e15a35ba1",
+  "pageVersion": "sha256:5c9008c74800f7fe0f3ecee167f4821b541396822650eff9fc510380a5589007",
   "claims": [
     {
       "id": "utils-conversions-and-water-density",
@@ -31,10 +31,24 @@
           "version": "repo-lines-v1:c3faba010ecf5e5d34cea62041115b912ada3ae67d536d65cee3d43f3a49f150:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTk5ZjEyMWQ4ZTJkZjBiNmEwYmY5ZTJiNThkODBlY2RjOGY4MzI4NGY4MTIwMjE5MGUyYTQ2MjBhY2I0MWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZDZhNDY2ZmIzNTVlOTY1YjcyNjNiZmI3ZGVjYjkxN2IxOGEzNzk4YzhmMTYxMTc2ZGExOTEwYjg4ZDYwOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ODg5ZTgzYjFhNjc1NjgyNTM3MGY0ZjY0YjlkZmQ1MWRiNzIzN2IwMmQzYjdmMjljNmE4ZGRjYWVhZTMyOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
+    },
+    {
+      "id": "utils-totals-and-profile-helpers",
+      "statement": "calcularTotalesComida deriva Sólidos totales solo cuando !alimento.esManual && !tieneSolidosExplicito, y nutrition.utils.ts exporta formatMacroValor, calcularEdadDesdeTexto, soloLetras y dividirNombrePerfil.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L87-L129",
+          "version": "repo-lines-v1:d27bb9eddf5674ca31d74fd0174455197f9776e5399b4637ef599b4d0883a18b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWQ0OTQyNDBkODZjNWQ2ODYyZGQ1MzM3NzhmOGMxYjc2NTllMTBjNzdiZjllZTA2NDdiNTQxODI0MTc0NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZGIzNmQwMmIwZGNmZTJkN2Q4NTY0ODNjYzIxZDJmMmRmMjZlMDE1NjU3NThmZmRmMTU2YzdiOGU2ODcyODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NDI4MjE4MzM3ZmI0NDkyMmE3NTZkNzRkOTgzYWE0ZjU4ZmUxNjgzOTdiNjJiMGFjMTNkMTdmODhkY2FmMjAifQ"
+        },
+        {
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L285-L329",
+          "version": "repo-lines-v1:4eda41e84719737ff1b18eb825c291026a1d9b9a012177fbacc5e08c2a80dc43:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllM2E1ZWY1NTBlNDhmODVhOGMyYTA3MWExNmZmYTkyZjJmZmQwMGMwZGZkNjY3Njg2YjdlNWIzYWFiNjI4MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

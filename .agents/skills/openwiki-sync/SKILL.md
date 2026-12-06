@@ -11,7 +11,7 @@ description: >-
 
 Usa esta skill después de cambios significativos en la arquitectura, servicios, cálculos nutricionales, catálogo de alimentos, componentes UI, seguridad, persistencia o pruebas unitarias, o cuando el usuario solicite actualizar `openwiki/` y su grafo visualizador.
 
-> **Alcance de entorno:** En Google AI Studio **no** se ejecuta la CLI externa `openwiki`. Toda la verificación de enlaces, diagramas Mermaid, índices deterministas, hashes `repo-lines-v1`, proyección de frontmatter OKF v0.2 y exportación de `public/assets/data/openwiki-graph.json` se ejecuta de forma autónoma y reproducible con el script local `scripts/sync-and-verify-openwiki.mjs`.
+> **Alcance de entorno (100 % Google AI Studio Build):** En este entorno **no** se usa Git local ni la CLI externa `openwiki`. Toda la detección de deriva por archivo sin Git, verificación de enlaces, diagramas Mermaid, índices deterministas, hashes `repo-lines-v1`, proyección de frontmatter OKF v0.2 y exportación de `public/assets/data/openwiki-graph.json` se ejecuta de forma autónoma con `scripts/sync-and-verify-openwiki.mjs` mediante `run_command`.
 
 ## Convenciones del Wiki en Calculadora Nutricional
 
@@ -44,13 +44,12 @@ Antes de leer o editar todo el repositorio, ejecuta el analizador de deriva:
 node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff
 ```
 
-Este comando reporta:
-1. Si cambió el `sourceFingerprint` global respecto a `openwiki/.page-manifest.json`.
-2. Qué páginas presentan `bodyHash` modificado o no coinciden con su `.claims/*.json`.
-3. Qué citas `repo://<archivo>#L<inicio>-L<fin>` quedaron desplazadas (relocalizables automáticamente) o rotas (requieren revisión semántica).
-4. Qué archivos fuente fuera de `.openwikiignore` no están cubiertos o sufrieron cambios.
-
-Si estás en un entorno con historial Git disponible, puedes complementar con `git status -s` o `git diff --name-only`.
+Este comando reporta sin depender de Git:
+1. Si cambió el `sourceFingerprint` global (`sourceFingerprintChanged`) respecto a `openwiki/.page-manifest.json`.
+2. La lista exacta de archivos creados (`addedSourceFiles`), modificados con sus páginas OpenWiki impactadas (`modifiedSourceFiles` → `impactedPages`) y eliminados (`removedSourceFiles`) desde la última sincronización usando el mapa `sourceFiles` guardado en `.page-manifest.json`.
+3. Archivos no vacíos bajo `src/` y `tests/` sin cobertura en ninguna evidencia `repo://...` de `openwiki/.claims/` (`uncoveredCodeAndTestFiles`).
+4. Qué páginas presentan `bodyHash` modificado o no coinciden con su `.claims/*.json` (`changedOrUncoveredPages`).
+5. Qué citas `repo://<archivo>#L<inicio>-L<fin>` quedaron desplazadas (`relocatedClaims`) o rotas (`staleOrBrokenClaims`).
 
 ### Fase 2: Inspección y edición quirúrgica de páginas y `.claims/`
 
@@ -101,23 +100,26 @@ El script realizará en orden estricto:
 3. Proyección de `sources:`, `verified:` y `generated:` (preservando `generated.at` en páginas sin cambios de cuerpo) en el frontmatter de cada página `.md`.
 4. Cálculo del SHA-256 final (`pageVersion`) de cada archivo `.md` ya proyectado y guardado sincronizado en su sidecar `.claims/*.json`.
 5. Regeneración determinista de todos los `index.md` (con encabezados `Archivos` y `Directorios`, y `okf_version: "0.2"` únicamente en `openwiki/index.md`).
-6. Actualización de `openwiki/.page-manifest.json` y `openwiki/.last-update.json` (`status: "complete"`, omitiendo `gitHead` si el workspace no tiene `.git`).
+6. Actualización de `openwiki/.page-manifest.json` (incluyendo `sourceFingerprint` y el mapa por archivo `sourceFiles`) y `openwiki/.last-update.json` (`status: "complete"`, sin campos de Git).
 7. Compilación limpia de `public/assets/data/openwiki-graph.json` para el visualizador integrado en el panel lateral izquierdo (`OpenwikiModal`).
 
-### Fase 4: Compuerta de verificación obligatoria (`--check`)
+### Fase 4: Compuerta de verificación obligatoria (`--check --strict`)
 
-Antes de dar por cerrada la tarea, verifica integridad total de solo lectura y salud de la app:
+Antes de dar por cerrada la tarea, verifica integridad total de solo lectura y salud de la app en Google AI Studio Build:
 
 ```bash
-node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check
+node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check --strict
 ```
 
-Luego valida la aplicación Angular:
-- Co-ejecuta `compile_applet` y `lint_applet` (o `npm run build && npm run lint`).
-- Ejecuta `npm test -- --watch=false` para confirmar cero regresiones.
+El flag `--strict` (ejecutado automáticamente por `npm run lint` y `lint_applet` gracias a `strict-drift.mjs`) bloquea el cierre si existen archivos no vacíos bajo `src/` o `tests/` sin cobertura en `.claims/` o si hay cambios de archivos respecto a `sourceFiles` en `.page-manifest.json` sin sincronizar con `--write`.
+
+Luego valida la aplicación Angular con las herramientas de Google AI Studio Build:
+- Ejecuta `npx --yes tsx --test tests/*.test.ts` y `npm test -- --watch=false` mediante `run_command` para confirmar cero regresiones.
+- Co-ejecuta `compile_applet` y `lint_applet` (que corre `ng lint` + `--check --strict`).
+- Ejecuta `restart_dev_server` si cambió `public/assets/data/openwiki-graph.json` o código en tiempo de ejecución.
 
 ## Reglas de Integridad
 
 - **Nunca** inventes hashes `pageVersion`, tokens `repo-lines-v1` ni un `gitHead` falso: deja que `sync-and-verify-openwiki.mjs --write` los calcule siempre sobre los archivos reales en disco.
 - **Nunca** elimines un archivo `.md` sin eliminar su `.claims/*.json` huérfano ni corregir todos los enlaces entrantes.
-- Si `--write` o `--check` falla por un claim roto, enlace inválido o diagrama Mermaid inseguro, corrige el defecto en la página o en `.claims/` y vuelve a ejecutar `--write` y `--check` hasta obtener código de salida `0`.
+- Si `--write`, `--check` o `--check --strict` falla por un claim roto, enlace inválido, diagrama Mermaid inseguro, archivo nuevo sin cobertura o deriva pendiente, actualiza `openwiki/`, `.claims/`, `AGENTS.md`/`DESIGN.md` (si aplica según `AGENTS.md` §5) y vuelve a ejecutar `--write` y `lint_applet` hasta obtener código de salida `0`.

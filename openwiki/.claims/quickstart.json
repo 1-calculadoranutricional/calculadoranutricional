@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4a05877da70a5ede7018f7917e5fc757381acedae34aab8cfab1908f62a224d7",
+  "pageVersion": "sha256:43d6c06b0b3682bbb2cace52481c504608cf41af06bc3b40d0148b2a87b4110c",
   "claims": [
     {
       "id": "quickstart-zoneless-app-config",
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://package.json#L4-L12",
-          "version": "repo-lines-v1:f9065fe3054aa9ed39cb5471a34db30a342280e104c851d8063ca2db9fff38df:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ4MzNkNTk0OWMwM2E0MGNhOTUyNDkxNjEwYTY2NTk2NDRiM2FhNDY2MzYyZjc5OTAyMGRiZjE5ODE1NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzgzYjhhZmYwMDVlY2E2ZThiNWMxNDNlZjAyNjYwNzRjYmNkOTY0NjhjNjUxYzlhZGQwOTk3YzE1ZWRhZTRjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUzYTQ3NTdhMTllM2RkNjUyMzQyZmIxNGJhMjI1MTA3MjBlNWFlOGUwMGNlM2UxZWQ5MzdlNzBhNmRjODQ3NyJ9"
+          "version": "repo-lines-v1:385cd95a59f62543166a6ec5d2b5134bf87171eb3cdce2e616669af6e56bee18:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ4MzNkNTk0OWMwM2E0MGNhOTUyNDkxNjEwYTY2NTk2NDRiM2FhNDY2MzYyZjc5OTAyMGRiZjE5ODE1NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzgzYjhhZmYwMDVlY2E2ZThiNWMxNDNlZjAyNjYwNzRjYmNkOTY0NjhjNjUxYzlhZGQwOTk3YzE1ZWRhZTRjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUzYTQ3NTdhMTllM2RkNjUyMzQyZmIxNGJhMjI1MTA3MjBlNWFlOGUwMGNlM2UxZWQ5MzdlNzBhNmRjODQ3NyJ9"
         }
       ]
     },
@@ -48,17 +48,17 @@
     },
     {
       "id": "quickstart-invariants-agents",
-      "statement": "AGENTS.md documenta la regla de los 70 nutrientes, la protección de prototipos sobre 4 claves persistidas, aislamiento de tablas Material/OpenWiki, restricción de hidden=\"until-found\" sobre <tr> y la política Zoneless.",
+      "statement": "AGENTS.md documenta la regla de los 70 nutrientes, la protección de prototipos sobre 5 claves persistidas, aislamiento de tablas Material/OpenWiki, restricción de hidden=\"until-found\" sobre <tr> y la política Zoneless.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md#L27-L45",
-          "version": "repo-lines-v1:59c8929fdb2ff5434e7069584adc6e0d07bb97ad0e3c6da8cc81f754528d1312:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ODgzYzg0Yzk3Zjk3ZGZiMWMxNDc1ZmIzN2I0MGRhMGYwNmE0M2EwYjc1NjExNjlhNWM2MzE4MDlmMzVjOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NzBjNmFiMzUxMTJmNGM4Mjc0ZmE1ZDY1MzFhNTA1YzAwMWNhY2E1MTFhMDhmMDQ4NjcwZTU5MTdhYTA5MTAifQ"
+          "version": "repo-lines-v1:7ff2dfe0ee52911f4072369f67d0da6b0a8a197591b69772b7f43ecdb72f55ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMTdjZTgyYzQ5Yjg5YWJhNDNhNTBkZTQyNjUxY2M0YmE3MDJhZDY2NGY2OGEwYWFiOWU1MmNkZGQ2ZmM5NGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNzg2YjhjMDg0MmY1Yjg5ZDc5NzUyMjE5YjU2YmZkNDMzOTYzZmRjMDA4Y2JjZGVmZWZmNGQxZDJmMjY4NzMifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

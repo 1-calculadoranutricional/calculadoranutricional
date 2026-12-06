@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   actualizarCantidadItemComida,
+  construirBorradorAlimentoDesdeComida,
   construirComidaPersonalizada,
   construirItemsDesdeEditorManual,
   construirItemSuplementoManual,
@@ -9,6 +10,7 @@ import {
   normalizarComidaPersonalizada,
   resumirComidaPersonalizada,
 } from '../src/app/utils/custom-meal.utils';
+import { construirAlimentoPersonalizado } from '../src/app/data/foods.data';
 import { calcularTotalesComida } from '../src/app/utils/nutrition.utils';
 import { ComidaItem } from '../src/app/models/nutrition.model';
 
@@ -215,4 +217,42 @@ test('construirItemsDesdeEditorManual matches MealPage manual editor behavior wi
     assert.equal(updatedSolids.item.alimento.displayManual, 'Sólidos totales 8 g');
     assert.deepEqual(updatedSolids.item.alimento.composicion, { 'Sólidos totales': 8 });
   }
+});
+
+test('construirBorradorAlimentoDesdeComida aggregates meal nutrients into a valid custom food draft', () => {
+  // 1. Foods + manual protein supplement: portion expands to total declared mass and excludes Sólidos totales
+  const whey = construirItemSuplementoManual('Proteínas', 25, 'g');
+  assert.equal(whey.ok, true);
+  if (!whey.ok) return;
+
+  const mixedDraft = construirBorradorAlimentoDesdeComida([HUEVO, AVENA, whey.item]);
+  assert.equal(mixedDraft.porcionReferenciaG, 175);
+  assert.equal(Object.hasOwn(mixedDraft.composicionPorPorcion, 'Sólidos totales'), false);
+  assert.ok(Math.abs((mixedDraft.composicionPorPorcion['Proteínas'] ?? 0) - 46.025) < 0.01);
+  assert.ok(Math.abs((mixedDraft.composicionPorPorcion['Energía'] ?? 0) - 449.5) < 0.05);
+
+  const builtMixedFood = construirAlimentoPersonalizado({
+    nombre: 'Bowl proteico',
+    categoria: 'Huevos',
+    porcionReferenciaG: mixedDraft.porcionReferenciaG,
+    composicionPorPorcion: mixedDraft.composicionPorPorcion,
+  });
+  assert.equal(builtMixedFood.ok, true);
+
+  // 2. Manual-only small nutrient defaults to 100 g reference portion for clean integer additions
+  const vitC = construirItemSuplementoManual('Vitamina C', 500, 'mg');
+  assert.equal(vitC.ok, true);
+  if (!vitC.ok) return;
+
+  const manualDraft = construirBorradorAlimentoDesdeComida([vitC.item]);
+  assert.equal(manualDraft.porcionReferenciaG, 100);
+  assert.equal(manualDraft.composicionPorPorcion['Vitamina C'], 500);
+  assert.equal(Object.hasOwn(manualDraft.composicionPorPorcion, 'Sólidos totales'), false);
+
+  // 3. Oversized meal (> 100,000 g) normalizes down to 100 g reference portion
+  const oversized: ComidaItem = { alimento: HUEVO.alimento, peso: 200_000 };
+  const oversizedDraft = construirBorradorAlimentoDesdeComida([oversized]);
+  assert.equal(oversizedDraft.porcionReferenciaG, 100);
+  assert.equal(oversizedDraft.composicionPorPorcion['Energía'], 155);
+  assert.equal(oversizedDraft.composicionPorPorcion['Proteínas'], 12.58);
 });

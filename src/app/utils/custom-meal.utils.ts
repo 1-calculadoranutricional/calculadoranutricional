@@ -806,6 +806,61 @@ export function expandirItemsComidaPersonalizada(
   return expandidos;
 }
 
+export interface CustomFoodDraft {
+  porcionReferenciaG: number;
+  composicionPorPorcion: Record<string, number>;
+}
+
+export function construirBorradorAlimentoDesdeComida(items: ComidaItem[]): CustomFoodDraft {
+  const totales = calcularTotalesComida(items);
+  let pesoAlimentosG = 0;
+
+  for (const entry of items) {
+    if (!entry?.alimento?.esManual && typeof entry?.peso === 'number' && Number.isFinite(entry.peso) && entry.peso > 0) {
+      pesoAlimentosG += entry.peso;
+    }
+  }
+
+  const aguaG = Math.max(0, Number(totales['Agua']) || 0);
+  const solidosG = Math.max(0, Number(totales['Sólidos totales']) || 0);
+  const alcoholG = Math.max(0, Number(totales['Alcohol (etanol)']) || 0);
+  const masaDeclarada = aguaG + solidosG + (pesoAlimentosG === 0 ? alcoholG : 0);
+
+  let porcionBruta: number;
+  if (pesoAlimentosG > 0) {
+    porcionBruta = Math.max(pesoAlimentosG, masaDeclarada);
+  } else if (masaDeclarada > 0) {
+    porcionBruta = masaDeclarada <= 100 ? 100 : masaDeclarada;
+  } else {
+    porcionBruta = 100;
+  }
+
+  let porcionReferenciaG: number;
+  let escala = 1;
+  if (porcionBruta <= 100_000) {
+    porcionReferenciaG = Math.max(0.01, redondearSeguro(porcionBruta, 2));
+  } else {
+    porcionReferenciaG = 100;
+    escala = 100 / porcionBruta;
+  }
+
+  const composicionPorPorcion: Record<string, number> = {};
+  for (const n of NUTRIENTES_PLANOS) {
+    if (n.nombre === 'Sólidos totales') continue;
+    const rawVal = totales[n.nombre];
+    if (typeof rawVal !== 'number' || !Number.isFinite(rawVal) || rawVal <= 0) continue;
+    const escalado = redondearSeguro(rawVal * escala, 4);
+    if (escalado > 0) {
+      composicionPorPorcion[n.nombre] = escalado;
+    }
+  }
+
+  return {
+    porcionReferenciaG,
+    composicionPorPorcion,
+  };
+}
+
 export function buscarComidaPersonalizadaPorTexto(
   comidas: ComidaPersonalizada[],
   terminoNorm: string,

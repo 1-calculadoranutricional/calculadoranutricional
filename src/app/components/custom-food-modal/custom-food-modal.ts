@@ -9,6 +9,7 @@ import {
   inject,
   PLATFORM_ID,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { normalizarTextoBusqueda } from '../../data/foods.data';
@@ -665,7 +666,30 @@ export class CustomFoodModal {
     });
 
     effect(() => {
-      if (this.ui.activePanel() !== 'custom-food') {
+      if (this.ui.activePanel() === 'custom-food') {
+        untracked(() => {
+          const draft = this.foodsCatalog.consumirBorrador();
+          if (draft) {
+            this.editandoId.set(null);
+            this.nombre.set('');
+            this.categoria.set('');
+            this.subcategoria.set('');
+            this.porcionTexto.set(formatearNumeroInput(draft.porcionReferenciaG) || '100');
+            const nuevosValores: Record<string, string> = {};
+            for (const [clave, valor] of Object.entries(draft.composicionPorPorcion)) {
+              if (clave === 'Sólidos totales') continue;
+              if (typeof valor === 'number' && Number.isFinite(valor) && valor > 0) {
+                nuevosValores[clave] = formatearNumeroInput(valor);
+              }
+            }
+            this.valoresTexto.set(nuevosValores);
+            this.unidadesSeleccionadas.set({});
+            this.filtroTexto.set('');
+            this.errorMensaje.set('');
+            setTimeout(() => this.nombreInputRef()?.nativeElement.focus(), 40);
+          }
+        });
+      } else {
         if (this.blurTimer !== null) {
           clearTimeout(this.blurTimer);
           this.blurTimer = null;

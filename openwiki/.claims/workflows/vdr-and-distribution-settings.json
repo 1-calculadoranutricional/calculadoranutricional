@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c9e762ec6364b846aa5900d9655e807f219e97ff966f783815b6f61f314451f7",
+  "pageVersion": "sha256:cb9f7ea27eb093d194166b4c883bdc883e067a834a3a7a040cbc808c2b863833",
   "claims": [
     {
       "id": "vdr-panel-presets-and-draft",
-      "statement": "VdrPanel mantiene un borrador local, aplica calcularLimitesPreset según la energía activa y confirma cambios antes de llamar a NutritionStore.actualizarVDR.",
+      "statement": "VdrPanel mantiene un borrador local, admite decimales en Micronutrientes y Nutrientes no esenciales frente a enteros de 4 dígitos en Peso Total/Macronutrientes, aplica calcularLimitesPreset con energiaReferenciaPreset (respaldo 2000 kcal) y confirma cambios antes de llamar a NutritionStore.actualizarVDR.",
       "evidence": [
         {
           "resource": "repo://src/app/components/vdr-panel/vdr-panel.ts#L220-L421",
@@ -14,7 +14,7 @@
     },
     {
       "id": "distribution-panel-100-sum-guard",
-      "statement": "DistributionPanel valida que la distribución entre Desayuno, Almuerzo, Merienda y Cena sume 100% y permite restaurar DISTRIBUCION_VDR_BASE.",
+      "statement": "DistributionPanel propaga vista previa en vivo con store.setDistribucionTemp, descarta borradores no guardados al cerrar mediante descartarDistribucionTemp, valida que la suma sea 100% y permite restaurar DISTRIBUCION_VDR_BASE.",
       "evidence": [
         {
           "resource": "repo://src/app/components/distribution-panel/distribution-panel.ts#L126-L262",
@@ -45,6 +45,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T01:26:28.061Z"
+    "at": "2026-12-06T03:21:16.679Z"
   }
 }

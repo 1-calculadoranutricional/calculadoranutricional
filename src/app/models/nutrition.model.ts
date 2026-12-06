@@ -82,15 +82,25 @@ export interface ConfirmCheckboxOption {
   checked: boolean;
 }
 
+export interface ConfirmChoiceOption {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: string;
+  onSelect: () => void;
+}
+
 export interface ConfirmOpcionesBoton {
   titulo?: string;
   tipo?: ConfirmTipo;
+  icono?: string;
   soloAviso?: boolean;
   textoAceptar?: string;
   colorAceptar?: string;
   colorTexto?: string;
   checkboxColor?: ConfirmCheckboxColor;
   checkboxOpciones?: ConfirmCheckboxOption[];
+  accionesOpciones?: ConfirmChoiceOption[];
   onAceptarSeleccion?: (seleccionados: string[]) => void;
 }
 
@@ -99,6 +109,7 @@ export interface ConfirmacionState {
   mostrar: boolean;
   titulo: string;
   tipo: ConfirmTipo;
+  icono?: string;
   soloAviso: boolean;
   mensaje: string;
   textoAceptar: string;
@@ -106,6 +117,7 @@ export interface ConfirmacionState {
   colorTexto: string;
   checkboxColor?: ConfirmCheckboxColor;
   checkboxOpciones?: ConfirmCheckboxOption[];
+  accionesOpciones?: ConfirmChoiceOption[];
   onAceptar?: () => void;
   onAceptarSeleccion?: (seleccionados: string[]) => void;
   onCancelar?: () => void;
