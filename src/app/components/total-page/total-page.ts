@@ -33,7 +33,7 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
           class="barra-titulo barra-titulo-con-icono"
           [attr.aria-label]="'Resumen total de ' + store.tituloCalculadora()"
         >
-          <span class="material-symbols-outlined barra-titulo-icono google-gradient" aria-hidden="true">fact_check</span>
+          <span class="material-symbols-outlined barra-titulo-icono" aria-hidden="true">fact_check</span>
           <span class="barra-titulo-texto">{{ store.tituloCalculadora() }}</span>
         </h2>
       </div>
@@ -90,7 +90,7 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
         <section id="seccion0-total" class="seccion-card seccion-card-grafico meal-accent-multi" [class.hidden]="!graficoVisible()">
           <div class="seccion-card-header">
             <span class="seccion-card-title seccion-card-title-with-icon">
-              <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">fact_check</span>
+              <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">fact_check</span>
               <span id="titulo-grafico-total">Gráfico Nutricional</span>
             </span>
           </div>
@@ -109,7 +109,7 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
         >
           <div class="tabla-grupo-header">
             <span class="seccion-card-title seccion-card-title-with-icon">
-              <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">table_chart</span>
+              <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">table_chart</span>
               <span id="titulo-tabla-total">Tablas Nutricionales</span>
             </span>
           </div>

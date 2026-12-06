@@ -123,7 +123,7 @@ function formatearNumeroInput(valor: number): string {
                 (click)="toggleListaGuardados()"
               >
                 <span class="seccion-card-title seccion-card-title-with-icon">
-                  <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                  <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                     inventory_2
                   </span>
                   <span>Alimentos creados</span>
@@ -190,7 +190,7 @@ function formatearNumeroInput(valor: number): string {
           <section class="seccion-card meal-accent-multi">
             <div class="seccion-card-header">
               <span class="seccion-card-title seccion-card-title-with-icon">
-                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                   add_circle
                 </span>
                 <span>{{ editandoId() ? 'Editando alimento' : 'Datos del alimento' }}</span>
@@ -207,7 +207,7 @@ function formatearNumeroInput(valor: number): string {
             </div>
 
             <div class="custom-food-form-grid">
-              <div class="custom-food-field custom-food-field-full">
+              <div class="custom-food-field">
                 <label class="custom-food-label" for="custom-food-nombre">Nombre del alimento</label>
                 <input
                   #nombreInputEl
@@ -223,54 +223,6 @@ function formatearNumeroInput(valor: number): string {
               </div>
 
               <div class="custom-food-field">
-                <label class="custom-food-label" for="custom-food-categoria">Categoría</label>
-                <div class="contenedor-select custom-food-select-wrap" [class.select-activo]="categoria() !== ''">
-                  <span class="material-symbols-outlined select-icon-left" aria-hidden="true">category</span>
-                  <select
-                    id="custom-food-categoria"
-                    class="select-categorias"
-                    [value]="categoria()"
-                    (change)="onCategoriaChange($event)"
-                  >
-                    <option value="" [selected]="categoria() === ''">Seleccioná una categoría</option>
-                    @for (cat of categorias; track cat) {
-                      <option [value]="cat" [selected]="cat === categoria()">{{ cat }}</option>
-                    }
-                  </select>
-                  <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
-                </div>
-              </div>
-
-              <div class="custom-food-field">
-                <label class="custom-food-label" for="custom-food-subcategoria">Subcategoría (opcional)</label>
-                <div
-                  class="contenedor-select custom-food-select-wrap"
-                  [class.select-activo]="subcategoria() !== ''"
-                >
-                  <span class="material-symbols-outlined select-icon-left" aria-hidden="true">label</span>
-                  <select
-                    id="custom-food-subcategoria"
-                    class="select-categorias"
-                    [disabled]="subcategoriasDisponibles().length === 0"
-                    [value]="subcategoria()"
-                    (change)="onSubcategoriaChange($event)"
-                  >
-                    <option value="" [selected]="subcategoria() === ''">
-                      {{
-                        subcategoriasDisponibles().length === 0
-                          ? 'Elegí primero una categoría'
-                          : 'General (sin subcategoría)'
-                      }}
-                    </option>
-                    @for (sub of subcategoriasDisponibles(); track sub) {
-                      <option [value]="sub" [selected]="sub === subcategoria()">{{ sub }}</option>
-                    }
-                  </select>
-                  <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
-                </div>
-              </div>
-
-              <div class="custom-food-field custom-food-field-full">
                 <label class="custom-food-label" for="custom-food-porcion">Porción de la etiqueta (g)</label>
                 <div class="custom-food-portion-wrap">
                   <input
@@ -283,6 +235,56 @@ function formatearNumeroInput(valor: number): string {
                     (input)="onPorcionInput($event)"
                   />
                   <span class="custom-food-portion-unit">g</span>
+                </div>
+              </div>
+
+              <div class="custom-food-field-full custom-food-form-subgrid">
+                <div class="custom-food-field">
+                  <label class="custom-food-label" for="custom-food-categoria">Categoría</label>
+                  <div class="contenedor-select custom-food-select-wrap" [class.select-activo]="categoria() !== ''">
+                    <span class="material-symbols-outlined select-icon-left" aria-hidden="true">category</span>
+                    <select
+                      id="custom-food-categoria"
+                      class="select-categorias"
+                      [value]="categoria()"
+                      (change)="onCategoriaChange($event)"
+                    >
+                      <option value="" [selected]="categoria() === ''">Seleccioná una categoría</option>
+                      @for (cat of categorias; track cat) {
+                        <option [value]="cat" [selected]="cat === categoria()">{{ cat }}</option>
+                      }
+                    </select>
+                    <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
+                  </div>
+                </div>
+
+                <div class="custom-food-field">
+                  <label class="custom-food-label" for="custom-food-subcategoria">Subcategoría (opcional)</label>
+                  <div
+                    class="contenedor-select custom-food-select-wrap"
+                    [class.select-activo]="subcategoria() !== ''"
+                  >
+                    <span class="material-symbols-outlined select-icon-left" aria-hidden="true">label</span>
+                    <select
+                      id="custom-food-subcategoria"
+                      class="select-categorias"
+                      [disabled]="subcategoriasDisponibles().length === 0"
+                      [value]="subcategoria()"
+                      (change)="onSubcategoriaChange($event)"
+                    >
+                      <option value="" [selected]="subcategoria() === ''">
+                        {{
+                          subcategoriasDisponibles().length === 0
+                            ? 'Elegí primero una categoría'
+                            : 'General (sin subcategoría)'
+                        }}
+                      </option>
+                      @for (sub of subcategoriasDisponibles(); track sub) {
+                        <option [value]="sub" [selected]="sub === subcategoria()">{{ sub }}</option>
+                      }
+                    </select>
+                    <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -304,20 +306,34 @@ function formatearNumeroInput(valor: number): string {
           </section>
 
           <section class="seccion-card meal-accent-multi">
-            <div class="custom-food-summary-grid">
+            <div class="seccion-card-header">
+              <span class="seccion-card-title seccion-card-title-with-icon">
+                <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
+                  analytics
+                </span>
+                <span>Nutrientes por 100 g</span>
+              </span>
+              <span class="seccion-card-count">
+                {{ resumen().cargados }} / {{ totalNutrientesEditables }} nutrientes
+              </span>
+            </div>
+
+            <div class="custom-food-summary-grid custom-meal-summary-grid">
               <div class="custom-food-summary-stat">
-                <span class="custom-food-summary-label">Energía / 100 g</span>
-                <strong class="custom-food-summary-value">{{ resumen().energiaPor100 }} kcal</strong>
+                <span class="custom-food-summary-label">Energía total</span>
+                <strong class="custom-food-summary-value">{{ resumen().energiaKcal }} kcal</strong>
               </div>
               <div class="custom-food-summary-stat">
-                <span class="custom-food-summary-label">Sólidos / 100 g</span>
-                <strong class="custom-food-summary-value">{{ resumen().solidosPor100 }} g</strong>
+                <span class="custom-food-summary-label">Proteínas</span>
+                <strong class="custom-food-summary-value">{{ resumen().proteinasG }} g</strong>
               </div>
               <div class="custom-food-summary-stat">
-                <span class="custom-food-summary-label">Nutrientes</span>
-                <strong class="custom-food-summary-value">
-                  {{ resumen().cargados }} / {{ totalNutrientesEditables }}
-                </strong>
+                <span class="custom-food-summary-label">Carbohidratos</span>
+                <strong class="custom-food-summary-value">{{ resumen().carbohidratosG }} g</strong>
+              </div>
+              <div class="custom-food-summary-stat">
+                <span class="custom-food-summary-label">Grasas</span>
+                <strong class="custom-food-summary-value">{{ resumen().grasasG }} g</strong>
               </div>
             </div>
 
@@ -332,6 +348,16 @@ function formatearNumeroInput(valor: number): string {
               </button>
             }
           </section>
+
+          <section class="seccion-tablas-grupo custom-food-manual-section">
+            <div class="tabla-grupo-header meal-accent-multi">
+              <span class="seccion-card-title seccion-card-title-with-icon">
+                <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
+                  edit_note
+                </span>
+                <span>Editor Manual</span>
+              </span>
+            </div>
 
           <search class="editor-search-wrap">
             <span class="material-symbols-outlined editor-search-icon" aria-hidden="true">search</span>
@@ -382,7 +408,7 @@ function formatearNumeroInput(valor: number): string {
                 (click)="toggleCard(tabla.categoria)"
               >
                 <span class="seccion-card-title seccion-card-title-with-icon">
-                  <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                  <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                     {{ tabla.icono }}
                   </span>
                   <span>{{ tabla.categoria }}</span>
@@ -512,6 +538,7 @@ function formatearNumeroInput(valor: number): string {
               </div>
             </section>
           }
+          </section>
 
         </div>
 
@@ -715,7 +742,23 @@ export class CustomFoodModal {
         : this.energiaEstimadaPorPorcion();
     const energiaPor100 = energiaPorPorcion * factor;
 
+    const aGramosPor100 = (nombre: string): number => {
+      const txt = (valores[nombre] || '').trim();
+      const val = parseFloat(txt);
+      if (txt === '' || !Number.isFinite(val) || val < 0) return 0;
+      const un = unidades[nombre] || 'g';
+      return convertir(val, un, 'g', nombre) * factor;
+    };
+
+    const proteinasPor100 = aGramosPor100('Proteínas');
+    const carbohidratosPor100 = aGramosPor100('Carbohidratos');
+    const grasasPor100 = aGramosPor100('Grasas totales');
+
     return {
+      energiaKcal: Math.round(energiaPor100),
+      proteinasG: parseFloat(proteinasPor100.toFixed(1)),
+      carbohidratosG: parseFloat(carbohidratosPor100.toFixed(1)),
+      grasasG: parseFloat(grasasPor100.toFixed(1)),
       energiaPor100: parseFloat(energiaPor100.toFixed(1)),
       solidosPor100: parseFloat(solidosPor100.toFixed(2)),
       cargados,

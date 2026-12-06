@@ -25,7 +25,7 @@ const PANEL_TITLES: Record<PanelId, string> = {
   panel2: 'Distribución VDR%',
   settings: 'Ajustes',
   'custom-food': 'Alimentos personalizados',
-  'custom-meal': 'Comidas guardadas',
+  'custom-meal': 'Crear comida',
   openwiki: 'Mapa OpenWiki',
 };
 

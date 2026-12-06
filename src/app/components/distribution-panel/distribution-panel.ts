@@ -44,7 +44,7 @@ import { UiOverlay } from '../../services/ui-overlay';
           <section class="seccion-card meal-accent-multi">
             <div class="seccion-card-header">
               <span class="seccion-card-title seccion-card-title-with-icon">
-                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                   pie_chart
                 </span>
                 <span>Porcentaje por comida</span>

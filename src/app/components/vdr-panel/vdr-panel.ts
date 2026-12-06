@@ -87,7 +87,7 @@ const CATEGORIA_ICONO: Record<string, string> = {
                 (click)="toggleCard(sec.categoria)"
               >
                 <span class="seccion-card-title seccion-card-title-with-icon">
-                  <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                  <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                     {{ sec.icono }}
                   </span>
                   <span>{{ sec.categoria }}</span>

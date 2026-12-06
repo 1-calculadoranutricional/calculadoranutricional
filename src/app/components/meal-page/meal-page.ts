@@ -36,7 +36,8 @@ import { ManualEditor } from '../manual-editor/manual-editor';
 import { NutrientTable } from '../nutrient-table/nutrient-table';
 
 const ES_COLLATOR = new Intl.Collator('es', { sensitivity: 'base' });
-const CATEGORIA_MIS_COMIDAS = '__mis_comidas__';
+const CATEGORIA_ALIMENTOS_Y_COMIDAS = '__alimentos_y_comidas__';
+const SUBCATEGORIA_ALIMENTOS_CREADOS = 'Alimentos';
 
 interface ItemDisplay {
   ref: ComidaItem;
@@ -90,7 +91,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
           <div class="seccion-card-header">
             <span class="seccion-card-title seccion-card-title-with-icon">
               <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">{{ iconoComida() }}</span>
-              <span>Alimentos</span>
+              <span>Nutrientes y Alimentos</span>
             </span>
             <span class="seccion-card-count">
               {{ itemsDisplay().length === 1 ? '1 cargado' : itemsDisplay().length + ' cargados' }}
@@ -109,8 +110,8 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               (change)="onCategoriaChange($event)"
             >
               <option value="">Todas las categorías</option>
-              @if (mealsCatalog.comidas().length > 0) {
-                <option [value]="categoriaMisComidas">Mis comidas</option>
+              @if (mealsCatalog.comidas().length > 0 || foodsCatalog.alimentosPersonalizados().length > 0) {
+                <option [value]="categoriaAlimentosYComidas">Alimentos y comidas</option>
               }
               @for (c of categorias(); track c) {
                 <option [value]="c">{{ c }}</option>
@@ -131,8 +132,10 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
               >
                 <option value="">
                   {{
-                    categoriaSeleccionada() === categoriaMisComidas
-                      ? 'Todos los momentos'
+                    categoriaSeleccionada() === categoriaAlimentosYComidas
+                      ? (foodsCatalog.alimentosPersonalizados().length > 0
+                          ? 'Todos los alimentos y comidas'
+                          : 'Todos los momentos')
                       : 'Todas las subcategorías'
                   }}
                 </option>
@@ -233,7 +236,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                   <caption class="visually-hidden">Alimentos agregados en {{ comida() }}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Alimento / Nutriente</th>
+                      <th scope="col">Nutriente / Alimento</th>
                       <th scope="col">Cantidad</th>
                       <th scope="col">Unidad</th>
                       <th scope="col">Acción</th>
@@ -306,7 +309,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 (click)="compartirAlimentos()"
               >
                 <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
-                <span>Compartir</span>
+                <span>Compartir comida entre perfiles</span>
               </button>
               <button
                 type="button"
@@ -315,7 +318,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 (click)="guardarComoComida()"
               >
                 <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
-                <span>Guardar como comida</span>
+                <span>Guardar como comida o alimento</span>
               </button>
             </div>
 
@@ -475,7 +478,7 @@ export class MealPage {
   readonly mealsCatalog = inject(MealsCatalog);
   private readonly platformId = inject(PLATFORM_ID);
 
-  readonly categoriaMisComidas = CATEGORIA_MIS_COMIDAS;
+  readonly categoriaAlimentosYComidas = CATEGORIA_ALIMENTOS_Y_COMIDAS;
   readonly comida = input.required<string>();
 
   private readonly buscarRef = viewChild<ElementRef<HTMLInputElement>>('buscarEl');
@@ -514,11 +517,8 @@ export class MealPage {
   readonly subcategoriasDisponibles = computed<string[]>(() => {
     const cat = this.categoriaSeleccionada();
     if (!cat) return [];
-    if (cat === CATEGORIA_MIS_COMIDAS) {
-      const comidas = this.mealsCatalog.comidas();
-      return ETIQUETAS_COMIDA_PERSONALIZADA.filter((tag) =>
-        comidas.some((m) => m.etiqueta === tag),
-      );
+    if (cat === CATEGORIA_ALIMENTOS_Y_COMIDAS) {
+      return this.obtenerSubcategoriasAlimentosYComidas();
     }
     return this.gruposCategorias().find((g) => g.categoria === cat)?.subcategorias ?? [];
   });
@@ -631,14 +631,26 @@ export class MealPage {
     this.ui.closePage();
   }
 
+  private obtenerSubcategoriasAlimentosYComidas(): string[] {
+    const subs: string[] = [];
+    if (this.foodsCatalog.alimentosPersonalizados().length > 0) {
+      subs.push(SUBCATEGORIA_ALIMENTOS_CREADOS);
+    }
+    const comidas = this.mealsCatalog.comidas();
+    for (const tag of ETIQUETAS_COMIDA_PERSONALIZADA) {
+      if (comidas.some((m) => m.etiqueta === tag)) {
+        subs.push(tag);
+      }
+    }
+    return subs;
+  }
+
   onCategoriaChange(event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.categoriaSeleccionada.set(val);
     const subs =
-      val === CATEGORIA_MIS_COMIDAS
-        ? ETIQUETAS_COMIDA_PERSONALIZADA.filter((tag) =>
-            this.mealsCatalog.comidas().some((m) => m.etiqueta === tag),
-          )
+      val === CATEGORIA_ALIMENTOS_Y_COMIDAS
+        ? this.obtenerSubcategoriasAlimentosYComidas()
         : val
           ? (this.gruposCategorias().find((g) => g.categoria === val)?.subcategorias ?? [])
           : [];
@@ -692,10 +704,13 @@ export class MealPage {
     }
 
     const coincidenComidas: { meal: ComidaPersonalizada; rank: number }[] = [];
-    if (cat === '' || cat === CATEGORIA_MIS_COMIDAS) {
+    const incluirComidas =
+      cat === '' ||
+      (cat === CATEGORIA_ALIMENTOS_Y_COMIDAS && sub !== SUBCATEGORIA_ALIMENTOS_CREADOS);
+    if (incluirComidas) {
       const mealIdx = this.mealsCatalog.searchIndex();
       for (const m of this.mealsCatalog.comidas()) {
-        if (cat === CATEGORIA_MIS_COMIDAS && sub && m.etiqueta !== sub) continue;
+        if (cat === CATEGORIA_ALIMENTOS_Y_COMIDAS && sub && m.etiqueta !== sub) continue;
         const meta = mealIdx.get(m);
         const nombreNorm = meta ? meta.norm : normalizarTextoBusqueda(m.nombre);
         if (!nombreNorm.includes(val)) continue;
@@ -720,7 +735,7 @@ export class MealPage {
       });
     }
 
-    if (cat === CATEGORIA_MIS_COMIDAS) {
+    if (cat === CATEGORIA_ALIMENTOS_Y_COMIDAS && sub !== '' && sub !== SUBCATEGORIA_ALIMENTOS_CREADOS) {
       this.poolSugerencias.set(
         coincidenComidas.map(({ meal }) => this.construirSugerenciaComida(meal)),
       );
@@ -792,6 +807,10 @@ export class MealPage {
 
   private coincideCategoria(alimento: Alimento, cat: string, sub: string): boolean {
     if (!cat) return true;
+    if (cat === CATEGORIA_ALIMENTOS_Y_COMIDAS) {
+      if (!alimento.esPersonalizado) return false;
+      return sub === '' || sub === SUBCATEGORIA_ALIMENTOS_CREADOS;
+    }
     if (alimento.categoria !== cat) return false;
     if (sub) return alimento.subcategoria === sub;
     return true;
@@ -820,17 +839,29 @@ export class MealPage {
     const cat = this.categoriaSeleccionada();
     const sub = this.subcategoriaSeleccionada();
 
-    if (cat === CATEGORIA_MIS_COMIDAS) {
-      const filtradas = this.mealsCatalog
-        .comidas()
-        .filter((m) => !sub || m.etiqueta === sub)
-        .sort((a, b) => {
-          const aMatch = a.etiqueta === this.comida() ? 0 : 1;
-          const bMatch = b.etiqueta === this.comida() ? 0 : 1;
-          if (aMatch !== bMatch) return aMatch - bMatch;
-          return ES_COLLATOR.compare(a.nombre, b.nombre);
-        });
-      this.poolSugerencias.set(filtradas.map((m) => this.construirSugerenciaComida(m)));
+    if (cat === CATEGORIA_ALIMENTOS_Y_COMIDAS) {
+      const comidasFiltradas =
+        sub === SUBCATEGORIA_ALIMENTOS_CREADOS
+          ? []
+          : this.mealsCatalog
+              .comidas()
+              .filter((m) => !sub || m.etiqueta === sub)
+              .sort((a, b) => {
+                const aMatch = a.etiqueta === this.comida() ? 0 : 1;
+                const bMatch = b.etiqueta === this.comida() ? 0 : 1;
+                if (aMatch !== bMatch) return aMatch - bMatch;
+                return ES_COLLATOR.compare(a.nombre, b.nombre);
+              });
+      const alimentosFiltrados =
+        sub !== '' && sub !== SUBCATEGORIA_ALIMENTOS_CREADOS
+          ? []
+          : [...this.foodsCatalog.alimentosPersonalizados()].sort((a, b) =>
+              ES_COLLATOR.compare(a.nombre, b.nombre),
+            );
+      this.poolSugerencias.set([
+        ...comidasFiltradas.map((m) => this.construirSugerenciaComida(m)),
+        ...alimentosFiltrados.map((a) => this.construirSugerenciaAlimento(a)),
+      ]);
       this.limiteSugerencias.set(10);
       const lista = this.sugerenciasRef()?.nativeElement;
       if (lista) lista.scrollTop = 0;

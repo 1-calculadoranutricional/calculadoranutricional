@@ -1005,6 +1005,25 @@ describe('App', () => {
     expect(histidinaRow?.classList.contains('hidden')).toBe(false);
     expect(epaRow?.classList.contains('hidden')).toBe(false);
 
+    const formFields = Array.from(
+      host.querySelectorAll('#custom-food .custom-food-form-grid > .custom-food-field, #custom-food .custom-food-form-subgrid > .custom-food-field'),
+    );
+    expect(formFields.length).toBe(4);
+    expect(host.querySelector('#custom-food .custom-food-form-subgrid #custom-food-categoria')).toBeTruthy();
+    expect(host.querySelector('#custom-food .custom-food-form-subgrid #custom-food-subcategoria')).toBeTruthy();
+    const customFoodIcons = Array.from(host.querySelectorAll('#custom-food .seccion-meal-icon'));
+    expect(customFoodIcons.length).toBeGreaterThanOrEqual(5);
+    expect(customFoodIcons.some((el) => el.classList.contains('google-gradient'))).toBe(false);
+
+    const customSummaryLabels = Array.from(
+      host.querySelectorAll('#custom-food .custom-meal-summary-grid .custom-food-summary-label'),
+    ).map((el) => el.textContent?.trim());
+    expect(customSummaryLabels).toEqual(['Energía total', 'Proteínas', 'Carbohidratos', 'Grasas']);
+    const customManualHeader = host.querySelector(
+      '#custom-food .custom-food-manual-section.seccion-tablas-grupo .tabla-grupo-header .seccion-card-title',
+    );
+    expect(customManualHeader?.textContent).toContain('Editor Manual');
+
     const nombreInput = host.querySelector('#custom-food-nombre') as HTMLInputElement;
     const catSelect = host.querySelector('#custom-food-categoria') as HTMLSelectElement;
     const subcatSelect = host.querySelector('#custom-food-subcategoria') as HTMLSelectElement;
@@ -1040,6 +1059,11 @@ describe('App', () => {
     setNutrient('Carbohidratos', '9.5');
     setNutrient('Grasas totales', '6.5');
     setNutrient('Calcio (Ca)', '250');
+
+    const customSummaryValues = Array.from(
+      host.querySelectorAll('#custom-food .custom-meal-summary-grid .custom-food-summary-value'),
+    ).map((el) => el.textContent?.trim());
+    expect(customSummaryValues).toEqual(['496 kcal', '26 g', '38 g', '26 g']);
 
     // Also test searching micronutrients and changing unit
     const searchNut = host.querySelector('#buscar-nutriente-custom-food') as HTMLInputElement;
@@ -1142,6 +1166,9 @@ describe('App', () => {
 
     const vdrCards = Array.from(host.querySelectorAll('#tabla-vdr .seccion-card'));
     expect(vdrCards.length).toBe(4);
+    expect(
+      vdrCards.some((card) => card.querySelector('.seccion-meal-icon')?.classList.contains('google-gradient')),
+    ).toBe(false);
     expect(vdrCards[3].querySelector('.seccion-card-title')?.textContent).toContain(
       'Nutrientes no esenciales',
     );
@@ -1366,7 +1393,9 @@ describe('App', () => {
 
     const divisorInput = host.querySelector('#divisor-Desayuno') as HTMLInputElement;
     expect(divisorInput).toBeTruthy();
-    expect(host.querySelector('#meal-page .btn-compartir-perfiles')).toBeTruthy();
+    const shareProfilesBtn = host.querySelector('#meal-page .btn-compartir-perfiles') as HTMLButtonElement;
+    expect(shareProfilesBtn).toBeTruthy();
+    expect(shareProfilesBtn.textContent).toContain('Compartir comida entre perfiles');
 
     divisorInput.value = '2';
     (host.querySelector('#meal-page .btn-divisor-aplicar') as HTMLButtonElement).click();
@@ -2369,33 +2398,69 @@ describe('App', () => {
       fixture.detectChanges();
     }
 
+    ui.openPanel('panel2');
+    fixture.detectChanges();
+    const distIcon = host.querySelector('#panel2 .seccion-meal-icon') as HTMLElement;
+    expect(distIcon).toBeTruthy();
+    expect(distIcon.classList.contains('google-gradient')).toBe(false);
+    ui.closePanel('panel2');
+    fixture.detectChanges();
+
     ui.openTotalPage();
     fixture.detectChanges();
     const totalTitle = host.querySelector('#titulo-total-page') as HTMLElement;
     expect(totalTitle.querySelector('.barra-titulo-texto')?.textContent?.trim()).toBe('Lucía');
     const totalIcon = totalTitle.querySelector('.barra-titulo-icono') as HTMLElement;
     expect(totalIcon.textContent?.trim()).toBe('fact_check');
-    expect(totalIcon.classList.contains('google-gradient')).toBe(true);
+    expect(totalIcon.classList.contains('google-gradient')).toBe(false);
+    const totalSectionIcons = Array.from(host.querySelectorAll('#total-page .seccion-meal-icon'));
+    expect(totalSectionIcons.length).toBeGreaterThanOrEqual(4);
+    expect(totalSectionIcons.some((el) => el.classList.contains('google-gradient'))).toBe(false);
     expect(host.querySelector('#total-page .btn-compartir')).toBeTruthy();
   });
 
-  it('should create, search, expand with supplements, save from active meal, edit, and delete saved composite meals while keeping 21 categories when empty', async () => {
+  it('should create meals with food search and always-visible manual editor, surface custom foods and meals under Alimentos y comidas, edit, and delete while keeping 21 categories when empty', async () => {
     const fixture = TestBed.createComponent(App);
     const ui = TestBed.inject(UiOverlay);
     const store = TestBed.inject(NutritionStore);
     const mealsCatalog = TestBed.inject(MealsCatalog);
+    const foodsCatalog = TestBed.inject(FoodsCatalog);
     fixture.detectChanges();
 
     const host: HTMLElement = fixture.nativeElement;
 
-    // 1. Before saving any custom meal, #cat-Desayuno has exactly 21 base categories and no "Mis comidas"
+    // 1. Before saving any custom meal or custom food, #cat-Desayuno has exactly 21 base categories and no "Alimentos y comidas"
     (host.querySelector('#card-Desayuno') as HTMLElement).click();
     fixture.detectChanges();
     const catAntes = host.querySelector('#cat-Desayuno') as HTMLSelectElement;
-    expect(Array.from(catAntes.options).some((o) => o.value === '__mis_comidas__')).toBe(false);
+    expect(Array.from(catAntes.options).some((o) => o.value === '__alimentos_y_comidas__')).toBe(
+      false,
+    );
     expect(Array.from(catAntes.options).slice(1).length).toBe(21);
     expect(host.querySelector('#btn-guardar-como-comida-Desayuno')).toBeNull();
+    // MealPage Card 1 title follows "Nutrientes y Alimentos"
+    const mealCard1Title = host
+      .querySelector('#meal-page .seccion-card .seccion-card-title')
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim();
+    expect(mealCard1Title).toContain('Nutrientes y Alimentos');
+
     (host.querySelector('#meal-page .cerrar') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    // Also create a custom food to verify it surfaces inside "Alimentos y comidas" alongside custom meals
+    const customFoodRes = foodsCatalog.agregarAlimentoPersonalizado({
+      nombre: 'Batido casero avena',
+      categoria: 'Bebidas',
+      porcionReferenciaG: 100,
+      composicionPorPorcion: {
+        Agua: 72,
+        Proteínas: 6,
+        Carbohidratos: 16,
+        'Grasas totales': 2.2,
+      },
+    });
+    expect(customFoodRes.ok).toBe(true);
     fixture.detectChanges();
 
     // 2. Open Crear comida from RightSidebar below Crear alimento
@@ -2407,6 +2472,39 @@ describe('App', () => {
 
     expect(ui.activePanel()).toBe('custom-meal');
     expect(host.querySelector('#custom-meal')).toBeTruthy();
+
+    // Verify Suplementos tab/dropdown and old toggle button were removed, and ManualEditor is directly mounted
+    expect(host.querySelector('#custom-meal-tab-suplemento')).toBeNull();
+    expect(host.querySelector('#custom-meal-nutriente')).toBeNull();
+    expect(host.querySelector('#btn-custom-meal-manual')).toBeNull();
+    expect(host.querySelector('#custom-meal #editor-custom-meal')).toBeTruthy();
+    const manualCardTitles = Array.from(
+      host.querySelectorAll('#custom-meal #editor-custom-meal .seccion-card-title'),
+    ).map((el) => el.textContent?.replace(/\s+/g, ' ').trim());
+    expect(manualCardTitles).toEqual([
+      expect.stringContaining('Peso Total'),
+      expect.stringContaining('Macronutrientes'),
+      expect.stringContaining('Micronutrientes'),
+      expect.stringContaining('Nutrientes no esenciales'),
+    ]);
+
+    const cardTitles = Array.from(
+      host.querySelectorAll('#custom-meal > .custom-food-body > .seccion-card > .seccion-card-header .seccion-card-title'),
+    ).map((el) => el.textContent?.replace(/\s+/g, ' ').trim());
+    expect(cardTitles).toEqual([
+      expect.stringContaining('Datos de la comida'),
+      expect.stringContaining('Agregar alimentos'),
+      expect.stringContaining('Nutrientes y Alimentos'),
+    ]);
+    const customMealIcons = Array.from(host.querySelectorAll('#custom-meal .seccion-meal-icon'));
+    expect(customMealIcons.length).toBeGreaterThanOrEqual(7);
+    expect(customMealIcons.some((el) => el.classList.contains('google-gradient'))).toBe(false);
+
+    // Verify Card 3 shows 4 separate macro + energy stat boxes
+    const summaryLabels = Array.from(
+      host.querySelectorAll('#custom-meal .custom-meal-summary-grid .custom-food-summary-label'),
+    ).map((el) => el.textContent?.trim());
+    expect(summaryLabels).toEqual(['Energía total', 'Proteínas', 'Carbohidratos', 'Grasas']);
 
     const mealNameInput = host.querySelector('#custom-meal-nombre') as HTMLInputElement;
     mealNameInput.value = 'Desayuno proteico';
@@ -2434,22 +2532,62 @@ describe('App', () => {
     await new Promise((r) => setTimeout(r, 20));
     fixture.detectChanges();
 
-    // Switch to Suplementos / Vitaminas tab and add Vitamina C 500 mg
-    (host.querySelector('#custom-meal-tab-suplemento') as HTMLButtonElement).click();
+    // Enter Proteínas 5 g directly in ManualEditor: verify ManualEditor dock activates and CustomMealModal dock hides (no overlap)
+    const protManualInput = host.querySelector(
+      '#custom-meal .editor-manual-root input[data-nutriente="Proteínas"]',
+    ) as HTMLInputElement;
+    expect(protManualInput).toBeTruthy();
+    protManualInput.focus();
+    protManualInput.value = '5';
+    protManualInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    const nutSelect = host.querySelector('#custom-meal-nutriente') as HTMLSelectElement;
-    nutSelect.value = 'Vitamina C';
-    nutSelect.dispatchEvent(new Event('change'));
-    const supQtyInput = host.querySelector('#custom-meal-sup-cantidad') as HTMLInputElement;
-    supQtyInput.value = '500';
-    supQtyInput.dispatchEvent(new Event('input'));
+    expect(
+      host.querySelector('#custom-meal .editor-manual-root .editor-floating-dock.is-visible'),
+    ).toBeTruthy();
+    expect(
+      host.querySelector('#custom-meal .custom-food-floating-dock.is-visible'),
+    ).toBeNull();
+
+    const applyManualBtn = host.querySelector(
+      '#custom-meal .editor-manual-root .editor-dock-btn-apply',
+    ) as HTMLButtonElement;
+    expect(applyManualBtn).toBeTruthy();
+    expect(applyManualBtn.disabled).toBe(false);
+    applyManualBtn.click();
     fixture.detectChanges();
 
-    (host.querySelector('#btn-agregar-suplemento-comida') as HTMLButtonElement).click();
+    // Proteínas 5 g creates Proteínas 5 g, Energía 20 kcal, and Sólidos totales 5 g (matching MealPage)
+    const draftNamesAfterProt = Array.from(
+      host.querySelectorAll('#custom-meal .custom-meal-draft-item .custom-food-saved-name'),
+    ).map((el) => el.textContent?.trim());
+    expect(draftNamesAfterProt).toEqual([
+      'Arroz blanco cocido',
+      'Proteínas',
+      'Energía',
+      'Sólidos totales',
+    ]);
+    // After Apply, ManualEditor dock hides and CustomMealModal Guardar dock reappears
+    expect(
+      host.querySelector('#custom-meal .editor-manual-root .editor-floating-dock.is-visible'),
+    ).toBeNull();
+    expect(
+      host.querySelector('#custom-meal .custom-food-floating-dock.is-visible'),
+    ).toBeTruthy();
+
+    // Add Vitamina C 500 mg via the always-visible ManualEditor -> adds Vitamina C 500 mg + Sólidos totales 0.5 g
+    const vitCManualInput = host.querySelector(
+      '#custom-meal .editor-manual-root input[data-nutriente="Vitamina C"]',
+    ) as HTMLInputElement;
+    expect(vitCManualInput).toBeTruthy();
+    vitCManualInput.value = '500';
+    vitCManualInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    expect(host.querySelectorAll('#custom-meal .custom-meal-draft-item').length).toBe(2);
+    applyManualBtn.click();
+    fixture.detectChanges();
+
+    expect(host.querySelectorAll('#custom-meal .custom-meal-draft-item').length).toBe(6);
 
     // Save custom meal
     (host.querySelector('#btn-guardar-custom-meal') as HTMLButtonElement).click();
@@ -2461,23 +2599,40 @@ describe('App', () => {
       'Desayuno proteico',
     );
 
-    // 3. Open Desayuno, filter by "Mis comidas" + moment "Desayuno", and expand into MealPage & NutrientTable
+    // 3. Open Desayuno, check both custom food and saved meal under "Alimentos y comidas", then expand saved meal
     (host.querySelector('#card-Desayuno') as HTMLElement).click();
     fixture.detectChanges();
 
     const catDesayuno = host.querySelector('#cat-Desayuno') as HTMLSelectElement;
-    expect(Array.from(catDesayuno.options).some((o) => o.value === '__mis_comidas__')).toBe(true);
-    catDesayuno.value = '__mis_comidas__';
+    const alimentosYComidasOpt = Array.from(catDesayuno.options).find(
+      (o) => o.value === '__alimentos_y_comidas__',
+    );
+    expect(alimentosYComidasOpt).toBeTruthy();
+    expect(alimentosYComidasOpt?.textContent?.trim()).toBe('Alimentos y comidas');
+    catDesayuno.value = '__alimentos_y_comidas__';
     catDesayuno.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
     const subcatDesayuno = host.querySelector('#subcat-Desayuno') as HTMLSelectElement;
     expect(subcatDesayuno).toBeTruthy();
+    expect(Array.from(subcatDesayuno.options).some((o) => o.value === 'Alimentos')).toBe(true);
+    expect(Array.from(subcatDesayuno.options).some((o) => o.value === 'Desayuno')).toBe(true);
+
+    // Verify custom food appears when filtering subcat "Alimentos"
+    subcatDesayuno.value = 'Alimentos';
+    subcatDesayuno.dispatchEvent(new Event('change'));
+    const buscarDesayuno = host.querySelector('#buscar-Desayuno') as HTMLInputElement;
+    buscarDesayuno.value = 'Batido casero';
+    buscarDesayuno.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const customFoodBtn = host.querySelector(
+      '#sugerencias-Desayuno li button',
+    ) as HTMLButtonElement;
+    expect(customFoodBtn?.textContent).toContain('Batido casero avena');
+
+    // Filter subcat "Desayuno" and expand saved meal
     subcatDesayuno.value = 'Desayuno';
     subcatDesayuno.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    const buscarDesayuno = host.querySelector('#buscar-Desayuno') as HTMLInputElement;
     buscarDesayuno.value = 'proteico';
     buscarDesayuno.dispatchEvent(new Event('input'));
     fixture.detectChanges();
@@ -2490,26 +2645,37 @@ describe('App', () => {
     await new Promise((r) => setTimeout(r, 20));
     fixture.detectChanges();
 
-    // Verify all foods and Vitamina C 500 mg are expanded into #lista-Desayuno and NutrientTable
+    // Verify all foods and manual nutrient items (including Proteínas 5 g, Energía 20 kcal, Sólidos totales, Vitamina C 500 mg) expand into #lista-Desayuno
     const desItems = store.obtenerItemsComida('Desayuno');
-    expect(desItems.length).toBe(2);
-    expect(desItems[1].alimento.displayManual).toBe('Vitamina C 500 mg');
-    expect(host.querySelectorAll('#lista-Desayuno tbody tr').length).toBe(2);
+    expect(desItems.length).toBe(6);
+    expect(desItems.map((i) => i.alimento.displayManual || i.alimento.nombre)).toEqual([
+      'Arroz blanco cocido',
+      'Proteínas 5 g',
+      'Energía 20 kcal',
+      'Sólidos totales 5 g',
+      'Vitamina C 500 mg',
+      'Sólidos totales 0.5 g',
+    ]);
+    expect(host.querySelectorAll('#lista-Desayuno tbody tr').length).toBe(6);
+    expect(host.querySelector('#lista-Desayuno thead th')?.textContent?.trim()).toBe(
+      'Nutriente / Alimento',
+    );
     const vitCRow = Array.from(
       host.querySelectorAll('#tabla-Desayuno tbody tr:not(.descripcion-nutriente)'),
     ).find((tr) => tr.querySelector('.nombre-nutriente button')?.textContent?.trim() === 'Vitamina C');
     expect(vitCRow).toBeTruthy();
     expect(vitCRow?.querySelectorAll('td')[1].textContent?.trim()).toBe('500');
 
-    // Also test "Guardar como comida" from Desayuno active meal
+    // Also test "Guardar como comida o alimento" from Desayuno active meal
     const saveAsMealBtn = host.querySelector('#btn-guardar-como-comida-Desayuno') as HTMLButtonElement;
     expect(saveAsMealBtn).toBeTruthy();
+    expect(saveAsMealBtn.textContent).toContain('Guardar como comida o alimento');
     saveAsMealBtn.click();
     fixture.detectChanges();
 
     expect(ui.activePanel()).toBe('custom-meal');
     expect((host.querySelector('#custom-meal-etiqueta') as HTMLSelectElement).value).toBe('Desayuno');
-    expect(host.querySelectorAll('#custom-meal .custom-meal-draft-item').length).toBe(2);
+    expect(host.querySelectorAll('#custom-meal .custom-meal-draft-item').length).toBe(6);
 
     // Delete "Desayuno proteico" from saved list inside #custom-meal
     const delBtn = host.querySelector(

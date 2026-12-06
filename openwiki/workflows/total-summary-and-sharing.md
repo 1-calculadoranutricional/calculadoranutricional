@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/app/components/total-section/total-section.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T22:54:29.828Z"
+  at: "2026-12-06T01:26:28.061Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T22:54:29.828Z"
+    at: "2026-12-06T01:26:28.061Z"
 ---
 
 # Resumen diario, tablas VDR y exportación compartida
@@ -27,7 +27,7 @@ El consolidado diario reúne las ingestas de `Desayuno`, `Almuerzo`, `Merienda` 
 
 ## Vista completa (`TotalPage`) y alternancia Gráfico / Tablas
 
-- **Activación y foco (`requestTotalView`):** Al pulsar `#card-total` o **Resumen total** (tras cerrar los drawers móviles en `LeftSidebar`), se llama a `ui.requestTotalView()`, que incrementa `totalFocusRequest()` y abre `#total-page` encabezado por el icono `fact_check` (`.google-gradient`) junto al nombre del perfil activo (`store.tituloCalculadora()`), mostrando tanto el gráfico como las tablas.
+- **Activación y foco (`requestTotalView`):** Al pulsar `#card-total` (que conserva el icono `fact_check` con `.google-gradient`) o **Resumen total** (tras cerrar los drawers móviles en `LeftSidebar`), se llama a `ui.requestTotalView()`, que incrementa `totalFocusRequest()` y abre `#total-page` encabezado por el icono neutro (`--text-secondary`) `fact_check` junto al nombre del perfil activo (`store.tituloCalculadora()`), mostrando tanto el gráfico como las tablas con iconos neutros.
 - **`TotalPage`, `DonutChart` y `NutrientTable`:** Reutiliza [`NutrientTable`](../../src/app/components/nutrient-table/nutrient-table.ts) pasando `comida="total"` (donde el objetivo equivale a `100`, el umbral verde VDR corresponde a `95 % – 105 %` y por defecto `mostrarTodos = false` muestra solo los nutrientes con consumo distinto de `0` o límites en `0`) junto con [`DonutChart`](../../src/app/components/donut-chart/donut-chart.ts), que compara el `% VDR` alcanzado de `Energía`, `Proteínas`, `Grasas totales` y `Carbohidratos` con píldoras interactivas en las esquinas para ocultar o mostrar porciones.
 - **Barra de visibilidad:** Los botones `Gráfico` (`#btn-grafico-total`), `Todo` (`#btn-seccion-total`) y `Tablas` (`#btn-tabla-total`) alternan `graficoVisible` y `tablaVisible` sin recalcular `totalesTotalActivo()`.
 

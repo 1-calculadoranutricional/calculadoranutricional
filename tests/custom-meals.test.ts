@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   actualizarCantidadItemComida,
   construirComidaPersonalizada,
+  construirItemsDesdeEditorManual,
   construirItemSuplementoManual,
   expandirItemsComidaPersonalizada,
   normalizarComidaPersonalizada,
@@ -157,4 +158,61 @@ test('actualizarCantidadItemComida and normalizarComidaPersonalizada enforce saf
 
   assert.equal(normalizarComidaPersonalizada({ nombre: '', items: [HUEVO] }, 0), null);
   assert.equal(normalizarComidaPersonalizada({ nombre: 'Sin items', items: [] }, 0), null);
+});
+
+test('construirItemsDesdeEditorManual matches MealPage manual editor behavior without double counting', () => {
+  const protRes = construirItemsDesdeEditorManual({
+    entradas: [{ nombre: 'Proteínas', cantidad: 5, unidad: 'g' }],
+  });
+  assert.equal(protRes.errores.length, 0);
+  assert.equal(protRes.items.length, 3);
+  assert.deepEqual(
+    protRes.items.map((i) => i.alimento.displayManual),
+    ['Proteínas 5 g', 'Energía 20 kcal', 'Sólidos totales 5 g'],
+  );
+  assert.deepEqual(protRes.items[0].alimento.composicion, { Proteínas: 5 });
+  assert.deepEqual(protRes.items[1].alimento.composicion, { Energía: 20 });
+  assert.deepEqual(protRes.items[2].alimento.composicion, { 'Sólidos totales': 5 });
+
+  const totalesProt = calcularTotalesComida(protRes.items);
+  assert.equal(totalesProt['Proteínas'], 5);
+  assert.equal(totalesProt['Energía'], 20);
+  assert.equal(totalesProt['Sólidos totales'], 5);
+
+  const aminoWaterRes = construirItemsDesdeEditorManual({
+    entradas: [
+      { nombre: 'Proteínas', cantidad: 25, unidad: 'g' },
+      { nombre: 'Cisteína', cantidad: 500, unidad: 'mg' },
+      { nombre: 'Agua', cantidad: 250, unidad: 'ml' },
+    ],
+  });
+  assert.equal(aminoWaterRes.errores.length, 0);
+  assert.deepEqual(
+    aminoWaterRes.items.map((i) => i.alimento.displayManual),
+    ['Proteínas 25 g', 'Cisteína 500 mg', 'Agua 250 ml', 'Energía 100 kcal', 'Sólidos totales 25 g'],
+  );
+
+  const vitRes = construirItemsDesdeEditorManual({
+    entradas: [{ nombre: 'Vitamina C', cantidad: 500, unidad: 'mg' }],
+  });
+  assert.equal(vitRes.errores.length, 0);
+  assert.deepEqual(
+    vitRes.items.map((i) => i.alimento.displayManual),
+    ['Vitamina C 500 mg', 'Sólidos totales 0.5 g'],
+  );
+
+  // Inline update of single-key ManualEditor items preserves single key without duplicating solids/energy
+  const updatedProt = actualizarCantidadItemComida(protRes.items[0], 10);
+  assert.equal(updatedProt.ok, true);
+  if (updatedProt.ok) {
+    assert.equal(updatedProt.item.alimento.displayManual, 'Proteínas 10 g');
+    assert.deepEqual(updatedProt.item.alimento.composicion, { Proteínas: 10 });
+  }
+
+  const updatedSolids = actualizarCantidadItemComida(protRes.items[2], 8);
+  assert.equal(updatedSolids.ok, true);
+  if (updatedSolids.ok) {
+    assert.equal(updatedSolids.item.alimento.displayManual, 'Sólidos totales 8 g');
+    assert.deepEqual(updatedSolids.item.alimento.composicion, { 'Sólidos totales': 8 });
+  }
 });

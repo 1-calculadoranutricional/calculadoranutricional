@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f9fc8ed80164e73aea2164916ee73c82fe618d4ed997ae73c8682f07be541b89",
+  "pageVersion": "sha256:dc6c1731c142f109197ab591cf370a99ec5c56588fbb6ae8a7adf6cd048b6f4d",
   "claims": [
     {
       "id": "left-sidebar-total-summary-gate",
@@ -14,11 +14,11 @@
     },
     {
       "id": "total-page-nutrients-and-sharing",
-      "statement": "TotalPage muestra en .barra el icono fact_check con google-gradient junto a store.tituloCalculadora() y combina NutrientTable con comida=\"total\", DonutChart y el botón compartirResultados.",
+      "statement": "TotalPage muestra en .barra el icono neutro fact_check junto a store.tituloCalculadora() y combina NutrientTable con comida=\"total\", DonutChart y el botón compartirResultados sin aplicar google-gradient a sus tarjetas o cabecera.",
       "evidence": [
         {
           "resource": "repo://src/app/components/total-page/total-page.ts#L20-L196",
-          "version": "repo-lines-v1:ffde9df536467b4d3e502d515f36d15153ccb06f523106550c4789e9c45a549b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZWNkOTM3OWE1YWNkZjA3NDE4NjQyOGI2NTA0NjliMTNiOTQxZThjMzAyMjc2NmQ0ZmMzYzk2ODlkYzIzOGFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMGJmMDRkNDVlMGNkNTZmMzQ3MzVkMDIwZmRiZmJkMDNkYjdjNTI4NzEwMjUyNGRmNWVlM2U1MWQyOTk2MDkzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:f2456935c931d0b0ec376e38bedcb8ad7d870facdb4f326f27e791703073534f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZWNkOTM3OWE1YWNkZjA3NDE4NjQyOGI2NTA0NjliMTNiOTQxZThjMzAyMjc2NmQ0ZmMzYzk2ODlkYzIzOGFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMGJmMDRkNDVlMGNkNTZmMzQ3MzVkMDIwZmRiZmJkMDNkYjdjNTI4NzEwMjUyNGRmNWVlM2U1MWQyOTk2MDkzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -35,6 +35,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T22:54:29.828Z"
+    "at": "2026-12-06T01:26:28.061Z"
   }
 }
