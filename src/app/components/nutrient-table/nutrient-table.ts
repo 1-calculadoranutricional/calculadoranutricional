@@ -50,7 +50,6 @@ const CATEGORIA_ICONO: Record<string, string> = {
           <span class="seccion-card-title seccion-card-title-with-icon">
             <span
               class="material-symbols-outlined seccion-meal-icon"
-              [class.google-gradient]="comida() === 'total'"
               aria-hidden="true"
             >
               {{ tabla.icono }}

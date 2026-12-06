@@ -5,7 +5,7 @@ Angular 21 client SPA (Zoneless, Signals, `OnPush`, Tailwind CSS v4, `@angular/m
 ## 1. Verification Commands
 - **Build & Lint (AI Studio Build):** Co-execute `compile_applet` and `lint_applet` before finishing code changes (CLI: `npm run build`, `npm run lint`).
 - **Vitest Suite (`jsdom`):** `npm test -- --watch=false` (baseline: 60 passing specs across 8 files: `app.spec.ts`, `meal-calendar.spec.ts`, `openwiki-modal.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`, `meals-catalog.spec.ts`, `emoji-rain.spec.ts`, `profile-logic.spec.ts`).
-- **Pure Logic Tests (`node:test`):** `npx --yes tsx --test tests/*.test.ts` (baseline: 30 passing tests across 6 files: `birth-date-utils.test.ts`, `custom-meals.test.ts`, `date-history-utils.test.ts`, `nutrition-utils.test.ts`, `openwiki-graph-fit.test.ts`, `profile-drag.test.ts`).
+- **Pure Logic Tests (`node:test`):** `npx --yes tsx --test tests/*.test.ts` (baseline: 31 passing tests across 6 files: `birth-date-utils.test.ts`, `custom-meals.test.ts`, `date-history-utils.test.ts`, `nutrition-utils.test.ts`, `openwiki-graph-fit.test.ts`, `profile-drag.test.ts`).
 - **OpenWiki Verification:** `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check` (after `--write` when docs, claims, or tracked contracts change).
 - **Live Preview:** Run `restart_dev_server` after behavioral or UI runtime changes.
 

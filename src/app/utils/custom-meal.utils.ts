@@ -1,10 +1,11 @@
 import { generarSlugAlimento, normalizarTextoBusqueda } from '../data/foods.data';
-import { NUTRIENTES_PLANOS, resolverNombreNutriente } from '../data/nutrients.data';
+import { NUTRIENTES, NUTRIENTES_PLANOS, resolverNombreNutriente } from '../data/nutrients.data';
 import {
   Alimento,
   ComidaItem,
   ComidaPersonalizada,
   EtiquetaComidaPersonalizada,
+  NutrienteInfo,
 } from '../models/nutrition.model';
 import {
   calcularTotalesComida,
@@ -62,7 +63,7 @@ export function construirItemSuplementoManual(
 ): SupplementItemBuildResult | MealActionError {
   const nombre = (nombreNutriente || '').trim();
   if (!nombre || FORBIDDEN_KEYS.has(nombre)) {
-    return { ok: false, error: 'Seleccioná un nutriente o suplemento válido.' };
+    return { ok: false, error: 'Seleccioná un nutriente válido.' };
   }
 
   const info = NUTRIENTES_PLANOS.find((n) => n.nombre === nombre);
@@ -75,7 +76,7 @@ export function construirItemSuplementoManual(
     !Number.isFinite(cantidadIngresada) ||
     cantidadIngresada <= 0
   ) {
-    return { ok: false, error: 'Ingresá una cantidad mayor a 0 para el suplemento o nutriente.' };
+    return { ok: false, error: 'Ingresá una cantidad mayor a 0 para el nutriente.' };
   }
 
   const meta = NUTRIENTE_METADATOS_MAP[info.nombre];
@@ -158,6 +159,235 @@ export function construirItemSuplementoManual(
   };
 
   return { ok: true, item };
+}
+
+export const construirItemNutrienteManual = construirItemSuplementoManual;
+
+export interface ManualNutrientEntryInput {
+  nombre: string;
+  cantidad: number;
+  unidad: string;
+}
+
+export interface BuildManualEditorItemsOptions {
+  entradas: ManualNutrientEntryInput[];
+  unidadEnergia?: string;
+  unidadSolidos?: string;
+  totalesExistentes?: Record<string, number | null>;
+}
+
+export interface BuildManualEditorItemsResult {
+  items: ComidaItem[];
+  errores: string[];
+}
+
+function sumarGrupoManualEnGramos(
+  nodo: unknown,
+  cantidades: Record<string, number>,
+  unidades: Record<string, string>,
+): number {
+  if (Array.isArray(nodo)) {
+    let suma = 0;
+    for (const n of nodo as NutrienteInfo[]) {
+      const val = cantidades[n.nombre] || 0;
+      if (!val) continue;
+      const unidad = unidades[n.nombre] || n.unidad;
+      if (tipoUnidad(unidad) === 'masa') {
+        suma += convertir(val, unidad, 'g');
+      }
+    }
+    return suma;
+  }
+  if (nodo && typeof nodo === 'object') {
+    let suma = 0;
+    for (const sub of Object.values(nodo as Record<string, unknown>)) {
+      suma += sumarGrupoManualEnGramos(sub, cantidades, unidades);
+    }
+    return suma;
+  }
+  return 0;
+}
+
+export function construirItemsDesdeEditorManual(
+  options: BuildManualEditorItemsOptions,
+): BuildManualEditorItemsResult {
+  const totalesAcumulados: Record<string, number> = {};
+  if (options.totalesExistentes) {
+    for (const [k, v] of Object.entries(options.totalesExistentes)) {
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        totalesAcumulados[k] = v;
+      }
+    }
+  }
+
+  const items: ComidaItem[] = [];
+  const errores: string[] = [];
+  const agregadosPorNutriente: Record<string, number> = {};
+  const unidadesAgregados: Record<string, string> = {};
+  let energiaAplicarKcal = 0;
+
+  for (const entrada of options.entradas) {
+    const nombre = (entrada.nombre || '').trim();
+    if (!nombre || FORBIDDEN_KEYS.has(nombre)) continue;
+    const info = NUTRIENTES_PLANOS.find((n) => n.nombre === nombre);
+    if (!info || info.nombre === 'Energía' || info.nombre === 'Sólidos totales') continue;
+
+    const cantidadIngresada = entrada.cantidad;
+    if (
+      typeof cantidadIngresada !== 'number' ||
+      !Number.isFinite(cantidadIngresada) ||
+      cantidadIngresada <= 0
+    ) {
+      continue;
+    }
+
+    const meta = NUTRIENTE_METADATOS_MAP[nombre];
+    const unidadesValidas =
+      meta?.unidadesEditor && meta.unidadesEditor.length > 0
+        ? meta.unidadesEditor
+        : [info.unidad];
+    const unidadCandidata = (entrada.unidad || info.unidad).trim();
+    const unidadIngresada = unidadesValidas.includes(unidadCandidata)
+      ? unidadCandidata
+      : info.unidad;
+
+    const cantidadConvertida = redondearSeguro(
+      convertir(cantidadIngresada, unidadIngresada, info.unidad),
+      6,
+    );
+    if (!Number.isFinite(cantidadConvertida) || cantidadConvertida <= 0) continue;
+
+    if ((totalesAcumulados[nombre] || 0) + cantidadConvertida > MAX_NUTRIENTE_TOTAL) {
+      errores.push(`No se puede agregar "${nombre}", superaría el límite de 7 dígitos enteros.`);
+      continue;
+    }
+
+    totalesAcumulados[nombre] = (totalesAcumulados[nombre] || 0) + cantidadConvertida;
+    agregadosPorNutriente[nombre] = (agregadosPorNutriente[nombre] || 0) + cantidadIngresada;
+    unidadesAgregados[nombre] = unidadIngresada;
+
+    if (nombre === 'Proteínas' || nombre === 'Carbohidratos') {
+      energiaAplicarKcal += cantidadConvertida * 4;
+    } else if (nombre === 'Grasas totales') {
+      energiaAplicarKcal += cantidadConvertida * 9;
+    } else if (nombre === 'Alcohol (etanol)') {
+      energiaAplicarKcal += cantidadConvertida * 7;
+    }
+
+    items.push({
+      alimento: {
+        nombre,
+        unidad: unidadIngresada,
+        esManual: true,
+        displayManual: `${nombre} ${formatearCantidadDisplay(cantidadIngresada)} ${unidadIngresada}`,
+        composicion: { [nombre]: cantidadConvertida },
+      },
+      peso: 100,
+    });
+  }
+
+  if (items.length === 0) {
+    return { items, errores };
+  }
+
+  if (energiaAplicarKcal > 0) {
+    const unidadBaseEnergia = NUTRIENTE_METADATOS_MAP['Energía']?.unidadBase || 'kcal';
+    const unidadesEnergia = NUTRIENTE_METADATOS_MAP['Energía']?.unidadesEditor ?? [unidadBaseEnergia];
+    const unidadEnergiaCand = (options.unidadEnergia || unidadBaseEnergia).trim();
+    const unidadEnergia = unidadesEnergia.includes(unidadEnergiaCand)
+      ? unidadEnergiaCand
+      : unidadBaseEnergia;
+
+    const energiaConvertida = redondearSeguro(energiaAplicarKcal, 6);
+    const energiaDisplay = parseFloat(
+      convertir(energiaConvertida, unidadBaseEnergia, unidadEnergia).toFixed(2),
+    );
+    if (energiaDisplay > 0) {
+      if ((totalesAcumulados['Energía'] || 0) + energiaConvertida > MAX_NUTRIENTE_TOTAL) {
+        errores.push('No se puede agregar "Energía", superaría el límite de 7 dígitos enteros.');
+      } else {
+        totalesAcumulados['Energía'] = (totalesAcumulados['Energía'] || 0) + energiaConvertida;
+        items.push({
+          alimento: {
+            nombre: 'Energía',
+            unidad: unidadEnergia,
+            esManual: true,
+            displayManual: `Energía ${formatearCantidadDisplay(energiaDisplay)} ${unidadEnergia}`,
+            composicion: { Energía: energiaConvertida },
+          },
+          peso: 100,
+        });
+      }
+    }
+  }
+
+  const valorEnG = (nombre: string): number => {
+    const v = agregadosPorNutriente[nombre];
+    if (!v) return 0;
+    return convertir(v, unidadesAgregados[nombre] || 'g', 'g');
+  };
+  const macros = NUTRIENTES['Macronutrientes'] as Record<string, unknown> | undefined;
+  const aminoacidosAplicarG = sumarGrupoManualEnGramos(
+    macros?.['Componentes de proteínas'],
+    agregadosPorNutriente,
+    unidadesAgregados,
+  );
+  const carbosAplicarG = sumarGrupoManualEnGramos(
+    macros?.['Componentes de carbohidratos'],
+    agregadosPorNutriente,
+    unidadesAgregados,
+  );
+  const grasasAplicarG = sumarGrupoManualEnGramos(
+    macros?.['Componentes de grasas totales'],
+    agregadosPorNutriente,
+    unidadesAgregados,
+  );
+  const microAplicarG = sumarGrupoManualEnGramos(
+    NUTRIENTES['Micronutrientes'],
+    agregadosPorNutriente,
+    unidadesAgregados,
+  );
+  const solidosAplicarG =
+    Math.max(valorEnG('Proteínas'), aminoacidosAplicarG) +
+    Math.max(valorEnG('Carbohidratos'), carbosAplicarG) +
+    Math.max(valorEnG('Grasas totales'), grasasAplicarG) +
+    microAplicarG;
+
+  if (solidosAplicarG > 0) {
+    const unidadBaseSolidos = NUTRIENTE_METADATOS_MAP['Sólidos totales']?.unidadBase || 'g';
+    const unidadesSolidos = NUTRIENTE_METADATOS_MAP['Sólidos totales']?.unidadesEditor ?? [
+      unidadBaseSolidos,
+    ];
+    const unidadSolidosCand = (options.unidadSolidos || unidadBaseSolidos).trim();
+    const unidadSolidos = unidadesSolidos.includes(unidadSolidosCand)
+      ? unidadSolidosCand
+      : unidadBaseSolidos;
+
+    const solidosConvertidos = redondearSeguro(solidosAplicarG, 6);
+    const solidosDisplay = parseFloat(
+      convertir(solidosConvertidos, unidadBaseSolidos, unidadSolidos).toFixed(2),
+    );
+    if (solidosDisplay > 0) {
+      if ((totalesAcumulados['Sólidos totales'] || 0) + solidosConvertidos > MAX_NUTRIENTE_TOTAL) {
+        errores.push(
+          'No se puede agregar "Sólidos totales", superaría el límite de 7 dígitos enteros.',
+        );
+      } else {
+        items.push({
+          alimento: {
+            nombre: 'Sólidos totales',
+            unidad: unidadSolidos,
+            esManual: true,
+            displayManual: `Sólidos totales ${formatearCantidadDisplay(solidosDisplay)} ${unidadSolidos}`,
+            composicion: { 'Sólidos totales': solidosConvertidos },
+          },
+          peso: 100,
+        });
+      }
+    }
+  }
+
+  return { items, errores };
 }
 
 export function clonarComidaItemSeguro(raw: unknown): ComidaItem | null {
@@ -297,7 +527,7 @@ export function actualizarCantidadItemComida(
 
   const parsed = extraerTextoCantidadManual(item);
   if (!parsed) {
-    return { ok: false, error: 'No se pudo interpretar el suplemento manual.' };
+    return { ok: false, error: 'No se pudo interpretar el nutriente manual.' };
   }
 
   if (parsed.nombre === 'Sólidos totales') {
@@ -318,6 +548,36 @@ export function actualizarCantidadItemComida(
         peso: 100,
       },
     };
+  }
+
+  const compKeys = Object.keys(item.alimento.composicion || {});
+  if (compKeys.length === 1 && compKeys[0] === parsed.nombre) {
+    const info = NUTRIENTES_PLANOS.find((n) => n.nombre === parsed.nombre);
+    if (info) {
+      const cantidadConvertida = redondearSeguro(
+        convertir(nuevoValor, parsed.unidad, info.unidad, info.nombre === 'Agua' ? 'Agua' : ''),
+        6,
+      );
+      if (!Number.isFinite(cantidadConvertida) || cantidadConvertida <= 0) {
+        return { ok: false, error: 'Ingresá una cantidad mayor a 0.' };
+      }
+      if (cantidadConvertida > MAX_NUTRIENTE_TOTAL) {
+        return { ok: false, error: 'El valor supera el límite permitido de 7 dígitos enteros.' };
+      }
+      return {
+        ok: true,
+        item: {
+          alimento: {
+            nombre: info.nombre,
+            unidad: parsed.unidad,
+            esManual: true,
+            displayManual: `${info.nombre} ${formatearCantidadDisplay(nuevoValor)} ${parsed.unidad}`,
+            composicion: { [info.nombre]: cantidadConvertida },
+          },
+          peso: 100,
+        },
+      };
+    }
   }
 
   return construirItemSuplementoManual(parsed.nombre, nuevoValor, parsed.unidad);
@@ -359,7 +619,7 @@ export function construirComidaPersonalizada(input: CustomMealInput): CustomMeal
   if (!Array.isArray(input.items) || input.items.length === 0) {
     return {
       ok: false,
-      error: 'Agregá al menos un alimento o suplemento a la comida.',
+      error: 'Agregá al menos un alimento o nutriente a la comida.',
     };
   }
   if (input.items.length > MAX_ITEMS_POR_COMIDA_PERSONALIZADA) {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:363b0b1f4f8ab68ffaf376be70fe159023be7583991ea6a5ebfed830f28bd439",
+  "pageVersion": "sha256:1dd69553a50d955dff64ec94399c736e1d0865709fbc055a3038f4c7c7e84aba",
   "claims": [
     {
       "id": "meal-section-summary-card",
@@ -14,24 +14,28 @@
     },
     {
       "id": "meal-page-catalog-filter-and-add",
-      "statement": "MealPage muestra en .barra el icono de la comida junto a store.tituloCalculadora(), filtra alimentos por categoría/subcategoría y Mis comidas cuando hay comidas guardadas (preservando 21 categorías base vacías), expone .divisor-box, .meal-secondary-actions (Compartir y Guardar como comida) y delega inserciones simples o por lote en NutritionStore.",
+      "statement": "MealPage muestra en .barra el icono de la comida junto a store.tituloCalculadora(), titula su tarjeta principal Nutrientes y Alimentos con la columna Nutriente / Alimento en #lista-<Comida>, filtra alimentos por categoría/subcategoría y por Alimentos y comidas cuando hay alimentos propios o comidas guardadas (preservando 21 categorías base vacías), expone .divisor-box, .meal-secondary-actions (Compartir comida entre perfiles y Guardar como comida o alimento) y delega inserciones simples o por lote en NutritionStore.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/meal-page/meal-page.ts#L59-L959",
-          "version": "repo-lines-v1:e9d537ec51ad1766f133245ab7bf8961c39d5b85f68b1cff6f734f52f0485a33:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxMmViM2Y4YjhlOTM3MGQ3ZGE1NTM0OGMyOWQwZjg1MGY3NWQ3ZGYxOWIxMjUxNTk5Y2U1NTM3NjA5MDdhZGEyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhNzBjZjM2MjJlYmI2Y2Y1ZWQ5YjBiNjM0MzVlZjExZTU0ZWFhNjc4ZDY2MGQ5NmNmZTk1Mzk5MGEwZmQ4NTc1In0"
+          "resource": "repo://src/app/components/meal-page/meal-page.ts#L59-L1047",
+          "version": "repo-lines-v1:1ec5fb63d019573e5ee9e75ecbcd92d67c88ec74dab3d1cdd7a42333f45217a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OTg5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlOTNkNzZkNzVhMzY0NjcxMDQ5ZWU0Y2IyZDk3ODE2M2JjZGE4OTlkMmYxMmFjMjY3NmQxOWYzMmJjZWUyM2Q5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
     {
       "id": "meal-custom-composite-expansion",
-      "statement": "MealsCatalog, custom-meal.utils.ts y NutritionStore.agregarItemsDeComida arman comidas con alimentos y suplementos manuales, las expanden proporcionalmente y validan atómicamente los límites MAX_ITEMS_POR_COMIDA y MAX_NUTRIENTE_TOTAL antes de persistir.",
+      "statement": "MealsCatalog, custom-meal.utils.ts (incluyendo construirItemsDesdeEditorManual en CustomMealModal con coordinación de dock flotante) y NutritionStore.agregarItemsDeComida arman comidas con alimentos y nutrientes manuales independientes (nutriente, Energía Atwater y Sólidos totales), las expanden proporcionalmente y validan atómicamente los límites MAX_ITEMS_POR_COMIDA y MAX_NUTRIENTE_TOTAL antes de persistir.",
       "evidence": [
         {
           "resource": "repo://src/app/services/meals-catalog.ts#L44-L174",
           "version": "repo-lines-v1:c29d4593714e7c02889f6d25fbb34eb39bc9af4ab50bc35abc401bdfaedb2e48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5OTlkZjU2NzM2ZWU3NjNjYTQ5Yzk3YmY2NWVhNTZmN2M5ZjgxZmFhNGIyNmQzN2Y4NmNmNGM5NzFiNjc2MjE0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwNTMyNTY3NTNhZjgxYTRhZGVjYTFjNTA1ZDI2ZDllMWYwYjM5NDM0OWUxMGI2NDZhMmI5YzI0NzFkZjgyM2E2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNDFmOGYzYTkwNWU4MTU4MDRhNTQ1MWJhMWE5NzU2MGU1NTIyMzA2OWUxMDVmYTNhZjk0YzkwZjJmMDlhOTEyIn0"
         },
         {
-          "resource": "repo://src/app/utils/custom-meal.utils.ts#L486-L547",
+          "resource": "repo://src/app/utils/custom-meal.utils.ts#L211-L391",
+          "version": "repo-lines-v1:75aa6328437e7079a399ea8d6f5de43ceb6b1233cba19cedadea769b114e7787:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyYTVkMzk1ODUwZWFkMTNhNTJkYjFlOTZiNjY0MzE2YjQyYzg2Y2IyYzYxMzEyNjMzYTIxNTFkNzk1ZDk1MjdmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmOWViYjc2NWQxZGI1ZDRhNzllNDg0ZTU3ZDExMDY2NzI2YTI2MzQ2ZGViOWEzYzQxMzgwZDBhZjg2Y2Y4MzIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxN2M5OGE4MjEwNDA5MGJkNTM1Y2JkNTZjZjEzM2YzMTYzZmNmMTJhZjY4ZTJkNTE5MWZmMDM4MThjOGU0MTIzIn0"
+        },
+        {
+          "resource": "repo://src/app/utils/custom-meal.utils.ts#L746-L807",
           "version": "repo-lines-v1:d3f7c1663d4620bf3e57b83b8b164939e34700146463857a3e6c718e361dfca6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5N2ZiZTAyMTE3MWQ3YTdiMmI0NzBiNTI3MDk5NDBkNzc3NDNkZGI2NGQ2MmEwMjVkMmFkODRjMjBiYWQ2ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMmFkMjA3MzVjYjU2MmI3OWU5MThjODJjMThjMzI2YWU3MzZjNmU4NzU3Njk2YTVlYTg0NmE5YmQyNzFlNGMifQ"
         },
         {
@@ -55,11 +59,11 @@
       "statement": "ManualEditor y CustomFoodModal escuchan eventos passive en window.visualViewport para reposicionar su barra de acciones sobre el teclado virtual móvil.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L364-L377",
+          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L372-L385",
           "version": "repo-lines-v1:57f78161c66215b9d4bca46af5d4697ca2c073377dff579385ff44ae5ba2d311:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMTI3YmNjYjNmY2I1YTY0NWZkNmM1NjZkZGJmMTAyNjg3NDc1MjQ5YmExMTgxZDkyYTJkN2M4YjJjYjQ2YTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMjVlODUxOGE0N2M2MjY3ZjFlY2RmZTE0MjY3MjZhYmNjYThlYmMwZDc2YWYzNTYyYmU5ZTFiYzRjN2VjNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNTNmOWIwZWM0M2NjZGY2NDIwMDNiY2FiZDExZTA2ZGI1MTkxMWIwZDRmNGQyNWNkMmRiMDNiMGIyOWJlNjEifQ"
         },
         {
-          "resource": "repo://src/app/components/custom-food-modal/custom-food-modal.ts#L623-L637",
+          "resource": "repo://src/app/components/custom-food-modal/custom-food-modal.ts#L650-L664",
           "version": "repo-lines-v1:9871a5ea0912f4a0c02d04c0b35ceacf0fb389d55b8dc08d41f31eb3a9277b31:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NGIzM2QwZjI1YmQ5NDQ3ZjQyNDVjZmI4MTFhNTY4YTc4ZDRlNGMzMWJhMTg4OGU0Y2UyNmMzMWM0ZjBiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNzA2ZTc4MjUyYmRjOTAxMDE3YjkyNTk4ODJiMjk5OThhYzY0N2FlZTk1NjlhMjI1OGU2ZWU0MGE1ZWYyZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiMmMzNjRkOWQyNGIxODYxOGI5ODM0NTE0YWE0YWIyMTA4ODYwM2ExNjI4MTQ2MDlmMDRkZmViNzBmOWFkNmEifQ"
         }
       ]
@@ -67,6 +71,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T22:54:29.828Z"
+    "at": "2026-12-06T01:26:28.061Z"
   }
 }

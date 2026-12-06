@@ -1,7 +1,7 @@
 ---
 type: "Workflow"
 title: "Registro de comidas, buscador, división y perfiles"
-description: "Flujo completo en MealSection, MealPage (catálogo, Mis comidas, dividir comida, compartir y guardar como comida), ManualEditor, CustomFoodModal y CustomMealModal."
+description: "Flujo completo en MealSection, MealPage (catálogo, Alimentos y comidas, dividir comida, compartir y guardar como comida), ManualEditor, CustomFoodModal y CustomMealModal."
 language: "es"
 tags: ["meal-logging", "meal-splitting", "profile-sharing", "manual-editor", "custom-food-modal", "custom-meals"]
 updated: "2026-12-05"
@@ -23,10 +23,10 @@ sources:
     resource: "repo://src/app/utils/custom-meal.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-05T22:54:29.828Z"
+  at: "2026-12-06T01:26:28.061Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-05T22:54:29.828Z"
+    at: "2026-12-06T01:26:28.061Z"
 ---
 
 # Registro de comidas, buscador, división y perfiles
@@ -42,21 +42,21 @@ flowchart LR
   Page --> Search["Buscador sobre searchIndex"]
   Filter --> Match["Lista de sugerencias"]
   Search --> Match
-  Meals["MealsCatalog Mis comidas"] --> Match
+  Meals["MealsCatalog / FoodsCatalog (Alimentos y comidas)"] --> Match
   Match --> Store["NutritionStore.agregarAlimento"]
   Match --> StoreBatch["NutritionStore.agregarItemsDeComida"]
   Page --> Split["Dividir entre N / Revertir"]
-  Page --> ShareP["Compartir"]
-  Page --> SaveAs["Guardar como comida"]
+  Page --> ShareP["Compartir comida entre perfiles"]
+  Page --> SaveAs["Guardar como comida o alimento"]
   Page --> Manual["ManualEditor"]
   Manual --> StoreMan["NutritionStore.agregarItemManual"]
 ```
 
 1. **Carga bajo demanda:** Al entrar en `MealPage`, se invoca `foodsCatalog.cargarAlimentos()` de [`FoodsCatalog`](../../src/app/services/foods-catalog.ts).
-2. **Filtrado jerárquico y búsqueda instantánea:** El usuario puede filtrar por categoría y subcategoría (`Lácteos` → `Leches`) o por `Mis comidas` + momento (`Desayuno`, `Almuerzo`, `Merienda`, `Cena`, `Postres y snacks`, `General`) cuando existen comidas creadas, manteniendo intactas las 21 categorías bromatológicas base cuando no hay comidas guardadas. Al escribir consultas se comparan simultáneamente `MealsCatalog.searchIndex()` y `FoodsCatalog.searchIndex()` sin asignaciones Unicode repetidas.
+2. **Filtrado jerárquico y búsqueda instantánea:** El usuario puede filtrar por categoría y subcategoría (`Lácteos` → `Leches`) o por `Alimentos y comidas` (mostrado cuando existen alimentos personalizados o comidas creadas, con subcategorías `Alimentos` + momentos activos `Desayuno`, `Almuerzo`, `Merienda`, `Cena`, `Postres y snacks`, `General`), manteniendo intactas las 21 categorías bromatológicas base cuando no hay ítems creados. La tarjeta superior se titula **Nutrientes y Alimentos** y su tabla `#lista-<Comida>` muestra la columna `Nutriente / Alimento`. Al escribir consultas se comparan simultáneamente `MealsCatalog.searchIndex()` y `FoodsCatalog.searchIndex()` sin asignaciones Unicode repetidas.
 3. **Topes numéricos de seguridad:** `NutritionStore.agregarAlimento` y la inserción atómica por lote `NutritionStore.agregarItemsDeComida` acotan la masa por ítem hasta `MAX_PESO_ALIMENTO_G = 1_000_000` g (1 tonelada), el tope por comida (`MAX_ITEMS_POR_COMIDA = 500`) y evitan desbordar `MAX_NUTRIENTE_TOTAL` en la comida ni en el acumulado diario.
 4. **División de porciones (`.divisor-box`):** Permite dividir toda la comida entre un divisor positivo (ajustando pesos de alimentos normales o cantidades y `displayManual` en ítems manuales), resguardando una copia en `datosOriginales` para restaurarla con el botón **Revertir**.
-5. **Acciones secundarias (`.meal-secondary-actions`):** Reúne **Compartir** (`.btn-compartir-perfiles`, abre `AlertModal` `tipo: 'info'` con checkboxes coloreados por comida mostrando únicamente los nombres sin emoji de los otros perfiles humanos y verificando el tope `MAX_NUTRIENTE_TOTAL` incluyendo `Sólidos totales`) y **Guardar como comida** (`#btn-guardar-como-comida-<Comida>`, pre-carga los alimentos y suplementos activos en `MealsCatalog` y abre [`CustomMealModal`](../../src/app/components/custom-meal-modal/custom-meal-modal.ts)).
+5. **Acciones secundarias (`.meal-secondary-actions`):** Reúne **Compartir comida entre perfiles** (`.btn-compartir-perfiles`, abre `AlertModal` `tipo: 'info'` con checkboxes coloreados por comida mostrando únicamente los nombres sin emoji de los otros perfiles humanos y verificando el tope `MAX_NUTRIENTE_TOTAL` incluyendo `Sólidos totales`) y **Guardar como comida o alimento** (`#btn-guardar-como-comida-<Comida>`, pre-carga los alimentos y nutrientes manuales activos en `MealsCatalog` y abre [`CustomMealModal`](../../src/app/components/custom-meal-modal/custom-meal-modal.ts)).
 
 ## Editor manual de nutrientes (`ManualEditor`)
 
@@ -67,9 +67,9 @@ flowchart LR
 
 ## Creación y edición de alimentos y comidas reutilizables (`CustomFoodModal` y `CustomMealModal`)
 
-[`CustomFoodModal`](../../src/app/components/custom-food-modal/custom-food-modal.ts) comparte la misma adaptación `visualViewport` y permite capturar valores por porción declarada (en gramos) mostrando la conversión automática a 100 g y la estimación calórica Atwater (fibra a 2 kcal/g) antes de validar con `construirAlimentoPersonalizado`.
+[`CustomFoodModal`](../../src/app/components/custom-food-modal/custom-food-modal.ts) comparte la misma adaptación `visualViewport`, organiza `Datos del alimento` en una grilla alineada (`Nombre del alimento` y `Porción de la etiqueta (g)` arriba; `Categoría` y `Subcategoría (opcional)` al 50/50 debajo con altura homogénea e iconos neutros `--text-secondary`), presenta la tarjeta **Nutrientes por 100 g** con cuatro cajas idénticas a `CustomMealModal` (`Energía total`, `Proteínas`, `Carbohidratos` y `Grasas`) y el conteo `X / 69 nutrientes`, y separa mediante `.seccion-tablas-grupo` con línea divisora el encabezado **Editor Manual** (`edit_note`) sobre el buscador y las 4 tablas editables antes de validar con `construirAlimentoPersonalizado`.
 
-[`CustomMealModal`](../../src/app/components/custom-meal-modal/custom-meal-modal.ts) permite armar comidas completas combinando alimentos del catálogo (con pesos editables inline) y suplementos/vitaminas manuales (mediante `construirItemSuplementoManual` en [`custom-meal.utils.ts`](../../src/app/utils/custom-meal.utils.ts)). Al seleccionar una comida guardada desde `MealPage` con el campo de peso vacío se expanden todos sus elementos a `1×` en `#lista-<Comida>` y `NutrientTable`; si se especifica un peso positivo en gramos, `expandirItemsComidaPersonalizada` escala proporcionalmente ingredientes y suplementos antes de la inserción atómica en `NutritionStore`.
+[`CustomMealModal`](../../src/app/components/custom-meal-modal/custom-meal-modal.ts) organiza la edición con iconos neutros (`--text-secondary`) en tres tarjetas —**Datos de la comida**, **Agregar alimentos** (buscador por categoría/subcategoría y peso en gramos) y **Nutrientes y Alimentos** (cuatro tarjetas separadas de `Energía total`, `Proteínas`, `Carbohidratos` y `Grasas`, más la lista con edición inline)— seguidas de la sección siempre visible **Editor Manual** (`#editor-custom-meal`), que monta directamente [`ManualEditor`](../../src/app/components/manual-editor/manual-editor.ts) en `modoBorrador` con sus 4 tablas (`Peso Total`, `Macronutrientes`, `Micronutrientes`, `Nutrientes no esenciales`). Al aplicar o guardar, `construirItemsDesdeEditorManual` en [`custom-meal.utils.ts`](../../src/app/utils/custom-meal.utils.ts) genera ítems individuales idénticos a `MealPage` (nutriente ingresado + `Energía` Atwater + `Sólidos totales` sin doble conteo), y `manualEditorTieneDock` alterna los docks flotantes para que nunca se superpongan. Al seleccionar una comida guardada desde `Alimentos y comidas` en `MealPage` con el campo de peso vacío se expanden todos sus elementos a `1×` en `#lista-<Comida>` y `NutrientTable`; si se especifica un peso positivo en gramos, `expandirItemsComidaPersonalizada` escala proporcionalmente alimentos y nutrientes manuales antes de la inserción atómica en `NutritionStore`.
 
 ## Enlaces relacionados
 

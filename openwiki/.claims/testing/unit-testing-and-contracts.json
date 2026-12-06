@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8b7e136427e568c07e883c3e9e9b11291a5101dcff090074519cd2a1080c839f",
+  "pageVersion": "sha256:c10830dca28fd287cd128fd8a7f52e7301eb7966e93097bdcf5ea70921e180a7",
   "claims": [
     {
       "id": "test-app-spec-integration",
-      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario (sin foco automático en el input de nombre al crear o editar perfil, título dinámico en header h1 y perfil sin emoji en RightSidebar), títulos de MealPage y TotalPage con nombre del perfil activo e icono de comida/resumen, ejecución de irAHoy() desde el título Historial de Comidas sin botón Hoy y alternancia de vista solo perfil desde el título Perfiles (#btn-toggle-vista-perfiles) sin botón de ojo, selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, compartir con checklist AlertModal (tipo info, color por comida, sin emojis), comidas compuestas con suplementos en CustomMealModal y Guardar como comida preservando 21 categorías base vacías, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
+      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario (sin foco automático en el input de nombre al crear o editar perfil, título dinámico en header h1 y perfil sin emoji en RightSidebar), títulos de MealPage y TotalPage con nombre del perfil activo e icono de comida/resumen, ejecución de irAHoy() desde el título Historial de Comidas sin botón Hoy y alternancia de vista solo perfil desde el título Perfiles (#btn-toggle-vista-perfiles) sin botón de ojo, selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, compartir con checklist AlertModal (tipo info, color por comida, sin emojis), creación de comidas con buscador y ManualEditor directo en #editor-custom-meal con coordinación de dock flotante y tarjeta Nutrientes y Alimentos (y en MealPage con columna Nutriente / Alimento), filtrado de alimentos propios y comidas bajo Alimentos y comidas preservando 21 categorías base vacías y Guardar como comida, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.spec.ts#L1130-L2526",
-          "version": "repo-lines-v1:760591b5eda6d72819a786b4cff855151a0fec9294bcac54f48138285752f182:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM5NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBhZGU3MjFiMWJiNjQ4ZDhmMDA2ZmE4MzUzYzUzYWQ5YTU3OTA3ZDVhY2NlMzBlNTAwODk2OWRlZDZmMjRmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiJ9"
+          "resource": "repo://src/app/app.spec.ts#L1154-L2692",
+          "version": "repo-lines-v1:0e763c6e5480aacb9776914a9d8f8383d18c2d38df24ab221a4e607cdc34b231:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUzOSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBhZGU3MjFiMWJiNjQ4ZDhmMDA2ZmE4MzUzYzUzYWQ5YTU3OTA3ZDVhY2NlMzBlNTAwODk2OWRlZDZmMjRmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiJ9"
         }
       ]
     },
@@ -56,15 +56,15 @@
     },
     {
       "id": "test-meals-catalog-spec",
-      "statement": "meals-catalog.spec.ts y tests/custom-meals.test.ts cubren armado de comidas con suplementos manuales, persistencia endurecida en localStorage, escalado proporcional e inserción atómica en NutritionStore.",
+      "statement": "meals-catalog.spec.ts y tests/custom-meals.test.ts cubren armado de comidas con suplementos y construirItemsDesdeEditorManual (sin doble conteo ni duplicación al editar ítems de una sola clave), persistencia endurecida en localStorage, escalado proporcional e inserción atómica en NutritionStore.",
       "evidence": [
         {
           "resource": "repo://src/app/services/meals-catalog.spec.ts#L1-L144",
           "version": "repo-lines-v1:aa4ba37a612bad2fc1c0de6c5bbe9763a06f2fc88898459e117d28c6cfff19e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWUxYWI2M2RjZDkwZTIyN2E2OTZmMjczNzEyYTRiMTNmOGNlOGY1NWVjMjgwOGQ4MTA5NWY5OTkwNTBjN2I0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0OTA5Y2Y4NmUwM2YwMDJiNzIwNTcwYTRlZmU1ODM3Njk5OTAyY2YxZDIyNDE2NWU0YjBlNzJiNmZmOTBjNTliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3M2NmYzk0MjY1OWE5Y2U2YjE4ODEzNGEzYzFmOWM2ZDI5MTBiZmQ0ZmJmMDc4M2JiODIzN2RjZjMyYjBhYzdmIn0"
         },
         {
-          "resource": "repo://tests/custom-meals.test.ts#L1-L160",
-          "version": "repo-lines-v1:ac34e37e8edfa488c662005e321a70e874675db773a608dd897872b35da931e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/custom-meals.test.ts#L1-L217",
+          "version": "repo-lines-v1:c5b60bcbf776c908f7ec9abbc7acad3d0351970c9d328dcdf4e294e31ac3d016:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIn0"
         }
       ]
     },
@@ -95,6 +95,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T22:54:29.828Z"
+    "at": "2026-12-06T01:26:28.061Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:39a9c27093fb5dda135b1b7fd8f6a85bf575fd64ad38b45ac3294c9d5d0ffae0",
+  "pageVersion": "sha256:036281c2dcacde4df70b46015f90d2ed1d9fca01ae3b7a1ae99fe8eb71268b6f",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
@@ -62,11 +62,11 @@
     },
     {
       "id": "arch-custom-meal-modal",
-      "statement": "CustomMealModal (#custom-meal) se monta en el nivel superior de App junto a CustomFoodModal para crear, editar y eliminar comidas guardadas compuestas por alimentos y suplementos.",
+      "statement": "CustomMealModal (#custom-meal) se monta en el nivel superior de App junto a CustomFoodModal para crear, editar y eliminar comidas guardadas combinando alimentos y un ManualEditor embebido.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/custom-meal-modal/custom-meal-modal.ts#L74-L106",
-          "version": "repo-lines-v1:47628dcb44b72660399fa75e3d010b9145432db3aa6add466d6eb278d11ea766:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NTM3YWYwZTQ0MGIzMjVkNjc5NWU1YzdiNjJhNjE0MDJlZTRlZTQ1MzdmNzA0YWYxOWU2NTFjMDk5N2UyNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzOGNkZDY1ZTZhMGE2MWE5Mzk1MDViNzBiODVjYjQ2Mjc0YjcwODg3MDFhMmEzMWEwYTM1Zjk2MGM3N2E2M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwMDk3NjU1MTgwYjQzMmNjNTAzY2FjY2I0Mjc2ZGM1Y2NhZWI5NjA4ZGY1Mjk3N2RlYWNhZmE4OTBjMGIwNWIifQ"
+          "resource": "repo://src/app/components/custom-meal-modal/custom-meal-modal.ts#L70-L115",
+          "version": "repo-lines-v1:deedace891928e7ebdbfa07cb806d6beb02178ae50c65b1e5c9e599de3eaa356:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NTM3YWYwZTQ0MGIzMjVkNjc5NWU1YzdiNjJhNjE0MDJlZTRlZTQ1MzdmNzA0YWYxOWU2NTFjMDk5N2UyNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNTIwZWZhZGE1OWU5MmM1ODgyMGViMzc5NWUzZjhkZDUyMGVlMjNlZGJkYTNlNjU1NWY4YmY3OGFmNjAwZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzOGNkZDY1ZTZhMGE2MWE5Mzk1MDViNzBiODVjYjQ2Mjc0YjcwODg3MDFhMmEzMWEwYTM1Zjk2MGM3N2E2M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MTRlYWUxMTg5MWY5ZWFiMzNlODc3MzhjNTU1ZGRmZGJmN2MzNmYwOTFmNTBiYjg3ZWZhYjVmYzQ1YTFlNzgifQ"
         }
       ]
     },
@@ -101,6 +101,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T22:54:29.828Z"
+    "at": "2026-12-06T01:26:28.061Z"
   }
 }

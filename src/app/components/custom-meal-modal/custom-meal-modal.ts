@@ -15,7 +15,8 @@ import {
 import { normalizarTextoBusqueda } from '../../data/foods.data';
 import {
   CATEGORIAS_ESTRUCTURA,
-  NUTRIENTES_PLANOS,
+  DISTRIBUCION_VDR_BASE,
+  VDR_BASE,
 } from '../../data/nutrients.data';
 import { EditableInput } from '../../directives/editable-input';
 import {
@@ -24,29 +25,24 @@ import {
   ComidaItem,
   ComidaPersonalizada,
   EtiquetaComidaPersonalizada,
-  NutrientePlano,
 } from '../../models/nutrition.model';
 import { FoodsCatalog } from '../../services/foods-catalog';
 import { MealsCatalog } from '../../services/meals-catalog';
+import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
 import {
   actualizarCantidadItemComida,
   clonarComidaItemSeguro,
-  construirItemSuplementoManual,
   ETIQUETAS_COMIDA_PERSONALIZADA,
   extraerTextoCantidadManual,
   formatearCantidadDisplay,
   resolverEtiquetaComida,
   resumirComidaPersonalizada,
 } from '../../utils/custom-meal.utils';
-import { NUTRIENTE_METADATOS_MAP } from '../../utils/nutrition.utils';
+import { calcularTotalesComida } from '../../utils/nutrition.utils';
+import { ManualEditor } from '../manual-editor/manual-editor';
 
 const ES_COLLATOR = new Intl.Collator('es', { sensitivity: 'base' });
-
-interface GrupoNutrientesSelect {
-  categoria: string;
-  nutrientes: NutrientePlano[];
-}
 
 interface ItemBorradorDisplay {
   index: number;
@@ -74,7 +70,7 @@ function sanitizarDecimalTexto(raw: string): string {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-custom-meal-modal',
-  imports: [EditableInput],
+  imports: [EditableInput, ManualEditor],
   host: {
     '(document:click)': 'onDocumentClick($event)',
   },
@@ -120,7 +116,7 @@ function sanitizarDecimalTexto(raw: string): string {
                 (click)="toggleListaGuardadas()"
               >
                 <span class="seccion-card-title seccion-card-title-with-icon">
-                  <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                  <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                     restaurant_menu
                   </span>
                   <span>Comidas creadas</span>
@@ -185,7 +181,7 @@ function sanitizarDecimalTexto(raw: string): string {
           <section class="seccion-card meal-accent-multi">
             <div class="seccion-card-header">
               <span class="seccion-card-title seccion-card-title-with-icon">
-                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                   post_add
                 </span>
                 <span>{{ editandoId() ? 'Editando comida' : 'Datos de la comida' }}</span>
@@ -247,230 +243,130 @@ function sanitizarDecimalTexto(raw: string): string {
           <section class="seccion-card meal-accent-multi">
             <div class="seccion-card-header">
               <span class="seccion-card-title seccion-card-title-with-icon">
-                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                   add_circle
                 </span>
-                <span>Agregar ingredientes y suplementos</span>
+                <span>Agregar alimentos</span>
               </span>
             </div>
 
-            <div class="vista-toggle-bar custom-meal-mode-tabs" role="tablist" aria-label="Tipo de elemento a agregar">
-              <button
-                id="custom-meal-tab-alimento"
-                type="button"
-                role="tab"
-                [attr.aria-selected]="modoAgregar() === 'alimento'"
-                [class.vista-btn-activo]="modoAgregar() === 'alimento'"
-                [class.vista-btn-inactivo]="modoAgregar() !== 'alimento'"
-                (click)="modoAgregar.set('alimento')"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">lunch_dining</span>
-                <span class="btn-label">Alimentos</span>
-              </button>
-              <button
-                id="custom-meal-tab-suplemento"
-                type="button"
-                role="tab"
-                [attr.aria-selected]="modoAgregar() === 'suplemento'"
-                [class.vista-btn-activo]="modoAgregar() === 'suplemento'"
-                [class.vista-btn-inactivo]="modoAgregar() !== 'suplemento'"
-                (click)="modoAgregar.set('suplemento')"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">medication</span>
-                <span class="btn-label">Suplementos / Vitaminas</span>
-              </button>
-            </div>
+            <div class="custom-meal-adder-panel">
+              <div class="contenedor-select" [class.select-activo]="categoriaFiltro() !== ''">
+                <span class="material-symbols-outlined select-icon-left" aria-hidden="true">category</span>
+                <select
+                  id="custom-meal-cat"
+                  class="select-categorias"
+                  aria-label="Categoría del alimento"
+                  [value]="categoriaFiltro()"
+                  (change)="onCategoriaFiltroChange($event)"
+                >
+                  <option value="">Todas las categorías</option>
+                  @for (c of categorias(); track c) {
+                    <option [value]="c">{{ c }}</option>
+                  }
+                </select>
+                <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
+              </div>
 
-            @if (modoAgregar() === 'alimento') {
-              <div class="custom-meal-adder-panel">
-                <div class="contenedor-select" [class.select-activo]="categoriaFiltro() !== ''">
-                  <span class="material-symbols-outlined select-icon-left" aria-hidden="true">category</span>
+              @if (subcategoriasDisponibles().length > 0) {
+                <div class="contenedor-select" [class.select-activo]="subcategoriaFiltro() !== ''">
+                  <span class="material-symbols-outlined select-icon-left" aria-hidden="true">label</span>
                   <select
-                    id="custom-meal-cat"
+                    id="custom-meal-subcat"
                     class="select-categorias"
-                    aria-label="Categoría del alimento"
-                    [value]="categoriaFiltro()"
-                    (change)="onCategoriaFiltroChange($event)"
+                    aria-label="Subcategoría del alimento"
+                    [value]="subcategoriaFiltro()"
+                    (change)="onSubcategoriaFiltroChange($event)"
                   >
-                    <option value="">Todas las categorías</option>
-                    @for (c of categorias(); track c) {
-                      <option [value]="c">{{ c }}</option>
+                    <option value="">Todas las subcategorías</option>
+                    @for (sub of subcategoriasDisponibles(); track sub) {
+                      <option [value]="sub">{{ sub }}</option>
                     }
                   </select>
                   <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
                 </div>
+              }
 
-                @if (subcategoriasDisponibles().length > 0) {
-                  <div class="contenedor-select" [class.select-activo]="subcategoriaFiltro() !== ''">
-                    <span class="material-symbols-outlined select-icon-left" aria-hidden="true">label</span>
-                    <select
-                      id="custom-meal-subcat"
-                      class="select-categorias"
-                      aria-label="Subcategoría del alimento"
-                      [value]="subcategoriaFiltro()"
-                      (change)="onSubcategoriaFiltroChange($event)"
-                    >
-                      <option value="">Todas las subcategorías</option>
-                      @for (sub of subcategoriasDisponibles(); track sub) {
-                        <option [value]="sub">{{ sub }}</option>
-                      }
-                    </select>
-                    <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
-                  </div>
-                }
-
-                <div class="fila-comida custom-meal-fila-buscador">
-                  <div class="contenedor-buscador">
-                    <span class="material-symbols-outlined buscador-icon" aria-hidden="true">search</span>
-                    <label class="visually-hidden" for="custom-meal-buscar">Buscar alimento para agregar</label>
-                    <input
-                      #buscarEl
-                      id="custom-meal-buscar"
-                      type="search"
-                      role="combobox"
-                      aria-autocomplete="list"
-                      [attr.aria-expanded]="buscadorActivo()"
-                      aria-controls="custom-meal-sugerencias"
-                      appEditableInput
-                      [esBuscador]="true"
-                      [maxDigitos]="20"
-                      class="input-buscador"
-                      placeholder="Buscar alimento para sumar"
-                      autocomplete="off"
-                      (focus)="onBuscarFocus()"
-                      (click)="onBuscarFocus()"
-                      (keydown.arrowDown)="onBuscarFocus()"
-                      (input)="onBuscarInput()"
-                    />
-                    <ul
-                      #sugerenciasEl
-                      id="custom-meal-sugerencias"
-                      class="sugerencias-lista"
-                      (scroll)="onSugerenciasScroll()"
-                    >
-                      @if (buscadorActivo() && foodsCatalog.cargando() && sugerencias().length === 0) {
+              <div class="fila-comida custom-meal-fila-buscador">
+                <div class="contenedor-buscador">
+                  <span class="material-symbols-outlined buscador-icon" aria-hidden="true">search</span>
+                  <label class="visually-hidden" for="custom-meal-buscar">Buscar alimento para agregar</label>
+                  <input
+                    #buscarEl
+                    id="custom-meal-buscar"
+                    type="search"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    [attr.aria-expanded]="buscadorActivo()"
+                    aria-controls="custom-meal-sugerencias"
+                    appEditableInput
+                    [esBuscador]="true"
+                    [maxDigitos]="20"
+                    class="input-buscador"
+                    placeholder="Buscar alimento para sumar"
+                    autocomplete="off"
+                    (focus)="onBuscarFocus()"
+                    (click)="onBuscarFocus()"
+                    (keydown.arrowDown)="onBuscarFocus()"
+                    (input)="onBuscarInput()"
+                  />
+                  <ul
+                    #sugerenciasEl
+                    id="custom-meal-sugerencias"
+                    class="sugerencias-lista"
+                    (scroll)="onSugerenciasScroll()"
+                  >
+                    @if (buscadorActivo() && foodsCatalog.cargando() && sugerencias().length === 0) {
+                      <li>
+                        <button type="button" disabled>Cargando alimentos...</button>
+                      </li>
+                    } @else if (buscadorActivo() && foodsCatalog.error() && sugerencias().length === 0) {
+                      <li>
+                        <button type="button" (click)="reintentarCargaAlimentos($event)">
+                          {{ foodsCatalog.error() }} Reintentar
+                        </button>
+                      </li>
+                    } @else {
+                      @for (a of sugerencias(); track a.id || a.nombre) {
                         <li>
-                          <button type="button" disabled>Cargando alimentos...</button>
-                        </li>
-                      } @else if (buscadorActivo() && foodsCatalog.error() && sugerencias().length === 0) {
-                        <li>
-                          <button type="button" (click)="reintentarCargaAlimentos($event)">
-                            {{ foodsCatalog.error() }} Reintentar
+                          <button type="button" (click)="onSugerenciaClick(a, $event)">
+                            {{ a.nombre }}
                           </button>
                         </li>
-                      } @else {
-                        @for (a of sugerencias(); track a.id || a.nombre) {
-                          <li>
-                            <button type="button" (click)="onSugerenciaClick(a, $event)">
-                              {{ a.nombre }}
-                            </button>
-                          </li>
-                        }
                       }
-                    </ul>
-                  </div>
-
-                  <div class="contenedor-peso">
-                    <span class="etiqueta-peso" aria-hidden="true">g</span>
-                    <label class="visually-hidden" for="custom-meal-peso">Peso del alimento en gramos</label>
-                    <input
-                      #pesoEl
-                      id="custom-meal-peso"
-                      type="text"
-                      inputmode="decimal"
-                      appEditableInput
-                      [soloEnteros]="true"
-                      class="input-peso"
-                      placeholder="100"
-                      autocomplete="off"
-                    />
-                  </div>
-                </div>
-                <p class="custom-food-hint custom-meal-hint">
-                  Indicá los gramos (por defecto 100 g) y elegí el alimento de la lista para sumarlo a la comida.
-                </p>
-              </div>
-            } @else {
-              <div class="custom-meal-adder-panel">
-                <div class="custom-meal-supplement-grid">
-                  <div class="custom-food-field custom-meal-supplement-select">
-                    <label class="custom-food-label" for="custom-meal-nutriente">
-                      Vitamina, mineral o nutriente
-                    </label>
-                    <div class="contenedor-select custom-food-select-wrap select-activo">
-                      <span class="material-symbols-outlined select-icon-left" aria-hidden="true">science</span>
-                      <select
-                        id="custom-meal-nutriente"
-                        class="select-categorias"
-                        [value]="suplementoNutriente()"
-                        (change)="onSuplementoNutrienteChange($event)"
-                      >
-                        @for (grupo of gruposNutrientes; track grupo.categoria) {
-                          <optgroup [label]="grupo.categoria">
-                            @for (n of grupo.nutrientes; track n.nombre) {
-                              <option [value]="n.nombre" [selected]="n.nombre === suplementoNutriente()">
-                                {{ n.nombre }} ({{ n.unidad }})
-                              </option>
-                            }
-                          </optgroup>
-                        }
-                      </select>
-                      <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
-                    </div>
-                  </div>
-
-                  <div class="custom-food-field">
-                    <label class="custom-food-label" for="custom-meal-sup-cantidad">Cantidad</label>
-                    <input
-                      id="custom-meal-sup-cantidad"
-                      type="text"
-                      inputmode="decimal"
-                      class="custom-food-input custom-food-input-num"
-                      placeholder="Ej. 500"
-                      autocomplete="off"
-                      [value]="suplementoCantidadTexto()"
-                      (input)="onSuplementoCantidadInput($event)"
-                    />
-                  </div>
-
-                  <div class="custom-food-field">
-                    <label class="custom-food-label" for="custom-meal-sup-unidad">Unidad</label>
-                    <div class="contenedor-select custom-food-select-wrap select-activo">
-                      <select
-                        id="custom-meal-sup-unidad"
-                        class="select-categorias custom-meal-select-compact"
-                        [value]="suplementoUnidad()"
-                        (change)="onSuplementoUnidadChange($event)"
-                      >
-                        @for (u of suplementoUnidades(); track u) {
-                          <option [value]="u" [selected]="u === suplementoUnidad()">{{ u }}</option>
-                        }
-                      </select>
-                      <span class="material-symbols-outlined select-icon-right" aria-hidden="true">expand_more</span>
-                    </div>
-                  </div>
+                    }
+                  </ul>
                 </div>
 
-                <button
-                  id="btn-agregar-suplemento-comida"
-                  type="button"
-                  class="btn-secundario custom-meal-add-sup-btn"
-                  (click)="agregarSuplemento()"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
-                  <span>Agregar suplemento a la comida</span>
-                </button>
+                <div class="contenedor-peso">
+                  <span class="etiqueta-peso" aria-hidden="true">g</span>
+                  <label class="visually-hidden" for="custom-meal-peso">Peso del alimento en gramos</label>
+                  <input
+                    #pesoEl
+                    id="custom-meal-peso"
+                    type="text"
+                    inputmode="decimal"
+                    appEditableInput
+                    [soloEnteros]="true"
+                    class="input-peso"
+                    placeholder="100"
+                    autocomplete="off"
+                  />
+                </div>
               </div>
-            }
+              <p class="custom-food-hint custom-meal-hint">
+                Indicá los gramos (por defecto 100 g) y elegí el alimento de la lista para sumarlo a la comida.
+              </p>
+            </div>
           </section>
 
           <section class="seccion-card meal-accent-multi">
             <div class="seccion-card-header">
               <span class="seccion-card-title seccion-card-title-with-icon">
-                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">
+                <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                   list_alt
                 </span>
-                <span>Ingredientes y suplementos</span>
+                <span>Nutrientes y Alimentos</span>
               </span>
               <span class="seccion-card-count">
                 {{
@@ -491,16 +387,18 @@ function sanitizarDecimalTexto(raw: string): string {
                 <strong class="custom-food-summary-value">{{ resumen().proteinasG }} g</strong>
               </div>
               <div class="custom-food-summary-stat">
-                <span class="custom-food-summary-label">Carbos / Grasas</span>
-                <strong class="custom-food-summary-value">
-                  {{ resumen().carbohidratosG }} / {{ resumen().grasasG }} g
-                </strong>
+                <span class="custom-food-summary-label">Carbohidratos</span>
+                <strong class="custom-food-summary-value">{{ resumen().carbohidratosG }} g</strong>
+              </div>
+              <div class="custom-food-summary-stat">
+                <span class="custom-food-summary-label">Grasas</span>
+                <strong class="custom-food-summary-value">{{ resumen().grasasG }} g</strong>
               </div>
             </div>
 
             @if (itemsBorradorDisplay().length === 0) {
               <p class="custom-meal-empty-state">
-                Todavía no agregaste ingredientes ni suplementos. Buscá un alimento o sumá una vitamina/suplemento arriba.
+                Todavía no agregaste nutrientes ni alimentos. Buscá un alimento arriba o usá el Editor Manual abajo para sumar nutrientes.
               </p>
             } @else {
               <div class="custom-food-saved-list custom-meal-draft-list">
@@ -537,6 +435,30 @@ function sanitizarDecimalTexto(raw: string): string {
               </div>
             }
           </section>
+
+          <section class="seccion-tablas-grupo custom-meal-manual-section">
+            <div class="tabla-grupo-header meal-accent-multi">
+              <span class="seccion-card-title seccion-card-title-with-icon">
+                <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
+                  edit_note
+                </span>
+                <span>Editor Manual</span>
+              </span>
+            </div>
+            <div id="editor-custom-meal">
+              <app-manual-editor
+                #manualEditor
+                comida="custom-meal"
+                [totales]="totalesBorrador()"
+                [vdr]="vdr()"
+                [distribucionVdr]="distribucionVdr()"
+                accentClass="meal-accent-multi"
+                [activo]="ui.activePanel() === 'custom-meal'"
+                [modoBorrador]="true"
+                (aplicarSolicitado)="aplicarDesdeEditor()"
+              />
+            </div>
+          </section>
         </div>
 
         <div
@@ -563,9 +485,15 @@ function sanitizarDecimalTexto(raw: string): string {
             </div>
             <div class="editor-dock-subtitle">
               @if (itemsBorrador().length > 0) {
-                {{ resumen().energiaKcal }} kcal · {{ resumen().pesoAlimentosG }} g en alimentos
+                @if (resumen().pesoAlimentosG > 0) {
+                  {{ resumen().energiaKcal }} kcal · {{ resumen().pesoAlimentosG }} g en alimentos
+                } @else if (resumen().solidosG > 0) {
+                  {{ resumen().energiaKcal }} kcal · {{ resumen().solidosG }} g sólidos
+                } @else {
+                  {{ resumen().energiaKcal }} kcal
+                }
               } @else {
-                Sumá alimentos o suplementos para guardar
+                Sumá alimentos o nutrientes para guardar
               }
             </div>
           </div>
@@ -602,6 +530,7 @@ function sanitizarDecimalTexto(raw: string): string {
 })
 export class CustomMealModal {
   readonly ui = inject(UiOverlay);
+  readonly store = inject(NutritionStore);
   readonly foodsCatalog = inject(FoodsCatalog);
   readonly mealsCatalog = inject(MealsCatalog);
   private readonly platformId = inject(PLATFORM_ID);
@@ -612,28 +541,14 @@ export class CustomMealModal {
   private readonly buscarRef = viewChild<ElementRef<HTMLInputElement>>('buscarEl');
   private readonly sugerenciasRef = viewChild<ElementRef<HTMLUListElement>>('sugerenciasEl');
   private readonly pesoRef = viewChild<ElementRef<HTMLInputElement>>('pesoEl');
+  private readonly manualEditorRef = viewChild<ManualEditor>('manualEditor');
 
   readonly etiquetas = ETIQUETAS_COMIDA_PERSONALIZADA;
-  readonly gruposNutrientes: GrupoNutrientesSelect[] = (() => {
-    const map = new Map<string, NutrientePlano[]>();
-    for (const n of NUTRIENTES_PLANOS) {
-      if (n.nombre === 'Sólidos totales') continue;
-      const cat = n.niveles[0] || 'Otros';
-      let list = map.get(cat);
-      if (!list) {
-        list = [];
-        map.set(cat, list);
-      }
-      list.push(n);
-    }
-    return Array.from(map.entries(), ([categoria, nutrientes]) => ({ categoria, nutrientes }));
-  })();
 
   readonly editandoId = signal<string | null>(null);
   readonly nombre = signal<string>('');
   readonly etiqueta = signal<EtiquetaComidaPersonalizada>('General');
   readonly itemsBorrador = signal<ComidaItem[]>([]);
-  readonly modoAgregar = signal<'alimento' | 'suplemento'>('alimento');
   readonly listaGuardadasColapsada = signal<boolean>(false);
   readonly errorMensaje = signal<string>('');
 
@@ -646,16 +561,6 @@ export class CustomMealModal {
   readonly sugerencias = computed<Alimento[]>(() =>
     this.poolSugerencias().slice(0, this.limiteSugerencias()),
   );
-
-  // Supplement adder state
-  readonly suplementoNutriente = signal<string>('Vitamina C');
-  readonly suplementoCantidadTexto = signal<string>('');
-  readonly suplementoUnidad = signal<string>('mg');
-  readonly suplementoUnidades = computed<string[]>(() => {
-    const info = NUTRIENTES_PLANOS.find((n) => n.nombre === this.suplementoNutriente());
-    if (!info) return ['mg'];
-    return NUTRIENTE_METADATOS_MAP[info.nombre]?.unidadesCustomFood ?? [info.unidad];
-  });
 
   // Keyboard dock state
   readonly formularioEnfocado = signal<boolean>(false);
@@ -696,6 +601,7 @@ export class CustomMealModal {
             this.nombre.set('');
             this.etiqueta.set(draft.etiqueta);
             this.itemsBorrador.set(draft.items);
+            this.manualEditorRef()?.resetear();
             this.errorMensaje.set('');
             setTimeout(() => this.nombreInputRef()?.nativeElement.focus(), 40);
           }
@@ -706,6 +612,7 @@ export class CustomMealModal {
           this.blurTimer = null;
         }
         this.buscadorActivo.set(false);
+        this.manualEditorRef()?.resetear();
         this.errorMensaje.set('');
         this.formularioEnfocado.set(false);
         this.keyboardOffset.set(0);
@@ -760,6 +667,13 @@ export class CustomMealModal {
     return this.gruposCategorias().find((g) => g.categoria === cat)?.subcategorias ?? [];
   });
 
+  readonly totalesBorrador = computed<Record<string, number | null>>(() =>
+    calcularTotalesComida(this.itemsBorrador()),
+  );
+
+  readonly vdr = computed(() => this.store.vdr() || VDR_BASE);
+  readonly distribucionVdr = computed(() => this.store.distribucionVDR() || DISTRIBUCION_VDR_BASE);
+
   readonly resumen = computed(() => resumirComidaPersonalizada(this.itemsBorrador()));
 
   readonly itemsBorradorDisplay = computed<ItemBorradorDisplay[]>(() => {
@@ -777,7 +691,7 @@ export class CustomMealModal {
           cantidadTexto,
           unidad,
           esManual: true,
-          meta: 'Suplemento / carga manual',
+          meta: 'Nutriente manual',
         };
       }
       const kcal = Math.round(((entry.alimento.composicion['Energía'] || 0) * entry.peso) / 100);
@@ -797,8 +711,7 @@ export class CustomMealModal {
     return (
       this.editandoId() !== null ||
       this.nombre().trim().length > 0 ||
-      this.itemsBorrador().length > 0 ||
-      this.suplementoCantidadTexto().trim().length > 0
+      this.itemsBorrador().length > 0
     );
   });
 
@@ -806,9 +719,14 @@ export class CustomMealModal {
     return this.nombre().trim().length > 0 && this.itemsBorrador().length > 0;
   });
 
+  readonly manualEditorTieneDock = computed<boolean>(() =>
+    Boolean(this.manualEditorRef()?.mostrarDock()),
+  );
+
   readonly mostrarDock = computed(
     () =>
       this.ui.activePanel() === 'custom-meal' &&
+      !this.manualEditorTieneDock() &&
       (this.formularioEnfocado() || this.tieneCambios()),
   );
 
@@ -835,7 +753,7 @@ export class CustomMealModal {
       this.blurTimer = null;
     }
     const target = event.target as HTMLElement | null;
-    if (!target) return;
+    if (!target || target.closest('.editor-manual-root')) return;
     if (target.matches('input, select')) {
       this.formularioEnfocado.set(true);
       this.actualizarKeyboardOffset();
@@ -851,7 +769,13 @@ export class CustomMealModal {
       if (!isPlatformBrowser(this.platformId)) return;
       const body = this.bodyRef()?.nativeElement;
       const active = document.activeElement;
-      if (body && active && body.contains(active) && active.matches('input, select')) {
+      if (
+        body &&
+        active &&
+        body.contains(active) &&
+        !active.closest('.editor-manual-root') &&
+        active.matches('input, select')
+      ) {
         return;
       }
       this.formularioEnfocado.set(false);
@@ -861,6 +785,7 @@ export class CustomMealModal {
 
   cerrar(): void {
     this.errorMensaje.set('');
+    this.manualEditorRef()?.resetear();
     this.ui.closePanel('custom-meal');
   }
 
@@ -877,6 +802,23 @@ export class CustomMealModal {
     const val = (event.target as HTMLSelectElement).value;
     this.etiqueta.set(resolverEtiquetaComida(val));
     if (this.errorMensaje()) this.errorMensaje.set('');
+  }
+
+  // --- Manual nutrient editor integration ---
+
+  aplicarDesdeEditor(): void {
+    const nuevos = this.manualEditorRef()?.aplicarManualBorrador() ?? [];
+    if (nuevos.length > 0) {
+      this.itemsBorrador.update((lista) => [...lista, ...nuevos]);
+      this.errorMensaje.set('');
+      this.ui.mostrarToast(
+        nuevos.length === 1
+          ? 'Nutriente agregado a la comida'
+          : 'Nutrientes agregados a la comida',
+        2200,
+        'exito',
+      );
+    }
   }
 
   // --- Food selector ---
@@ -1069,51 +1011,6 @@ export class CustomMealModal {
     this.limiteSugerencias.set(10);
   }
 
-  // --- Supplement / manual nutrient adder ---
-
-  onSuplementoNutrienteChange(event: Event): void {
-    const nombre = (event.target as HTMLSelectElement).value;
-    this.suplementoNutriente.set(nombre);
-    const info = NUTRIENTES_PLANOS.find((n) => n.nombre === nombre);
-    if (info) {
-      this.suplementoUnidad.set(info.unidad);
-    }
-    if (this.errorMensaje()) this.errorMensaje.set('');
-  }
-
-  onSuplementoCantidadInput(event: Event): void {
-    const inputEl = event.target as HTMLInputElement;
-    const limpio = sanitizarDecimalTexto(inputEl.value);
-    if (inputEl.value !== limpio) {
-      inputEl.value = limpio;
-    }
-    this.suplementoCantidadTexto.set(limpio);
-    if (this.errorMensaje()) this.errorMensaje.set('');
-  }
-
-  onSuplementoUnidadChange(event: Event): void {
-    this.suplementoUnidad.set((event.target as HTMLSelectElement).value);
-    if (this.errorMensaje()) this.errorMensaje.set('');
-  }
-
-  agregarSuplemento(): void {
-    const cantidad = parseFloat(this.suplementoCantidadTexto().replace(',', '.'));
-    const res = construirItemSuplementoManual(
-      this.suplementoNutriente(),
-      cantidad,
-      this.suplementoUnidad(),
-    );
-    if (!res.ok) {
-      this.errorMensaje.set(res.error);
-      this.ui.mostrarToast(res.error, 3200, 'error');
-      return;
-    }
-
-    this.itemsBorrador.update((lista) => [...lista, res.item]);
-    this.suplementoCantidadTexto.set('');
-    this.errorMensaje.set('');
-  }
-
   // --- Draft item edit & delete ---
 
   onCantidadItemChange(index: number, event: Event): void {
@@ -1154,7 +1051,7 @@ export class CustomMealModal {
         .map((i) => clonarComidaItemSeguro(i))
         .filter((i): i is ComidaItem => i !== null),
     );
-    this.suplementoCantidadTexto.set('');
+    this.manualEditorRef()?.resetear();
     this.errorMensaje.set('');
     this.nombreInputRef()?.nativeElement.focus();
   }
@@ -1192,13 +1089,18 @@ export class CustomMealModal {
     this.itemsBorrador.set([]);
     this.categoriaFiltro.set('');
     this.subcategoriaFiltro.set('');
-    this.suplementoCantidadTexto.set('');
+    this.manualEditorRef()?.resetear();
     this.buscadorActivo.set(false);
     this.poolSugerencias.set([]);
     this.errorMensaje.set('');
   }
 
   guardarComida(): void {
+    const nuevos = this.manualEditorRef()?.aplicarManualBorrador() ?? [];
+    if (nuevos.length > 0) {
+      this.itemsBorrador.update((lista) => [...lista, ...nuevos]);
+    }
+
     const editId = this.editandoId();
     const res = editId
       ? this.mealsCatalog.actualizarComida(editId, {
@@ -1222,7 +1124,8 @@ export class CustomMealModal {
       ? `Comida actualizada: ${res.comida.nombre}`
       : `Comida guardada: ${res.comida.nombre}`;
     const r = resumirComidaPersonalizada(res.comida.items);
-    const subtitulo = `${res.comida.etiqueta} · ${r.cantidadItems} ${r.cantidadItems === 1 ? 'elemento' : 'elementos'} · ${r.energiaKcal} kcal`;
+    const elemLabel = r.cantidadItems === 1 ? '1 elemento' : `${r.cantidadItems} elementos`;
+    const subtitulo = `Disponible en "Alimentos y comidas" · ${res.comida.etiqueta} · ${elemLabel} · ${r.energiaKcal} kcal`;
 
     this.resetearFormulario();
     this.ui.closePanel('custom-meal');

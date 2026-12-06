@@ -16,9 +16,13 @@ import {
 import { normalizarTextoBusqueda } from '../../data/foods.data';
 import { NUTRIENTES } from '../../data/nutrients.data';
 import { EditableInput } from '../../directives/editable-input';
-import { NutrienteInfo } from '../../models/nutrition.model';
+import { ComidaItem, NutrienteInfo } from '../../models/nutrition.model';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
+import {
+  construirItemsDesdeEditorManual,
+  ManualNutrientEntryInput,
+} from '../../utils/custom-meal.utils';
 import {
   convertir,
   evaluarMetaOLimite,
@@ -342,8 +346,10 @@ export class ManualEditor {
   readonly distribucionVdr = input.required<Record<string, number>>();
   readonly accentClass = input<string>('meal-accent-blue');
   readonly activo = input<boolean>(false);
+  readonly modoBorrador = input<boolean>(false);
 
   readonly aplicarSolicitado = output<void>();
+  readonly itemsAplicados = output<ComidaItem[]>();
 
   private readonly editorRootRef = viewChild<ElementRef<HTMLDivElement>>('editorRoot');
   private readonly editorTablaWrapRef = viewChild<ElementRef<HTMLDivElement>>('editorTablaWrap');
@@ -355,6 +361,8 @@ export class ManualEditor {
   readonly editorEnfocado = signal<boolean>(false);
   readonly nutrienteEnfocado = signal<string>('');
   readonly keyboardOffset = signal<number>(0);
+  private readonly datosBorrador = signal<Record<string, number>>({});
+  private readonly unidadesBorrador = signal<Record<string, string>>({});
 
   private blurTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -398,10 +406,45 @@ export class ManualEditor {
   readonly energiaCalculadaKcal = computed(() => this.calcularEnergiaManualKcal(this.comida()));
   readonly solidosCalculadosG = computed(() => this.calcularSolidosManualG(this.comida()));
 
+  private getManualMap(key: string): Record<string, number> {
+    return this.modoBorrador() ? this.datosBorrador() : (this.store.datosManuales()[key] || {});
+  }
+
+  private getUnidadesMap(key: string): Record<string, string> {
+    return this.modoBorrador()
+      ? this.unidadesBorrador()
+      : (this.store.datosManualesUnidades()[key] || {});
+  }
+
+  private setDato(key: string, nombre: string, valor: number): void {
+    if (this.modoBorrador()) {
+      this.datosBorrador.update((prev) => ({ ...prev, [nombre]: valor }));
+      return;
+    }
+    this.store.setDatoManual(key, nombre, valor);
+  }
+
+  private setUnidad(key: string, nombre: string, unidad: string): void {
+    if (this.modoBorrador()) {
+      this.unidadesBorrador.update((prev) => ({ ...prev, [nombre]: unidad }));
+      return;
+    }
+    this.store.setUnidadManual(key, nombre, unidad);
+  }
+
+  private limpiarDatos(key: string): void {
+    if (this.modoBorrador()) {
+      this.datosBorrador.set({});
+      this.unidadesBorrador.set({});
+      return;
+    }
+    this.store.limpiarManual(key);
+  }
+
   readonly resumenPendiente = computed(() => {
     const key = this.comida();
-    const manualMap = this.store.datosManuales()[key] || {};
-    const unidadesMap = this.store.datosManualesUnidades()[key] || {};
+    const manualMap = this.getManualMap(key);
+    const unidadesMap = this.getUnidadesMap(key);
     const activos = Object.entries(manualMap).filter(([, val]) => (val || 0) > 0);
     const cantidadNutrientes = activos.length;
 
@@ -415,7 +458,7 @@ export class ManualEditor {
       const unidad = unidadesMap[nombre] || NUTRIENTE_METADATOS_MAP[nombre]?.unidadBase || '';
       partes.push(`${nombre}: ${valor} ${unidad}`.trim());
     } else if (partes.length === 0 && cantidadNutrientes > 1) {
-      partes.push(`Listo para agregar a ${key}`);
+      partes.push(this.modoBorrador() ? 'Listo para agregar a la comida' : `Listo para agregar a ${key}`);
     }
 
     return {
@@ -442,8 +485,8 @@ export class ManualEditor {
     const vdr = this.vdr();
     const dist = this.distribucionVdr();
     const comidaReal = this.comida();
-    const manualMap = this.store.datosManuales()[key] || {};
-    const unidadesMap = this.store.datosManualesUnidades()[key] || {};
+    const manualMap = this.getManualMap(key);
+    const unidadesMap = this.getUnidadesMap(key);
     const energiaKcal = this.energiaCalculadaKcal();
     const solidosG = this.solidosCalculadosG();
     const termino = this.terminoFiltro();
@@ -656,8 +699,8 @@ export class ManualEditor {
     comidaKey: string,
     overrides?: Record<string, number>,
   ): number {
-    const manualMap = this.store.datosManuales()[comidaKey] || {};
-    const unidadesMap = this.store.datosManualesUnidades()[comidaKey] || {};
+    const manualMap = this.getManualMap(comidaKey);
+    const unidadesMap = this.getUnidadesMap(comidaKey);
 
     const valorEnGramos = (nombre: string): number => {
       const val = overrides && nombre in overrides ? overrides[nombre] : manualMap[nombre] || 0;
@@ -706,8 +749,8 @@ export class ManualEditor {
     comidaKey: string,
     overrides?: Record<string, number>,
   ): number {
-    const manualMap = this.store.datosManuales()[comidaKey] || {};
-    const unidadesMap = this.store.datosManualesUnidades()[comidaKey] || {};
+    const manualMap = this.getManualMap(comidaKey);
+    const unidadesMap = this.getUnidadesMap(comidaKey);
 
     const valorEnGramos = (nombre: string): number => {
       const val = overrides && nombre in overrides ? overrides[nombre] : manualMap[nombre] || 0;
@@ -787,13 +830,13 @@ export class ManualEditor {
 
     const key = this.comida();
     const valorNuevo = parseFloat(texto) || 0;
-    const totales = this.store.calcularComida(key);
-    const totalesDia = this.store.totalesTotalActivo();
+    const totales = this.modoBorrador() ? this.totales() : this.store.calcularComida(key);
+    const totalesDia = this.modoBorrador() ? totales : this.store.totalesTotalActivo();
     const maxActual = Math.max(
       (totales[n.nombre] as number) || 0,
       (totalesDia[n.nombre] as number) || 0,
     );
-    const unidadActual = this.store.datosManualesUnidades()[key]?.[n.nombre] || n.unidad;
+    const unidadActual = this.getUnidadesMap(key)[n.nombre] || n.unidad;
     const valorNuevoEnBase = convertir(valorNuevo, unidadActual, n.unidad);
     const esMacroEnergia =
       n.nombre === 'Proteínas' ||
@@ -828,20 +871,20 @@ export class ManualEditor {
         );
       }, 200);
       target.value = '';
-      this.store.setDatoManual(key, n.nombre, 0);
+      this.setDato(key, n.nombre, 0);
       return;
     }
 
-    this.store.setDatoManual(key, n.nombre, valorNuevo);
+    this.setDato(key, n.nombre, valorNuevo);
   }
 
   onUnidadChange(e: Event, n: NutrienteInfo): void {
     const selectEl = e.target as HTMLSelectElement;
     const nuevaUnidad = selectEl.value;
     const key = this.comida();
-    const unidadActual = this.store.datosManualesUnidades()[key]?.[n.nombre] || n.unidad;
-    const totales = this.store.calcularComida(key);
-    const totalesDia = this.store.totalesTotalActivo();
+    const unidadActual = this.getUnidadesMap(key)[n.nombre] || n.unidad;
+    const totales = this.modoBorrador() ? this.totales() : this.store.calcularComida(key);
+    const totalesDia = this.modoBorrador() ? totales : this.store.totalesTotalActivo();
     const maxActual = Math.max(
       (totales[n.nombre] as number) || 0,
       (totalesDia[n.nombre] as number) || 0,
@@ -865,11 +908,11 @@ export class ManualEditor {
         selectEl.value = unidadActual;
         return;
       }
-      this.store.setUnidadManual(key, n.nombre, nuevaUnidad);
+      this.setUnidad(key, n.nombre, nuevaUnidad);
       return;
     }
 
-    const valActual = this.store.datosManuales()[key]?.[n.nombre] || 0;
+    const valActual = this.getManualMap(key)[n.nombre] || 0;
     const valorConvertido = convertir(valActual, unidadActual, nuevaUnidad);
     const valorEnBase = convertir(valorConvertido, nuevaUnidad, n.unidad);
 
@@ -893,13 +936,13 @@ export class ManualEditor {
       cel.value = valorConvertido ? this.formatNumber(valorConvertido) : '';
     }
 
-    this.store.setDatoManual(key, n.nombre, valorConvertido);
-    this.store.setUnidadManual(key, n.nombre, nuevaUnidad);
+    this.setDato(key, n.nombre, valorConvertido);
+    this.setUnidad(key, n.nombre, nuevaUnidad);
   }
 
   limpiarValores(): void {
     const key = this.comida();
-    this.store.limpiarManual(key);
+    this.limpiarDatos(key);
     const root = this.editorRootRef()?.nativeElement;
     if (!root) return;
 
@@ -921,7 +964,74 @@ export class ManualEditor {
     this.limpiarValores();
   }
 
+  aplicarManualBorrador(): ComidaItem[] {
+    const root = this.editorRootRef()?.nativeElement;
+    if (!root) return [];
+
+    const key = this.comida();
+    const celdas = Array.from(
+      root.querySelectorAll<HTMLInputElement>('input[data-nutriente]'),
+    );
+    const unidadesActuales = this.getUnidadesMap(key);
+    const entradas: ManualNutrientEntryInput[] = [];
+
+    for (const celda of celdas) {
+      const nombre = celda.dataset['nutriente'];
+      if (!nombre) continue;
+
+      const valorCrudo = (celda.value || '').trim().replace(',', '.');
+      const cantidadIngresada = parseFloat(valorCrudo);
+      if (!Number.isFinite(cantidadIngresada) || cantidadIngresada <= 0) continue;
+
+      const fila = celda.closest('tr');
+      const sel = fila?.querySelector<HTMLSelectElement>(`select[data-unidad="${nombre}"]`);
+      const unidadBase = NUTRIENTE_METADATOS_MAP[nombre]?.unidadBase;
+      const unidadIngresada = sel?.value || unidadesActuales[nombre] || unidadBase;
+      if (!unidadIngresada || !unidadBase) continue;
+
+      entradas.push({
+        nombre,
+        cantidad: cantidadIngresada,
+        unidad: unidadIngresada,
+      });
+    }
+
+    const selEnergia = root.querySelector<HTMLSelectElement>('select[data-unidad="Energía"]');
+    const unidadBaseEnergia = NUTRIENTE_METADATOS_MAP['Energía']?.unidadBase || 'kcal';
+    const unidadEnergia = selEnergia?.value || unidadesActuales['Energía'] || unidadBaseEnergia;
+
+    const selSolidos = root.querySelector<HTMLSelectElement>('select[data-unidad="Sólidos totales"]');
+    const unidadBaseSolidos = NUTRIENTE_METADATOS_MAP['Sólidos totales']?.unidadBase || 'g';
+    const unidadSolidos =
+      selSolidos?.value || unidadesActuales['Sólidos totales'] || unidadBaseSolidos;
+
+    const resultado = construirItemsDesdeEditorManual({
+      entradas,
+      unidadEnergia,
+      unidadSolidos,
+      totalesExistentes: this.totales(),
+    });
+
+    for (const err of resultado.errores) {
+      this.ui.mostrarToast(err, 3200, 'error');
+    }
+
+    this.limpiarValores();
+    this.filtroTexto.set('');
+    this.editorEnfocado.set(false);
+    this.nutrienteEnfocado.set('');
+    this.keyboardOffset.set(0);
+
+    if (resultado.items.length > 0) {
+      this.itemsAplicados.emit(resultado.items);
+    }
+    return resultado.items;
+  }
+
   aplicarManual(): boolean {
+    if (this.modoBorrador()) {
+      return this.aplicarManualBorrador().length > 0;
+    }
     const root = this.editorRootRef()?.nativeElement;
     if (!root) return false;
 

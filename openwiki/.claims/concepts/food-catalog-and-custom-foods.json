@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a9e91973e405a7659779c2cdfc5ab26506548bdfdc4a9afe5281333f12525390",
+  "pageVersion": "sha256:29c5f828eb8c593cef6b37dd7e6b179daa304445a4abc4ca6f6dc9f3b096da7c",
   "claims": [
     {
       "id": "foods-json-reference-catalog",
@@ -37,14 +37,14 @@
       "statement": "ManualEditor.calcularEnergiaManualKcal calcula la energía automática con factores 4/4/9/7 sobre proteínas, carbohidratos totales, grasas y alcohol.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L655-L680",
-          "version": "repo-lines-v1:d0dc214f629ec42445a2f20ac964e62fcc7b805632dc2061f92aaa917f41f248:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMzQyZDkxNTgyZWUxYjhhM2U0YjU2MjU2MjM2NDE4NzY5OTA3ZGUzMDlhNGE1MGE4NzI2MTU5MmQ3ZGVhZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZGJlNDgzMGU4ZmU3MDU3NGZmYzc5OTQ3ZTVhNzViMTUwOTZkNTJlNmY3ZjUxZDJkMzE3NTA4NDA2NzRiMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNjcwMGU4YmQ5YWM5MmQ3OGRiY2NiYWMyNTZkZWRiYmM1YmQ4ODVlM2UwYTIyYTZjYjEzNzJmOTJiZjI3YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MTg1ZTA0ODk1MzEzYTA1MDA4OGIyYmEzODY3ZGRlNjZlNmMxMWUwZjRlOWM0OTBkNTdlNGM2ODMxMGQwNjkifQ"
+          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L698-L719",
+          "version": "repo-lines-v1:6bdcfe3fa2b863912ffff42ea3f66df0543c20f5f2060eba5279e4c2948025a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMzQyZDkxNTgyZWUxYjhhM2U0YjU2MjU2MjM2NDE4NzY5OTA3ZGUzMDlhNGE1MGE4NzI2MTU5MmQ3ZGVhZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNjcwMGU4YmQ5YWM5MmQ3OGRiY2NiYWMyNTZkZWRiYmM1YmQ4ODVlM2UwYTIyYTZjYjEzNzJmOTJiZjI3YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwYzA0ZTgyODMzMDJiYmJhOTJmNjc1MDEyMmRjMDNiNWVmYjIzMWExMDY5NzQ0N2VlMDAwYjM2NTQxOGNjN2UifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-05T22:54:29.828Z"
+    "at": "2026-12-06T01:26:28.061Z"
   }
 }

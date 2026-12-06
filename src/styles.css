@@ -1131,7 +1131,8 @@ app-total-section {
   --meal-accent: var(--green);
 }
 
-.contenedor0 button.tabla-editor-volver {
+.contenedor0 button.tabla-editor-volver,
+.custom-food-body button.tabla-editor-volver {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1145,12 +1146,14 @@ app-total-section {
   color: var(--text-secondary);
 }
 
-.contenedor0 button.tabla-editor-volver:hover {
+.contenedor0 button.tabla-editor-volver:hover,
+.custom-food-body button.tabla-editor-volver:hover {
   background: var(--hover-bg);
   color: var(--title-color);
 }
 
-.contenedor0 button.tabla-editor-volver .material-symbols-outlined {
+.contenedor0 button.tabla-editor-volver .material-symbols-outlined,
+.custom-food-body button.tabla-editor-volver .material-symbols-outlined {
   font-size: 14px;
   line-height: 1;
 }
@@ -1201,6 +1204,12 @@ app-total-section {
   line-height: 1;
   flex-shrink: 0;
   color: var(--meal-accent, var(--title-color));
+}
+
+.seccion-card.meal-accent-multi .seccion-meal-icon:not(.google-gradient),
+.tabla-grupo-header.meal-accent-multi .seccion-meal-icon:not(.google-gradient),
+#total-page .tabla-grupo-header .seccion-meal-icon:not(.google-gradient) {
+  color: var(--text-secondary);
 }
 
 .seccion-card-count {
@@ -1453,6 +1462,10 @@ table:not(.ow-md-table):not(.mat-calendar-table) tr.descripcion-nutriente td {
 
 .barra-titulo-icono:not(.google-gradient) {
   color: var(--meal-accent, var(--title-color));
+}
+
+#total-page .barra-titulo-icono:not(.google-gradient) {
+  color: var(--text-secondary);
 }
 
 .barra-titulo-con-icono.meal-accent-blue {
@@ -3262,7 +3275,8 @@ app-meal-calendar {
   appearance: none;
 }
 
-.contenedor0 button.editor-search-clear {
+.contenedor0 button.editor-search-clear,
+.editor-manual-root button.editor-search-clear {
   position: absolute;
   right: 4px;
   top: 50%;
@@ -3283,12 +3297,14 @@ app-meal-calendar {
   cursor: pointer;
 }
 
-.contenedor0 button.editor-search-clear:hover {
+.contenedor0 button.editor-search-clear:hover,
+.editor-manual-root button.editor-search-clear:hover {
   background: transparent;
   color: var(--title-color);
 }
 
-.contenedor0 button.editor-search-clear .material-symbols-outlined {
+.contenedor0 button.editor-search-clear .material-symbols-outlined,
+.editor-manual-root button.editor-search-clear .material-symbols-outlined {
   font-size: 16px;
 }
 
@@ -3352,6 +3368,14 @@ app-meal-calendar {
 
 .editor-floating-dock.meal-accent-green {
   --meal-accent: var(--green);
+}
+
+.editor-floating-dock.meal-accent-multi {
+  --meal-accent: var(--blue);
+}
+
+#custom-meal .editor-floating-dock {
+  z-index: 1620;
 }
 
 .editor-dock-info {
@@ -3472,9 +3496,19 @@ app-meal-calendar {
   gap: 0.65rem;
 }
 
+.custom-food-form-subgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
 @media (min-width: 560px) {
   .custom-food-form-grid {
     grid-template-columns: 1.45fr 1fr;
+  }
+
+  .custom-food-form-subgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .custom-food-field-full {
@@ -3498,10 +3532,11 @@ app-meal-calendar {
 .custom-food-input {
   box-sizing: border-box;
   width: 100%;
+  min-height: 38px;
   padding: 7px 12px;
   font-family: inherit;
   font-size: 0.84rem;
-  line-height: 1.45;
+  line-height: 1.35;
   color: var(--title-color);
   background: var(--card-control-bg);
   border: 1.5px solid var(--border);
@@ -3523,6 +3558,12 @@ app-meal-calendar {
 
 .custom-food-select-wrap {
   margin: 0;
+}
+
+.custom-food-select-wrap .select-categorias {
+  min-height: 38px;
+  font-size: 0.84rem;
+  line-height: 1.35;
 }
 
 .custom-food-portion-wrap {
@@ -3611,6 +3652,18 @@ app-meal-calendar {
 }
 
 .custom-food-body .editor-search-wrap {
+  margin-bottom: 0;
+}
+
+.custom-food-body .editor-manual-root .editor-search-wrap {
+  margin-bottom: 0.65rem;
+}
+
+.custom-food-body .editor-manual-root .seccion-card {
+  margin-bottom: 0.75rem;
+}
+
+.custom-food-body .editor-manual-root .seccion-card:last-child {
   margin-bottom: 0;
 }
 
@@ -3767,6 +3820,8 @@ table.custom-food-table td:nth-child(3) {
 
 .seccion-card .meal-secondary-actions button.btn-secundario {
   margin: 0;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .sugerencias-lista button.sugerencia-comida-btn {
@@ -3792,13 +3847,6 @@ table.custom-food-table td:nth-child(3) {
   font-variant-numeric: tabular-nums;
 }
 
-.seccion-card .vista-toggle-bar.custom-meal-mode-tabs {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0 0 0.7rem 0;
-  padding-top: 0;
-  border-top: none;
-}
-
 .custom-meal-adder-panel {
   display: flex;
   flex-direction: column;
@@ -3817,28 +3865,19 @@ table.custom-food-table td:nth-child(3) {
   margin-top: 0;
 }
 
-.custom-meal-supplement-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.55rem;
+.custom-food-body > .seccion-tablas-grupo {
+  margin-top: 0.25rem;
 }
 
-@media (min-width: 560px) {
-  .custom-meal-supplement-grid {
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.9fr) minmax(0, 0.75fr);
-  }
-}
-
-.custom-meal-select-compact {
-  padding-left: 12px;
-}
-
-.seccion-card button.btn-secundario.custom-meal-add-sup-btn {
-  margin-top: 0.15rem;
-}
-
-.custom-meal-summary-grid {
+.custom-food-summary-grid.custom-meal-summary-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 0.7rem;
+}
+
+@media (max-width: 480px) {
+  .custom-food-summary-grid.custom-meal-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .custom-meal-empty-state {
