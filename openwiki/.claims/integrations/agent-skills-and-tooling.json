@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c256909470b999f2b8904c7eb07f973933bd16e801c0941674b0a1aec2fb08e7",
+  "pageVersion": "sha256:18053b3f350f6e563336bbf8d9d0ac2b0f5be84dfc9ee92b7b9cb8480f3340ea",
   "claims": [
     {
       "id": "agents-skills-registry",
       "statement": "AGENTS.md orienta el flujo al 100 % para Google AI Studio Build (compile_applet, lint_applet con --check --strict, restart_dev_server, 60 specs Vitest y 36 tests node:test) y registra las workspace skills food-composition-research, modern-web-guidance, performance-bolt, security-sentinel y openwiki-sync junto al protocolo condicional de evolución (§5) y OpenWiki-First (§6).",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L1-L68",
-          "version": "repo-lines-v1:52234c50e22592e61a432d3546d3b73fb3f9a9513643413436bd7409815788a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NGY1ODI1NTk5NzdlYjkzYmY5NzgwNGZkNDg1ZmJhODdkNTM1YjA5ZDQ1ZGZkMjk3MjBiOTNlMGUzMzkwNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://AGENTS.md#L1-L69",
+          "version": "repo-lines-v1:35fd9a32927630562ae86ed8bc0bed6acee8c9abe1b3939745c86c49552e0e7d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NGY1ODI1NTk5NzdlYjkzYmY5NzgwNGZkNDg1ZmJhODdkNTM1YjA5ZDQ1ZGZkMjk3MjBiOTNlMGUzMzkwNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -87,6 +87,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }

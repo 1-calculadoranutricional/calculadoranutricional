@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COLORES_VDR } from '../src/app/data/nutrients.data';
+import {
+  COLORES_VDR,
+  migrarMapaNutrientesLegacy,
+  NOMBRE_SODIO,
+} from '../src/app/data/nutrients.data';
 import {
   calcularEdadDesdeTexto,
   calcularTotalesComida,
@@ -89,4 +93,53 @@ test('evaluarMetaOLimite enforces clinical zero-limit alerts and VDR targets', (
   assert.equal(safeZero.color, COLORES_VDR.verde);
   assert.equal(safeZero.porcTxt, '0.0%');
   assert.equal(safeZero.icono, '✔️');
+});
+
+test('evaluarMetaOLimite treats Sodium (Na) as healthy dual-band AI-CDRR instead of deficit red', () => {
+  // Consumo diario bajo (600 mg frente a AI 1500 mg = 40.0%) -> verde, sin rojo de déficit
+  const bajoSaludable = evaluarMetaOLimite(600, 1500, 100, true, false, NOMBRE_SODIO, 2300);
+  assert.equal(bajoSaludable.color, COLORES_VDR.verde);
+  assert.equal(bajoSaludable.porcTxt, '40.0%');
+  assert.equal(bajoSaludable.icono, '✔️');
+
+  // Dentro de banda AI-CDRR (1800 mg -> 120% AI, <= 90% de 2300 = 2070 mg) -> verde
+  const dentroBanda = evaluarMetaOLimite(1800, 1500, 100, true, false, NOMBRE_SODIO, 2300);
+  assert.equal(dentroBanda.color, COLORES_VDR.verde);
+  assert.equal(dentroBanda.porcTxt, '120.0%');
+
+  // Acercándose al techo CDRR (2150 mg entre 90% y 100% de 2300 mg) -> amarillo
+  const cercaCdrr = evaluarMetaOLimite(2150, 1500, 100, true, false, NOMBRE_SODIO, 2300);
+  assert.equal(cercaCdrr.color, COLORES_VDR.amarillo);
+  assert.equal(cercaCdrr.icono, '❗');
+
+  // Excediendo techo CDRR (> 2300 mg) -> rojo
+  const excesoCdrr = evaluarMetaOLimite(2450, 1500, 100, true, false, NOMBRE_SODIO, 2300);
+  assert.equal(excesoCdrr.color, COLORES_VDR.rojo);
+  assert.equal(excesoCdrr.icono, '❌');
+
+  // Comida individual (Desayuno 25% -> techo escalado = 575 mg): 600 mg excede tramo
+  const excesoComida = evaluarMetaOLimite(600, 1500, 25, false, false, NOMBRE_SODIO, 2300);
+  assert.equal(excesoComida.color, COLORES_VDR.rojo);
+});
+
+test('migrarMapaNutrientesLegacy merges 70-nutrient pairs, drops pruned keys, and avoids double counting', () => {
+  const legado = JSON.parse(
+    '{"Metionina":250,"Cisteína":150,"epa":80,"dha":120,"Colesterol":300,"Purinas":40,"Energía":2000,"__proto__":99}',
+  ) as Record<string, number>;
+  const migrado = migrarMapaNutrientesLegacy(legado);
+
+  assert.equal(migrado['Metionina + Cisteína'], 400);
+  assert.equal(migrado['EPA + DHA'], 200);
+  assert.equal(migrado['Energía'], 2000);
+  assert.equal(Object.hasOwn(migrado, 'Colesterol'), false);
+  assert.equal(Object.hasOwn(migrado, 'Purinas'), false);
+  assert.equal(Object.hasOwn(migrado, '__proto__'), false);
+
+  // Si ya viene la clave fusionada canónica, no suma encima las legadas
+  const mixto = migrarMapaNutrientesLegacy({
+    'Metionina + Cisteína': 450,
+    Metionina: 250,
+    Cisteína: 150,
+  });
+  assert.equal(mixto['Metionina + Cisteína'], 450);
 });

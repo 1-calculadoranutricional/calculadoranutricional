@@ -162,6 +162,7 @@ export class NutrientTable {
   readonly comida = input.required<string>();
   readonly mostrarTodos = input<boolean>(false);
   readonly accentClass = input<string>('meal-accent-blue');
+  readonly cdrrSodioMax = input<number | null | undefined>(undefined);
 
   readonly descripcionesVisibles = signal<Record<string, boolean>>({});
   readonly cardsColapsadas = signal<Record<string, boolean>>({});
@@ -174,6 +175,7 @@ export class NutrientTable {
     const comida = this.comida();
     const esTotal = comida === 'total';
     const mostrarTodos = this.mostrarTodos();
+    const cdrrSodioMax = this.cdrrSodioMax();
     const resultado: TablaCategoria[] = [];
 
     const aguaTotal = Number(totales['Agua']) || 0;
@@ -204,7 +206,15 @@ export class NutrientTable {
             let color = 'var(--text-secondary)';
 
             const obj = esTotal ? 100 : (dist[comida] ?? 25);
-            const evalRes = evaluarMetaOLimite(numVal, base, obj, esTotal, Boolean(n.esLimite));
+            const evalRes = evaluarMetaOLimite(
+              numVal,
+              base,
+              obj,
+              esTotal,
+              Boolean(n.esLimite),
+              n.nombre,
+              cdrrSodioMax,
+            );
             if (evalRes.tieneMeta) {
               porcTxt = evalRes.porcTxt;
               color = evalRes.color;

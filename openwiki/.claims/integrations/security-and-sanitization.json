@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:784a4106bb4c9f0133c80d2e68aeb30c7002b6b1cd59fa0b72d00b07c941f51b",
+  "pageVersion": "sha256:fac21d81e2cddc26c525bda7efdd12662a67d483d4b7d699e55976e4d18391d9",
   "claims": [
     {
       "id": "sec-foods-prototype-guard",
       "statement": "foods.data.ts bloquea __proto__, constructor y prototype y valida Object.hasOwn al normalizar alimentos.",
       "evidence": [
         {
-          "resource": "repo://src/app/data/foods.data.ts#L1-L105",
-          "version": "repo-lines-v1:f6794a8c453a8428c7b83c34643df2ab9f8488d474f02868bd0f5d19bac4a330:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNzk4YWU0MjM4ODA4OGI5MTNiODkzMzYxYTE1YzVhYTA2ODEyZTdlN2JhZTQ3MjdjYTdmOWUyNWJlNzZlNzU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1Y2FmNzQ5ZWZlYWRkZTU1Y2YwYmI5NThmMzMyNzYxMTJlZGRkOGM5NjgzNTMwZTZjNTcxNmVhMzBlMDNiMzJiIn0"
+          "resource": "repo://src/app/data/foods.data.ts#L1-L95",
+          "version": "repo-lines-v1:35d328c22d41bcf95879c4947bfecf02765cd0e82b675618ccb3f54b1ee56424:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3OThhZTQyMzg4MDg4YjkxM2I4OTMzNjFhMTVjNWFhMDY4MTJlN2U3YmFlNDcyN2NhN2Y5ZTI1YmU3NmU3NTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2NzEyZWJlNWE0OTA1MjVkMmViZTM0ZDg5YTdmYTkzZTQ5MmY1NGM1M2MyYWQzMTc2YWIxNzM2MjBjMWM3OGEifQ"
         }
       ]
     },
@@ -17,12 +17,12 @@
       "statement": "NutritionStore aplica acotación numérica (MAX_PESO_ALIMENTO_G, MAX_NUTRIENTE_TOTAL), FORBIDDEN_KEYS y Object.hasOwn al sanitizar perfiles, ingestas y lluviasIniciadas persistidas.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L34-L45",
+          "resource": "repo://src/app/services/nutrition-store.ts#L39-L50",
           "version": "repo-lines-v1:d2ad190350e5b0096820f1726a99be37849f0334a9d924ae1babc23f7e88cf94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNThlNmI5ZjU0ZWNiMmNhZDJjODIwM2ViZWVkYzkyZDQ1ZGE2YjZlOWQ2N2U4ZGY3YjEyNWNhYTc3NzY4YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZDI4M2RmMmI5NmY4MGM1YWU1NTA4MjgyODhkMmY1N2Q0NzgwNTg3ZDFmM2VkOWZkNDVhYzVlYzU0YzBmOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZTQ2NDA5YWU4Zjg3NjQxZmYyODdjY2M0MzA2ZmEzZGEyZmI2N2JjNGViOTkwMWM0OTM5OTMzOTg5MThjNzgifQ"
         },
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L501-L804",
-          "version": "repo-lines-v1:2905680b7397d7026a377fd9b928d9f778d365448ae53ccfae5c40f18f1975c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4Y2QyMTFlZmRhNGFjYzk3MmNhYjIxNjI1Zjk5ZjNiZjFhNzk1NzI1NWQ1OTM0MGI0M2IwOGM0MjIyMmFkMmM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMGNhNzE4NWE2NzAzNjEzMzA1MzcwNDI3ZGY2YjUxMjE4MzAyMDJlYTc2N2QxNWZmYmUyZDY0Mjc4OGFjNzI4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NDdhZGNjM2QyOTBiN2QwODA0ZjQ0ZmUwMGZhMDIyZTUzMGI1N2Q5Y2Y3OGIzYmJkOTBmM2ZiYjhhOTAzZmVhIn0"
+          "resource": "repo://src/app/services/nutrition-store.ts#L501-L820",
+          "version": "repo-lines-v1:a28f43706eaa70e20bde53d6d5bafccabb378713f004fbcb6f1b714c41c2d0e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NGNjM2M1ZjgxMDczMzg2YWZjYjM4MDk5YmQ0NDM4NjIxMmJjOTA1YTlmNTk3YTQxYTU4NjQzMTg5YWQ5YjQ2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxNjRkZDMzZWYxYjc4OTQ1NTljODk3MzU3OTQxYmE0MmMzZTAyOTA2NmQ5YzliMWNkNzMwOTY2MWRiNzZhYWMxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1Yjc1NTFhNzNmNmEwNGVjZGMwMTk2M2I4NDUwZjU5NWFhODFhZTA0NjA0YTljZDYyN2JmYTY4NDkwZmQxNDVmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiOTEwODI0YjVjMDhmOTkzZGEzOWQ3ZTM2MTM3YWVkMjE2MzMyOWIwYTdhZWIxZjYxOWY0MzJlZGFmYTE0NjYzIn0"
         }
       ]
     },
@@ -41,8 +41,8 @@
       "statement": "AGENTS.md prohíbe bypassSecurityTrust* y exige Object.hasOwn más bloqueo de claves prototipo sobre las 5 claves de localStorage y toda deserialización JSON.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L27-L45",
-          "version": "repo-lines-v1:7ff2dfe0ee52911f4072369f67d0da6b0a8a197591b69772b7f43ecdb72f55ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMTdjZTgyYzQ5Yjg5YWJhNDNhNTBkZTQyNjUxY2M0YmE3MDJhZDY2NGY2OGEwYWFiOWU1MmNkZGQ2ZmM5NGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNzg2YjhjMDg0MmY1Yjg5ZDc5NzUyMjE5YjU2YmZkNDMzOTYzZmRjMDA4Y2JjZGVmZWZmNGQxZDJmMjY4NzMifQ"
+          "resource": "repo://AGENTS.md#L27-L48",
+          "version": "repo-lines-v1:9843ff4a42f4f41b69d5f7f31355e99c210227a227778c038c8cfda9f67b680a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTRkYzQzNzMxZmNmY2I4MTU2NTg0ZDRjODFjN2UwYjY0ZDM2ZDA3YTcxYmEyYzk3NDE1MGM0OTNkMTBkNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZTc1YTI4MDllYThlM2Q1NmQ2MTU2N2ZmZTllNzk5OGZkNzA2OTY2NTQ5OWYyNDM0YmU3MDhlYzBiZGI3ZGYifQ"
         }
       ]
     },
@@ -51,8 +51,8 @@
       "statement": "custom-meal.utils.ts sanea ítems y comidas guardadas bloqueando FORBIDDEN_KEYS con cotas estrictas, openwiki-markdown.ts bloquea esquemas javascript:/data:/vbscript: y rutas raíz /, y EditableInput sanitiza entrada y pegado en inputs.",
       "evidence": [
         {
-          "resource": "repo://src/app/utils/custom-meal.utils.ts#L393-L469",
-          "version": "repo-lines-v1:6177b4ff38c3651c6492f72df24dd88bd6847feed157a7074106211b97d99d1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMDU4MDYwNzBkNjdmOGM0YTJjZWEyY2Y4NTA0OGY5Mzg2NzBiMTU4NWMyODMxYzdhZTAwMTVjYTk2MTJlNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5M2JkN2FjMDQ3MzM5NDFkNTFkMWQ5OGU2MWVjMGNjYTNlNWQxZDVjN2M1YjA2MjNmZWJjYWNmOTBhOWQ5M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0YjM2NTE0ZjhlNmE4YzYzODc1YzQ0OTFhNjViMjVhOWFiZDMyMWQ5M2ZkYTlmMzJiZDVhMzM0NzE0YzY4YWEifQ"
+          "resource": "repo://src/app/utils/custom-meal.utils.ts#L397-L474",
+          "version": "repo-lines-v1:ab934f1331319777049a3c211267bccfcb35ae11a3a0cbbb2887fbdd079f354f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMDU4MDYwNzBkNjdmOGM0YTJjZWEyY2Y4NTA0OGY5Mzg2NzBiMTU4NWMyODMxYzdhZTAwMTVjYTk2MTJlNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5M2JkN2FjMDQ3MzM5NDFkNTFkMWQ5OGU2MWVjMGNjYTNlNWQxZDVjN2M1YjA2MjNmZWJjYWNmOTBhOWQ5M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3NGIyZTBlOTc4NjEyNzQ3M2QzNzEwZTg0ODM2NmVlYzY3YzJjODczNTcyZjg3YjgyYjBiZTBmNDc3YTEyYzUifQ"
         },
         {
           "resource": "repo://src/app/components/openwiki-modal/openwiki-markdown.ts#L61-L116",
@@ -63,10 +63,24 @@
           "version": "repo-lines-v1:34fa27f82658fcf01be4510f88e0a89e16f7ae58d535127ba94cd412ec650d64:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4OWZkNTUwMWQzMWEyNzdmZDQzNTRkNjY4NmM4MzE1ODY1MmUxODA2NWZlYTQ5YmJhOGEyZjYwOGNkMDAzNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyZjgwMWY5YTg4ZGY0ZDU0MGNlYTQ4YjVlNmRkZDhhNDg4YzA0OTJjZjViMTczOWM1ZmQzZDk1NTQ0OWI3NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNDNmOTFjNzFhYjZmNDMzMjAxZDBhZTRkNGQ5YWQ4MzFlMDQ5ZmJlNmM2ZmU4YTZlNDQyOWZhZmU3MDM0ZTYifQ"
         }
       ]
+    },
+    {
+      "id": "sec-vdr-referencias-prototype-guard",
+      "statement": "vdr-referencias.utils.ts utiliza mapas sin prototipo (Object.create(null)), FORBIDDEN_KEYS y Object.hasOwn al indexar grupos DRI y acotar peso/talla y excesos UL.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/utils/vdr-referencias.utils.ts#L99-L157",
+          "version": "repo-lines-v1:fd478a9715f2be97bfe0187aeab7a0db10f72845d5aa02f898cd26859d248057:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYjFmYTdhMTZmMTBiYWI0NmM0ZjUwMGZjYzg0MTFjNGE3ZjJkNTdkYjI2OGVkNjUyNTZiODZlNWIwMjJjZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDJhNDY5NDVmZWMwMTVjZGE1NzVhYTQ0MTgyZTI3ZjBhNzUzZTJmYjA1NWU0MDUxZWE0M2Q0OGJjMmJjN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyOTM1ZGU4NTVlYjBiYWEwMTFjMzI3NDhmNTIyNzMyYjUwZTBkOWE4NjQ5N2Y5MTY4YjRmY2M1ZmU2ZWRmMWYifQ"
+        },
+        {
+          "resource": "repo://src/app/utils/vdr-referencias.utils.ts#L260-L414",
+          "version": "repo-lines-v1:4c4d97704aeeb5e07f57b4ec63bcc36003e99eb715f56a2a0083194217c85288:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlOTY4ZWFhODQzYzVmNTUyMWYyNjQxYTUwN2ZjMDY4ZjhjMWY5ZTBlMzA1ZjE3MjI2ODNjNzc3N2RhNTQxODIzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }

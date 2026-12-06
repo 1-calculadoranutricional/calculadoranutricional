@@ -1,28 +1,32 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:643aa3b70198e1f82599af16ed828cb741766c22e105ec0a87d5d85cdddac3cc",
+  "pageVersion": "sha256:957b7578212b96b9425083cd69bb7d479387b8ff6fb7b9ac86094c077e546ee1",
   "claims": [
     {
       "id": "test-app-spec-integration",
-      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario (sin foco automático en el input de nombre al crear o editar perfil, título dinámico en header h1 y perfil sin emoji en RightSidebar), títulos de MealPage y TotalPage con nombre del perfil activo e icono de comida/resumen, ejecución de irAHoy() desde el título Historial de Comidas sin botón Hoy y alternancia de vista solo perfil desde el título Perfiles (#btn-toggle-vista-perfiles) sin botón de ojo, selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, compartir con checklist AlertModal (tipo info, color por comida, sin emojis), creación de comidas con buscador y ManualEditor directo en #editor-custom-meal con coordinación de dock flotante y tarjeta Nutrientes y Alimentos (y en MealPage con columna Nutriente / Alimento), filtrado de alimentos propios y comidas bajo Alimentos y comidas preservando 21 categorías base vacías y orden de acciones en MealPage (Guardar como comida o alimento antes de Compartir comida entre perfiles) con diálogo de elección hacia CustomFoodModal o CustomMealModal, migración v2/v1 anti-prototipos, límites no esenciales, presets clínicos, interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
+      "statement": "app.spec.ts verifica de extremo a extremo perfiles multiusuario (sin foco automático en el input de nombre al crear o editar perfil, título dinámico en header h1 y perfil sin emoji en RightSidebar), títulos de MealPage y TotalPage con nombre del perfil activo e icono de comida/resumen, ejecución de irAHoy() desde el título Historial de Comidas sin botón Hoy y alternancia de vista solo perfil desde el título Perfiles (#btn-toggle-vista-perfiles) sin botón de ojo, selección y limpieza con el calendario Material de BirthDatePicker (ícono izquierdo y cruz derecha) sincronizando edad, reordenamiento de borde a borde a 290 px, nombres divididos en dos líneas e ícono monocromo en LeftSidebar, la quinta tarjeta TotalSection (#card-total) con >= 2 comidas, división/reversión de comidas, compartir con checklist AlertModal (tipo info, color por comida, sin emojis), creación de comidas con buscador y ManualEditor directo en #editor-custom-meal con coordinación de dock flotante y tarjeta Nutrientes y Alimentos (y en MealPage con columna Nutriente / Alimento), filtrado de alimentos propios y comidas bajo Alimentos y comidas preservando 21 categorías base vacías y orden de acciones en MealPage (Guardar como comida o alimento antes de Compartir comida entre perfiles) con diálogo de elección hacia CustomFoodModal o CustomMealModal, migración v2/v1 anti-prototipos, tarjeta oficial DRI/NASEM 2023/OMS/EFSA en VdrPanel y Nutrientes no esenciales limpio sin presets, doble banda AI-CDRR de Sodio (Na), interpolación sin rebote de DrawerController y renderizado en ventana de EmojiPicker.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.spec.ts#L1154-L2736",
-          "version": "repo-lines-v1:81297f41e9febd0d8ef51b50c0639ccc642749037f2f9fa36120efba8f8e92b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU4MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBhZGU3MjFiMWJiNjQ4ZDhmMDA2ZmE4MzUzYzUzYWQ5YTU3OTA3ZDVhY2NlMzBlNTAwODk2OWRlZDZmMjRmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://src/app/app.spec.ts#L1146-L2766",
+          "version": "repo-lines-v1:ff6c10c9cab14b6525473a40084b135c212de625d9e7d6f85d36a743d5a24930:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYyMSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQzYjcxNjdiMWRiNWZiZWE2OWY1OWE1Mzc0MjMzYTUxOGZhOTI4YTc5YWJkMTQ3ZTI3NjdhYjUzMmJhZmQyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTAyOWFlMTY2MTg0NjJjMjdiMTA5MjY5NjUxMzIwMmRiZjU5YjI0NzlkYjM2YTFmMjllNTQ4NzU0YTIyYWJjOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
     {
       "id": "test-profile-logic-spec",
-      "statement": "profile-logic.spec.ts, tests/nutrition-utils.test.ts, tests/birth-date-utils.test.ts y tests/profile-drag.test.ts cubren calcularEdadDesdeTexto, soloLetras, dividirNombrePerfil, conversiones métricas, validación/formateo de fecha de nacimiento, solidos_totales, evaluarMetaOLimite y computeProfileDragStep.",
+      "statement": "profile-logic.spec.ts, tests/nutrition-utils.test.ts, tests/vdr-referencias.test.ts, tests/birth-date-utils.test.ts y tests/profile-drag.test.ts cubren calcularEdadDesdeTexto, soloLetras, dividirNombrePerfil, conversiones métricas, validación/formateo de fecha de nacimiento, solidos_totales, evaluarMetaOLimite con banda AI-CDRR, generarRecomendacionVdrOficial, detectarExcesosUl y computeProfileDragStep.",
       "evidence": [
         {
           "resource": "repo://src/app/utils/profile-logic.spec.ts#L1-L39",
           "version": "repo-lines-v1:3b1ccdba45dd69a64647484707ee445d841713de67158a2393477842f2748062:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMDA0ZjRhZmM1NWVhMDc5MDY5YTMwMjJlYjc3ZDVmNDdkZDQ0MDFhYTM0NWUzNDZmZDA3NmYwMTFmMjI3YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/nutrition-utils.test.ts#L1-L92",
-          "version": "repo-lines-v1:261b882a208bbb3342b3ab671d25a5435ba96450e28e65d752187b3314a988cb:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/nutrition-utils.test.ts#L1-L145",
+          "version": "repo-lines-v1:7cbc19f602290c30aea1d6a6f4b8ee86ed5cd1c5508454d050124f877c8d9992:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/vdr-referencias.test.ts#L1-L170",
+          "version": "repo-lines-v1:c846331047273cbc0952aec0844b9d0daef2ac679fca0101f3f795733b299434:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/birth-date-utils.test.ts#L1-L42",
@@ -36,11 +40,11 @@
     },
     {
       "id": "test-nutrients-data-spec-70",
-      "statement": "nutrients.data.spec.ts valida la taxonomía de 70 nutrientes, la exclusión de solidos_totales en foods.json, presets clínicos y carga asíncrona/reintento de FoodsCatalog.cargarAlimentos().",
+      "statement": "nutrients.data.spec.ts valida la taxonomía de 51 nutrientes (50 editables + solidos_totales), la exclusión de solidos_totales en foods.json, los pares DRI oficiales, migrarMapaNutrientesLegacy y carga asíncrona/reintento de FoodsCatalog.cargarAlimentos().",
       "evidence": [
         {
           "resource": "repo://src/app/data/nutrients.data.spec.ts#L1-L55",
-          "version": "repo-lines-v1:cf25da1230687edb9ff9fd661e306014edad4e1983571b4f8b2ce9489c409573:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTFhYjYzZGNkOTBlMjI3YTY5NmYyNzM3MTJhNGIxM2Y4Y2U4ZjU1ZWMyODA4ZDgxMDk1Zjk5OTA1MGM3YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YTM1M2Q0NTYxNzhjMTA0ZTk2NzMyZWZjOTQ3ZDZiNzJiYzdiZDJkZjJkOWNiM2FiOWJkZmM2YjQ2YjZjOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxZGVlYmY0NDUzYmM0OTYxYzk2NDBhODRiYWYwZDZhOGU2YTIwMDg5MjcyZTg3NjMxNzA4ZDI3YWUwMDljYTgifQ"
+          "version": "repo-lines-v1:c6cb4b13e1e3cfc7042216e8684c077762e63e4b122e6286d116ee9695f59d97:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTFhYjYzZGNkOTBlMjI3YTY5NmYyNzM3MTJhNGIxM2Y4Y2U4ZjU1ZWMyODA4ZDgxMDk1Zjk5OTA1MGM3YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzODBmZTNmMzBhMWJhOWZlMTU5OTYxOWIzZjc2Mjc4NjI3NDdlNTQxNWIwMDFjZWYyMzM2ZmRlMjkyZjVjZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MDQ1OTEzMTI1MjE5YTA2MzQ2MWIyZGYxMGI5NDEwNjAzMzIwNTIyMTM4NDAxMTU3YmEyOGY3NmRhMGM2NWYifQ"
         }
       ]
     },
@@ -63,8 +67,8 @@
           "version": "repo-lines-v1:aa4ba37a612bad2fc1c0de6c5bbe9763a06f2fc88898459e117d28c6cfff19e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWUxYWI2M2RjZDkwZTIyN2E2OTZmMjczNzEyYTRiMTNmOGNlOGY1NWVjMjgwOGQ4MTA5NWY5OTkwNTBjN2I0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0OTA5Y2Y4NmUwM2YwMDJiNzIwNTcwYTRlZmU1ODM3Njk5OTAyY2YxZDIyNDE2NWU0YjBlNzJiNmZmOTBjNTliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3M2NmYzk0MjY1OWE5Y2U2YjE4ODEzNGEzYzFmOWM2ZDI5MTBiZmQ0ZmJmMDc4M2JiODIzN2RjZjMyYjBhYzdmIn0"
         },
         {
-          "resource": "repo://tests/custom-meals.test.ts#L1-L258",
-          "version": "repo-lines-v1:cf405c13eae55501fc88841d8d9ed567c9b69cdcab9805584dd625965a747145:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/custom-meals.test.ts#L1-L274",
+          "version": "repo-lines-v1:f9c3f5b377b1baa1ce710749c7bff25132b642655b00af2961aaa9a74d18e5fa:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjc0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -125,6 +129,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }

@@ -21,10 +21,10 @@ sources:
     resource: "repo://src/app/data/nutrients.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T03:21:16.679Z"
+  at: "2026-12-06T05:23:12.846Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T03:21:16.679Z"
+    at: "2026-12-06T05:23:12.846Z"
 ---
 
 # Guía rápida de Calculadora Nutricional
@@ -46,7 +46,7 @@ flowchart LR
 
 - **Arranque sin `zone.js`:** [`appConfig`](../src/app/app.config.ts) registra únicamente `provideBrowserGlobalErrorListeners()` y `provideRouter(routes)`.
 - **Cuatro comidas fijas, historial diario y resumen total condicional:** `Desayuno`, `Almuerzo`, `Merienda` y `Cena` definidas en [`COMIDAS`](../src/app/data/nutrients.data.ts), navegables por fecha local desde `MealCalendar` (mostrando `.historial-banner` en fechas pasadas o futuras), más una quinta tarjeta multicolor ([`TotalSection`](../src/app/components/total-section/total-section.ts), `#card-total`) y la vista consolidada [`TotalPage`](../src/app/components/total-page/total-page.ts) habilitadas cuando al menos 2 comidas tienen alimentos cargados.
-- **70 nutrientes modelados:** 69 nutrientes editables definidos en `nutrients.json` más `Sólidos totales`, derivado dinámicamente (`peso - agua`). Ver [Modelo de nutrientes y composición](concepts/nutrients-and-composition-model.md).
+- **51 nutrientes modelados:** 50 nutrientes editables respaldados por DRI/OMS/EFSA en `nutrients.json` más `Sólidos totales`, derivado dinámicamente (`peso - agua`). Ver [Modelo de nutrientes y composición](concepts/nutrients-and-composition-model.md).
 
 ## Comandos y herramientas principales (Google AI Studio Build)
 
@@ -54,7 +54,7 @@ flowchart LR
 | --- | --- | --- |
 | Compilación y lint | `compile_applet` + `lint_applet` | Co-ejecutar en AI Studio Build (`npm run build` / `ng lint` + `--check --strict` en `package.json`) |
 | Pruebas Vitest | `npm test -- --watch=false` | Ejecuta 60 specs en 8 archivos con `jsdom` vía `run_command` |
-| Pruebas puras (`node:test`) | `npx --yes tsx --test tests/*.test.ts` | Ejecuta 36 tests en 7 archivos de utilidades vía `run_command` |
+| Pruebas puras (`node:test`) | `npx --yes tsx --test tests/*.test.ts` | Ejecuta 42 tests en 8 archivos de utilidades vía `run_command` |
 | Diagnóstico OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff` | Detecta deriva por archivo sin Git y archivos en `src/`/`tests/` sin cobertura |
 | Sincronizar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` | Recalcula claims, índices, manifiestos (`sourceFiles`) y `openwiki-graph.json` |
 | Verificar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check --strict` | Gate estricto ejecutado por `npm run lint` contra deriva o archivos sin cobertura |
@@ -62,7 +62,7 @@ flowchart LR
 
 ## Invariantes que no debes romper
 
-1. **Regla de los 70 nutrientes:** `Sólidos totales` **nunca** se persiste en `public/assets/data/foods.json`; se calcula en tiempo de ejecución mediante `calcularTotalesComida` o en `ManualEditor`.
+1. **Regla de los 51 nutrientes:** `Sólidos totales` **nunca** se persiste en `public/assets/data/foods.json`; se calcula en tiempo de ejecución mediante `calcularTotalesComida` o en `ManualEditor`.
 2. **Protección contra contaminación de prototipos:** Toda lectura de JSON o `localStorage` valida claves con `Object.hasOwn` y descarta `__proto__`, `constructor` y `prototype` ([Seguridad y sanitización](integrations/security-and-sanitization.md)).
 3. **Angular 21 estricto:** Prohibido importar `zone.js`, `FormsModule`/`ngModel`, `@angular/animations` o usar `bypassSecurityTrust*`.
 4. **Tabla accesible sin roturas de layout:** Nunca apliques `hidden="until-found"` sobre `<tr>` (mantén la clase `.hidden` en filas de descripción y aplica `hidden="until-found"` solo en contenedores `<div>`).

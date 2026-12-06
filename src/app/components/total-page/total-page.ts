@@ -120,6 +120,7 @@ import { NutrientTable } from '../nutrient-table/nutrient-table';
               [distribucionVdr]="distribucionVdr()"
               comida="total"
               [mostrarTodos]="false"
+              [cdrrSodioMax]="store.cdrrSodioActivo()"
               accentClass="meal-accent-multi"
             />
           </div>

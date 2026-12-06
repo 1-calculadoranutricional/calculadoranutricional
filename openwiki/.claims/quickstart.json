@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:43d6c06b0b3682bbb2cace52481c504608cf41af06bc3b40d0148b2a87b4110c",
+  "pageVersion": "sha256:c6e5f9bfc06df6d67251e54af99223de6bc464ce848d68d6db398f4883f68d9e",
   "claims": [
     {
       "id": "quickstart-zoneless-app-config",
@@ -48,17 +48,17 @@
     },
     {
       "id": "quickstart-invariants-agents",
-      "statement": "AGENTS.md documenta la regla de los 70 nutrientes, la protección de prototipos sobre 5 claves persistidas, aislamiento de tablas Material/OpenWiki, restricción de hidden=\"until-found\" sobre <tr> y la política Zoneless.",
+      "statement": "AGENTS.md documenta la regla de los 51 nutrientes, referencias VDR offline con banda dual de sodio, protección de prototipos sobre 5 claves persistidas, aislamiento de tablas Material/OpenWiki, restricción de hidden=\"until-found\" sobre <tr> y la política Zoneless.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L27-L45",
-          "version": "repo-lines-v1:7ff2dfe0ee52911f4072369f67d0da6b0a8a197591b69772b7f43ecdb72f55ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMTdjZTgyYzQ5Yjg5YWJhNDNhNTBkZTQyNjUxY2M0YmE3MDJhZDY2NGY2OGEwYWFiOWU1MmNkZGQ2ZmM5NGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNzg2YjhjMDg0MmY1Yjg5ZDc5NzUyMjE5YjU2YmZkNDMzOTYzZmRjMDA4Y2JjZGVmZWZmNGQxZDJmMjY4NzMifQ"
+          "resource": "repo://AGENTS.md#L25-L47",
+          "version": "repo-lines-v1:45fc7d403e83c2d8f20b895aeddb390154c8bddd9312ae8c49c2f7ea79bb7c59:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwOGRmYjkwZDY2OWUxMTViZWFiYmE3YzZlMTA0N2NkMzkwNGUzODgwZjIwMmYwNTQ1N2M5NjQxNTVmZTcyYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NzYzNTBiOWIyZWJiMWVmMGRlNjVlNDdiYmEzYjkwNDY5NmUwYmMwYzJlMWYyYTdjZmVlMjZjZDQxNjhiNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwOGEwOGIzNGQyZWNlZjgyMmQ2MWEwNWViNTliMzUwNmU1YjY5MDNlNDY0NjVmNGQ2MzFhNjUyZDk1MjE1Y2QifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }

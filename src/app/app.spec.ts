@@ -201,7 +201,7 @@ describe('App', () => {
     );
     expect(cards[2].textContent).toContain('Colina');
     expect(cards[2].textContent).not.toContain('Molibdeno (Mo)');
-    expect(cards[3].textContent).toContain('Colesterol');
+    expect(cards[3].textContent).toContain('Grasas saturadas');
 
     (host.querySelector('#btn-nutrientes-Desayuno') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -210,9 +210,10 @@ describe('App', () => {
     expect(cards.length).toBe(4);
     expect(cards[2].querySelector('.seccion-card-title')?.textContent).toContain('Micronutrientes');
     expect(cards[2].textContent).toContain('Molibdeno (Mo)');
-    expect(cards[2].textContent).toContain('L-Carnitina');
-    expect(cards[3].textContent).toContain('Purinas');
-    expect(cards[3].textContent).toContain('Oxalatos');
+    expect(cards[2].textContent).not.toContain('L-Carnitina');
+    expect(cards[3].textContent).toContain('Azúcares añadidos');
+    expect(cards[3].textContent).not.toContain('Purinas');
+    expect(cards[3].textContent).not.toContain('Oxalatos');
 
     const macroTables = Array.from(cards[1].querySelectorAll('table'));
     expect(macroTables.length).toBe(4);
@@ -235,24 +236,17 @@ describe('App', () => {
     expect(macroTables[0].textContent).toContain('Carbohidratos');
     expect(macroTables[0].textContent).toContain('Grasas totales');
     expect(macroTables[1].textContent).toContain('Aminoácidos esenciales');
-    expect(macroTables[1].textContent).toContain('Aminoácidos condicionalmente esenciales');
-    expect(macroTables[1].textContent).toContain('Arginina');
-    expect(macroTables[1].textContent).toContain('Cisteína');
-    expect(macroTables[1].textContent).toContain('Glutamina');
-    expect(macroTables[1].textContent).toContain('Glicina');
-    expect(macroTables[1].textContent).toContain('Prolina');
-    expect(macroTables[1].textContent).toContain('Serina');
-    expect(macroTables[1].textContent).toContain('Taurina');
-    expect(macroTables[1].textContent).toContain('Tirosina');
+    expect(macroTables[1].textContent).toContain('Metionina + Cisteína');
+    expect(macroTables[1].textContent).toContain('Fenilalanina + Tirosina');
+    expect(macroTables[1].textContent).not.toContain('Glutamina');
     expect(macroTables[2].textContent).toContain('Ácidos grasos esenciales');
-    expect(macroTables[2].textContent).toContain('Ácidos grasos condicionalmente esenciales');
-    expect(macroTables[2].textContent).toContain('ARA (ácido araquidónico)');
-    expect(macroTables[2].textContent).toContain('EPA (ácido eicosapentaenoico)');
+    expect(macroTables[2].textContent).toContain('Ácidos grasos omega-3 de cadena larga');
+    expect(macroTables[2].textContent).toContain('EPA + DHA');
     expect(macroTables[2].textContent).toContain('mg');
     expect(macroTables[3].textContent).toContain('Fibra total');
 
     const microTables = Array.from(cards[2].querySelectorAll('table'));
-    expect(microTables.length).toBe(4);
+    expect(microTables.length).toBe(3);
     expect(
       microTables.map((t) =>
         t.querySelector('.tabla-categoria-btn span:first-child')?.textContent?.trim(),
@@ -260,7 +254,6 @@ describe('App', () => {
     ).toEqual([
       'Vitaminas',
       'Minerales',
-      'Nutrientes condicionalmente esenciales tipo vitamina',
       'Nutriente esencial tipo vitamina',
     ]);
     microTables.forEach((t) => {
@@ -274,9 +267,7 @@ describe('App', () => {
     expect(microTables[1].textContent).toContain('Macrominerales');
     expect(microTables[1].textContent).toContain('Oligoelementos');
     expect(microTables[1].textContent).toContain('Cloruro (Cl)');
-    expect(microTables[2].textContent).toContain('L-Carnitina');
-    expect(microTables[2].textContent).toContain('Mioinositol');
-    expect(microTables[3].textContent).toContain('Colina');
+    expect(microTables[2].textContent).toContain('Colina');
 
     const cardToggle = cards[1].querySelector('.seccion-card-header-toggle') as HTMLButtonElement;
     cardToggle.click();
@@ -306,8 +297,8 @@ describe('App', () => {
     const editorCards = Array.from(host.querySelectorAll('#editor-Desayuno .seccion-card'));
     expect(editorCards.length).toBe(4);
     expect(editorCards[1].querySelectorAll('table').length).toBe(4);
-    expect(editorCards[2].querySelectorAll('table').length).toBe(4);
-    expect(editorCards[3].querySelectorAll('table').length).toBe(5);
+    expect(editorCards[2].querySelectorAll('table').length).toBe(3);
+    expect(editorCards[3].querySelectorAll('table').length).toBe(3);
     expect(
       host.querySelector('#vdr-Desayuno-Sólidos\\ totales')?.textContent?.trim(),
     ).toBe('—');
@@ -425,7 +416,7 @@ describe('App', () => {
     ui.openPanel('panel');
     fixture.detectChanges();
 
-    expect(host.querySelectorAll('#tabla-vdr .seccion-card').length).toBe(4);
+    expect(host.querySelectorAll('#tabla-vdr .seccion-card').length).toBe(5);
     const vdrEnergia = host.querySelector(
       '#tabla-vdr input[data-nutriente="Energía"]',
     ) as HTMLInputElement;
@@ -578,10 +569,10 @@ describe('App', () => {
     expect(celdaEnergia.textContent?.trim()).toBe('185');
     expect(celdaSolidos.textContent?.trim()).toBe('40');
 
-    inputMacro('Cisteína', '500');
+    inputMacro('Metionina + Cisteína', '500');
     inputMacro('Fibra total', '4');
-    inputMacro('EPA (ácido eicosapentaenoico)', '250');
-    // Carbohidratos (10 g) > Fibra total (4 g), Grasas totales (5 g) > EPA (0.25 g), Proteínas (25 g) > Cisteína (0.5 g) => solidos stays 40 g
+    inputMacro('EPA + DHA', '250');
+    // Carbohidratos (10 g) > Fibra total (4 g), Grasas totales (5 g) > EPA+DHA (0.25 g), Proteínas (25 g) > Met+Cis (0.5 g) => solidos stays 40 g
     expect(celdaSolidos.textContent?.trim()).toBe('40');
 
     const selSolidos = host.querySelector(
@@ -603,7 +594,7 @@ describe('App', () => {
     expect(totalesDespues['Proteínas']).toBeCloseTo(12.56 + 25, 2);
     expect(totalesDespues['Carbohidratos']).toBeCloseTo(0.72 + 10, 2);
     expect(totalesDespues['Grasas totales']).toBeCloseTo(9.51 + 5, 2);
-    expect(totalesDespues['EPA (ácido eicosapentaenoico)']).toBeCloseTo(250, 2);
+    expect(totalesDespues['EPA + DHA']).toBeCloseTo(58 + 250, 2);
     expect(celdaEnergia.textContent?.trim()).toBe('0.00');
     expect(celdaSolidos.textContent?.trim()).toBe('0.00');
     expect(selSolidos.value).toBe('g');
@@ -703,7 +694,7 @@ describe('App', () => {
     };
 
     setManualCell('Proteínas', '25');
-    setManualCell('EPA (ácido eicosapentaenoico)', '250');
+    setManualCell('EPA + DHA', '250');
     setManualCell('Agua', '250');
     setManualCell('Vitamina B12 (cobalamina)', '2.4');
 
@@ -731,7 +722,7 @@ describe('App', () => {
     expect(totalesDesayuno['Energía']).toBeCloseTo(100, 2);
     expect(totalesDesayuno['Sólidos totales']).toBeCloseTo(25.25, 2);
     expect(totalesDesayuno['Agua']).toBeCloseTo(250, 2);
-    expect(totalesDesayuno['EPA (ácido eicosapentaenoico)']).toBeCloseTo(250, 2);
+    expect(totalesDesayuno['EPA + DHA']).toBeCloseTo(250, 2);
     expect(totalesDesayuno['Vitamina B12 (cobalamina)']).toBeCloseTo(2.4, 2);
     expect(store.compartirResultados('Desayuno')).toContain('Sólidos totales: 25.25 g (5.1%)');
 
@@ -1000,7 +991,7 @@ describe('App', () => {
       .querySelector('#custom-food input[data-nutriente="Histidina"]')
       ?.closest('tr') as HTMLElement;
     const epaRow = host
-      .querySelector('#custom-food input[data-nutriente="EPA (ácido eicosapentaenoico)"]')
+      .querySelector('#custom-food input[data-nutriente="EPA + DHA"]')
       ?.closest('tr') as HTMLElement;
     expect(histidinaRow?.classList.contains('hidden')).toBe(false);
     expect(epaRow?.classList.contains('hidden')).toBe(false);
@@ -1152,7 +1143,7 @@ describe('App', () => {
     expect(catalog.alimentosPersonalizados().length).toBe(0);
   });
 
-  it('should support Nutrientes no esenciales limits with inverted colors, zero-limit tolerance, VDR presets, and 7 kcal/g alcohol energy', async () => {
+  it('should load official DRI/NASEM 2023/WHO VDRs with age/sex/PAL, expose official links, keep Nutrientes no esenciales clean, evaluate Sodium dual-band, and enforce 0-limits', async () => {
     const fixture = TestBed.createComponent(App);
     const ui = TestBed.inject(UiOverlay);
     const store = TestBed.inject(NutritionStore);
@@ -1160,49 +1151,90 @@ describe('App', () => {
 
     const host: HTMLElement = fixture.nativeElement;
 
-    // 1. Open VdrPanel -> verify Nutrientes no esenciales card, Límite% header, presets, and explicit 0 limit
+    // Seed active profile age (35 años -> auto-maps to 31-50y) without mutating profile biological sex
+    store.guardarPerfil({
+      nombreInput: 'Laura',
+      emoji: '👩',
+      fechaNacimiento: '15/06/1991',
+      edad: 35,
+      peso: 60,
+      altura: 165,
+      editandoKey: null,
+    });
+    fixture.detectChanges();
+
+    // 1. Open VdrPanel -> verify header reference card, clean Nutrientes no esenciales (no presets), Límite% headers, and links
     ui.openPanel('panel');
     fixture.detectChanges();
 
     const vdrCards = Array.from(host.querySelectorAll('#tabla-vdr .seccion-card'));
-    expect(vdrCards.length).toBe(4);
+    expect(vdrCards.length).toBe(5);
     expect(
       vdrCards.some((card) => card.querySelector('.seccion-meal-icon')?.classList.contains('google-gradient')),
     ).toBe(false);
-    expect(vdrCards[3].querySelector('.seccion-card-title')?.textContent).toContain(
+    expect(vdrCards[0].classList.contains('vdr-ref-card')).toBe(true);
+    expect(vdrCards[4].querySelector('.seccion-card-title')?.textContent).toContain(
       'Nutrientes no esenciales',
     );
-    const nonEssHeaders = Array.from(vdrCards[3].querySelectorAll('table thead th:last-child')).map(
+    expect(vdrCards[4].querySelector('.vdr-presets-box')).toBeNull();
+
+    const nonEssHeaders = Array.from(vdrCards[4].querySelectorAll('table thead th:last-child')).map(
       (th) => th.textContent?.trim(),
     );
-    expect(nonEssHeaders).toEqual(['Límite%', 'VDR%', 'Límite%', 'Límite%', 'Límite%']);
+    expect(nonEssHeaders).toEqual(['Límite%', 'Límite%', 'Límite%']);
 
-    // Set Energía to 2000 kcal and click "Control lipídico" preset
+    // Verify official links use safe external attributes
+    const sourceLinks = Array.from(host.querySelectorAll('#tabla-vdr .vdr-ref-source-link'));
+    expect(sourceLinks.length).toBeGreaterThanOrEqual(6);
+    for (const a of sourceLinks) {
+      expect(a.getAttribute('href')).toMatch(/^https:\/\//);
+      expect(a.getAttribute('target')).toBe('_blank');
+      expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+
+    // Age 35 auto-mapped to 31-50y; select Femenino + Activo -> click "Cargar recomendación oficial"
+    const grupoSel = host.querySelector('#vdr-ref-grupo') as HTMLSelectElement;
+    expect(grupoSel.value).toBe('31-50y');
+
+    (host.querySelector('#vdr-ref-sexo-f') as HTMLButtonElement).click();
+    (host.querySelector('#tabla-vdr button[data-pal="activo"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    (host.querySelector('#btn-cargar-vdr-oficial') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
     const vdrEnergia = host.querySelector(
       '#tabla-vdr input[data-nutriente="Energía"]',
     ) as HTMLInputElement;
-    vdrEnergia.value = '2000';
-    vdrEnergia.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    (host.querySelector('#tabla-vdr button[data-preset="control_lipidico"]') as HTMLButtonElement).click();
-    fixture.detectChanges();
-
-    const vdrColesterol = host.querySelector(
-      '#tabla-vdr input[data-nutriente="Colesterol"]',
+    const vdrHierro = host.querySelector(
+      '#tabla-vdr input[data-nutriente="Hierro (Fe)"]',
+    ) as HTMLInputElement;
+    const vdrSodio = host.querySelector(
+      '#tabla-vdr input[data-nutriente="Sodio (Na)"]',
+    ) as HTMLInputElement;
+    const vdrAlcohol = host.querySelector(
+      '#tabla-vdr input[data-nutriente="Alcohol (etanol)"]',
     ) as HTMLInputElement;
     const vdrTrans = host.querySelector(
       '#tabla-vdr input[data-nutriente="Grasas trans"]',
     ) as HTMLInputElement;
-    expect(vdrColesterol.value.trim()).toBe('200');
-    expect(vdrTrans.value.trim()).toBe('0');
-    expect(vdrTrans.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('Lím. 0');
+    const vdrSat = host.querySelector(
+      '#tabla-vdr input[data-nutriente="Grasas saturadas"]',
+    ) as HTMLInputElement;
 
-    // Now test explicit 0 limit for Colesterol (strict/elderly case) and keep Grasas saturadas = 16
-    vdrColesterol.value = '0';
-    vdrColesterol.dispatchEvent(new Event('input'));
+    expect(Number(vdrEnergia.value)).toBeGreaterThan(1900);
+    expect(vdrHierro.value.trim()).toBe('18');
+    expect(vdrSodio.value.trim()).toBe('1500');
+    expect(vdrAlcohol.value.trim()).toBe('0');
+    expect(vdrAlcohol.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('Lím. 0');
+
+    // Explicit 0 limit for Grasas trans while preserving Grasas saturadas limit = 20
+    vdrTrans.value = '0';
+    vdrTrans.dispatchEvent(new Event('input'));
+    vdrSat.value = '20';
+    vdrSat.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(vdrColesterol.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('Lím. 0');
+    expect(vdrTrans.closest('tr')?.querySelectorAll('td')[3].textContent?.trim()).toBe('Lím. 0');
 
     (host.querySelector('#panel .btn-guardar-icono') as HTMLButtonElement).click();
     await new Promise((r) => setTimeout(r, 220));
@@ -1211,11 +1243,13 @@ describe('App', () => {
     await new Promise((r) => setTimeout(r, 130));
     fixture.detectChanges();
 
-    expect(store.vdr()['Colesterol']).toBe(0);
+    expect(store.vdr()['Hierro (Fe)']).toBe(18);
+    expect(store.vdr()['Sodio (Na)']).toBe(1500);
     expect(store.vdr()['Grasas trans']).toBe(0);
-    expect(store.vdr()['Grasas saturadas']).toBeCloseTo(15.56, 2);
+    expect(store.vdr()['Grasas saturadas']).toBe(20);
+    expect(store.vdr()['Alcohol (etanol)']).toBe(0);
 
-    // 2. Eat 100g arroz blanco cocido (Colesterol = 0, Grasas saturadas = 0.077 g) in Desayuno (25% dist)
+    // 2. Eat 100g arroz blanco cocido (Sodio = 1 mg -> low healthy sodium must stay green!)
     const arroz = ALIMENTOS.find((a) => a.id === 'arroz_blanco_cocido')!;
     store.agregarAlimento('Desayuno', arroz, 100);
     fixture.detectChanges();
@@ -1223,50 +1257,46 @@ describe('App', () => {
     (host.querySelector('#card-Desayuno') as HTMLElement).click();
     fixture.detectChanges();
 
+    const rowPorNombreEn = (card: HTMLElement, nombre: string) =>
+      Array.from(card.querySelectorAll('tbody tr:not(.descripcion-nutriente)')).find(
+        (tr) => tr.querySelector('.nombre-nutriente button')?.textContent?.trim() === nombre,
+      ) as HTMLElement;
+
+    const microCard = Array.from(host.querySelectorAll('#tabla-Desayuno .seccion-card')).find((c) =>
+      c.querySelector('.seccion-card-title')?.textContent?.includes('Micronutrientes'),
+    ) as HTMLElement;
+    const sodiumLowRow = rowPorNombreEn(microCard, 'Sodio (Na)');
+    expect(sodiumLowRow).toBeTruthy();
+    expect(sodiumLowRow.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--green)');
+
+    // 3. Add manual sodium exceeding meal CDRR share (Desayuno 25% of 2300 mg = 575 mg): +700 mg -> red!
+    store.agregarItemManual('Desayuno', 'Sodio (Na)', 700, 'mg', 700);
+    fixture.detectChanges();
+    const sodiumHighRow = rowPorNombreEn(microCard, 'Sodio (Na)');
+    expect(sodiumHighRow.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--red)');
+
+    // 4. Eat 100g huevo entero crudo (Grasas trans = 0.038 g -> Excedido red against 0 limit)
     const nonEssCard = Array.from(host.querySelectorAll('#tabla-Desayuno .seccion-card')).find(
       (c) => c.querySelector('.seccion-card-title')?.textContent?.includes('Nutrientes no esenciales'),
     ) as HTMLElement;
-    expect(nonEssCard).toBeTruthy();
-
-    const rowPorNombre = (nombre: string) =>
-      Array.from(nonEssCard.querySelectorAll('tbody tr:not(.descripcion-nutriente)')).find((tr) =>
-        tr.querySelector('.nombre-nutriente button')?.textContent?.trim() === nombre,
-      ) as HTMLElement;
-
-    const colRowArroz = rowPorNombre('Colesterol');
-    expect(colRowArroz).toBeTruthy();
-    expect(colRowArroz.querySelectorAll('td')[3].textContent?.trim()).toBe('0.0%');
-    expect(colRowArroz.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--green)');
-
-    const satRowArroz = rowPorNombre('Grasas saturadas');
-    expect(satRowArroz.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--green)');
-
-    // 3. Eat 100g huevo entero crudo (Colesterol = 372 mg -> Excedido red; Grasas saturadas = 3.126 g -> 20.6% green; Grasas trans = 0.038 g -> Excedido red)
     store.agregarAlimento('Desayuno', ALIMENTOS[0], 100);
     fixture.detectChanges();
 
-    const colRowHuevo = rowPorNombre('Colesterol');
-    expect(colRowHuevo.querySelectorAll('td')[3].textContent?.trim()).toBe('Excedido');
-    expect(colRowHuevo.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--red)');
+    const transRowHuevo = rowPorNombreEn(nonEssCard, 'Grasas trans');
+    expect(transRowHuevo.querySelectorAll('td')[3].textContent?.trim()).toBe('Excedido');
+    expect(transRowHuevo.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--red)');
 
-    // Compartir resultados uses ✔️ / ❌ for limit nutrients
     const compartido = store.compartirResultados('Desayuno');
-    expect(compartido).toContain('❌ Colesterol: 372 mg (Excedido)');
+    expect(compartido).toContain('❌ Sodio (Na):');
+    expect(compartido).toContain('❌ Grasas trans:');
 
-    // 4. Test yellow approaching threshold (90-100% of meal share = 22.5%-25% for Desayuno) and 7 kcal/g alcohol in ManualEditor
-    store.actualizarVDR({
-      'Grasas saturadas': 20,
-      'Grasas monoinsaturadas': 30,
-      Colesterol: 300,
-    });
+    // 5. Test yellow approaching threshold (90-100% of meal share = 22.5%-25% for Desayuno) and 7 kcal/g alcohol in ManualEditor
     store.vaciarComidas();
     // 4.8 g sat fat / 20 g = 24.0% (between 22.5% and 25% -> yellow)
     store.agregarItemManual('Desayuno', 'Grasas saturadas', 4.8, 'g', 4.8);
-    // 35 g MUFA / 30 g = 116.7% -> esLimite = false, standard VDR% applies
-    store.agregarItemManual('Desayuno', 'Grasas monoinsaturadas', 35, 'g', 35);
     fixture.detectChanges();
 
-    const satYellowRow = rowPorNombre('Grasas saturadas');
+    const satYellowRow = rowPorNombreEn(nonEssCard, 'Grasas saturadas');
     expect(satYellowRow.querySelectorAll('td')[3].textContent?.trim()).toBe('24.0%');
     expect(satYellowRow.querySelectorAll('td')[3].getAttribute('style')).toContain('var(--yellow)');
 

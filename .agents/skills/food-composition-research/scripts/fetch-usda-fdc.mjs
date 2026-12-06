@@ -39,24 +39,18 @@ const DIRECT_MAP = {
   '503': 'isoleucina',
   '504': 'leucina',
   '505': 'lisina',
-  '506': 'metionina',
-  '508': 'fenilalanina',
+  '506': '_metionina',
+  '507': '_cisteina', // SR Legacy Cystine
+  '526': '_cisteina', // Foundation Cysteine
+  '508': '_fenilalanina',
+  '509': '_tirosina',
   '502': 'treonina',
   '501': 'triptofano',
   '510': 'valina',
-  '511': 'arginina',
-  '507': 'cisteina', // SR Legacy Cystine
-  '526': 'cisteina', // Foundation Cysteine
-  // NEVER map 515 (Glutamic acid / Glx) to glutamina!
-  '516': 'glicina',
-  '517': 'prolina',
-  '518': 'serina',
-  '509': 'tirosina',
   '851': 'omega_3_ala', // PUFA 18:3 n-3 c,c,c (ALA) preferred
   '675': 'omega_6_la', // PUFA 18:2 n-6 c,c preferred
-  '620': 'ara',
-  '629': 'epa',
-  '621': 'dha',
+  '629': '_epa',
+  '621': '_dha',
   '320': 'vitamina_a', // RAE
   '328': 'vitamina_d', // µg (D2+D3)
   '323': 'vitamina_e', // alpha-tocopherol
@@ -83,12 +77,7 @@ const DIRECT_MAP = {
   '421': 'colina',
   '606': 'grasas_saturadas',
   '605': 'grasas_trans',
-  '601': 'colesterol',
-  '645': 'grasas_monoinsaturadas',
-  '646': 'grasas_poliinsaturadas',
-  '269': 'azucares_totales',
   '539': 'azucares_anadidos',
-  '212': 'fructosa',
   '221': 'alcohol',
   '262': 'cafeina',
 };
@@ -171,26 +160,51 @@ function extractMapped(fdcJson) {
     }
   }
 
+  const PAIR_TARGET = {
+    _metionina: 'metionina_cisteina',
+    _cisteina: 'metionina_cisteina',
+    _fenilalanina: 'fenilalanina_tirosina',
+    _tirosina: 'fenilalanina_tirosina',
+    _epa: 'epa_dha',
+    _dha: 'epa_dha',
+  };
+
   const mapped = {};
   for (const [num, id] of Object.entries(DIRECT_MAP)) {
     const entry = byNumber.get(num);
     if (entry !== undefined) {
-      const dstUnit = targetUnits.get(id) || '';
+      const dstId = PAIR_TARGET[id] || id;
+      const dstUnit = targetUnits.get(dstId) || '';
       const conv = convertToTargetUnit(entry.amount, entry.unit, dstUnit, `${id} (USDA ${num})`);
       if (conv.value !== null) {
-        mapped[id] = conv.value;
+        if (PAIR_TARGET[id]) {
+          mapped[id] = conv.value;
+        } else {
+          mapped[dstId] = conv.value;
+        }
       } else if (conv.warning) {
         notes.push(conv.warning);
       }
     }
   }
 
-  // Fallbacks only when preferred specific USDA nutrient is absent
-  if (mapped.azucares_totales === undefined && byNumber.has('269.3')) {
-    const entry = byNumber.get('269.3');
-    const conv = convertToTargetUnit(entry.amount, entry.unit, 'g', 'azucares_totales (USDA 269.3)');
-    if (conv.value !== null) mapped.azucares_totales = conv.value;
+  if (mapped._metionina !== undefined || mapped._cisteina !== undefined) {
+    mapped.metionina_cisteina = roundClean((mapped._metionina ?? 0) + (mapped._cisteina ?? 0));
   }
+  if (mapped._fenilalanina !== undefined || mapped._tirosina !== undefined) {
+    mapped.fenilalanina_tirosina = roundClean((mapped._fenilalanina ?? 0) + (mapped._tirosina ?? 0));
+  }
+  if (mapped._epa !== undefined || mapped._dha !== undefined) {
+    mapped.epa_dha = roundClean((mapped._epa ?? 0) + (mapped._dha ?? 0));
+  }
+  delete mapped._metionina;
+  delete mapped._cisteina;
+  delete mapped._fenilalanina;
+  delete mapped._tirosina;
+  delete mapped._epa;
+  delete mapped._dha;
+
+  // Fallbacks only when preferred specific USDA nutrient is absent
   if (mapped.energia === undefined && byNumber.has('268')) {
     const entry = byNumber.get('268');
     const conv = convertToTargetUnit(entry.amount, entry.unit || 'kJ', 'kcal', 'energia (USDA 268)');
@@ -250,13 +264,6 @@ function extractMapped(fdcJson) {
       const conv = convertToTargetUnit(amount, unit || 'mg', 'mg', 'cloruro');
       if (conv.value !== null) mapped.cloruro = conv.value;
     }
-  }
-
-  if (byNumber.has('515')) {
-    const glx = byNumber.get('515');
-    notes.push(
-      `USDA 515 (Glutamic acid / Glx) = ${glx.amount} ${glx.unit || 'g'} (deliberately NOT mapped to glutamina)`,
-    );
   }
 
   mapped._notes = notes;
@@ -353,30 +360,21 @@ function printPreflightAudit(comp) {
     'isoleucina',
     'leucina',
     'lisina',
-    'metionina',
-    'fenilalanina',
+    'metionina_cisteina',
+    'fenilalanina_tirosina',
     'treonina',
     'triptofano',
     'valina',
-    'arginina',
-    'cisteina',
-    'glicina',
-    'prolina',
-    'serina',
-    'tirosina',
   ];
   const aaSumG = aaIds.reduce((s, id) => s + (comp[id] ?? 0) / 1000, 0);
   const aaPct = prot > 0 ? (aaSumG / prot) * 100 : 0;
 
-  const fibPlusSug = (comp.fibra_total ?? 0) + (comp.azucares_totales ?? 0);
-  const sfaMufaPufa =
-    (comp.grasas_saturadas ?? 0) +
-    (comp.grasas_monoinsaturadas ?? 0) +
-    (comp.grasas_poliinsaturadas ?? 0);
+  const fibPlusAdded = (comp.fibra_total ?? 0) + (comp.azucares_anadidos ?? 0);
   const pufaSub =
     (comp.omega_3_ala ?? 0) +
     (comp.omega_6_la ?? 0) +
-    ((comp.ara ?? 0) + (comp.epa ?? 0) + (comp.dha ?? 0)) / 1000;
+    (comp.epa_dha ?? 0) / 1000;
+  const sfaPlusPufa = (comp.grasas_saturadas ?? 0) + pufaSub;
 
   const fibCapped = Math.min(carb, fib);
   const atwater = prot * 4 + Math.max(0, carb - fibCapped) * 4 + fibCapped * 2 + fat * 9 + alc * 7;
@@ -393,16 +391,16 @@ function printPreflightAudit(comp) {
     );
   }
   if (aaSumG > 0) {
-    console.log(`  15-AA USDA sum vs Proteínas: ${aaSumG.toFixed(2)} g / ${prot} g (${aaPct.toFixed(1)}%)`);
+    console.log(`  9-AA targets vs Proteínas: ${aaSumG.toFixed(2)} g / ${prot} g (${aaPct.toFixed(1)}%)`);
   }
-  if (comp.carbohidratos !== undefined && (comp.fibra_total !== undefined || comp.azucares_totales !== undefined)) {
+  if (comp.carbohidratos !== undefined && (comp.fibra_total !== undefined || comp.azucares_anadidos !== undefined)) {
     console.log(
-      `  Carb partition (fib+sug):    ${fibPlusSug.toFixed(2)} g vs carbohidratos=${carb} g`,
+      `  Carb partition (fib+add):    ${fibPlusAdded.toFixed(2)} g vs carbohidratos=${carb} g`,
     );
   }
-  if (sfaMufaPufa > 0 || pufaSub > 0) {
+  if (sfaPlusPufa > 0) {
     console.log(
-      `  Lipids (SFA+MUFA+PUFA):      ${sfaMufaPufa.toFixed(2)} g vs grasas_totales=${fat} g | PUFA sub=${pufaSub.toFixed(2)} g vs PUFA=${comp.grasas_poliinsaturadas ?? '?'} g`,
+      `  Lipids (SFA+ALA+LA+EPA/DHA): ${sfaPlusPufa.toFixed(2)} g vs grasas_totales=${fat} g`,
     );
   }
 }

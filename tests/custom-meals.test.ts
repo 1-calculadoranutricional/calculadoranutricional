@@ -158,6 +158,16 @@ test('actualizarCantidadItemComida and normalizarComidaPersonalizada enforce saf
   assert.equal(Object.hasOwn(sanitized.items[0].alimento.composicion, 'constructor'), false);
   assert.equal(sanitized.items[0].alimento.composicion['Proteínas'], 30);
 
+  const rawLegacy = JSON.parse(
+    '{"id":"meal_leg","nombre":"Cena legada","etiqueta":"Cena","items":[{"peso":100,"alimento":{"nombre":"Mix","composicion":{"Metionina":200,"Cisteína":300,"EPA (ácido eicosapentaenoico)":40,"DHA (ácido docosahexaenoico)":60,"Colesterol":150,"Purinas":10}}}]}',
+  ) as unknown;
+  const migratedMeal = normalizarComidaPersonalizada(rawLegacy, 0);
+  assert.ok(migratedMeal);
+  assert.equal(migratedMeal.items[0].alimento.composicion['Metionina + Cisteína'], 500);
+  assert.equal(migratedMeal.items[0].alimento.composicion['EPA + DHA'], 100);
+  assert.equal(Object.hasOwn(migratedMeal.items[0].alimento.composicion, 'Colesterol'), false);
+  assert.equal(Object.hasOwn(migratedMeal.items[0].alimento.composicion, 'Purinas'), false);
+
   assert.equal(normalizarComidaPersonalizada({ nombre: '', items: [HUEVO] }, 0), null);
   assert.equal(normalizarComidaPersonalizada({ nombre: 'Sin items', items: [] }, 0), null);
 });
@@ -184,14 +194,20 @@ test('construirItemsDesdeEditorManual matches MealPage manual editor behavior wi
   const aminoWaterRes = construirItemsDesdeEditorManual({
     entradas: [
       { nombre: 'Proteínas', cantidad: 25, unidad: 'g' },
-      { nombre: 'Cisteína', cantidad: 500, unidad: 'mg' },
+      { nombre: 'Metionina + Cisteína', cantidad: 500, unidad: 'mg' },
       { nombre: 'Agua', cantidad: 250, unidad: 'ml' },
     ],
   });
   assert.equal(aminoWaterRes.errores.length, 0);
   assert.deepEqual(
     aminoWaterRes.items.map((i) => i.alimento.displayManual),
-    ['Proteínas 25 g', 'Cisteína 500 mg', 'Agua 250 ml', 'Energía 100 kcal', 'Sólidos totales 25 g'],
+    [
+      'Proteínas 25 g',
+      'Metionina + Cisteína 500 mg',
+      'Agua 250 ml',
+      'Energía 100 kcal',
+      'Sólidos totales 25 g',
+    ],
   );
 
   const vitRes = construirItemsDesdeEditorManual({

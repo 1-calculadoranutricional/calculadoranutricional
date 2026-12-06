@@ -1,7 +1,7 @@
 ---
 name: Calculadora Nutricional
 description: >-
-  Clinical-grade yet approachable dual-scheme nutrition tracking and 70-nutrient
+  Clinical-grade yet approachable dual-scheme nutrition tracking and 51-nutrient
   biochemical analysis design system, anchored by a four-spectrum meal accent
   palette, flat tonal hierarchy, tabular telemetry typography, and GPU-composited
   mobile drawers.
@@ -94,7 +94,6 @@ elevation:
   tonePicker: "0 8px 24px rgba(0, 0, 0, 0.2)"
 breakpoints:
   xs: 420px
-  presets: 520px
   formTwoCol: 560px
   cardsTwoCol: 640px
   materialTouchPicker: 767px
@@ -127,7 +126,7 @@ zIndex:
 
 ## Overview
 
-**Calculadora Nutricional** is a responsive, dual-scheme web application designed for everyday meal logging and clinical-precision analysis across **70 biochemical nutrients** (69 editable composition values plus auto-computed `Sólidos totales`). Its aesthetic blends crisp, flat tonal cards with high-contrast data tables, chromatic meal coding, and low-friction mobile ergonomics.
+**Calculadora Nutricional** is a responsive, dual-scheme web application designed for everyday meal logging and clinical-precision analysis across **51 biochemical nutrients** (50 editable composition values backed by DRI/WHO/EFSA references plus auto-computed `Sólidos totales`). Its aesthetic blends crisp, flat tonal cards with high-contrast data tables, chromatic meal coding, and low-friction mobile ergonomics.
 
 ### Design Philosophy
 - **Flat Tonal Hierarchy over Heavy Shadows:** Cards, inputs, and nutrition tables rely on subtle `1px–2px` borders and surface stepping (`--bg` → `--surface` → `--surface-alt`) rather than drop-shadow clutter. Shadows appear exclusively on transient floating layers (floating action docks, Material datepicker overlays, alert dialogs, popovers, tone pickers, and mobile drawer edges).
@@ -251,8 +250,8 @@ The system adapts automatically to OS preference via `<meta name="color-scheme" 
 | Breakpoint | Rule / Context | Layout Behavior |
 | :--- | :--- | :--- |
 | `<= 420px` | `.fila-campos` (`ProfileEditor`) | Profile numeric fields switch from 2 columns to 1 column |
-| `<= 520px` | `.vdr-presets-bar` (`VdrPanel`) | VDR clinical preset selector switches from 3 columns to 1 column |
-| `>= 560px` | `.custom-food-form-grid`, `.custom-food-form-subgrid` | Name + portion form grid expands to `1.45fr 1fr` and category/subcategory subgrid expands to equal 50/50 2-column grid |
+| `<= 520px` | `.vdr-ref-pal-grid` (`VdrPanel`) | NASEM 2023 PAL selector buttons stack from 4 columns into 2 columns (2×2 grid) |
+| `>= 560px` | `.custom-food-form-grid`, `.custom-food-form-subgrid`, `.vdr-ref-grid`, `.vdr-ref-anthro-grid` | Name + portion and VDR reference selector grids expand into aligned 2-column layouts |
 | `>= 640px` | `main` (`<= 640px` OpenWiki modal bar) | Meal cards switch from 1 column to 2 columns; `#card-total` spans full row |
 | `<= 767px` | `BirthDatePicker` & `.sidebar-lista-usuarios` | Enables Material `[touchUi]` dialog mode; sidebar profile strip uses 4-up dynamic `--sidebar-profile-width` (`<= 290px` partial drawer) |
 | `>= 768px` | App shell | Left & right drawers convert into fixed side rails (`190–220px`) |
@@ -310,7 +309,7 @@ Calculadora Nutricional uses a **flat, border-defined surface model** rather tha
 | **Section Cards, Profile Cards & Material Pickers** | `14px` | `.seccion-card` (`1px solid var(--border)` + optional `4px` colored top border), `.nutri-mat-datepicker-panel`, `#alerta-modal .alerta-contenido`, `.perfil-card` (`1.5px`), `.editor-search-empty` |
 | **Meal Summary Cards** | `12px` | `.card`: `2px solid var(--blue/red/yellow/green)` with `border-top-width: 6px`; `.card.multi` uses dual-layer `padding-box` / `border-box` spectrum border |
 | **Inputs, Selects, Tables, Docks, Toasts** | `12px` | `1px solid var(--border)` (inputs/tables/docks/toasts); `1.5px solid var(--border)` (`.select-categorias`, `.custom-food-input`, `.vista-toggle-bar button`, `.btn-compartir`, `.btn-secundario`) |
-| **Icon Containers, Badges, Sidebar Inputs** | `10px` | `.card-icon` (`34×34px`), `.percentage`, `.vdr-preset-btn`, `.custom-food-icon-btn`, `.sidebar-profile-input`, `.sidebar-profile-btn`, `.editor-dock-btn-apply/clear` |
+| **Icon Containers, Badges, Sidebar Inputs** | `10px` | `.card-icon` (`34×34px`), `.percentage`, `.vdr-ref-seg-btn`, `.custom-food-icon-btn`, `.sidebar-profile-input`, `.sidebar-profile-btn`, `.editor-dock-btn-apply/clear` |
 | **Header & Toolbar Icon Buttons (`34×34px`)** | `12px` (light) / `30%` (dark) | `.icon-button`, `.cerrar`, `.btn-guardar-icono`: `1px solid var(--border)` + `12px` in light mode; borderless `--card-bg` squircle (`30%`) in dark mode |
 | **Compact Nav & Filter Controls** | `8px` | `.menu-item`, `.ow-filter-btn`, `.ow-carousel-nav`, `.ow-icon-ctrl`, `.ow-zoom-readout`, `.toast-cerrar` |
 | **Progress Tracks, Code Tags & Date Icon Buttons** | `6px` | `.main-progress` (`height: 8px`), `.ow-tag-code`, `.sidebar-date-icon-btn`, `.sidebar-date-clear-btn` |
@@ -393,13 +392,13 @@ Motion communicates spatial continuity (sliding drawers, keyboard-aware docks, c
   - Empty hint when no meals are logged, 3-column `.vista-toggle-bar` (**`Gráfico` | `Todo` | `Tablas`**), `DonutChart`, `NutrientTable`, and bottom `.btn-compartir` (`share` `Compartir`), without `.divisor-box` or `ManualEditor`.
 - **View Modes (`DonutChart`, `NutrientTable`, `ManualEditor`):**
   - **Gráfico (`DonutChart`):** Card with `240px` max-width doughnut canvas, centered macro percentage readout, and 4 interactive corner legend buttons (`Energía`, `Proteínas`, `Carbohidratos`, `Grasas totales`) with strikethrough dim state when toggled off.
-  - **Tablas (`NutrientTable`):** Collapsible `.seccion-card` buckets (`Peso Total` `scale`, `Macronutrientes` `pie_chart`, `Micronutrientes` `science`, `Nutrientes no esenciales` `shield`), `.tabla-actions-bar` in `MealPage` (**`Todos`** `checklist` + **`Agregar`** `edit_note`), 4-column fixed table (`40% / 21% / 20% / 19%`), collapsible `.tabla-categoria` subtables, expandable `.descripcion-nutriente` rows, and semantic VDR%/Límite% coloring (`green` within ±5% or ≤90%, `yellow` 5–10% / 90–100%, `red` >10% / >100%).
-  - **Editor Manual (`ManualEditor`, `MealPage` & embedded directly inside `CustomMealModal`):** Nutrient search input with clear button, editable 69-nutrient tables with Atwater energy/water/solids live calculations, `arrow_back Tablas` return link in `MealPage`, and `.editor-floating-dock` (`Limpiar` + `Aplicar`/`Guardar`, `z-index: 1580` in `MealPage` / `1620` inside `#custom-meal`) tracking keyboard height.
+  - **Tablas (`NutrientTable`):** Collapsible `.seccion-card` buckets (`Peso Total` `scale`, `Macronutrientes` `pie_chart`, `Micronutrientes` `science`, `Nutrientes no esenciales` `shield`), `.tabla-actions-bar` in `MealPage` (**`Todos`** `checklist` + **`Agregar`** `edit_note`), 4-column fixed table (`40% / 21% / 20% / 19%`), collapsible `.tabla-categoria` subtables, expandable `.descripcion-nutriente` rows, and semantic VDR%/Límite% coloring (`green` within ±5% or ≤90%, `yellow` 5–10% / 90–100%, `red` >10% / >100%; Sodium evaluates safely within AI–CDRR without low-intake red flags).
+  - **Editor Manual (`ManualEditor`, `MealPage` & embedded directly inside `CustomMealModal`):** Nutrient search input with clear button, editable 50-nutrient tables with Atwater energy/water/solids live calculations, `arrow_back Tablas` return link in `MealPage`, and `.editor-floating-dock` (`Limpiar` + `Aplicar`/`Guardar`, `z-index: 1580` in `MealPage` / `1620` inside `#custom-meal`) tracking keyboard height.
 
 ### 5. Configuration & Creation Panels (`VdrPanel`, `DistributionPanel`, `CustomFoodModal`, `CustomMealModal`, `SettingsModal`)
-- **`VdrPanel` (`#panel`, `z-index: 1600`):** Sticky `.barra` with save icon (`save`), 4 collapsible nutrient cards with neutral `--text-secondary` icons including `.vdr-presets-box` inside `Nutrientes no esenciales` with 3 clinical presets (**`Adulto sano`**, **`Control lipídico`**, **`Sin colesterol / Estricto`**) scaled to current daily `Energía`, and editable 69-nutrient VDR/Limit tables (`kcal`/`kJ`, `g`/`mg`/`µg`, `L`/`ml` for Agua).
+- **`VdrPanel` (`#panel`, `z-index: 1600`):** Sticky `.barra` with save icon (`save`), top collapsible `.vdr-ref-card` (`Referencias oficiales (DRI · OMS · EFSA)`) housing temporary life-stage/sex/PAL/weight/height controls, live NASEM 2023 EER & Sodium AI–CDRR preview, `#btn-cargar-vdr-oficial`, EFSA/NASEM UL excess warnings, and clickable `<a target="_blank" rel="noopener noreferrer">` official links, followed by 4 clean collapsible nutrient cards with neutral `--text-secondary` icons (zero preset boxes inside `Nutrientes no esenciales`) and editable 50-nutrient VDR/Limit tables (`kcal`/`kJ`, `g`/`mg`/`µg`, `L`/`ml` for Agua).
 - **`DistributionPanel` (`#panel2`, `z-index: 1600`):** `.barra` with save icon, neutral `--text-secondary` card icon, 4-row meal `%` distribution table using inline `.dist-input-sizer` + `%`, live total row turning `--green` at `100%` and `--red` otherwise, plus `Restablecer 25% en cada comida` (`balance`) button.
-- **`CustomFoodModal` (`#custom-food`, `z-index: 1600`):** Aligned 2×2 form grid (`Nombre del alimento` + `Porción de la etiqueta (g)` on row 1 at `1.45fr 1fr`, `Categoría` + `Subcategoría (opcional)` in equal 50/50 `.custom-food-form-subgrid` on row 2, unified `38px` input/select min-height), neutral `--text-secondary` card icons, `Nutrientes por 100 g` 4-box summary card matching `CustomMealModal` (`Energía total`, `Proteínas`, `Carbohidratos`, `Grasas`, plus `X / 69 nutrientes` count and `Usar energía calculada`), followed by a `.seccion-tablas-grupo.custom-food-manual-section` divider and `Editor Manual` (`edit_note`) heading above the searchable 69-nutrient entry tables, collapsible `Alimentos creados` management list (`edit`/`delete`), and `.custom-food-floating-dock` (`z-index: 1620`).
+- **`CustomFoodModal` (`#custom-food`, `z-index: 1600`):** Aligned 2×2 form grid (`Nombre del alimento` + `Porción de la etiqueta (g)` on row 1 at `1.45fr 1fr`, `Categoría` + `Subcategoría (opcional)` in equal 50/50 `.custom-food-form-subgrid` on row 2, unified `38px` input/select min-height), neutral `--text-secondary` card icons, `Nutrientes por 100 g` 4-box summary card matching `CustomMealModal` (`Energía total`, `Proteínas`, `Carbohidratos`, `Grasas`, plus `X / 50 nutrientes` count and `Usar energía calculada`), followed by a `.seccion-tablas-grupo.custom-food-manual-section` divider and `Editor Manual` (`edit_note`) heading above the searchable 50-nutrient entry tables, collapsible `Alimentos creados` management list (`edit`/`delete`), and `.custom-food-floating-dock` (`z-index: 1620`).
 - **`CustomMealModal` (`#custom-meal`, `z-index: 1600`):** Collapsible `Comidas creadas` management list (`edit`/`delete`), `Datos de la comida` form grid (`Nombre de la comida`, `Momento / tipo`), `Agregar alimentos` catalog search + weight, `Nutrientes y Alimentos` card (4 separate summary boxes for `Energía total`, `Proteínas`, `Carbohidratos`, `Grasas`, plus inline `.custom-meal-draft-list` quantity editor), always-visible `#editor-custom-meal` (`ManualEditor` with all 4 nutrient cards directly exposed below), neutral `--text-secondary` icons across every section and table header, and non-overlapping `.custom-food-floating-dock` (`z-index: 1620`, yielding to `ManualEditor`'s dock while `manualEditorTieneDock()` is active).
 - **`SettingsModal` (`#settings`, `z-index: 1600`):** Two `.seccion-card.meal-accent-multi` cards: `Valores Diarios (VDR%)` (`Personalizar VDR%`, `Distribución VDR% por comida`) and `Acciones de datos` (`Restaurar metas VDR% por defecto` `restart_alt`, `Vaciar todas las comidas` `delete_sweep` in `--red`).
 

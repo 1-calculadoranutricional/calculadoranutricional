@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5c9008c74800f7fe0f3ecee167f4821b541396822650eff9fc510380a5589007",
+  "pageVersion": "sha256:cb5da15da14488685842c19bffdd4672b80c0e6cb7ec8ace8f0bdab1a688e9d9",
   "claims": [
     {
       "id": "utils-conversions-and-water-density",
       "statement": "convertir soporta energía (kcal/kJ), masa (g/mg/µg) y volumen (L/ml), permitiendo conversión cruzada masa-volumen exclusivamente para Agua con densidad 1.",
       "evidence": [
         {
-          "resource": "repo://src/app/utils/nutrition.utils.ts#L5-L85",
-          "version": "repo-lines-v1:60dbc5f64783bc8591a0ea190adf407d8b3a87908970c705988cc9bbf5cc0da0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMmMyY2JjOTcyNjQ4N2I0Y2ZhNWE5MTMzOWYyMDI3NjUyYTMyMjIzOGFkYWFmOGQwZDBmMDUyN2ExZjVkMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNTgzYjZmOGI2OWVmNDAxYTI3NThkMWEyMmQxMmEyMmZjYTZkYTU1ZjliYTEwZTU3NGE4MmM4YjlmZmZhOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4OTYzOTFkMTgyODAwZDEzMzgxNGYxZjg5ZGQ5MDdkYzQwZDZmNDAzOWY2NzEyNWM1NWE2NjlmYzA2ZjZkNTUifQ"
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L10-L90",
+          "version": "repo-lines-v1:60dbc5f64783bc8591a0ea190adf407d8b3a87908970c705988cc9bbf5cc0da0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMmMyY2JjOTcyNjQ4N2I0Y2ZhNWE5MTMzOWYyMDI3NjUyYTMyMjIzOGFkYWFmOGQwZDBmMDUyN2ExZjVkMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5YzYyNTdiMjlkNjI5NGU1NTVjMDlhNGZkM2U5MjQ4MWY4NDkwNzM5Zjg5MTBmMjMwYjk5ZDk3OWIzYzQzMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4OTYzOTFkMTgyODAwZDEzMzgxNGYxZjg5ZGQ5MDdkYzQwZDZmNDAzOWY2NzEyNWM1NWE2NjlmYzA2ZjZkNTUifQ"
         }
       ]
     },
     {
       "id": "utils-vdr-vs-limit-evaluation",
-      "statement": "evaluarMetaOLimite invierte los umbrales de color para nutrientes límite y trata un límite explícito de 0 como 0.0% verde si consumo=0 o Excedido rojo si consumo>0.",
+      "statement": "evaluarMetaOLimite invierte los umbrales de color para nutrientes límite, evalúa Sodio (Na) en banda dual AI-CDRR sin penalizar consumo bajo en rojo y trata un límite explícito de 0 como 0.0% verde si consumo=0 o Excedido rojo si consumo>0.",
       "evidence": [
         {
-          "resource": "repo://src/app/utils/nutrition.utils.ts#L131-L226",
-          "version": "repo-lines-v1:869ccbe3fb6d5673c9ce45fd0f7a26e6921cdfba6350b49350ac635300c3dc1a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiYmU2OWU2MDhhZWIxMDBhNGRjYTc1ZWI5ZWU5YjMwM2ZiY2IwODk1MzA1MmY5NmQ5ODU1NDA2Mjk5ZjRlYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2ZTJiODM0MjJhNDExZmRjYzk1MjRkODA0MGE5YzQ0OTFmMGEwZTFlODFkZDAwZjcxMTMwODQzNmUwOWM5MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5ODBlNzAyNGFlYTllOWViY2EzNDQ0M2ViYzk5ZWM3MThkZGU1OTA3YmIwYzIwNDNjMmEyYWEwMGQzNzE2ZjgifQ"
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L176-L264",
+          "version": "repo-lines-v1:a58e81e2bbc1a0b1b52944e4c6f841b82d17db43aa745a9a1e4bbe5e243e37b3:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYjgyNzhjMzhmYmM1NDE4Mzc4M2I4MzFjYTQwZTI5MTIwNDNjNTc0ZGRlMjIyNTgwOWZiMTZjMDAyYjM4ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxMDJmNDNlY2YwNzAzNDQ5ODAwYmMxOWRiOWNjOGQ2OWMzMDAyMGE5Mzk4NTUwOGQ3YWMwN2ZhMTExOWNlZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2MDk3ZWFkYzVlMDRjYzRiZjVmOWIzOTQyMmQ4OWYxNWY0NzBkNDAxODBhYmZlMjJjMzI3ZDkzNGFjYjI3OTkifQ"
         }
       ]
     },
@@ -27,8 +27,8 @@
       "statement": "calcularPorcentajesMacrosVDR calcula el % VDR de Energía, Proteínas, Carbohidratos y Grasas totales, y calcularProporcionesBarraVDR acota el llenado total al 100% usando kcal (o respaldo 4/4/9 si Energía<=0) repartido proporcionalmente entre las cuatro barras.",
       "evidence": [
         {
-          "resource": "repo://src/app/utils/nutrition.utils.ts#L228-L284",
-          "version": "repo-lines-v1:c3faba010ecf5e5d34cea62041115b912ada3ae67d536d65cee3d43f3a49f150:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTk5ZjEyMWQ4ZTJkZjBiNmEwYmY5ZTJiNThkODBlY2RjOGY4MzI4NGY4MTIwMjE5MGUyYTQ2MjBhY2I0MWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZDZhNDY2ZmIzNTVlOTY1YjcyNjNiZmI3ZGVjYjkxN2IxOGEzNzk4YzhmMTYxMTc2ZGExOTEwYjg4ZDYwOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ODg5ZTgzYjFhNjc1NjgyNTM3MGY0ZjY0YjlkZmQ1MWRiNzIzN2IwMmQzYjdmMjljNmE4ZGRjYWVhZTMyOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L266-L322",
+          "version": "repo-lines-v1:efe22c49317149e1071b420ad25183c9832dfa1e66394ec174974419d81aa957:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNzEzZGYzYzkzNGM1MDQxMzE1NTU4ZGFhOTZlYWVmZDk0NDVkY2UxNmM4YjVjNWE1MDBiMDMzMDU3MDJmMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZWFjZDMyYjk3YTA4ZTE5N2U2MzNmYzYyYThmYmNhZWYwNjY0NGFjNjI5ZDMyYzljYmIwYzE4NmM3NDYzN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNTkzZDU2NTk0YWVhYTYzYTMyMWQxYzczMzYzOTllMzE5MDAxNDY0NzI2MWZkY2RmMDQzMmY0OTk5NzEzMTgifQ"
         }
       ]
     },
@@ -37,18 +37,18 @@
       "statement": "calcularTotalesComida deriva Sólidos totales solo cuando !alimento.esManual && !tieneSolidosExplicito, y nutrition.utils.ts exporta formatMacroValor, calcularEdadDesdeTexto, soloLetras y dividirNombrePerfil.",
       "evidence": [
         {
-          "resource": "repo://src/app/utils/nutrition.utils.ts#L87-L129",
-          "version": "repo-lines-v1:d27bb9eddf5674ca31d74fd0174455197f9776e5399b4637ef599b4d0883a18b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWQ0OTQyNDBkODZjNWQ2ODYyZGQ1MzM3NzhmOGMxYjc2NTllMTBjNzdiZjllZTA2NDdiNTQxODI0MTc0NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZGIzNmQwMmIwZGNmZTJkN2Q4NTY0ODNjYzIxZDJmMmRmMjZlMDE1NjU3NThmZmRmMTU2YzdiOGU2ODcyODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NDI4MjE4MzM3ZmI0NDkyMmE3NTZkNzRkOTgzYWE0ZjU4ZmUxNjgzOTdiNjJiMGFjMTNkMTdmODhkY2FmMjAifQ"
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L92-L134",
+          "version": "repo-lines-v1:1d40230924b55eef571ae6bf9f6e3026d13fe9abb92377e1003cdd065cdf89eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWQ0OTQyNDBkODZjNWQ2ODYyZGQ1MzM3NzhmOGMxYjc2NTllMTBjNzdiZjllZTA2NDdiNTQxODI0MTc0NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZGIzNmQwMmIwZGNmZTJkN2Q4NTY0ODNjYzIxZDJmMmRmMjZlMDE1NjU3NThmZmRmMTU2YzdiOGU2ODcyODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NDI4MjE4MzM3ZmI0NDkyMmE3NTZkNzRkOTgzYWE0ZjU4ZmUxNjgzOTdiNjJiMGFjMTNkMTdmODhkY2FmMjAifQ"
         },
         {
-          "resource": "repo://src/app/utils/nutrition.utils.ts#L285-L329",
-          "version": "repo-lines-v1:4eda41e84719737ff1b18eb825c291026a1d9b9a012177fbacc5e08c2a80dc43:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllM2E1ZWY1NTBlNDhmODVhOGMyYTA3MWExNmZmYTkyZjJmZmQwMGMwZGZkNjY3Njg2YjdlNWIzYWFiNjI4MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/utils/nutrition.utils.ts#L324-L374",
+          "version": "repo-lines-v1:3077825459766c10674e3c0d7f02ad739430f7b004584c02604841f10b05a464:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NzFjMjgxNmI3NzVlODIxNGE2MWVhZDQ3ZGQ5YTcwOGJmYTI1N2QyNTgzM2JmNWQ0MTcxZDkyMTk5Y2FmYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }

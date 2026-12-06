@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:219f2b8879a2e592a2cf8452a2b052b1a29fd9a82e69a8e6534266fe3a7dde12",
+  "pageVersion": "sha256:d505e99a0ee21e3fcd2c8e1fc868591fd6344f17a6dd10279231e00d11a53384",
   "claims": [
     {
       "id": "state-nutrition-store-cache",
-      "statement": "NutritionStore mantiene señales multi-perfil e historial fechado (usuariosMap, ordenUsuarios, usuarioActivo, fechaHoy, fechaActiva, datosComidasMap, datosOriginales, lluviasIniciadasMap, distribucionTemp), actualiza fechaHoy con observadores de medianoche y visibilidad, calcula resumenFechasUsuarioActivo con estadoResumen y usa mealTotalsCache indexado por ${userKey}-${fecha}-${comida}.",
+      "statement": "NutritionStore mantiene señales multi-perfil e historial fechado (usuariosMap, ordenUsuarios, usuarioActivo, fechaHoy, fechaActiva, datosComidasMap, datosOriginales, lluviasIniciadasMap, distribucionTemp, cdrrSodioActivo), actualiza fechaHoy con observadores de medianoche y visibilidad, calcula resumenFechasUsuarioActivo con estadoResumen y usa mealTotalsCache indexado por ${userKey}-${fecha}-${comida}.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L75-L384",
-          "version": "repo-lines-v1:dd88d82181f44378877a46121da1cf2881b654ef2111f60b65f4194fbf0ba696:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzIyOGE2YTgzNzJhMTVhZmFhYzc5MjY4ZTFkODFhNTE1MzUzZWMxZjRhZjc0NWM4YzU3YjZhMDQxMjRkYzM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMWM4NzI1NzQ5OGJkNmI0NTYwODdkYzdjYjRmNGRjNTExZDFlYjMxNWNmY2RhNGZlOWY5NGQ1M2YwMzliYmMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMjg0NzYyODRmM2Q0M2I2ODgxMWJmMTE0ZWQxZjMyMzU2ZjYwMzQ0ZWNlMDFlZTk3ZTFhMjUzNzk2ZDZmNmJiIn0"
+          "resource": "repo://src/app/services/nutrition-store.ts#L72-L390",
+          "version": "repo-lines-v1:e61f94de354ef6ffd5a8d57c50b8e8404431a27da2e54333d64f42eb73877173:eyJzZWxlY3RlZExpbmVDb3VudCI6MzE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxY2FiYWNlNDEyNjYwYjgxNDBjMmM4NzY3NTZmNDY5ZjQ4MzQ3ODM5MDg1ZjM2ZGMwZDU5NmMyZjYyNjA0YjcxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxN2FiODBjYzg1NmVkYWVlNGVkMjZiNDU3YWVjYWJjZmIxYTU4YjNlYjljNGIzOTI0ZDc4OTQ5ZjEzMDU3MTk1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDEzNTNkNDUyNjRlNzU3NzgxZjliZmM5OTRkMGQ4MjA3OTc2ZjE4Yzc0M2NkOGEyMWVkMWU4Mzg4MzQ0ZGM2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNDk3NDg3NjQxNTBmODJlYmMyZmYyOTE5MDcxODhiNTlmN2QzMmY3YmNjMDYzNThhMmQyMWE1ZTFhMGQ2OTJlIn0"
         }
       ]
     },
@@ -31,7 +31,7 @@
           "version": "repo-lines-v1:44e7f606fe11bd88272a5461ef41708659abd461c914aebd9afc3c829d8f6acb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxOGM5OWYwNmYxZDI0NjJjZWZhNzY2MzE0MjJiOGFlMmEyMDlkMWJjZmZiMWQ0M2ZjZmYyYjcwNmEwMDEzNzA2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZTdlNjY1ZDBjYjVlYTFhZTVlYzEwMDAzZTgxOTU1MzkwZTJjZjFmZjVlZjBjMzk5MzNmZWVkZmUyOTQ1MzM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L1626-L1648",
+          "resource": "repo://src/app/services/nutrition-store.ts#L1634-L1656",
           "version": "repo-lines-v1:76fca94535d0b980cb3f158996aad1f62aea2fcfc830d0c8f4e70cc5a084fe0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NDM2Y2U0NjViNDdkMTdhNmM2NGJmZGJlZTNiNGE4ZmM2ZDI0YmM3ZjIxYTIwNDBlNjNjMDFjZDVmOGJmOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZDMwMzdmODliMmYxODI3YmJmYmIyYmEwMGEzMTAwYTU1NjNkMjhjN2UyODFhYzA0MWMwMTRjZjc5YTEzYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhOTU4Y2Y2YjVmODUxNGEzOGQ5NGI0OTkzZGYyOGY0ZDNkYmE3N2I4MjUwN2Y3MTE5MTgzZmMxNjYxYjY0MTUifQ"
         }
       ]
@@ -83,6 +83,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }

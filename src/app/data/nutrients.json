@@ -19,7 +19,7 @@
         "id": "energia",
         "nombre": "Energía",
         "unidad": "kcal",
-        "descripcion": "Cantidad total de energía que aporta el alimento para sostener las funciones vitales, el crecimiento y la actividad física; proviene principalmente de proteínas (4 kcal/g), carbohidratos (4 kcal/g), grasas (9 kcal/g) y alcohol (7 kcal/g)."
+        "descripcion": "Cantidad total de energía que aporta el alimento para sostener las funciones vitales, el crecimiento y la actividad física; proviene principalmente de proteínas (4 kcal/g), carbohidratos disponibles (4 kcal/g), fibra fermentable (2 kcal/g), grasas (9 kcal/g) y alcohol (7 kcal/g)."
       },
       {
         "id": "proteinas",
@@ -67,16 +67,16 @@
           "descripcion": "Aminoácido esencial; indispensable para construir proteínas corporales, formar colágeno, absorber calcio y sintetizar carnitina."
         },
         {
-          "id": "metionina",
-          "nombre": "Metionina",
+          "id": "metionina_cisteina",
+          "nombre": "Metionina + Cisteína",
           "unidad": "mg",
-          "descripcion": "Aminoácido esencial azufrado; principal donante de grupos metilo del organismo y precursor obligatorio de la cisteína."
+          "descripcion": "Par oficial de aminoácidos azufrados (SAA) en las tablas DRI/OMS; la metionina es esencial y precursora directa de la cisteína, por lo que ambos se evalúan en conjunto."
         },
         {
-          "id": "fenilalanina",
-          "nombre": "Fenilalanina",
+          "id": "fenilalanina_tirosina",
+          "nombre": "Fenilalanina + Tirosina",
           "unidad": "mg",
-          "descripcion": "Aminoácido esencial aromático; precursor obligatorio de la tirosina y de neurotransmisores como dopamina, noradrenalina y adrenalina."
+          "descripcion": "Par oficial de aminoácidos aromáticos (AAA) en las tablas DRI/OMS; la fenilalanina es esencial y se convierte en tirosina para formar catecolaminas y hormonas tiroideas."
         },
         {
           "id": "treonina",
@@ -96,56 +96,6 @@
           "unidad": "mg",
           "descripcion": "Aminoácido esencial de cadena ramificada; contribuye al metabolismo energético, la reparación tisular y el mantenimiento muscular."
         }
-      ],
-      "Aminoácidos condicionalmente esenciales": [
-        {
-          "id": "arginina",
-          "nombre": "Arginina",
-          "unidad": "mg",
-          "descripcion": "Aminoácido condicionalmente esencial en prematuros y lactantes (ciclo de la urea inmaduro), embarazo, crecimiento rápido, sepsis, trauma, quemaduras y cicatrización; precursor del óxido nítrico y clave para eliminar amoníaco."
-        },
-        {
-          "id": "cisteina",
-          "nombre": "Cisteína",
-          "unidad": "mg",
-          "descripcion": "Aminoácido azufrado condicionalmente esencial en prematuros y lactantes (baja actividad enzimática), enfermedad hepática o renal y nutrición parenteral; sintetizado desde metionina, integra el glutatión antioxidante y ahorra metionina dietética."
-        },
-        {
-          "id": "glutamina",
-          "nombre": "Glutamina",
-          "unidad": "mg",
-          "descripcion": "Aminoácido condicionalmente esencial en estados hipercatabólicos (sepsis, quemaduras extensas, politrauma, cirugía mayor), enteropatías, mucositis y prematuros de muy bajo peso; combustible principal de células intestinales e inmunes."
-        },
-        {
-          "id": "glicina",
-          "nombre": "Glicina",
-          "unidad": "mg",
-          "descripcion": "Aminoácido condicionalmente esencial en prematuros, neonatos y embarazo cuando la síntesis propia no basta para cubrir la alta demanda de colágeno, purinas, hemo, glutatión y sales biliares."
-        },
-        {
-          "id": "prolina",
-          "nombre": "Prolina",
-          "unidad": "mg",
-          "descripcion": "Aminoácido condicionalmente esencial en recién nacidos prematuros (síntesis enzimática inmadura) y en reparación tisular intensa como quemaduras o heridas extensas; componente estructural principal del colágeno."
-        },
-        {
-          "id": "serina",
-          "nombre": "Serina",
-          "unidad": "mg",
-          "descripcion": "Aminoácido condicionalmente esencial en prematuros, lactantes de rápido crecimiento y trastornos genéticos de su biosíntesis; interviene en fosfolípidos cerebrales, proliferación celular y metabolismo de un carbono."
-        },
-        {
-          "id": "taurina",
-          "nombre": "Taurina",
-          "unidad": "mg",
-          "descripcion": "Ácido aminosulfónico libre (no forma proteínas estructurales) condicionalmente esencial en prematuros, lactantes, nutrición parenteral prolongada y enfermedad hepática o renal crónica; clave en conjugación biliar, retina y sistema nervioso."
-        },
-        {
-          "id": "tirosina",
-          "nombre": "Tirosina",
-          "unidad": "mg",
-          "descripcion": "Aminoácido aromático condicionalmente esencial en prematuros (enzimas hepáticas inmaduras), enfermedad hepática crónica y fenilcetonuria (donde pasa a ser estrictamente esencial); se forma desde fenilalanina y origina hormonas tiroideas y catecolaminas."
-        }
       ]
     },
     "Componentes de grasas totales": {
@@ -160,27 +110,15 @@
           "id": "omega_6_la",
           "nombre": "Omega 6 (ácido linoleico)",
           "unidad": "g",
-          "descripcion": "Ácido graso poliinsaturado omega-6 estrictamente esencial en todas las edades; mantiene la barrera cutánea y es precursor del ácido araquidónico (ARA)."
+          "descripcion": "Ácido graso poliinsaturado omega-6 estrictamente esencial en todas las edades; mantiene la barrera cutánea y es precursor del ácido araquidónico."
         }
       ],
-      "Ácidos grasos condicionalmente esenciales": [
+      "Ácidos grasos omega-3 de cadena larga": [
         {
-          "id": "ara",
-          "nombre": "ARA (ácido araquidónico)",
+          "id": "epa_dha",
+          "nombre": "EPA + DHA",
           "unidad": "mg",
-          "descripcion": "Ácido graso omega-6 de cadena larga condicionalmente esencial en el feto, prematuros y lactantes (baja conversión desde ácido linoleico frente al rápido crecimiento cerebral, retiniano e inmune), así como en malabsorción lipídica o nutrición parenteral prolongada."
-        },
-        {
-          "id": "epa",
-          "nombre": "EPA (ácido eicosapentaenoico)",
-          "unidad": "mg",
-          "descripcion": "Ácido graso omega-3 de cadena larga funcionalmente/condicionalmente esencial en todas las edades (especialmente en embarazo, adultos mayores y baja conversión desde ALA); origina mediadores antiinflamatorios y apoya la salud cardiovascular."
-        },
-        {
-          "id": "dha",
-          "nombre": "DHA (ácido docosahexaenoico)",
-          "unidad": "mg",
-          "descripcion": "Ácido graso omega-3 de cadena larga condicionalmente esencial desde la vida fetal, prematuros, lactantes, embarazo y lactancia hasta adultos mayores por su mínima síntesis desde ALA; componente estructural clave del cerebro y la retina."
+          "descripcion": "Suma oficial de ácidos grasos poliinsaturados omega-3 de cadena larga (eicosapentaenoico + docosahexaenoico) recomendada por EFSA y FAO/OMS para el desarrollo cerebral, retiniano y la salud cardiovascular."
         }
       ]
     },
@@ -189,7 +127,7 @@
         "id": "fibra_total",
         "nombre": "Fibra total",
         "unidad": "g",
-        "descripcion": "Fracción de carbohidratos vegetales no digeribles en el intestino delgado (soluble e insoluble). Aunque no es un nutriente esencial bioquímico ni aplica meta fija en lactantes pequeños, cuenta con ingesta adecuada (DRI) desde el año de vida hasta la tercera edad por su rol en tránsito intestinal, microbiota, glucemia y lípidos."
+        "descripcion": "Fracción de carbohidratos vegetales no digeribles en el intestino delgado (soluble e insoluble). Cuenta con ingesta adecuada (DRI) desde el año de vida hasta la tercera edad por su rol en tránsito intestinal, microbiota, glucemia y lípidos."
       }
     ]
   },
@@ -302,7 +240,7 @@
           "id": "sodio",
           "nombre": "Sodio (Na)",
           "unidad": "mg",
-          "descripcion": "Electrolito esencial en todas las edades; principal catión extracelular que regula el volumen plasmático, la presión osmótica y los impulsos nerviosos y musculares."
+          "descripcion": "Electrolito esencial con rango seguro dual: la Ingesta Adecuada (AI, p. ej. 1.500 mg/día en adultos) cubre pérdidas basales, mientras que el límite CDRR (2.300 mg/día) y la OMS (<2.000 mg/día) protegen la presión arterial sin penalizar días bajos en sodio."
         },
         {
           "id": "potasio",
@@ -362,20 +300,6 @@
         }
       ]
     },
-    "Nutrientes condicionalmente esenciales tipo vitamina": [
-      {
-        "id": "l_carnitina",
-        "nombre": "L-Carnitina",
-        "unidad": "mg",
-        "descripcion": "Compuesto tipo vitamina condicionalmente esencial en prematuros (síntesis hepática/renal inmadura), nutrición parenteral prolongada, terapia de reemplazo renal continua, enfermedad hepática/renal, tratamiento con ácido valproico y acidemias orgánicas; transporta ácidos grasos de cadena larga a la mitocondria."
-      },
-      {
-        "id": "mioinositol",
-        "nombre": "Mioinositol",
-        "unidad": "mg",
-        "descripcion": "Poliol cíclico tipo vitamina condicionalmente esencial en prematuros extremos y neonatos bajo nutrición parenteral al cesar el aporte placentario; interviene en señalización celular, osmorregulación y maduración del surfactante pulmonar."
-      }
-    ],
     "Nutriente esencial tipo vitamina": [
       {
         "id": "colina",
@@ -392,60 +316,23 @@
         "nombre": "Grasas saturadas",
         "unidad": "g",
         "esLimite": true,
-        "descripcion": "Ácidos grasos sin dobles enlaces cuya ingesta elevada eleva el colesterol LDL y el riesgo cardiovascular; no son esenciales en la dieta y se recomienda mantenerlos por debajo de su límite máximo diario."
+        "descripcion": "Ácidos grasos sin dobles enlaces cuya ingesta elevada eleva el colesterol LDL y el riesgo cardiovascular; la OMS (2023) recomienda mantenerlos por debajo del 10% de la energía diaria."
       },
       {
         "id": "grasas_trans",
         "nombre": "Grasas trans",
         "unidad": "g",
         "esLimite": true,
-        "descripcion": "Ácidos grasos insaturados con configuración trans (sobre todo de aceites parcialmente hidrogenados o fritura repetida); elevan el colesterol LDL, reducen el HDL y carecen de beneficio nutricional, recomendándose limitar su consumo al mínimo."
-      },
-      {
-        "id": "colesterol",
-        "nombre": "Colesterol",
-        "unidad": "mg",
-        "esLimite": true,
-        "descripcion": "Esterol de origen animal no esencial en la dieta porque el organismo lo sintetiza endógenamente; útil de monitorear y restringir cuando existen dislipidemias, LDL elevado o indicación clínica estricta."
-      }
-    ],
-    "Grasas insaturadas (referencia saludable)": [
-      {
-        "id": "grasas_monoinsaturadas",
-        "nombre": "Grasas monoinsaturadas",
-        "unidad": "g",
-        "esLimite": false,
-        "descripcion": "Ácidos grasos con un doble enlace (como el ácido oleico del aceite de oliva y la palta); no son estrictamente esenciales pero ayudan a mejorar el perfil lipídico al reemplazar grasas saturadas."
-      },
-      {
-        "id": "grasas_poliinsaturadas",
-        "nombre": "Grasas poliinsaturadas totales",
-        "unidad": "g",
-        "esLimite": false,
-        "descripcion": "Suma total de ácidos grasos con dos o más dobles enlaces (series omega-3 y omega-6); sirven de referencia saludable para controlar la calidad lipídica al sustituir grasas saturadas y trans."
+        "descripcion": "Ácidos grasos insaturados con configuración trans (sobre todo de aceites parcialmente hidrogenados o fritura repetida); la OMS recomienda mantenerlos por debajo del 1% de la energía diaria o lo más cerca de cero posible."
       }
     ],
     "Azúcares con límite máximo": [
-      {
-        "id": "azucares_totales",
-        "nombre": "Azúcares totales",
-        "unidad": "g",
-        "esLimite": true,
-        "descripcion": "Suma de todos los monosacáridos y disacáridos presentes en el alimento (tanto intrínsecos de frutas y lácteos como añadidos); útil para controlar la carga glucémica total y los triglicéridos."
-      },
       {
         "id": "azucares_anadidos",
         "nombre": "Azúcares añadidos",
         "unidad": "g",
         "esLimite": true,
-        "descripcion": "Azúcares y jarabes incorporados durante el procesamiento o preparación de alimentos y bebidas (como sacarosa, jarabe de maíz o miel); su exceso favorece hipertrigliceridemia, resistencia a la insulina e hígado graso."
-      },
-      {
-        "id": "fructosa",
-        "nombre": "Fructosa",
-        "unidad": "g",
-        "esLimite": true,
-        "descripcion": "Monosacárido metabolizado principalmente en el hígado; un consumo elevado de fructosa libre (especialmente en bebidas y jarabes) estimula la lipogénesis hepática, eleva triglicéridos, transaminasas y ácido úrico."
+        "descripcion": "Azúcares libres y jarabes incorporados durante el procesamiento o preparación de alimentos y bebidas; la OMS y las guías alimentarias recomiendan mantenerlos por debajo del 10% de la energía diaria (y evitarlos antes de los 2 años)."
       }
     ],
     "Alcohol y estimulantes": [
@@ -454,30 +341,14 @@
         "nombre": "Alcohol (etanol)",
         "unidad": "g",
         "esLimite": true,
-        "descripcion": "Compuesto no esencial de bebidas fermentadas y destiladas que aporta 7 kcal por gramo; eleva triglicéridos y sobrecarga la función hepática, con límite estricto o nulo ante alteraciones lipídicas o hepáticas."
+        "descripcion": "Compuesto no esencial de bebidas fermentadas y destiladas que aporta 7 kcal por gramo; la OMS señala que no existe un nivel de consumo seguro libre de riesgo."
       },
       {
         "id": "cafeina",
         "nombre": "Cafeína",
         "unidad": "mg",
         "esLimite": true,
-        "descripcion": "Alcaloide metilxantínico estimulante presente en café, té, mate, cacao y bebidas energizantes; su ingesta diaria debe mantenerse dentro del límite máximo tolerable según edad, embarazo o sensibilidad cardiovascular."
-      }
-    ],
-    "Control renal y úrico": [
-      {
-        "id": "purinas",
-        "nombre": "Purinas",
-        "unidad": "mg",
-        "esLimite": true,
-        "descripcion": "Bases nitrogenadas (adenina, guanina, hipoxantina y xantina) que al degradarse generan ácido úrico; su límite diario es clave para prevenir o controlar hiperuricemia, gota y litiasis úrica."
-      },
-      {
-        "id": "oxalatos",
-        "nombre": "Oxalatos",
-        "unidad": "mg",
-        "esLimite": true,
-        "descripcion": "Sales y ésteres del ácido oxálico presentes en ciertos vegetales, frutos secos y cacao; se unen al calcio intestinal y en exceso favorecen la formación de cálculos renales de oxalato cálcico."
+        "descripcion": "Alcaloide metilxantínico estimulante presente en café, té, mate, cacao y bebidas energizantes; la EFSA establece un límite seguro de hasta 400 mg/día en adultos sanos y 3 mg/kg/día en niños y adolescentes."
       }
     ]
   }

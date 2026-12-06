@@ -450,6 +450,7 @@ const MEAL_ACCENT: Record<string, { color: string; icon: string }> = {
                 [distribucionVdr]="distribucionVdr()"
                 [comida]="comida()"
                 [mostrarTodos]="mostrarTodos()"
+                [cdrrSodioMax]="store.cdrrSodioActivo()"
                 [accentClass]="cargaAccentClass()"
               />
             </div>

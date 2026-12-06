@@ -490,6 +490,7 @@ export class ManualEditor {
     const energiaKcal = this.energiaCalculadaKcal();
     const solidosG = this.solidosCalculadosG();
     const termino = this.terminoFiltro();
+    const cdrrSodioMax = this.store.cdrrSodioActivo();
 
     const construirFilas = (nodo: unknown): FilaEditor[] => {
       const filas: FilaEditor[] = [];
@@ -517,7 +518,15 @@ export class ManualEditor {
 
           const base = vdr[n.nombre];
           const obj = dist[comidaReal] ?? 25;
-          const evalRes = evaluarMetaOLimite(total, base, obj, false, Boolean(n.esLimite));
+          const evalRes = evaluarMetaOLimite(
+            total,
+            base,
+            obj,
+            false,
+            Boolean(n.esLimite),
+            n.nombre,
+            cdrrSodioMax,
+          );
           const col = evalRes.color;
 
           const meta = NUTRIENTE_METADATOS_MAP[n.nombre];
