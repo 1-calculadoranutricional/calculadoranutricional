@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6847da81e4c2aee4a4b471897cd5bd809320b8dbc3b6da50a0e11a69894d3dac",
+  "pageVersion": "sha256:9ffde8ceadba90f157ce0492eee54c1ebb81584d48419c3a889f65dfabc0019d",
   "claims": [
     {
       "id": "drawer-controller-three-states-gpu",
@@ -81,6 +81,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }

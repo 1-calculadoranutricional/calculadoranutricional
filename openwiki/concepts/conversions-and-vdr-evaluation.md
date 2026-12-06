@@ -1,20 +1,20 @@
 ---
 type: "Concept"
 title: "Conversiones de unidades y evaluación VDR"
-description: "Algoritmos puros de conversión métrica, puente masa-volumen para agua y reglas de coloración VDR%/Límite%."
+description: "Algoritmos puros de conversión métrica, puente masa-volumen para agua, reglas de coloración VDR%/Límite% y banda dual AI–CDRR de Sodio."
 language: "es"
-tags: ["unit-conversion", "vdr-evaluation", "pure-functions"]
-updated: "2026-12-05"
+tags: ["unit-conversion", "vdr-evaluation", "pure-functions", "sodium-cdrr"]
+updated: "2026-12-06"
 related: ["nutrients-and-composition-model.md", "../workflows/total-summary-and-sharing.md", "../workflows/vdr-and-distribution-settings.md"]
 sources:
   - id: "openwiki-source-91a8042d4f3f22221bcbd3da"
     resource: "repo://src/app/utils/nutrition.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T03:21:16.679Z"
+  at: "2026-12-06T05:23:12.846Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T03:21:16.679Z"
+    at: "2026-12-06T05:23:12.846Z"
 ---
 
 # Conversiones de unidades y evaluación VDR
@@ -30,16 +30,17 @@ Toda la aritmética nutricional reutilizable reside en funciones puras dentro de
 - **Volumen:** `1 L = 1000 ml` (`CONVERSIONES`: `L: 1`, `ml: 1000`).
 - **Puente masa ↔ volumen exclusivo para `Agua`:** Dado que la densidad estándar del agua es `1 g/ml` (`1000 g/L`), convertir `Agua` entre `g`/`mg`/`µg` y `L`/`ml` convierte primero a gramos/mililitros equivalentes; para cualquier otro nutriente, la conversión cruzada entre masa y volumen está deshabilitada y retorna el valor original.
 
-## Semáforo VDR% vs. Límite% (`evaluarMetaOLimite`)
+## Semáforo VDR%, Límite% y banda dual de Sodio (`evaluarMetaOLimite`)
 
-[`evaluarMetaOLimite`](../../src/app/utils/nutrition.utils.ts) distingue entre metas nutricionales positivas (`colorPorcentajeVDR`) y límites máximos tolerables (`esLimite = true`, `colorPorcentajeLimite`), devolviendo verde (`--green`), amarillo (`--yellow`), rojo (`--red`) o neutro (`--text-secondary`) cuando el consumo es `0`:
+[`evaluarMetaOLimite`](../../src/app/utils/nutrition.utils.ts) distingue entre metas nutricionales positivas (`colorPorcentajeVDR`), límites máximos tolerables (`esLimite = true`, `colorPorcentajeLimite`) y la banda segura `AI mínima – CDRR máximo` exclusiva para `Sodio (Na)` (`cdrrSodioMax`), devolviendo verde (`--green`), amarillo (`--yellow`), rojo (`--red`) o neutro (`--text-secondary`) cuando el consumo es `0`:
 
 | Modo | Regla de evaluación | Verde (`--green`) | Amarillo (`--yellow`) | Rojo (`--red`) |
 | --- | --- | --- | --- | --- |
 | **Meta VDR estándar (`colorPorcentajeVDR`)** | Banda centrada en `obj` (`100` en total; `% distribución` por comida, margen `m = obj * 0.05`) | Total: `95 % – 105 %`; Comida: `[obj - m, obj + m]` | Total: `90 % – <95 %` o `>105 % – 110 %`; Comida: `[obj - 2m, obj - m)` o `(obj + m, obj + 2m]` | Total: `< 90 %` o `> 110 %`; Comida: `< obj - 2m` o `> obj + 2m` |
+| **Banda dual Sodio (`esNutrienteSodio`)** | Evalúa consumo frente al techo `cdrrSodioMax` escalado por fracción de comida (`AI mínima` nunca genera alerta roja por déficit) | `valor <= techoPeriodo * 0.9` | `> techoPeriodo * 0.9` hasta `<= techoPeriodo` | `> techoPeriodo` |
 | **Límite máximo (`colorPorcentajeLimite`)** | Contra `umbral = esTotal ? 100 : obj` | `<= umbral * 0.9` (o `0` si límite `0` con consumo `0`) | `> umbral * 0.9` hasta `<= umbral` | `> umbral` (texto `Excedido` cuando el límite es `0` y valor `> 0`) |
 
-- Para **límite estricto `0`** (como `Grasas trans`, `Colesterol` o `Alcohol = 0` en perfil `Control lipídico` o `Sin colesterol / Estricto`): si el consumo es `0`, muestra `0.0%` en verde (`--green`, icono `✔️`); si el consumo supera `0`, muestra **`Excedido`** en rojo (`--red`, icono `❌`).
+- Para **límite estricto `0`** (como `Alcohol (etanol) = 0` o `Grasas trans = 0`): si el consumo es `0`, muestra `0.0%` en verde (`--green`, icono `✔️`); si el consumo supera `0`, muestra **`Excedido`** en rojo (`--red`, icono `❌`).
 
 ## Agregación por comida y utilidades de perfil
 
@@ -50,4 +51,4 @@ Toda la aritmética nutricional reutilizable reside en funciones puras dentro de
 ## Enlaces relacionados
 
 - Revisa las columnas y colores en las tablas de nutrientes dentro de [Resumen diario, tablas VDR y exportación compartida](../workflows/total-summary-and-sharing.md).
-- Consulta las constantes de colores y perfiles clínicos en [Modelo de 70 nutrientes y composición alimentaria](nutrients-and-composition-model.md).
+- Consulta las constantes y referencias oficiales en [Modelo de 51 nutrientes y referencias oficiales](nutrients-and-composition-model.md).

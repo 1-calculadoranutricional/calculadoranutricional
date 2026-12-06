@@ -27,10 +27,10 @@ sources:
     resource: "repo://src/app/services/ui-overlay.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T03:21:16.679Z"
+  at: "2026-12-06T05:23:12.846Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T03:21:16.679Z"
+    at: "2026-12-06T05:23:12.846Z"
 ---
 
 # Ecosistema de skills para agentes y mantenimiento OpenWiki

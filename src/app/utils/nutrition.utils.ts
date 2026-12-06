@@ -1,5 +1,10 @@
 import { normalizarTextoBusqueda } from '../data/foods.data';
-import { COLORES_VDR, NUTRIENTES_PLANOS, resolverNombreNutriente } from '../data/nutrients.data';
+import {
+  COLORES_VDR,
+  esNutrienteSodio,
+  NUTRIENTES_PLANOS,
+  resolverNombreNutriente,
+} from '../data/nutrients.data';
 import { ComidaItem } from '../models/nutrition.model';
 
 export const CONVERSIONES: Record<string, Record<string, number>> = {
@@ -116,7 +121,7 @@ export function calcularTotalesComida(
     }
   }
 
-  // Skip rounding exact zeros initialized above to avoid redundant work across 70 keys.
+  // Skip rounding exact zeros initialized above to avoid redundant work across 51 keys.
   for (const k in totales) {
     if (!Object.prototype.hasOwnProperty.call(totales, k)) continue;
     const v = totales[k];
@@ -174,6 +179,8 @@ export function evaluarMetaOLimite(
   obj: number,
   esTotal: boolean,
   esLimite: boolean,
+  nombreNutriente?: string,
+  cdrrSodioMax?: number | null,
 ): EvaluacionMetaNutriente {
   if (typeof meta !== 'number' || !Number.isFinite(meta) || meta < 0) {
     return { tieneMeta: false, porcTxt: '—', color: COLORES_VDR.neutro, icono: '' };
@@ -205,6 +212,44 @@ export function evaluarMetaOLimite(
   }
 
   const porc = ((valor / meta) * 100).toFixed(1);
+
+  // Sodio (Na) tiene banda saludable: sin déficit rojo por debajo de la AI,
+  // amarillo al acercarse al límite CDRR (>= 90% del techo) y rojo solo si lo excede.
+  if (nombreNutriente && esNutrienteSodio(nombreNutriente)) {
+    if (valor <= 0) {
+      return { tieneMeta: true, porcTxt: '0.0%', color: COLORES_VDR.neutro, icono: '' };
+    }
+    const techoBase =
+      cdrrSodioMax === null
+        ? Math.max(meta, Math.round(meta * 1.5))
+        : typeof cdrrSodioMax === 'number' && Number.isFinite(cdrrSodioMax) && cdrrSodioMax > 0
+          ? Math.max(meta, cdrrSodioMax)
+          : Math.max(meta, 2300);
+    const factorObjetivo = esTotal ? 1 : Math.max(0, obj) / 100;
+    const techoEscalado = techoBase * factorObjetivo;
+
+    let color: string;
+    if (techoEscalado <= 0) {
+      color = valor > 0 ? COLORES_VDR.rojo : COLORES_VDR.verde;
+    } else if (valor <= techoEscalado * 0.9) {
+      color = COLORES_VDR.verde;
+    } else if (valor <= techoEscalado) {
+      color = COLORES_VDR.amarillo;
+    } else {
+      color = COLORES_VDR.rojo;
+    }
+
+    const icono =
+      color === COLORES_VDR.verde
+        ? '✔️'
+        : color === COLORES_VDR.amarillo
+          ? '❗'
+          : color === COLORES_VDR.rojo
+            ? '❌'
+            : '';
+    return { tieneMeta: true, porcTxt: `${porc}%`, color, icono };
+  }
+
   const p = parseFloat(porc);
   const color = colorPorcentajeVDR(p, obj, esTotal);
   const icono =

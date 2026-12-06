@@ -1,14 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cb9f7ea27eb093d194166b4c883bdc883e067a834a3a7a040cbc808c2b863833",
+  "pageVersion": "sha256:29a58a12bff194fc3e32ad61ccee820e2c2576a4cfccdeed63a3cb9145ce0fb1",
   "claims": [
     {
-      "id": "vdr-panel-presets-and-draft",
-      "statement": "VdrPanel mantiene un borrador local, admite decimales en Micronutrientes y Nutrientes no esenciales frente a enteros de 4 dígitos en Peso Total/Macronutrientes, aplica calcularLimitesPreset con energiaReferenciaPreset (respaldo 2000 kcal) y confirma cambios antes de llamar a NutritionStore.actualizarVDR.",
+      "id": "vdr-panel-official-references-and-draft",
+      "statement": "VdrPanel mantiene un borrador local, admite hasta 3 decimales en Micronutrientes, Nutrientes no esenciales, ácidos grasos esenciales y Fibra total, integra la tarjeta Referencias oficiales (DRI · OMS · EFSA) con enlaces HTTPS seguros, alertas detectarExcesosUl y Carga oficial NASEM 2023 sin alterar UsuarioPerfil ni mostrar presets en Nutrientes no esenciales.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/vdr-panel/vdr-panel.ts#L220-L421",
-          "version": "repo-lines-v1:146c6eb0606d64671398baeeea5ac0539b87c4fdd563bbb3297acae2f299b668:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZTdhYmYzOGU3MmVkYzEyZjcwMWY5OTFiNTdlNTljMjU4ZWUxMDE0OGJhMTA1MWUyMTRmNzJjMDIzMDAyN2NhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OTEzZjE4MGJhMWFiM2NiMDk1OTlhN2U3MzdiNjA3YzAxM2IwMzg3YWVjOTk1N2IxMTliZGZiZTgxYjRiNTgxIn0"
+          "resource": "repo://src/app/components/vdr-panel/vdr-panel.ts#L107-L340",
+          "version": "repo-lines-v1:594e168e8c842a2e7fe8ec99f5c1fd3b9af93306f8978c3174fe10a54db5055f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkZGRlNTUxNTI3ODc2MmRkNTBkMzBiOTYwNWUzM2MxNTAzMDUzYmYzYmMwYjhkMzIzNGZlNjYzNTRiMjg4NTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNzVmZjZkMzI0ZDViYTljOGZkMWViM2EyN2JhOWJlYjM0ZDE4MDZmM2M5ZDkzNDI1YmM5OGZmOWI2NTliMTU1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMjBkZDliYjc3MWE5NDA4OTg2ZTMxOGQ2NGJhNDRkM2M0OWEyZThjMTY5ZTNkMGUwYjE2MzhhNTZkZDRlMmQwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MzE5M2M3Nzg5NGQzYWI3Y2RhMDI1OTg1YzVhZmUyOGRmM2E0YjQ5NDM0MWRjMmNjZDAzY2IwOTkyNDExNWFkIn0"
+        },
+        {
+          "resource": "repo://src/app/components/vdr-panel/vdr-panel.ts#L452-L775",
+          "version": "repo-lines-v1:cd6c439cc6d1cfeef408ddcd731d8d8f1d0cde792b6697f1cee20fc2dd874cdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZTdhYmYzOGU3MmVkYzEyZjcwMWY5OTFiNTdlNTljMjU4ZWUxMDE0OGJhMTA1MWUyMTRmNzJjMDIzMDAyN2NhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5YjFmZmE0N2VjNTY3Mjg5Mzk2MWE4YmZmZTMxMjQ4N2QwYWMzMzJiNGQ1MjM0OGFkODUxNTc0MGUwOGM3MzljIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMmY4ZjlmODE2N2E4ZmEyMzNkZGE2YzhkMzc0Y2M0MjJlZjAzZWJhZWU4NjcwM2YyNmVmZmYyNDAzZTFiNGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiM2E3MjQxZmI5NWY3ZmJlMzM2NjI4NDM4MjUyZjRlNWYyMDVmNDVkYjAwZWNmNGUyYWM4MTI5OTNhNDRlOGQwIn0"
         }
       ]
     },
@@ -45,6 +49,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }

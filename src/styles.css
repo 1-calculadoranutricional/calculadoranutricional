@@ -1055,9 +1055,9 @@ app-total-section {
   margin-bottom: 0.75rem;
 }
 
-/* Defer off-screen layout/paint for lower 70-nutrient category cards in tables, VDR, and custom food panels */
+/* Defer off-screen layout/paint for lower 51-nutrient category cards in tables, VDR, and custom food panels */
 .contenedor0 .seccion-card:nth-of-type(n+3),
-#tabla-vdr .seccion-card:nth-of-type(n+3),
+#tabla-vdr .seccion-card:nth-of-type(n+4),
 #custom-food .custom-food-body > .seccion-card:nth-of-type(n+5) {
   content-visibility: auto;
   contain-intrinsic-size: auto none auto 360px;
@@ -4005,75 +4005,326 @@ table.custom-food-table td:nth-child(3) {
   pointer-events: none;
 }
 
-.vdr-presets-box {
-  margin-bottom: 0.7rem;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+.vdr-ref-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
 }
 
-.vdr-presets-header {
+.vdr-ref-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.73rem;
+}
+
+.vdr-ref-context-badge {
+  font-weight: 600;
+  color: var(--title-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.vdr-ref-context-note {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.vdr-ref-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.vdr-ref-anthro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (min-width: 560px) {
+  .vdr-ref-grid {
+    grid-template-columns: 1.35fr 1fr;
+  }
+}
+
+.vdr-ref-select-wrap {
+  margin: 0;
+}
+
+.vdr-ref-select-wrap .select-categorias {
+  min-height: 38px;
+  font-size: 0.8rem;
+}
+
+.vdr-ref-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vdr-ref-pal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.vdr-ref-pal-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 4px 8px;
-  margin-bottom: 0.45rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--title-color);
 }
 
-.vdr-presets-note {
-  font-size: 0.69rem;
-  font-weight: 500;
+.vdr-ref-pal-disabled-note {
+  font-size: 0.71rem;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
-.vdr-presets-bar {
+.vdr-ref-pal-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
-@media (max-width: 520px) {
-  .vdr-presets-bar {
-    grid-template-columns: 1fr;
+@media (min-width: 560px) {
+  .vdr-ref-pal-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-.vdr-preset-btn {
+.vdr-ref-seg-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
+  min-height: 38px;
   padding: 6px 8px;
   border-radius: 10px;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   background: var(--card-control-bg);
   color: var(--title-color);
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 600;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
-.vdr-preset-btn:hover {
+.vdr-ref-seg-btn:hover:not(:disabled) {
   background: var(--hover-bg);
 }
 
-.vdr-preset-btn.is-active {
-  border-color: var(--blue);
+.vdr-ref-seg-btn.is-active {
+  border-color: var(--active-btn-border);
   background: var(--active-btn-bg);
   color: var(--title-color);
 }
 
+.vdr-ref-seg-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.vdr-ref-pal-desc {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.vdr-ref-summary-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+@media (min-width: 560px) {
+  .vdr-ref-summary-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vdr-ref-metric-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.vdr-ref-metric-label {
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--text-secondary);
+}
+
+.vdr-ref-metric-value {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--title-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.vdr-ref-apply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--blue);
+  color: var(--bg);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.vdr-ref-apply-btn:hover {
+  opacity: 0.92;
+}
+
+.vdr-ref-apply-btn:active {
+  transform: scale(0.99);
+}
+
+.vdr-ref-apply-btn .material-symbols-outlined {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.vdr-ref-ul-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--yellow) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--yellow) 45%, var(--border));
+  color: var(--title-color);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.vdr-ref-ul-warning .material-symbols-outlined {
+  font-size: 17px;
+  color: var(--yellow);
+  flex-shrink: 0;
+}
+
+.vdr-ref-sources {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.vdr-ref-sources-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-secondary);
+}
+
+.vdr-ref-sources-title .material-symbols-outlined {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.vdr-ref-sources-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+@media (min-width: 560px) {
+  .vdr-ref-sources-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vdr-ref-source-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--title-color);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.vdr-ref-source-link:hover,
+.vdr-ref-source-link:focus-visible {
+  background: var(--hover-bg);
+  border-color: var(--blue);
+}
+
+.vdr-ref-source-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.vdr-ref-source-name {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--title-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vdr-ref-source-desc {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vdr-ref-source-ext {
+  font-size: 15px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
 @media (pointer: coarse) {
   .menu-item,
-  .vdr-preset-btn,
+  .vdr-ref-seg-btn,
+  .vdr-ref-apply-btn,
+  .vdr-ref-source-link,
   .btn-secundario,
   .contenedor0 button.btn-compartir,
   .editor-floating-dock button.editor-dock-btn-clear,
@@ -4131,7 +4382,9 @@ table.custom-food-table td:nth-child(3) {
   .editor-floating-dock,
   .editor-floating-dock button.editor-dock-btn-apply,
   .custom-food-input,
-  .vdr-preset-btn,
+  .vdr-ref-seg-btn,
+  .vdr-ref-apply-btn,
+  .vdr-ref-source-link,
   .ow-filter-btn,
   .ow-carousel-nav,
   .ow-page-item,

@@ -4,7 +4,7 @@ title: "Estado y reactividad con Signals"
 description: "Flujo de datos unidireccional sin zone.js entre NutritionStore multi-perfil, EmojiCatalog, FoodsCatalog, UiOverlay y los componentes OnPush."
 language: "es"
 tags: ["angular-signals", "state-management", "nutrition-store", "emoji-catalog", "caching"]
-updated: "2026-12-05"
+updated: "2026-12-06"
 related: ["overview.md", "../concepts/nutrients-and-composition-model.md", "../operations/storage-persistence-and-migrations.md"]
 sources:
   - id: "openwiki-source-c5a066a5a87f84989893d632"
@@ -23,10 +23,10 @@ sources:
     resource: "repo://src/app/services/ui-overlay.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T03:21:16.679Z"
+  at: "2026-12-06T05:23:12.846Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T03:21:16.679Z"
+    at: "2026-12-06T05:23:12.846Z"
 ---
 
 # Estado y reactividad con Signals
@@ -57,11 +57,11 @@ flowchart LR
   - `usuariosMap`: diccionario clave-valor de `UsuarioPerfil` (incluye perfil activo, `emoji`, `fechaNacimiento`, `edad`, `peso`, `altura`, metas `vdr`, `distribucionVDR` y `distribucionTemp` transitoria durante la vista previa en `DistributionPanel`).
   - `ordenUsuarios` y `usuarioActivo`: orden personalizado del carrusel horizontal y clave del perfil seleccionado actualmente.
   - `fechaHoy` y `fechaActiva`: fechas locales `YYYY-MM-DD` inicializadas con `getLocalDateString()`, mantenidas al día por `programarTemporizadorMedianoche()` y observadores `visibilitychange` / `focus` (`registrarObservadoresTiempo`, `actualizarFechaHoy`), de modo que el cambio de día avanza automáticamente si el usuario estaba viendo hoy.
-  - `datosComidasMap` y `datosOriginales`: mapas indexados por `${usuario}-${fecha}-${comida}` (con respaldo de migración para claves legadas de hoy) que almacenan los ítems actuales y la copia previa a la última división para permitir revertirla.
+  - `datosComidasMap` y `datosOriginales`: mapas indexados por `${usuario}-${fecha}-${comida}` (con respaldo de migración para claves legadas de hoy y migración transparente de nutrientes `migrarMapaNutrientesLegacy`) que almacenan los ítems actuales y la copia previa a la última división para permitir revertirla.
   - `lluviasIniciadasMap`: diccionario persistido bajo `lluviasIniciadas` con claves `${usuario}-${fecha}` para garantizar que la lluvia de emojis se dispare una única vez por perfil y fecha.
   - `editorUsuario`: estado compartido de apertura, título, modo edición y `editandoKey` entre `ProfilesPanel` y `ProfileEditor`.
   - `mostrarTodosMap`, `datosManualesMap` y `datosManualesUnidadesMap`: estado efímero en memoria (sin persistir en `localStorage`) para alternar nutrientes vacíos y el borrador del editor manual aislado por `${usuario}-${comida}`.
-- **Proyecciones `computed` compatibles para el perfil activo:** `usuarioActualObj`, `tituloCalculadora`, `esPerfilHumanoActivo`, `perfilesHumanos`, `vdr`, `distribucionVDR`, `distribucionTemp`, `esFechaHistorica`, `fechaActivaLegible`, `datosComidas`, `datosOriginalesActivo`, `mostrarTodosLosNutrientes` y `resumenFechasUsuarioActivo` (que deduplica claves fechadas/legadas y calcula `estadoResumen` con `evaluarEstadoResumenCalendario`) derivan automáticamente al cambiar `usuarioActivo()` o `fechaActiva()`.
+- **Proyecciones `computed` compatibles para el perfil activo:** `usuarioActualObj`, `tituloCalculadora`, `esPerfilHumanoActivo`, `perfilesHumanos`, `vdr`, `cdrrSodioActivo` (techo CDRR oficial de sodio según la edad del perfil activo), `distribucionVDR`, `distribucionTemp`, `esFechaHistorica`, `fechaActivaLegible`, `datosComidas`, `datosOriginalesActivo`, `mostrarTodosLosNutrientes` y `resumenFechasUsuarioActivo` (que deduplica claves fechadas/legadas y calcula `estadoResumen` con `evaluarEstadoResumenCalendario`) derivan automáticamente al cambiar `usuarioActivo()` o `fechaActiva()`.
 - **Caché por identidad de arreglo (`mealTotalsCache`):** Como las comidas sin modificaciones conservan la misma referencia `ComidaItem[]` al actualizar otra comida o perfil con `.update(...)`, `totalesPorComida` indexa por `${userKey}-${fecha}-${comida}` y compara `cached?.items === items` antes de invocar `calcularTotalesComida(items)`.
 - **Signals derivados del día (`computed`):**
   - `totalItemsActivo`: concatena los ítems de las 4 comidas (`COMIDAS`) del usuario activo en `fechaActiva()`.

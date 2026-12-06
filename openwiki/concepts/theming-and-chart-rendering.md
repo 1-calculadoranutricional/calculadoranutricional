@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/styles.css"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T03:21:16.679Z"
+  at: "2026-12-06T05:23:12.846Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T03:21:16.679Z"
+    at: "2026-12-06T05:23:12.846Z"
 ---
 
 # Tematización claro/oscuro y renderizado en Chart.js
@@ -55,8 +55,8 @@ Canvas2D (y por extensión `Chart.js`) **no evalúa expresiones `light-dark(...)
 
 ## Rendimiento de tablas extensas y renderizado diferido
 
-Para mantener interacciones fluidas al abrir listas de 70 nutrientes y múltiples tarjetas de sección:
-- Las tarjetas de sección posteriores a las dos primeras (`.seccion-card:nth-of-type(n+3)`) utilizan `content-visibility: auto` y `contain-intrinsic-size` en [`src/styles.css`](../../src/styles.css).
+Para mantener interacciones fluidas al abrir listas de 51 nutrientes y múltiples tarjetas de sección:
+- Las tarjetas de sección posteriores a las primeras en tablas de nutrientes y en `#tabla-vdr .seccion-card:nth-of-type(n+4)` utilizan `content-visibility: auto` y `contain-intrinsic-size` en [`src/styles.css`](../../src/styles.css).
 - `VdrPanel` (`#panel`) y `DistributionPanel` (`#panel2`) mantienen siempre su `.barra` en el DOM pero montan sus tablas extensas (`#tabla-vdr` y `#tabla-distribucion-vdr`) condicionalmente con `@if`.
 - Las descripciones expandibles y subsecciones en `<tr>` usan la clase `.hidden` dentro de tablas (`NutrientTable`, `VdrPanel`) para no distorsionar la geometría tabular (`AGENTS.md` prohíbe `hidden="until-found"` en `<tr>`), mientras los bloques `div` colapsables de gráficos y tarjetas usan `hidden="until-found"` con `(beforematch)`.
 

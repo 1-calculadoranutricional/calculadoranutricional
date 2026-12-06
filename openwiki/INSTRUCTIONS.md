@@ -7,7 +7,7 @@ Este directorio (`openwiki/`) conforma la base de conocimiento técnica verifica
 1. **Idioma y etiquetas:** Toda la prosa, títulos y descripciones se redactan en **español** (`language: "es"`). El campo `tags` utiliza identificadores estables en inglés minúscula kebab-case (`angular-zoneless`, `vdr-presets`, `chartjs-theming`).
 2. **Taxonomía de 6 dominios:**
    - `architecture/` — Topología de la SPA Angular 21 Zoneless, overlays y servicios reactivos con Signals.
-   - `concepts/` — Jerarquía de 70 nutrientes, catálogo + validación bioquímica de alimentos, conversiones/VDR y tematización + Chart.js.
+   - `concepts/` — Jerarquía de 51 nutrientes, catálogo + validación bioquímica de alimentos, conversiones/VDR oficiales y tematización + Chart.js.
    - `workflows/` — Flujos de registro de comidas, editor manual, resumen diario, configuración VDR/distribución y drawers móviles.
    - `operations/` — Compilación, linting, configuración de puerto/SSR/entorno y persistencia/migración en `localStorage`.
    - `integrations/` — Endurecimiento de seguridad cliente, visualizador integrado de OpenWiki y ecosistema de skills para agentes.

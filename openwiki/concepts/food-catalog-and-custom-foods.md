@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/app/data/foods.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T03:21:16.679Z"
+  at: "2026-12-06T05:23:12.846Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T03:21:16.679Z"
+    at: "2026-12-06T05:23:12.846Z"
 ---
 
 # Catálogo de alimentos y validación bioquímica
@@ -45,11 +45,10 @@ Al crear o editar un alimento propio desde [`CustomFoodModal`](../../src/app/com
 | Validación bioquímica | Restricción verificada (base 100 g) |
 | --- | --- |
 | Agua máxima | `agua <= 100 g` |
-| Masa efectiva declarada | `agua + max(prot, aminoSumG) + max(carb, fibra, azucaresTotales) + max(gras, lipidSubSum, pufaSumG) + alcohol + mineralG <= 105.5 g` |
-| Perfil proteico | Si se declaran `Proteínas`: `aminoSumG <= prot * 1.05 + 0.05 g` |
-| Perfil glucídico | Si se declaran `Carbohidratos`: `fibra <= carb + 0.05 g`, `azucaresTotales/azucaresAnadidos/fructosa <= carb + 0.1 g` y `fibra + azucaresTotales <= carb + 0.5 g`. Si se declaran `Azúcares totales`: `azucaresAnadidos <= azucaresTotales + 0.1 g` y `fructosa <= azucaresTotales + 0.05 g` |
-| Perfil lipídico | Si se declaran `Grasas totales`: cada subfracción (`sat`, `mono`, `poli`, `trans`) `<= gras + 0.1 g`, `sat + mono + poli <= gras + 0.25 g` y `pufaSumG <= gras + 0.1 g` |
-| PUFA y ácidos grasos | Si se declaran `Grasas poliinsaturadas totales`: `omega_3_ala + omega_6_la + (ara + epa + dha)/1000 <= poliinsaturadas + 0.35 g` |
+| Masa efectiva declarada | `agua + max(prot, aminoSumG) + max(carb, fibra, azucaresAnadidos) + max(gras, lipidSubSum, pufaSumG) + alcohol + mineralG <= 105.5 g` |
+| Perfil proteico | Si se declaran `Proteínas`: `aminoSumG <= prot * 1.05 + 0.05 g` (sobre los 9 aminoácidos/pares DRI) |
+| Perfil glucídico | Si se declaran `Carbohidratos`: `fibra <= carb + 0.05 g`, `azucaresAnadidos <= carb + 0.1 g` y `fibra + azucaresAnadidos <= carb + 0.5 g` |
+| Perfil lipídico | Si se declaran `Grasas totales`: `grasSat <= gras + 0.1 g`, `grasTrans <= gras + 0.1 g`, `grasSat + pufaSumG <= gras + 0.25 g` y `pufaSumG <= gras + 0.1 g` (`omega_3_ala + omega_6_la + epa_dha/1000`) |
 
 ### Energía Atwater: diferencia documentada entre `CustomFoodModal` y `ManualEditor`
 

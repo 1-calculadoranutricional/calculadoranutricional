@@ -266,9 +266,74 @@ function aplanar(obj: Record<string, unknown>, niveles: string[] = []): void {
 
 aplanar(NUTRIENTES);
 
+const FORBIDDEN_NUTRIENT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+export const NOMBRE_SODIO = 'Sodio (Na)';
+
+export const NUTRIENTES_LEGACY_ELIMINADOS: ReadonlySet<string> = new Set([
+  'arginina',
+  'Arginina',
+  'glutamina',
+  'Glutamina',
+  'glicina',
+  'Glicina',
+  'prolina',
+  'Prolina',
+  'serina',
+  'Serina',
+  'taurina',
+  'Taurina',
+  'l_carnitina',
+  'L-Carnitina',
+  'mioinositol',
+  'Mioinositol',
+  'ara',
+  'ARA (ácido araquidónico)',
+  'colesterol',
+  'Colesterol',
+  'grasas_monoinsaturadas',
+  'Grasas monoinsaturadas',
+  'grasas_poliinsaturadas',
+  'Grasas poliinsaturadas totales',
+  'azucares_totales',
+  'Azúcares totales',
+  'fructosa',
+  'Fructosa',
+  'purinas',
+  'Purinas',
+  'oxalatos',
+  'Oxalatos',
+]);
+
+const PARES_LEGACY_FUENTE: Readonly<Record<string, readonly [string, string]>> = {
+  'Metionina + Cisteína': ['Metionina', 'Cisteína'],
+  'Fenilalanina + Tirosina': ['Fenilalanina', 'Tirosina'],
+  'EPA + DHA': ['EPA (ácido eicosapentaenoico)', 'DHA (ácido docosahexaenoico)'],
+};
+
+const CLAVE_LEGACY_A_PAR: Readonly<Record<string, string>> = {
+  metionina: 'Metionina + Cisteína',
+  Metionina: 'Metionina + Cisteína',
+  cisteina: 'Metionina + Cisteína',
+  Cisteína: 'Metionina + Cisteína',
+  fenilalanina: 'Fenilalanina + Tirosina',
+  Fenilalanina: 'Fenilalanina + Tirosina',
+  tirosina: 'Fenilalanina + Tirosina',
+  Tirosina: 'Fenilalanina + Tirosina',
+  epa: 'EPA + DHA',
+  'EPA (ácido eicosapentaenoico)': 'EPA + DHA',
+  dha: 'EPA + DHA',
+  'DHA (ácido docosahexaenoico)': 'EPA + DHA',
+};
+
 export function resolverNombreNutriente(clave: string): string {
   // Security: prevent Object.prototype keys (e.g. "constructor", "toString") from resolving as nutrients.
   return Object.hasOwn(NUTRIENTES_POR_ID, clave) ? NUTRIENTES_POR_ID[clave].nombre : clave;
+}
+
+export function esNutrienteSodio(clave: string): boolean {
+  const resuelto = resolverNombreNutriente(clave);
+  return resuelto === NOMBRE_SODIO || clave === 'sodio';
 }
 
 export function esNutrienteLimite(clave: string): boolean {
@@ -280,93 +345,49 @@ export function esNutrienteLimite(clave: string): boolean {
   return Boolean(info?.esLimite);
 }
 
-export type PerfilLimitesId = 'adulto_sano' | 'control_lipidico' | 'estricto_cero';
-
-export interface PerfilLimitesInfo {
-  id: PerfilLimitesId;
-  etiqueta: string;
-  subtitulo: string;
-}
-
-export const PERFILES_LIMITES: PerfilLimitesInfo[] = [
-  {
-    id: 'adulto_sano',
-    etiqueta: 'Adulto sano',
-    subtitulo: 'OMS / AHA estándar (<10% saturadas, col. 300 mg)',
-  },
-  {
-    id: 'control_lipidico',
-    etiqueta: 'Control lipídico',
-    subtitulo: 'LDL/TG y glucemia (<7% sat., trans 0, col. 200 mg)',
-  },
-  {
-    id: 'estricto_cero',
-    etiqueta: 'Sin colesterol / Estricto',
-    subtitulo: 'Colesterol 0 mg, trans 0 g, alcohol 0 g, bajas purinas',
-  },
-];
-
-function redondearLimite(valor: number): number {
-  return Math.round(valor * 100) / 100;
-}
-
-export function calcularLimitesPreset(
-  perfil: PerfilLimitesId,
-  energiaKcal?: number,
+/**
+ * Normalizes a nutrient map (e.g. food composicion or user VDR) from legacy 70-nutrient schemas
+ * to the 51-nutrient model safely (anti-prototype pollution, merges legacy pairs without double-counting,
+ * and prunes removed non-DRI keys).
+ */
+export function migrarMapaNutrientesLegacy(
+  origen: Record<string, number>,
 ): Record<string, number> {
-  const kcal =
-    typeof energiaKcal === 'number' && Number.isFinite(energiaKcal) && energiaKcal > 0
-      ? energiaKcal
-      : 2000;
-  const factorKcal = kcal / 2000;
+  const resultado: Record<string, number> = {};
+  const acumuladorPares: Record<string, number> = {};
 
-  if (perfil === 'estricto_cero') {
-    return {
-      'Grasas saturadas': redondearLimite((kcal * 0.06) / 9),
-      'Grasas trans': 0,
-      Colesterol: 0,
-      'Grasas monoinsaturadas': redondearLimite((kcal * 0.15) / 9),
-      'Grasas poliinsaturadas totales': redondearLimite((kcal * 0.09) / 9),
-      'Azúcares totales': redondearLimite(50 * factorKcal),
-      'Azúcares añadidos': redondearLimite((kcal * 0.05) / 4),
-      Fructosa: redondearLimite(20 * factorKcal),
-      'Alcohol (etanol)': 0,
-      Cafeína: 200,
-      Purinas: 200,
-      Oxalatos: 50,
-    };
+  for (const [clave, valor] of Object.entries(origen)) {
+    if (FORBIDDEN_NUTRIENT_KEYS.has(clave) || !Object.hasOwn(origen, clave)) continue;
+    if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < 0) continue;
+    if (NUTRIENTES_LEGACY_ELIMINADOS.has(clave)) continue;
+
+    if (Object.hasOwn(CLAVE_LEGACY_A_PAR, clave)) {
+      const destinoPar = CLAVE_LEGACY_A_PAR[clave];
+      acumuladorPares[destinoPar] = (acumuladorPares[destinoPar] || 0) + valor;
+      continue;
+    }
+
+    const nombreResuelto = resolverNombreNutriente(clave);
+    if (
+      FORBIDDEN_NUTRIENT_KEYS.has(nombreResuelto) ||
+      NUTRIENTES_LEGACY_ELIMINADOS.has(nombreResuelto) ||
+      !Object.hasOwn(NUTRIENTES_POR_NOMBRE, nombreResuelto)
+    ) {
+      continue;
+    }
+    resultado[nombreResuelto] = valor;
   }
 
-  if (perfil === 'control_lipidico') {
-    return {
-      'Grasas saturadas': redondearLimite((kcal * 0.07) / 9),
-      'Grasas trans': 0,
-      Colesterol: 200,
-      'Grasas monoinsaturadas': redondearLimite((kcal * 0.15) / 9),
-      'Grasas poliinsaturadas totales': redondearLimite((kcal * 0.09) / 9),
-      'Azúcares totales': redondearLimite(65 * factorKcal),
-      'Azúcares añadidos': redondearLimite((kcal * 0.05) / 4),
-      Fructosa: redondearLimite(25 * factorKcal),
-      'Alcohol (etanol)': 0,
-      Cafeína: 300,
-      Purinas: 300,
-      Oxalatos: 150,
-    };
+  for (const [destinoPar] of Object.entries(PARES_LEGACY_FUENTE)) {
+    if (
+      !Object.hasOwn(resultado, destinoPar) &&
+      Object.hasOwn(acumuladorPares, destinoPar)
+    ) {
+      resultado[destinoPar] = Math.round(acumuladorPares[destinoPar] * 1e6) / 1e6;
+    }
   }
 
-  return {
-    'Grasas saturadas': redondearLimite((kcal * 0.1) / 9),
-    'Grasas trans': redondearLimite((kcal * 0.01) / 9),
-    Colesterol: 300,
-    'Grasas monoinsaturadas': redondearLimite((kcal * 0.12) / 9),
-    'Grasas poliinsaturadas totales': redondearLimite((kcal * 0.08) / 9),
-    'Azúcares totales': redondearLimite(90 * factorKcal),
-    'Azúcares añadidos': redondearLimite((kcal * 0.1) / 4),
-    Fructosa: redondearLimite(50 * factorKcal),
-    'Alcohol (etanol)': 20,
-    Cafeína: 400,
-    Purinas: 400,
-    Oxalatos: 200,
-  };
+  return resultado;
 }
+
 

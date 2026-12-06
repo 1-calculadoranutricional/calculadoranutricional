@@ -85,7 +85,7 @@ describe('Custom foods & FoodsCatalog persistence', () => {
       composicionPorPorcion: {
         Carbohidratos: 20,
         'Fibra total': 12,
-        'Azúcares totales': 12,
+        'Azúcares añadidos': 12,
       },
     });
     expect(fibSugOverCarbs.ok).toBe(false);
@@ -97,7 +97,7 @@ describe('Custom foods & FoodsCatalog persistence', () => {
       composicionPorPorcion: {
         'Grasas totales': 10,
         'Grasas saturadas': 6,
-        'Grasas monoinsaturadas': 5,
+        'Omega 6 (ácido linoleico)': 5,
       },
     });
     expect(lipidOverFat.ok).toBe(false);

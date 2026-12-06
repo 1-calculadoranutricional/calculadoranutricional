@@ -50,25 +50,17 @@ function collectNutrients(node) {
 }
 collectNutrients(nutrientsJson);
 
-const PROTEINOGENIC_AMINO_IDS = [
+const ALL_AMINO_IDS = [
   'histidina',
   'isoleucina',
   'leucina',
   'lisina',
-  'metionina',
-  'fenilalanina',
+  'metionina_cisteina',
+  'fenilalanina_tirosina',
   'treonina',
   'triptofano',
   'valina',
-  'arginina',
-  'cisteina',
-  'glutamina',
-  'glicina',
-  'prolina',
-  'serina',
-  'tirosina',
 ];
-const ALL_AMINO_IDS = [...PROTEINOGENIC_AMINO_IDS, 'taurina'];
 
 const MINERAL_MG_IDS = [
   'calcio',
@@ -237,9 +229,7 @@ for (const [idx, food] of foodsJson.entries()) {
   const fat = comp.grasas_totales ?? 0;
   const alc = comp.alcohol ?? 0;
   const fiber = comp.fibra_total;
-  const sugars = comp.azucares_totales;
   const addedSugars = comp.azucares_anadidos;
-  const fructose = comp.fructosa;
   const kcal = comp.energia;
 
   if (agua > 100) {
@@ -282,56 +272,20 @@ for (const [idx, food] of foodsJson.entries()) {
     );
     errors++;
   }
-  if (typeof sugars === 'number' && typeof comp.carbohidratos === 'number' && sugars > carb + 0.1) {
-    console.error(
-      `ERROR ${label}: azucares_totales (${sugars} g) > carbohidratos (${carb} g).`,
-    );
-    errors++;
-  }
   if (typeof addedSugars === 'number' && typeof comp.carbohidratos === 'number' && addedSugars > carb + 0.1) {
     console.error(
       `ERROR ${label}: azucares_anadidos (${addedSugars} g) > carbohidratos (${carb} g).`,
     );
     errors++;
   }
-  if (typeof fructose === 'number' && typeof comp.carbohidratos === 'number' && fructose > carb + 0.1) {
-    console.error(
-      `ERROR ${label}: fructosa (${fructose} g) > carbohidratos (${carb} g).`,
-    );
-    errors++;
-  }
-  if (typeof fiber === 'number' && typeof sugars === 'number' && typeof comp.carbohidratos === 'number') {
-    const fibPlusSug = fiber + sugars;
-    if (fibPlusSug > carb + 2.0) {
+  if (typeof fiber === 'number' && typeof addedSugars === 'number' && typeof comp.carbohidratos === 'number') {
+    const fibPlusAdded = fiber + addedSugars;
+    if (fibPlusAdded > carb + 0.5) {
       console.error(
-        `ERROR ${label}: fibra_total + azucares_totales (${fibPlusSug.toFixed(2)} g) exceeds carbohidratos (${carb} g) by > 2.0 g.`,
+        `ERROR ${label}: fibra_total + azucares_anadidos (${fibPlusAdded.toFixed(2)} g) exceeds carbohidratos (${carb} g).`,
       );
       errors++;
-    } else if (fibPlusSug > carb + 0.2) {
-      console.warn(
-        `WARN  ${label}: fibra_total + azucares_totales (${fibPlusSug.toFixed(2)} g) slightly exceeds carbohidratos (${carb} g) (USDA analytical pool difference).`,
-      );
-      warnings++;
     }
-  }
-  if (typeof addedSugars === 'number' && typeof sugars === 'number') {
-    if (addedSugars > sugars + 0.2) {
-      console.error(
-        `ERROR ${label}: azucares_anadidos (${addedSugars} g) > azucares_totales (${sugars} g).`,
-      );
-      errors++;
-    } else if (addedSugars > sugars + 0.05) {
-      console.warn(
-        `WARN  ${label}: azucares_anadidos (${addedSugars} g) > azucares_totales (${sugars} g).`,
-      );
-      warnings++;
-    }
-  }
-  if (typeof fructose === 'number' && typeof sugars === 'number' && fructose > sugars + 0.05) {
-    console.error(
-      `ERROR ${label}: fructosa (${fructose} g) > azucares_totales (${sugars} g).`,
-    );
-    errors++;
   }
 
   // Fiber- and alcohol-adjusted Atwater sanity check
@@ -367,7 +321,7 @@ for (const [idx, food] of foodsJson.entries()) {
     }
   }
 
-  // Amino acid mass, ceiling & scale sanity (17 stored AAs exclude Ala, Asp, Glu -> normally 70–82% of protein)
+  // Essential amino acid targets sum vs protein
   const aminoSumG =
     ALL_AMINO_IDS.reduce((acc, id) => acc + (typeof comp[id] === 'number' ? comp[id] : 0), 0) / 1000;
   if (aminoSumG > 0.05 && prot <= 0) {
@@ -378,22 +332,15 @@ for (const [idx, food] of foodsJson.entries()) {
   } else if (aminoSumG > 0 && prot > 0) {
     if (aminoSumG > prot * 1.05 + 0.01) {
       console.error(
-        `ERROR ${label}: 17-AA sum (${aminoSumG.toFixed(2)} g) exceeds 105% of proteinas (${prot} g).`,
+        `ERROR ${label}: essential AA target sum (${aminoSumG.toFixed(2)} g) exceeds 105% of proteinas (${prot} g).`,
       );
       errors++;
-    } else if (aminoSumG > prot * 0.95 + 0.01) {
+    } else if (aminoSumG > prot * 0.9 + 0.01) {
       console.warn(
-        `WARN  ${label}: 17-AA sum (${aminoSumG.toFixed(2)} g) is >95% of proteinas (${prot} g) despite omitting Ala/Asp/Glu.`,
+        `WARN  ${label}: essential AA target sum (${aminoSumG.toFixed(2)} g) is >90% of proteinas (${prot} g) despite omitting non-essential AAs.`,
       );
       warnings++;
     }
-  }
-
-  if (typeof comp.glutamina === 'number' && prot > 0 && comp.glutamina > prot * 400) {
-    console.warn(
-      `WARN  ${label}: glutamina (${comp.glutamina} mg) > 40% of proteinas (${prot} g) — verify it is NOT USDA Glx (515).`,
-    );
-    warnings++;
   }
 
   if (prot >= 0.5) {
@@ -407,19 +354,19 @@ for (const [idx, food] of foodsJson.entries()) {
     }
   }
 
-  const presentProtAminos = PROTEINOGENIC_AMINO_IDS.filter((id) => typeof comp[id] === 'number');
+  const presentProtAminos = ALL_AMINO_IDS.filter((id) => typeof comp[id] === 'number');
   if (prot > 2 && presentProtAminos.length >= 5) {
     const protAminoSumMg = presentProtAminos.reduce((acc, id) => acc + comp[id], 0);
     if (protAminoSumMg > 0 && protAminoSumMg < prot * 100) {
       console.error(
-        `ERROR ${label}: proteinogenic amino acid sum (${protAminoSumMg.toFixed(2)} mg) is <10% of proteinas (${prot} g). Likely entered in g instead of mg.`,
+        `ERROR ${label}: essential amino acid sum (${protAminoSumMg.toFixed(2)} mg) is <10% of proteinas (${prot} g). Likely entered in g instead of mg.`,
       );
       errors++;
     }
   }
 
   // Lipid sub-fractions & essential PUFAs
-  for (const lipidKey of ['grasas_saturadas', 'grasas_monoinsaturadas', 'grasas_poliinsaturadas', 'grasas_trans']) {
+  for (const lipidKey of ['grasas_saturadas', 'grasas_trans']) {
     if (typeof comp[lipidKey] === 'number' && comp[lipidKey] > fat + 0.1) {
       console.error(
         `ERROR ${label}: ${lipidKey} (${comp[lipidKey]} g) > grasas_totales (${fat} g).`,
@@ -428,44 +375,22 @@ for (const [idx, food] of foodsJson.entries()) {
     }
   }
 
-  const lipidSubSum =
-    (comp.grasas_saturadas ?? 0) +
-    (comp.grasas_monoinsaturadas ?? 0) +
-    (comp.grasas_poliinsaturadas ?? 0);
-  if (lipidSubSum > 0 && lipidSubSum > fat + 0.2) {
-    console.error(
-      `ERROR ${label}: SFA+MUFA+PUFA (${lipidSubSum.toFixed(2)} g) > grasas_totales (${fat} g).`,
-    );
-    errors++;
-  } else if (lipidSubSum + (comp.grasas_trans ?? 0) > fat + 0.5) {
-    console.warn(
-      `WARN  ${label}: SFA+MUFA+PUFA+trans (${(lipidSubSum + (comp.grasas_trans ?? 0)).toFixed(2)} g) > grasas_totales (${fat} g).`,
-    );
-    warnings++;
-  }
-
   const pufaSumG =
     (comp.omega_3_ala ?? 0) +
     (comp.omega_6_la ?? 0) +
-    ((comp.ara ?? 0) + (comp.epa ?? 0) + (comp.dha ?? 0)) / 1000;
+    (comp.epa_dha ?? 0) / 1000;
   if (pufaSumG > 0 && pufaSumG > fat + 0.05) {
     console.error(
-      `ERROR ${label}: essential/conditional PUFA sum (${pufaSumG.toFixed(2)} g) > grasas_totales (${fat} g). Check mg vs g units.`,
+      `ERROR ${label}: essential/LCPUFA PUFA sum (${pufaSumG.toFixed(2)} g) > grasas_totales (${fat} g). Check mg vs g units.`,
     );
     errors++;
   }
-  if (pufaSumG > 0 && typeof comp.grasas_poliinsaturadas === 'number') {
-    if (pufaSumG > comp.grasas_poliinsaturadas + 0.5) {
-      console.error(
-        `ERROR ${label}: essential/conditional PUFA sum (${pufaSumG.toFixed(2)} g) > grasas_poliinsaturadas (${comp.grasas_poliinsaturadas} g) by > 0.5 g.`,
-      );
-      errors++;
-    } else if (pufaSumG > comp.grasas_poliinsaturadas + 0.05) {
-      console.warn(
-        `WARN  ${label}: essential/conditional PUFA sum (${pufaSumG.toFixed(2)} g) > grasas_poliinsaturadas (${comp.grasas_poliinsaturadas} g).`,
-      );
-      warnings++;
-    }
+  const lipidSubSum = (comp.grasas_saturadas ?? 0) + pufaSumG;
+  if (lipidSubSum > 0 && lipidSubSum > fat + 0.2) {
+    console.error(
+      `ERROR ${label}: SFA + ALA + LA + EPA/DHA (${lipidSubSum.toFixed(2)} g) > grasas_totales (${fat} g).`,
+    );
+    errors++;
   }
 
   // Biological & category plausibility guards
@@ -481,18 +406,6 @@ for (const [idx, food] of foodsJson.entries()) {
     errors++;
   }
   if (PLANT_WHOLE_CATEGORIES.has(food.categoria)) {
-    if ((comp.colesterol ?? 0) > 0) {
-      console.warn(
-        `WARN  ${label}: plant category "${food.categoria}" has colesterol (${comp.colesterol} mg) > 0.`,
-      );
-      warnings++;
-    }
-    if ((comp.taurina ?? 0) > 0) {
-      console.warn(
-        `WARN  ${label}: plant category "${food.categoria}" has taurina (${comp.taurina} mg) > 0.`,
-      );
-      warnings++;
-    }
     if ((comp.vitamina_b12 ?? 0) > 0) {
       console.warn(
         `WARN  ${label}: plant category "${food.categoria}" has vitamina_b12 (${comp.vitamina_b12} µg) > 0.`,

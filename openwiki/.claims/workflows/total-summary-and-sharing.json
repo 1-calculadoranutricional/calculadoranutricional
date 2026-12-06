@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cc89567030c366967de1a3b280354d9c90e42daf854fd8ae57a559dafb1b95f6",
+  "pageVersion": "sha256:cb01da811fca8568fc14e4e120f2da970168d373cdd608da5f22b295a9866080",
   "claims": [
     {
       "id": "left-sidebar-total-summary-gate",
@@ -14,11 +14,11 @@
     },
     {
       "id": "total-page-nutrients-and-sharing",
-      "statement": "TotalPage muestra en .barra el icono neutro fact_check junto a store.tituloCalculadora() y combina NutrientTable con comida=\"total\", DonutChart y el botón compartirResultados sin aplicar google-gradient a sus tarjetas o cabecera.",
+      "statement": "TotalPage muestra en .barra el icono neutro fact_check junto a store.tituloCalculadora() y combina NutrientTable con comida=\"total\" y cdrrSodioMax (store.cdrrSodioActivo()), DonutChart y el botón compartirResultados sin aplicar google-gradient a sus tarjetas o cabecera.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/total-page/total-page.ts#L20-L196",
-          "version": "repo-lines-v1:f2456935c931d0b0ec376e38bedcb8ad7d870facdb4f326f27e791703073534f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZWNkOTM3OWE1YWNkZjA3NDE4NjQyOGI2NTA0NjliMTNiOTQxZThjMzAyMjc2NmQ0ZmMzYzk2ODlkYzIzOGFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMGJmMDRkNDVlMGNkNTZmMzQ3MzVkMDIwZmRiZmJkMDNkYjdjNTI4NzEwMjUyNGRmNWVlM2U1MWQyOTk2MDkzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/total-page/total-page.ts#L20-L197",
+          "version": "repo-lines-v1:b71cfb539a940e8f118ec254ecccc0e2e570bbdc6a69a25d81ebdd0270c64579:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZWNkOTM3OWE1YWNkZjA3NDE4NjQyOGI2NTA0NjliMTNiOTQxZThjMzAyMjc2NmQ0ZmMzYzk2ODlkYzIzOGFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMGJmMDRkNDVlMGNkNTZmMzQ3MzVkMDIwZmRiZmJkMDNkYjdjNTI4NzEwMjUyNGRmNWVlM2U1MWQyOTk2MDkzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -34,17 +34,17 @@
     },
     {
       "id": "total-clipboard-sharing-report",
-      "statement": "NutritionStore.compartirResultados formatea la fecha con formatDateReadable, incluye el nombre del perfil filtrado con soloLetras en el encabezado del resumen diario o por comida, evalúa límites 0 configurados y copia el texto al portapapeles.",
+      "statement": "NutritionStore.compartirResultados formatea la fecha con formatDateReadable, incluye el nombre del perfil filtrado con soloLetras en el encabezado del resumen diario o por comida, evalúa límites 0 y la banda AI-CDRR de Sodio (Na) y copia el texto al portapapeles.",
       "evidence": [
         {
-          "resource": "repo://src/app/services/nutrition-store.ts#L1818-L1882",
-          "version": "repo-lines-v1:e1501f8ce62156b88d105ef5119868ac8464d314c930279157f539469f4d0199:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5OTZjNTc4MWQ3YWRkYjRkZjM3NTdkODJjNDNhNmIyMGYyNTRmYzNlMjVjMDIxNjA4ZTlhZTc4MGI2ZGZiNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/app/services/nutrition-store.ts#L1826-L1890",
+          "version": "repo-lines-v1:42d214d5b5ffc3bda2231d70e30cf5f2d6b7461ac00609a0367e4fbdfc727dc7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5OTZjNTc4MWQ3YWRkYjRkZjM3NTdkODJjNDNhNmIyMGYyNTRmYzNlMjVjMDIxNjA4ZTlhZTc4MGI2ZGZiNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2YTA0N2RkOTc2YjFkZmM4YjIxNDA1M2U5NjMxMTY0NmZiYWY5MGMyN2I1Y2QzMzVkMzA4NmVmMjI2NGQ1ZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZTA2MDYxZmMyMGQyNjA0NGE3YTUxMjI0ZTBmNDE1YzAwMDg2YTJhYzAyMzM0YmFlZTFmYTYyNDUxYmRjMGQifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }

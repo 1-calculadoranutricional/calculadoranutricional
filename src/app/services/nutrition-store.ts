@@ -5,6 +5,7 @@ import {
   COMIDAS,
   DISTRIBUCION_VDR_BASE,
   esNutrienteLimite,
+  migrarMapaNutrientesLegacy,
   NUTRIENTES_PLANOS,
   resolverNombreNutriente,
   VDR_BASE,
@@ -26,6 +27,10 @@ import {
   getMsUntilNextMidnight,
   isValidDateString,
 } from '../utils/date-history.utils';
+import {
+  mapearEdadAGrupoEtario,
+  obtenerCdrrSodioPorGrupo,
+} from '../utils/vdr-referencias.utils';
 import { EmojiCatalog } from './emoji-catalog';
 import { EmojiRain } from './emoji-rain';
 import { FoodsCatalog } from './foods-catalog';
@@ -195,6 +200,11 @@ export class NutritionStore {
 
   readonly vdr = computed<Record<string, number>>(() => {
     return this.usuarioActualObj()?.vdr ?? { ...VDR_BASE };
+  });
+
+  readonly cdrrSodioActivo = computed<number | null>(() => {
+    const edad = this.usuarioActualObj()?.edad;
+    return obtenerCdrrSodioPorGrupo(mapearEdadAGrupoEtario(edad));
   });
 
   readonly distribucionVDR = computed<Record<string, number>>(() => {
@@ -743,16 +753,15 @@ export class NutritionStore {
       if (!isPlainRecord(rawComp)) continue;
 
       // Security: discard prototype-pollution keys and non-finite/out-of-range nutrient values from storage.
-      const composicion: Record<string, number> = {};
+      const composicionCruda: Record<string, number> = {};
       for (const [clave, valor] of Object.entries(rawComp)) {
         if (FORBIDDEN_KEYS.has(clave)) continue;
         if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < 0 || valor > MAX_NUTRIENTE_TOTAL) {
           continue;
         }
-        const nombreResuelto = resolverNombreNutriente(clave);
-        if (FORBIDDEN_KEYS.has(nombreResuelto)) continue;
-        composicion[nombreResuelto] = valor;
+        composicionCruda[clave] = valor;
       }
+      const composicion = migrarMapaNutrientesLegacy(composicionCruda);
 
       const alimento: Alimento = {
         nombre,
@@ -800,7 +809,7 @@ export class NutritionStore {
         limpio[k] = v;
       }
     }
-    return limpio;
+    return esDistribucion ? limpio : migrarMapaNutrientesLegacy(limpio);
   }
 
   private guardarEnStorage(): void {
@@ -1028,14 +1037,13 @@ export class NutritionStore {
         return { ok: false, agregados: 0 };
       }
 
-      const compLimpia: Record<string, number> = {};
+      const compCruda: Record<string, number> = {};
       for (const [clave, valor] of Object.entries(entry.alimento.composicion || {})) {
         if (FORBIDDEN_KEYS.has(clave)) continue;
         if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < 0) continue;
-        const nombreResuelto = resolverNombreNutriente(clave);
-        if (FORBIDDEN_KEYS.has(nombreResuelto)) continue;
-        compLimpia[nombreResuelto] = valor;
+        compCruda[clave] = valor;
       }
+      const compLimpia = migrarMapaNutrientesLegacy(compCruda);
 
       clonados.push({
         alimento: {
@@ -1838,6 +1846,8 @@ export class NutritionStore {
           : `🍽️ ${comida} (${fechaTexto})`;
     let texto = `${titulo}\n\n`;
 
+    const cdrrSodio = obtenerCdrrSodioPorGrupo(mapearEdadAGrupoEtario(uObj?.edad));
+
     NUTRIENTES_PLANOS.forEach((n) => {
       const val = +(Number(totales[n.nombre]) || 0).toFixed(2);
       const base = vdrMap[n.nombre];
@@ -1848,7 +1858,15 @@ export class NutritionStore {
       let icono = '';
 
       const obj = comida === 'total' ? 100 : distMap[comida] ?? 25;
-      const evalRes = evaluarMetaOLimite(val, base, obj, comida === 'total', Boolean(n.esLimite));
+      const evalRes = evaluarMetaOLimite(
+        val,
+        base,
+        obj,
+        comida === 'total',
+        Boolean(n.esLimite),
+        n.nombre,
+        cdrrSodio,
+      );
       if (evalRes.tieneMeta) {
         porcTxt = evalRes.porcTxt;
         icono = evalRes.icono;

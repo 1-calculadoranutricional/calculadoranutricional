@@ -35,10 +35,10 @@ sources:
     resource: "repo://src/main.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T03:21:16.679Z"
+  at: "2026-12-06T05:23:12.846Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T03:21:16.679Z"
+    at: "2026-12-06T05:23:12.846Z"
 ---
 
 # Visión general de la arquitectura
@@ -88,7 +88,7 @@ flowchart TB
 
 | Capa | `z-index` | Estado en `UiOverlay` | Uso en plantilla | Propósito |
 | --- | --- | --- | --- | --- |
-| 1. Página activa | `1550` | `activePage()` (`comida` \| `'total'` \| `null`) | `MealPage`, `TotalPage` | Desglose tabular de los 70 nutrientes, gráficos, división y envío entre perfiles |
+| 1. Página activa | `1550` | `activePage()` (`comida` \| `'total'` \| `null`) | `MealPage`, `TotalPage` | Desglose tabular de los 51 nutrientes, gráficos, división y envío entre perfiles |
 | 2. Panel lateral/modal | `1600` (dock `1620`, popover emoji `1700`, Material `1750`) | `activePanel()` (`'panel1'` \| `'panel'` \| `'panel2'` \| `'settings'` \| `'custom-food'` \| `'custom-meal'` \| `'openwiki'`) | `ProfilesPanel`, `VdrPanel`, `DistributionPanel`, `SettingsModal`, `CustomFoodModal`, `CustomMealModal`, `OpenwikiModal` | Perfiles y selector emoji, metas VDR, porcentajes, datos, catálogo propio, comidas reutilizables y grafo OpenWiki |
 | 3. Confirmación / Aviso y Toast | `2000` (`Toast`: `2050`, `#lluvia-emojis`: `2100`) | `confirmacion().visible` / `toast()` | `AlertModal`, `Toast`, `EmojiRain` | Confirmaciones, opciones de guardado, checklist de perfiles destino, alertas, avisos efímeros y lluvia de emojis |
 
@@ -97,8 +97,8 @@ Un contrato fundamental heredado por las pruebas es que **`VdrPanel` (`#panel`) 
 ## Separación de responsabilidades por carpeta
 
 - **`src/app/models/`** — Interfaces y tipos estrictos (`NutrienteInfo`, `NutrientePlano`, `CategoriaGrupo`, `Alimento`, `ComidaItem`, `UsuarioPerfil`, `EtiquetaComidaPersonalizada`, `ComidaPersonalizada`, `PanelId`, `ConfirmTipo`, `ToastTipo`, `ConfirmCheckboxColor`, `ConfirmCheckboxOption`, `ConfirmChoiceOption`, `ConfirmOpcionesBoton`, `ConfirmacionState`).
-- **`src/app/data/`** — Definición de nutrientes (`nutrients.json` + `nutrients.data.ts`), perfiles clínicos de límites y normalización/validación bioquímica de alimentos (`foods.data.ts`).
-- **`src/app/utils/`** — Funciones puras de conversión de unidades, agregación por comida, evaluación de semáforos VDR/Límite, cálculo de edad (`calcularEdadDesdeTexto`), filtrado de nombres (`soloLetras`) y división de nombres (`dividirNombrePerfil`) en `nutrition.utils.ts`; armado/expansión de comidas guardadas con nutrientes manuales (`custom-meal.utils.ts`); fechas locales y grilla/estado del calendario (`date-history.utils.ts`); calendario de nacimiento (`birth-date.utils.ts`); y física de arrastre en bordes (`profile-drag.utils.ts`).
+- **`src/app/data/`** — Definición de 51 nutrientes (`nutrients.json` + `nutrients.data.ts`), tablas oficiales offline (`vdr-referencias-oficiales.json`) y normalización/validación bioquímica de alimentos (`foods.data.ts`).
+- **`src/app/utils/`** — Funciones puras de conversión de unidades, agregación por comida, evaluación de semáforos VDR/Límite y banda dual de sodio, cálculo de edad (`calcularEdadDesdeTexto`), filtrado de nombres (`soloLetras`) y división de nombres (`dividirNombrePerfil`) en `nutrition.utils.ts`; cálculo de EER NASEM 2023 y generación VDR/UL en `vdr-referencias.utils.ts`; armado/expansión de comidas guardadas con nutrientes manuales (`custom-meal.utils.ts`); fechas locales y grilla/estado del calendario (`date-history.utils.ts`); calendario de nacimiento (`birth-date.utils.ts`); y física de arrastre en bordes (`profile-drag.utils.ts`).
 - **`src/app/services/`** — Estado reactivo multi-perfil (`NutritionStore`), catálogo de alimentos (`FoodsCatalog`), comidas compuestas guardadas (`MealsCatalog`), catálogo local Emojibase ES (`EmojiCatalog`), lluvia de emojis (`EmojiRain`), overlays/toast (`UiOverlay`) y controlador táctil GPU (`DrawerController`).
 - **`src/app/components/`** — Los 22 componentes standalone `OnPush` encapsulados por dominio funcional (`LeftSidebar`, `BirthDatePicker`, `RightSidebar`, `MealCalendar`, `ProfilesPanel`, `ProfileEditor`, `EmojiPicker`, `MealSection`, `TotalSection`, `MealPage`, `TotalPage`, `NutrientTable`, `DonutChart`, `ManualEditor`, `VdrPanel`, `DistributionPanel`, `CustomFoodModal`, `CustomMealModal`, `SettingsModal`, `OpenwikiModal`, `AlertModal`, `Toast`).
 - **`src/app/directives/`** — Directiva `EditableInput` para edición inline limpia de porciones, metas VDR y campos numéricos de perfil.

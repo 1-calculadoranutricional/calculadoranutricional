@@ -1,7 +1,7 @@
 import { Alimento } from '../models/nutrition.model';
 import {
   CATEGORIAS,
-  resolverNombreNutriente,
+  migrarMapaNutrientesLegacy,
   SUBCATEGORIAS_POR_CATEGORIA,
 } from './nutrients.data';
 
@@ -13,19 +13,11 @@ const AMINO_NOMBRES = [
   'Isoleucina',
   'Leucina',
   'Lisina',
-  'Metionina',
-  'Fenilalanina',
+  'Metionina + Cisteína',
+  'Fenilalanina + Tirosina',
   'Treonina',
   'Triptófano',
   'Valina',
-  'Arginina',
-  'Cisteína',
-  'Glutamina',
-  'Glicina',
-  'Prolina',
-  'Serina',
-  'Taurina',
-  'Tirosina',
 ];
 
 const MINERAL_MG_NOMBRES = [
@@ -60,17 +52,16 @@ export function normalizarAlimento(raw: unknown, index = 0): Alimento {
     throw new Error(`Falta la composición nutricional de "${nombre}".`);
   }
 
-  const composicion: Record<string, number> = {};
+  const crudoNumerico: Record<string, number> = {};
   for (const [clave, valor] of Object.entries(rawComp as Record<string, unknown>)) {
     // Security: skip prototype-pollution keys when ingesting untrusted JSON/localStorage data.
     if (FORBIDDEN_RECORD_KEYS.has(clave)) continue;
     if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < 0) {
       throw new Error(`Valor inválido para "${clave}" en "${nombre}".`);
     }
-    const nombreResuelto = resolverNombreNutriente(clave);
-    if (FORBIDDEN_RECORD_KEYS.has(nombreResuelto)) continue;
-    composicion[nombreResuelto] = valor;
+    crudoNumerico[clave] = valor;
   }
+  const composicion = migrarMapaNutrientesLegacy(crudoNumerico);
 
   const alimento: Alimento = {
     nombre,
@@ -172,21 +163,17 @@ export function construirAlimentoPersonalizado(input: CustomFoodInput): CustomFo
   }
 
   const factor = 100 / porcion;
-  const composicion: Record<string, number> = {};
+  const crudoEscalado: Record<string, number> = {};
 
   for (const [clave, valorRaw] of Object.entries(input.composicionPorPorcion || {})) {
     if (FORBIDDEN_RECORD_KEYS.has(clave)) continue;
     if (typeof valorRaw !== 'number' || !Number.isFinite(valorRaw) || valorRaw < 0) {
       return { ok: false, error: `El valor de "${clave}" debe ser un número mayor o igual a 0.` };
     }
-    const nombreNutriente = resolverNombreNutriente(clave);
-    if (FORBIDDEN_RECORD_KEYS.has(nombreNutriente)) continue;
-    if (nombreNutriente === 'Sólidos totales') {
-      continue;
-    }
-    const normalizado = Math.round(valorRaw * factor * 1e6) / 1e6;
-    composicion[nombreNutriente] = normalizado;
+    crudoEscalado[clave] = Math.round(valorRaw * factor * 1e6) / 1e6;
   }
+  const composicion = migrarMapaNutrientesLegacy(crudoEscalado);
+  delete composicion['Sólidos totales'];
 
   const agua = composicion['Agua'] ?? 0;
   if (agua > 100) {
@@ -209,9 +196,7 @@ export function construirAlimentoPersonalizado(input: CustomFoodInput): CustomFo
 
   const carb = composicion['Carbohidratos'] ?? 0;
   const fibra = composicion['Fibra total'] ?? 0;
-  const azucaresTotales = composicion['Azúcares totales'] ?? 0;
   const azucaresAnadidos = composicion['Azúcares añadidos'] ?? 0;
-  const fructosa = composicion['Fructosa'] ?? 0;
 
   if ('Carbohidratos' in composicion) {
     if ('Fibra total' in composicion && fibra > carb + 0.05) {
@@ -220,72 +205,35 @@ export function construirAlimentoPersonalizado(input: CustomFoodInput): CustomFo
         error: 'La fibra total no puede superar a los carbohidratos totales.',
       };
     }
-    if ('Azúcares totales' in composicion && azucaresTotales > carb + 0.1) {
-      return {
-        ok: false,
-        error: 'Los azúcares totales no pueden superar a los carbohidratos totales.',
-      };
-    }
     if ('Azúcares añadidos' in composicion && azucaresAnadidos > carb + 0.1) {
       return {
         ok: false,
         error: 'Los azúcares añadidos no pueden superar a los carbohidratos totales.',
       };
     }
-    if ('Fructosa' in composicion && fructosa > carb + 0.1) {
-      return {
-        ok: false,
-        error: 'La fructosa no puede superar a los carbohidratos totales.',
-      };
-    }
     if (
       'Fibra total' in composicion &&
-      'Azúcares totales' in composicion &&
-      fibra + azucaresTotales > carb + 0.5
+      'Azúcares añadidos' in composicion &&
+      fibra + azucaresAnadidos > carb + 0.5
     ) {
       return {
         ok: false,
-        error: 'La suma de fibra total y azúcares totales supera los carbohidratos totales.',
-      };
-    }
-  }
-
-  if ('Azúcares totales' in composicion) {
-    if ('Azúcares añadidos' in composicion && azucaresAnadidos > azucaresTotales + 0.1) {
-      return {
-        ok: false,
-        error: 'Los azúcares añadidos no pueden superar a los azúcares totales.',
-      };
-    }
-    if ('Fructosa' in composicion && fructosa > azucaresTotales + 0.05) {
-      return {
-        ok: false,
-        error: 'La fructosa no puede superar a los azúcares totales.',
+        error: 'La suma de fibra total y azúcares añadidos supera los carbohidratos totales.',
       };
     }
   }
 
   const gras = composicion['Grasas totales'] ?? 0;
   const grasSat = composicion['Grasas saturadas'] ?? 0;
-  const grasMono = composicion['Grasas monoinsaturadas'] ?? 0;
-  const grasPoli = composicion['Grasas poliinsaturadas totales'] ?? 0;
   const grasTrans = composicion['Grasas trans'] ?? 0;
-  const lipidSubSum = grasSat + grasMono + grasPoli;
   const pufaSumG =
     (composicion['Omega 3 (ácido alfa-linolénico)'] ?? 0) +
     (composicion['Omega 6 (ácido linoleico)'] ?? 0) +
-    ((composicion['ARA (ácido araquidónico)'] ?? 0) +
-      (composicion['EPA (ácido eicosapentaenoico)'] ?? 0) +
-      (composicion['DHA (ácido docosahexaenoico)'] ?? 0)) /
-      1000;
+    (composicion['EPA + DHA'] ?? 0) / 1000;
+  const lipidSubSum = grasSat + pufaSumG;
 
   if ('Grasas totales' in composicion) {
-    if (
-      grasSat > gras + 0.1 ||
-      grasMono > gras + 0.1 ||
-      grasPoli > gras + 0.1 ||
-      grasTrans > gras + 0.1
-    ) {
+    if (grasSat > gras + 0.1 || grasTrans > gras + 0.1) {
       return {
         ok: false,
         error: 'Ninguna subfracción de grasas puede superar a las grasas totales.',
@@ -295,24 +243,16 @@ export function construirAlimentoPersonalizado(input: CustomFoodInput): CustomFo
       return {
         ok: false,
         error:
-          'La suma de grasas saturadas, monoinsaturadas y poliinsaturadas supera a las grasas totales.',
+          'La suma de grasas saturadas y ácidos grasos poliinsaturados supera a las grasas totales.',
       };
     }
     if (pufaSumG > gras + 0.1) {
       return {
         ok: false,
         error:
-          'La suma de ácidos grasos esenciales y LCPUFAs supera a las grasas totales. Revisá las unidades (mg frente a g).',
+          'La suma de Omega 3 (ALA), Omega 6 (LA) y EPA + DHA supera a las grasas totales. Revisá las unidades (mg frente a g).',
       };
     }
-  }
-
-  if ('Grasas poliinsaturadas totales' in composicion && pufaSumG > grasPoli + 0.35) {
-    return {
-      ok: false,
-      error:
-        'La suma de Omega 3 (ALA), Omega 6 (LA), ARA, EPA y DHA supera a las grasas poliinsaturadas totales.',
-    };
   }
 
   const alc = composicion['Alcohol (etanol)'] ?? 0;
@@ -322,7 +262,7 @@ export function construirAlimentoPersonalizado(input: CustomFoodInput): CustomFo
   const masaEfectiva =
     agua +
     Math.max(prot, aminoSumG) +
-    Math.max(carb, fibra, azucaresTotales) +
+    Math.max(carb, fibra, azucaresAnadidos) +
     Math.max(gras, lipidSubSum, pufaSumG) +
     alc +
     mineralG;

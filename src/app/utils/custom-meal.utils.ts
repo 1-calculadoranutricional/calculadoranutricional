@@ -1,5 +1,9 @@
 import { generarSlugAlimento, normalizarTextoBusqueda } from '../data/foods.data';
-import { NUTRIENTES, NUTRIENTES_PLANOS, resolverNombreNutriente } from '../data/nutrients.data';
+import {
+  migrarMapaNutrientesLegacy,
+  NUTRIENTES,
+  NUTRIENTES_PLANOS,
+} from '../data/nutrients.data';
 import {
   Alimento,
   ComidaItem,
@@ -413,7 +417,7 @@ export function clonarComidaItemSeguro(raw: unknown): ComidaItem | null {
   const rawComp = rawAlimento['composicion'];
   if (!isPlainRecord(rawComp)) return null;
 
-  const composicion: Record<string, number> = {};
+  const composicionCruda: Record<string, number> = {};
   for (const [clave, valor] of Object.entries(rawComp)) {
     if (FORBIDDEN_KEYS.has(clave)) continue;
     if (
@@ -424,10 +428,10 @@ export function clonarComidaItemSeguro(raw: unknown): ComidaItem | null {
     ) {
       continue;
     }
-    const nombreResuelto = resolverNombreNutriente(clave);
-    if (FORBIDDEN_KEYS.has(nombreResuelto)) continue;
-    composicion[nombreResuelto] = valor;
+    composicionCruda[clave] = valor;
   }
+
+  const composicion = migrarMapaNutrientesLegacy(composicionCruda);
 
   const alimento: Alimento = {
     nombre,

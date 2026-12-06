@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1048d1b9042392a104c1e3ef2b7cf104aae19068ddb13161dbc22a6081b9bb85",
+  "pageVersion": "sha256:e1a18f1e3d6827110d74297ebf9cf2cbf4104a2729703db0af3b7a4c29f4ee6f",
   "claims": [
     {
       "id": "foods-json-reference-catalog",
@@ -8,27 +8,27 @@
       "evidence": [
         {
           "resource": "repo://public/assets/data/foods.json",
-          "version": "repo-file-v1:sha256:e4c58a9d9c9bdb039af667f63d4b12036c2e37e2c23a4f46fc382a2f6576644d"
+          "version": "repo-file-v1:sha256:447134e70f67926e3f1430ea9105ddea22289590b646727248a282f6e8bf22e1"
         }
       ]
     },
     {
       "id": "foods-normalizer-prototype-safe",
-      "statement": "normalizarAlimento normaliza claves por ID o nombre y filtra claves peligrosas de prototipo y valores negativos/no finitos en foods.data.ts, mientras construirBorradorAlimentoDesdeComida y construirAlimentoPersonalizado omiten Sólidos totales.",
+      "statement": "normalizarAlimento normaliza claves por ID o nombre mediante migrarMapaNutrientesLegacy y filtra claves peligrosas de prototipo y valores negativos/no finitos en foods.data.ts, mientras construirBorradorAlimentoDesdeComida y construirAlimentoPersonalizado omiten Sólidos totales.",
       "evidence": [
         {
-          "resource": "repo://src/app/data/foods.data.ts#L46-L119",
-          "version": "repo-lines-v1:23dc53e411533e5c28cff0eb26ff3779abc4cbedb381f7bacb81f8bc261dd2be:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZmM1ZDRjYjNkOTA2ZDU0NTNhNTQ4MWMxNmY0Nzk5NDQxYWM0NDcwNjZlOTE1NThjM2IyNDMyNzUyZWViZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4OTk5OTRkOWQxYjU1MTIwZGU3YjI1Mzk4NDc3MWE0YTM4ZWQ2NTgxYWJmMzYyYTcwNWIyYTE2MDQ0NGMxNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNDhmYTU2MjYwN2E1OWRkOTdlN2MxN2Q1NzE2NjM4Yzk3NGNlMDgyMzdmYjYwODc5YzllYWMzZTc1ODU1NWQifQ"
+          "resource": "repo://src/app/data/foods.data.ts#L38-L95",
+          "version": "repo-lines-v1:7231d39dc8323c0ec225ca7b949aa08dbf38bf56cfc7e46bac97ddc82c273407:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZmM1ZDRjYjNkOTA2ZDU0NTNhNTQ4MWMxNmY0Nzk5NDQxYWM0NDcwNjZlOTE1NThjM2IyNDMyNzUyZWViZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4OTk5OTRkOWQxYjU1MTIwZGU3YjI1Mzk4NDc3MWE0YTM4ZWQ2NTgxYWJmMzYyYTcwNWIyYTE2MDQ0NGMxNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2NzEyZWJlNWE0OTA1MjVkMmViZTM0ZDg5YTdmYTkzZTQ5MmY1NGM1M2MyYWQzMTc2YWIxNzM2MjBjMWM3OGEifQ"
         }
       ]
     },
     {
       "id": "foods-biochemical-validation-100g",
-      "statement": "construirAlimentoPersonalizado valida nombre (<= 120), categoría/subcategoría y porción (0 < porcionG <= 100000), omite Sólidos totales, normaliza a 100 g y valida topes de agua, balance de masa, subfracciones y fórmula Atwater.",
+      "statement": "construirAlimentoPersonalizado valida nombre (<= 120), categoría/subcategoría y porción (0 < porcionG <= 100000), omite Sólidos totales, migra claves legacy a los 50 nutrientes editables, normaliza a 100 g y valida topes de agua, balance de masa, subfracciones y fórmula Atwater.",
       "evidence": [
         {
-          "resource": "repo://src/app/data/foods.data.ts#L141-L358",
-          "version": "repo-lines-v1:885b937f3ec1d3d25a3d6aeb943117ceaf26c193749dfa0461384d3ec22e2547:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzYzE2NmMyNGJiNWViZTU5NDNjMWM4MjNiNTUwNTdkY2M3NzY1MjZjOTUyYjhmMzI0NmMwMGM4YmNhYTMzNDJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMWU5NzRkYzc5MmJmMDA3MmIyZTFiYTJkN2RlMjdiMmJmNzc1NWU0MTRhN2E5MTU2MDgzMTllOWY2YjQ3YTYyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/data/foods.data.ts#L132-L298",
+          "version": "repo-lines-v1:38c395f347474a0bda4c2de739329a014a48986caaa74d84e67b8cee5b3df778:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzYzE2NmMyNGJiNWViZTU5NDNjMWM4MjNiNTUwNTdkY2M3NzY1MjZjOTUyYjhmMzI0NmMwMGM4YmNhYTMzNDJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMWU5NzRkYzc5MmJmMDA3MmIyZTFiYTJkN2RlMjdiMmJmNzc1NWU0MTRhN2E5MTU2MDgzMTllOWY2YjQ3YTYyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -37,7 +37,7 @@
       "statement": "ManualEditor.calcularEnergiaManualKcal calcula la energía automática con factores 4/4/9/7 sobre proteínas, carbohidratos totales, grasas y alcohol.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L698-L719",
+          "resource": "repo://src/app/components/manual-editor/manual-editor.ts#L707-L728",
           "version": "repo-lines-v1:6bdcfe3fa2b863912ffff42ea3f66df0543c20f5f2060eba5279e4c2948025a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMzQyZDkxNTgyZWUxYjhhM2U0YjU2MjU2MjM2NDE4NzY5OTA3ZGUzMDlhNGE1MGE4NzI2MTU5MmQ3ZGVhZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNjcwMGU4YmQ5YWM5MmQ3OGRiY2NiYWMyNTZkZWRiYmM1YmQ4ODVlM2UwYTIyYTZjYjEzNzJmOTJiZjI3YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwYzA0ZTgyODMzMDJiYmJhOTJmNjc1MDEyMmRjMDNiNWVmYjIzMWExMDY5NzQ0N2VlMDAwYjM2NTQxOGNjN2UifQ"
         }
       ]
@@ -45,6 +45,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T03:21:16.679Z"
+    "at": "2026-12-06T05:23:12.846Z"
   }
 }
