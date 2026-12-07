@@ -19,10 +19,10 @@ sources:
     resource: "repo://src/app/utils/custom-meal.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T05:23:12.846Z"
+  at: "2026-12-07T07:11:09.277Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T05:23:12.846Z"
+    at: "2026-12-07T07:11:09.277Z"
 ---
 
 # Persistencia en `localStorage` y migración v1/v2

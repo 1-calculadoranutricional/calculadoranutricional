@@ -106,7 +106,32 @@ for (const grupo of DATA.gruposEtarios) {
   }
 }
 
-export const FUENTES_OFICIALES_VDR: readonly FuenteOficialInfo[] = DATA.metadata.fuentesOficiales;
+export const VDR_OFFICIAL_ALLOWED_DOMAINS: readonly string[] = [
+  'www.canada.ca',
+  'www.nal.usda.gov',
+  'www.nationalacademies.org',
+  'multimedia.efsa.europa.eu',
+  'www.efsa.europa.eu',
+  'www.who.int',
+  'ods.od.nih.gov',
+];
+
+export function esUrlFuenteVdrSegura(url: string | undefined): url is string {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith('https://')) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false;
+    const host = parsed.hostname.toLowerCase();
+    return VDR_OFFICIAL_ALLOWED_DOMAINS.some((allowed) => host === allowed);
+  } catch {
+    return false;
+  }
+}
+
+export const FUENTES_OFICIALES_VDR: readonly FuenteOficialInfo[] =
+  DATA.metadata.fuentesOficiales.filter((fuente) => esUrlFuenteVdrSegura(fuente?.url));
 export const NIVELES_PAL_OFICIALES: readonly NivelPalOption[] = DATA.nivelesPal;
 export const GRUPOS_ETARIOS_OFICIALES: readonly GrupoEtarioOption[] = DATA.gruposEtarios.map(
   ({ id, etiqueta, edadMin, edadMax, edadTipicaAnios, usaPal }) => ({

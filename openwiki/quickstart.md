@@ -21,10 +21,10 @@ sources:
     resource: "repo://src/app/data/nutrients.data.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T05:23:12.846Z"
+  at: "2026-12-07T07:11:09.277Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T05:23:12.846Z"
+    at: "2026-12-07T07:11:09.277Z"
 ---
 
 # Guía rápida de Calculadora Nutricional
@@ -53,11 +53,12 @@ flowchart LR
 | Propósito | Herramienta / Comando | Notas |
 | --- | --- | --- |
 | Compilación y lint | `compile_applet` + `lint_applet` | Co-ejecutar en AI Studio Build (`npm run build` / `ng lint` + `--check --strict` en `package.json`) |
-| Pruebas Vitest | `npm test -- --watch=false` | Ejecuta 60 specs en 8 archivos con `jsdom` vía `run_command` |
-| Pruebas puras (`node:test`) | `npx --yes tsx --test tests/*.test.ts` | Ejecuta 42 tests en 8 archivos de utilidades vía `run_command` |
-| Diagnóstico OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff` | Detecta deriva por archivo sin Git y archivos en `src/`/`tests/` sin cobertura |
-| Sincronizar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` | Recalcula claims, índices, manifiestos (`sourceFiles`) y `openwiki-graph.json` |
-| Verificar OpenWiki | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check --strict` | Gate estricto ejecutado por `npm run lint` contra deriva o archivos sin cobertura |
+| Pruebas Vitest | `npm test -- --watch=false` | Ejecuta 64 specs en 9 archivos con `jsdom` vía `run_command` |
+| Pruebas puras (`node:test`) | `npx --yes tsx --test tests/*.test.ts` | Ejecuta 50 tests en 10 archivos de utilidades vía `run_command` |
+| Verificar NutriWiki | `node scripts/build-and-verify-nutriwiki.mjs --check` | Compila/valida 44 fichas, 51 nutrientes, BFS y fuentes HTTPS de `nutriwiki/` |
+| Diagnóstico Wiki de código | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff` | Detecta deriva por archivo sin Git y archivos en `src/`/`tests/` sin cobertura |
+| Sincronizar Wiki de código | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --write` | Recalcula claims, índices, manifiestos (`sourceFiles`) y `openwiki-graph.json` |
+| Verificar Wiki de código | `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check --strict` | Gate estricto ejecutado por `npm run lint` contra deriva o archivos sin cobertura |
 | Vista previa en vivo | `restart_dev_server` | Reinicia el servidor Angular/Vite (`npm run dev` en `0.0.0.0:3000`) |
 
 ## Invariantes que no debes romper

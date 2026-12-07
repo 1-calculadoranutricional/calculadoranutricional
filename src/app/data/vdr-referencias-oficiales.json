@@ -2,43 +2,55 @@
   "metadata": {
     "version": "1.0.0",
     "esquemaNutrientes": 51,
-    "nota": "Referencias oficiales combinadas NIH/NASEM (DRI 2005-2023), OMS (2023) y EFSA (ULs/DRVs 2023-2024) para población general sana (no contempla embarazo ni lactancia).",
+    "nota": "Referencias poblacionales combinadas NIH/NASEM (DRI 2005-2023), OMS (2023) y EFSA (ULs/DRVs 2023-2024) para población general sana (no contempla embarazo, lactancia ni patologías).",
     "fuentesOficiales": [
       {
         "id": "nih-ods-dri",
-        "etiqueta": "NIH ODS · Tablas oficiales DRI",
-        "descripcion": "Recommended Dietary Allowances (RDA) y Adequate Intakes (AI) para vitaminas y minerales.",
-        "url": "https://ods.od.nih.gov/Health_Information/Nutrient_Recommendations.aspx"
+        "etiqueta": "NASEM / Health Canada · Tablas DRI oficiales",
+        "descripcion": "Tablas abiertas de RDA, AI, AMDR y límites UL por edad y sexo (vitaminas, minerales y macronutrientes).",
+        "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables.html"
+      },
+      {
+        "id": "usda-nal-dri",
+        "etiqueta": "USDA NAL · Calculadora oficial DRI",
+        "descripcion": "Herramienta pública del USDA (basada en tablas NASEM) para consultar DRI por edad, peso, talla y actividad.",
+        "url": "https://www.nal.usda.gov/human-nutrition-and-food-safety/dri-calculator"
       },
       {
         "id": "nasem-2023-eer",
-        "etiqueta": "NASEM 2023 · Energía (EER)",
-        "descripcion": "Ecuaciones de Requerimiento Energético Estimado por edad, sexo, peso, talla y actividad física (PAL).",
-        "url": "https://nap.nationalacademies.org/catalog/26818/dietary-reference-intakes-for-energy"
+        "etiqueta": "NASEM 2023 · Ecuaciones de Energía (EER)",
+        "descripcion": "Lectura gratuita del Capítulo 5 con las ecuaciones EER 2023 por edad, sexo, peso, talla y actividad (PAL).",
+        "url": "https://www.nationalacademies.org/read/26818/chapter/7"
       },
       {
         "id": "nasem-2019-na-k",
-        "etiqueta": "NASEM 2019 · Sodio y Potasio",
-        "descripcion": "Ingesta Adecuada (AI) de sodio y potasio y límite CDRR de sodio para reducir riesgo cardiovascular.",
-        "url": "https://nap.nationalacademies.org/catalog/25353/dietary-reference-intakes-for-sodium-and-potassium"
+        "etiqueta": "NASEM 2019 · Sodio y Potasio (AI y CDRR)",
+        "descripcion": "Lectura gratuita del resumen oficial con Ingesta Adecuada (AI) y límite CDRR para sodio.",
+        "url": "https://www.nationalacademies.org/read/25353/chapter/2"
       },
       {
         "id": "efsa-drv-finder",
-        "etiqueta": "EFSA · DRV Finder y Límites UL",
-        "descripcion": "Valores de referencia europeos, EPA + DHA, cafeína y límites superiores (UL) actualizados 2023–2024.",
-        "url": "https://multimedia.efsa.europa.eu/drvs/"
+        "etiqueta": "EFSA · DRV Finder interactivo",
+        "descripcion": "Buscador oficial europeo de valores de referencia (DRVs), EPA + DHA, cafeína y límites superiores (UL).",
+        "url": "https://multimedia.efsa.europa.eu/drvs/index.htm"
+      },
+      {
+        "id": "efsa-ul-portal",
+        "etiqueta": "EFSA · Tablas resumen y Límites UL",
+        "descripcion": "Portal europeo con la tabla resumen descargable de DRVs y revisiones 2023–2024 de límites UL.",
+        "url": "https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values"
       },
       {
         "id": "who-2023-carbs",
         "etiqueta": "OMS 2023 · Carbohidratos y azúcares",
-        "descripcion": "Recomendación de azúcares libres por debajo del 10% de la energía diaria y fibra dietética.",
-        "url": "https://www.who.int/publications/i/item/9789240073630"
+        "descripcion": "Guía oficial OMS 2023: fibra dietética por edad y recomendación de azúcares libres (<10% E).",
+        "url": "https://www.who.int/publications/i/item/9789240073593"
       },
       {
         "id": "who-2023-fats",
         "etiqueta": "OMS 2023 · Grasas saturadas y trans",
-        "descripcion": "Límites de grasas saturadas (<10% E) y grasas trans (<1% E) para prevención cardiovascular.",
-        "url": "https://www.who.int/publications/i/item/9789240073593"
+        "descripcion": "Guía oficial OMS 2023: límites de grasas saturadas (<10% E) y grasas trans (<1% E) para prevención cardiovascular.",
+        "url": "https://www.who.int/publications/i/item/9789240073630"
       }
     ]
   },

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fac21d81e2cddc26c525bda7efdd12662a67d483d4b7d699e55976e4d18391d9",
+  "pageVersion": "sha256:07d739450393cab29b3a1725b7a4c7546c79e6b2d933e619f3dc35dbc0658b78",
   "claims": [
     {
       "id": "sec-foods-prototype-guard",
@@ -41,8 +41,8 @@
       "statement": "AGENTS.md prohíbe bypassSecurityTrust* y exige Object.hasOwn más bloqueo de claves prototipo sobre las 5 claves de localStorage y toda deserialización JSON.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L27-L48",
-          "version": "repo-lines-v1:9843ff4a42f4f41b69d5f7f31355e99c210227a227778c038c8cfda9f67b680a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTRkYzQzNzMxZmNmY2I4MTU2NTg0ZDRjODFjN2UwYjY0ZDM2ZDA3YTcxYmEyYzk3NDE1MGM0OTNkMTBkNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWYzZTZkNzc1YTM3MTU2MWU2NTQ3YTBjN2JlNTJmNTA3NWRkZDE4MGY0MTI5Njk1NzI2MjdiNTI2NWQxYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZTc1YTI4MDllYThlM2Q1NmQ2MTU2N2ZmZTllNzk5OGZkNzA2OTY2NTQ5OWYyNDM0YmU3MDhlYzBiZGI3ZGYifQ"
+          "resource": "repo://AGENTS.md#L27-L49",
+          "version": "repo-lines-v1:8394c8b3a9e5325a7ba9fda6a2886f62076db407eb7f923ec258d0f980b1fa4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2E5ZjQ5M2RhYWZjYTFlZjIyYzdiNGI2NjJmNTcwODdlZjY0YzA5OTRmMTc4ZTQ0ZTc2NTBjNDJiZGZmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTRkYzQzNzMxZmNmY2I4MTU2NTg0ZDRjODFjN2UwYjY0ZDM2ZDA3YTcxYmEyYzk3NDE1MGM0OTNkMTBkNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5NjllM2U1YTA3NDlmYTYwODUyYjg4ODMzMzhkNmM1NTFlNjBlMWI1NWMyMzRmNTFiZThkNmRmMTFlN2IyMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZTc1YTI4MDllYThlM2Q1NmQ2MTU2N2ZmZTllNzk5OGZkNzA2OTY2NTQ5OWYyNDM0YmU3MDhlYzBiZGI3ZGYifQ"
         }
       ]
     },
@@ -69,11 +69,11 @@
       "statement": "vdr-referencias.utils.ts utiliza mapas sin prototipo (Object.create(null)), FORBIDDEN_KEYS y Object.hasOwn al indexar grupos DRI y acotar peso/talla y excesos UL.",
       "evidence": [
         {
-          "resource": "repo://src/app/utils/vdr-referencias.utils.ts#L99-L157",
-          "version": "repo-lines-v1:fd478a9715f2be97bfe0187aeab7a0db10f72845d5aa02f898cd26859d248057:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYjFmYTdhMTZmMTBiYWI0NmM0ZjUwMGZjYzg0MTFjNGE3ZjJkNTdkYjI2OGVkNjUyNTZiODZlNWIwMjJjZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDJhNDY5NDVmZWMwMTVjZGE1NzVhYTQ0MTgyZTI3ZjBhNzUzZTJmYjA1NWU0MDUxZWE0M2Q0OGJjMmJjN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyOTM1ZGU4NTVlYjBiYWEwMTFjMzI3NDhmNTIyNzMyYjUwZTBkOWE4NjQ5N2Y5MTY4YjRmY2M1ZmU2ZWRmMWYifQ"
+          "resource": "repo://src/app/utils/vdr-referencias.utils.ts#L99-L182",
+          "version": "repo-lines-v1:adeed88c8e5d12371dad453f4730a6ea0d61975bed8e24837fd641e8398cd291:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYjFmYTdhMTZmMTBiYWI0NmM0ZjUwMGZjYzg0MTFjNGE3ZjJkNTdkYjI2OGVkNjUyNTZiODZlNWIwMjJjZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDJhNDY5NDVmZWMwMTVjZGE1NzVhYTQ0MTgyZTI3ZjBhNzUzZTJmYjA1NWU0MDUxZWE0M2Q0OGJjMmJjN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyOTM1ZGU4NTVlYjBiYWEwMTFjMzI3NDhmNTIyNzMyYjUwZTBkOWE4NjQ5N2Y5MTY4YjRmY2M1ZmU2ZWRmMWYifQ"
         },
         {
-          "resource": "repo://src/app/utils/vdr-referencias.utils.ts#L260-L414",
+          "resource": "repo://src/app/utils/vdr-referencias.utils.ts#L285-L439",
           "version": "repo-lines-v1:4c4d97704aeeb5e07f57b4ec63bcc36003e99eb715f56a2a0083194217c85288:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlOTY4ZWFhODQzYzVmNTUyMWYyNjQxYTUwN2ZjMDY4ZjhjMWY5ZTBlMzA1ZjE3MjI2ODNjNzc3N2RhNTQxODIzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
@@ -81,6 +81,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T05:23:12.846Z"
+    "at": "2026-12-07T07:11:09.277Z"
   }
 }

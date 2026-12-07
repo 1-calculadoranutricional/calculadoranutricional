@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-05",
+  "allowedDomains": [
+    "www.who.int",
+    "iris.who.int",
+    "www.fao.org",
+    "openknowledge.fao.org",
+    "www.wcrf.org",
+    "www.aicr.org",
+    "nap.nationalacademies.org",
+    "www.nationalacademies.org",
+    "ods.od.nih.gov",
+    "fdc.nal.usda.gov",
+    "www.dietaryguidelines.gov",
+    "multimedia.efsa.europa.eu",
+    "www.efsa.europa.eu",
+    "efsa.onlinelibrary.wiley.com",
+    "www.nhs.uk",
+    "www.gov.uk",
+    "www.aesan.gob.es",
+    "nutritionsource.hsph.harvard.edu",
+    "lpi.oregonstate.edu",
+    "diabetesjournals.org",
+    "diabetes.org",
+    "www.heart.org",
+    "www.ahajournals.org",
+    "www.espen.org",
+    "kdigo.org",
+    "www.thyroid.org"
+  ],
+  "sources": [
+    {
+      "id": "nih-ods-dri",
+      "organism": "NIH Office of Dietary Supplements",
+      "category": "agencia",
+      "title": "Nutrient Recommendations and Databases (DRI: RDA, AI, UL)",
+      "year": 2024,
+      "url": "https://ods.od.nih.gov/HealthInformation/NutrientRecommendations.aspx"
+    },
+    {
+      "id": "nih-ods-professionals",
+      "organism": "NIH Office of Dietary Supplements",
+      "category": "agencia",
+      "title": "Dietary Supplement Fact Sheets for Health Professionals",
+      "year": 2025,
+      "url": "https://ods.od.nih.gov/factsheets/list-all/"
+    },
+    {
+      "id": "nasem-2023-eer",
+      "organism": "NASEM (National Academies)",
+      "category": "agencia",
+      "title": "Dietary Reference Intakes for Energy (EER 2023)",
+      "year": 2023,
+      "url": "https://www.nationalacademies.org/read/26818/chapter/7"
+    },
+    {
+      "id": "nasem-2019-na-k",
+      "organism": "NASEM (National Academies)",
+      "category": "agencia",
+      "title": "Dietary Reference Intakes for Sodium and Potassium (AI & CDRR)",
+      "year": 2019,
+      "url": "https://www.nationalacademies.org/read/25353/chapter/2"
+    },
+    {
+      "id": "nasem-2005-macros",
+      "organism": "NASEM / IOM",
+      "category": "agencia",
+      "title": "Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids",
+      "year": 2005,
+      "url": "https://nap.nationalacademies.org/catalog/10490/dietary-reference-intakes-for-energy-carbohydrate-fiber-fat-fatty-acids-cholesterol-protein-and-amino-acids"
+    },
+    {
+      "id": "nasem-2011-ca-vitd",
+      "organism": "NASEM / IOM",
+      "category": "agencia",
+      "title": "Dietary Reference Intakes for Calcium and Vitamin D",
+      "year": 2011,
+      "url": "https://nap.nationalacademies.org/catalog/13050/dietary-reference-intakes-for-calcium-and-vitamin-d"
+    },
+    {
+      "id": "nasem-water-electrolytes",
+      "organism": "NASEM / IOM",
+      "category": "agencia",
+      "title": "Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate",
+      "year": 2005,
+      "url": "https://nap.nationalacademies.org/catalog/10925/dietary-reference-intakes-for-water-potassium-sodium-chloride-and-sulfate"
+    },
+    {
+      "id": "usda-fdc",
+      "organism": "USDA FoodData Central",
+      "category": "agencia",
+      "title": "USDA FoodData Central Nutrient Composition Database",
+      "year": 2025,
+      "url": "https://fdc.nal.usda.gov/"
+    },
+    {
+      "id": "dga-2020-2025",
+      "organism": "USDA & HHS Dietary Guidelines",
+      "category": "agencia",
+      "title": "Dietary Guidelines for Americans 2020–2025 (Cholesterol, Saturated Fat & Added Sugars)",
+      "year": 2020,
+      "url": "https://www.dietaryguidelines.gov/resources/2020-2025-dietary-guidelines-online-materials"
+    },
+    {
+      "id": "efsa-drv-finder",
+      "organism": "EFSA",
+      "category": "agencia",
+      "title": "Dietary Reference Values (DRVs) Interactive Finder & Tolerable Upper Intake Levels",
+      "year": 2024,
+      "url": "https://multimedia.efsa.europa.eu/drvs/index.htm"
+    },
+    {
+      "id": "efsa-caffeine-2015",
+      "organism": "EFSA",
+      "category": "agencia",
+      "title": "Scientific Opinion on the Safety of Caffeine",
+      "year": 2015,
+      "url": "https://www.efsa.europa.eu/en/efsajournal/pub/4102"
+    },
+    {
+      "id": "efsa-ul-summary",
+      "organism": "EFSA",
+      "category": "agencia",
+      "title": "Overview on Tolerable Upper Intake Levels (UL) for Vitamins and Minerals",
+      "year": 2024,
+      "url": "https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values"
+    },
+    {
+      "id": "who-carbs-2023",
+      "organism": "OMS (WHO)",
+      "category": "organismo-mundial",
+      "title": "Carbohydrate intake for adults and children: WHO guideline",
+      "year": 2023,
+      "url": "https://www.who.int/publications/i/item/9789240073593"
+    },
+    {
+      "id": "who-fats-2023",
+      "organism": "OMS (WHO)",
+      "category": "organismo-mundial",
+      "title": "Saturated fatty acid and trans-fatty acid intake for adults and children: WHO guideline",
+      "year": 2023,
+      "url": "https://www.who.int/publications/i/item/9789240073630"
+    },
+    {
+      "id": "who-sodium-2025",
+      "organism": "OMS (WHO)",
+      "category": "organismo-mundial",
+      "title": "Sodium reduction fact sheet & potassium intake guidance",
+      "year": 2025,
+      "url": "https://www.who.int/news-room/fact-sheets/detail/salt-reduction"
+    },
+    {
+      "id": "who-alcohol-2023",
+      "organism": "OMS (WHO)",
+      "category": "organismo-mundial",
+      "title": "No level of alcohol consumption is safe for our health (WHO Europe statement)",
+      "year": 2023,
+      "url": "https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health"
+    },
+    {
+      "id": "who-hiv-nutrition",
+      "organism": "OMS (WHO)",
+      "category": "organismo-mundial",
+      "title": "Nutrient requirements for people living with HIV/AIDS: report of a technical consultation",
+      "year": 2003,
+      "url": "https://www.who.int/publications/i/item/9241591196"
+    },
+    {
+      "id": "who-infant-feeding",
+      "organism": "OMS (WHO)",
+      "category": "organismo-mundial",
+      "title": "Infant and young child feeding & complementary feeding guidelines",
+      "year": 2023,
+      "url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding"
+    },
+    {
+      "id": "fao-protein-2013",
+      "organism": "FAO / OMS",
+      "category": "organismo-mundial",
+      "title": "Dietary protein quality evaluation in human nutrition (DIAAS / Amino Acids)",
+      "year": 2013,
+      "url": "https://www.fao.org/ag/humannutrition/35978-02317b979a686a57aa4593304ffc17f06.pdf"
+    },
+    {
+      "id": "fao-fats-2010",
+      "organism": "FAO / OMS",
+      "category": "organismo-mundial",
+      "title": "Fats and fatty acids in human nutrition: Report of an expert consultation",
+      "year": 2010,
+      "url": "https://www.fao.org/4/i1953e/i1953e00.pdf"
+    },
+    {
+      "id": "codex-nrv",
+      "organism": "Codex Alimentarius (FAO/OMS)",
+      "category": "organismo-mundial",
+      "title": "Guidelines on Nutrition Labelling (CAC/GL 2-1985) & Nutrient Reference Values",
+      "year": 2021,
+      "url": "https://www.fao.org/fao-who-codexalimentarius/thematic-areas/nutrition-labelling/en/"
+    },
+    {
+      "id": "wcrf-aicr-diet",
+      "organism": "WCRF / AICR",
+      "category": "organismo-mundial",
+      "title": "Diet, Nutrition, Physical Activity and Cancer: Wholegrains, Fibre, Alcohol & Prevention Recommendations",
+      "year": 2018,
+      "url": "https://www.wcrf.org/diet-activity-and-cancer/cancer-prevention-recommendations/"
+    },
+    {
+      "id": "nhs-eatwell-vitamins",
+      "organism": "NHS / SACN (UK)",
+      "category": "agencia",
+      "title": "NHS Vitamins, Minerals & Eatwell Guide Clinical Guidance",
+      "year": 2024,
+      "url": "https://www.nhs.uk/conditions/vitamins-and-minerals/"
+    },
+    {
+      "id": "sacn-carbs-health",
+      "organism": "SACN (UK Gov)",
+      "category": "agencia",
+      "title": "Carbohydrates and Health (Free Sugars & Dietary Fibre Report)",
+      "year": 2015,
+      "url": "https://www.gov.uk/government/publications/sacn-carbohydrates-and-health-report"
+    },
+    {
+      "id": "aesan-ingestas-ref",
+      "organism": "AESAN (España)",
+      "category": "agencia",
+      "title": "Recomendaciones dietéticas saludables y sostenibles y tablas de referencia",
+      "year": 2022,
+      "url": "https://www.aesan.gob.es/AECOSAN/web/para_el_consumidor/ampliacion/recomendaciones_dieteticas.htm"
+    },
+    {
+      "id": "harvard-nutrition-source",
+      "organism": "Harvard T.H. Chan School of Public Health",
+      "category": "universidad",
+      "title": "The Nutrition Source: Macronutrients, Micronutrients & Healthy Eating Plate",
+      "year": 2025,
+      "url": "https://nutritionsource.hsph.harvard.edu/"
+    },
+    {
+      "id": "harvard-cholesterol",
+      "organism": "Harvard T.H. Chan School of Public Health",
+      "category": "universidad",
+      "title": "Cholesterol & Dietary Fats: Evidence Review",
+      "year": 2024,
+      "url": "https://nutritionsource.hsph.harvard.edu/what-should-you-eat/fats-and-cholesterol/cholesterol/"
+    },
+    {
+      "id": "lpi-micronutrient-center",
+      "organism": "Linus Pauling Institute (OSU)",
+      "category": "universidad",
+      "title": "Micronutrient Information Center: Vitamins, Minerals, Bioactives & Life Stages",
+      "year": 2025,
+      "url": "https://lpi.oregonstate.edu/mic"
+    },
+    {
+      "id": "lpi-phytochemicals",
+      "organism": "Linus Pauling Institute (OSU)",
+      "category": "universidad",
+      "title": "Other Nutrients & Phytochemicals (Carotenoids, Flavonoids, Phytosterols, L-Carnitine)",
+      "year": 2024,
+      "url": "https://lpi.oregonstate.edu/mic/dietary-factors"
+    },
+    {
+      "id": "ada-standards-care",
+      "organism": "American Diabetes Association (ADA)",
+      "category": "sociedad-clinica",
+      "title": "Standards of Care in Diabetes — Facilitating Positive Health Behaviors and Well-being (MNT & Prediabetes)",
+      "year": 2025,
+      "url": "https://diabetesjournals.org/care/issue/48/Supplement_1"
+    },
+    {
+      "id": "ada-nutrition-consensus",
+      "organism": "American Diabetes Association (ADA)",
+      "category": "sociedad-clinica",
+      "title": "Nutrition Therapy for Adults With Diabetes or Prediabetes: A Consensus Report",
+      "year": 2019,
+      "url": "https://diabetesjournals.org/care/article/42/5/731/40480/Nutrition-Therapy-for-Adults-With-Diabetes-or"
+    },
+    {
+      "id": "aha-dietary-cholesterol-2020",
+      "organism": "American Heart Association (AHA)",
+      "category": "sociedad-clinica",
+      "title": "Dietary Cholesterol and Cardiovascular Risk: A Science Advisory",
+      "year": 2020,
+      "url": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000000743"
+    },
+    {
+      "id": "aha-diet-guidance-2021",
+      "organism": "American Heart Association (AHA)",
+      "category": "sociedad-clinica",
+      "title": "2021 Dietary Guidance to Improve Cardiovascular Health (Hypertension & Dyslipidemia)",
+      "year": 2021,
+      "url": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001031"
+    },
+    {
+      "id": "espen-clinical-nutrition",
+      "organism": "ESPEN",
+      "category": "sociedad-clinica",
+      "title": "ESPEN Guidelines on Clinical Nutrition, Geriatrics & Micronutrients",
+      "year": 2024,
+      "url": "https://www.espen.org/guidelines-home/espen-guidelines"
+    },
+    {
+      "id": "kdigo-ckd-2024",
+      "organism": "KDIGO",
+      "category": "sociedad-clinica",
+      "title": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+      "year": 2024,
+      "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/"
+    },
+    {
+      "id": "ata-hypothyroidism",
+      "organism": "American Thyroid Association (ATA)",
+      "category": "sociedad-clinica",
+      "title": "Guidelines for the Treatment of Hypothyroidism & Levothyroxine Absorption Interactions",
+      "year": 2014,
+      "url": "https://www.thyroid.org/professionals/ata-professional-guidelines/"
+    },
+    {
+      "id": "ata-hyperthyroidism",
+      "organism": "American Thyroid Association (ATA)",
+      "category": "sociedad-clinica",
+      "title": "Hyperthyroidism & Iodine-Restricted Clinical Considerations",
+      "year": 2016,
+      "url": "https://www.thyroid.org/hyperthyroidism/"
+    }
+  ]
+}

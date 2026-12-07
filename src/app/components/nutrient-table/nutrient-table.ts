@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { NUTRIENTES } from '../../data/nutrients.data';
 import { NutrienteInfo } from '../../models/nutrition.model';
+import { UiOverlay } from '../../services/ui-overlay';
 import { evaluarMetaOLimite } from '../../utils/nutrition.utils';
+import { resolverFichaNutriente } from '../../utils/nutriwiki.utils';
 
 interface FilaNutriente {
   tipo: 'subtitulo' | 'nutriente';
@@ -142,7 +144,21 @@ const CATEGORIA_ICONO: Record<string, string> = {
                       "
                     >
                       <td colspan="4" class="descripcion-nutriente-cell">
-                        {{ fila.descripcion || 'Sin descripción disponible.' }}
+                        <div class="descripcion-nutriente-wrap">
+                          <p class="descripcion-nutriente-texto">
+                            {{ fila.descripcion || 'Sin descripción disponible.' }}
+                          </p>
+                          @if (fila.nombre && tieneFichaNutriente(fila.nombre)) {
+                            <button
+                              type="button"
+                              class="btn-abrir-ficha-wiki"
+                              (click)="abrirFichaEnWiki(fila.nombre!)"
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+                              <span>Abrir ficha en Wiki</span>
+                            </button>
+                          }
+                        </div>
                       </td>
                     </tr>
                   }
@@ -156,6 +172,8 @@ const CATEGORIA_ICONO: Record<string, string> = {
   `,
 })
 export class NutrientTable {
+  private readonly ui = inject(UiOverlay);
+
   readonly totales = input.required<Record<string, number | null>>();
   readonly vdr = input.required<Record<string, number>>();
   readonly distribucionVdr = input.required<Record<string, number>>();
@@ -345,5 +363,13 @@ export class NutrientTable {
       ...map,
       [key]: !map[key],
     }));
+  }
+
+  tieneFichaNutriente(nombre: string): boolean {
+    return resolverFichaNutriente(nombre) !== null;
+  }
+
+  abrirFichaEnWiki(nombre: string): void {
+    this.ui.openNutriWiki(nombre, true);
   }
 }

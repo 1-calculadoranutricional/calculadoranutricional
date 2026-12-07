@@ -23,10 +23,10 @@ sources:
     resource: "repo://src/app/utils/vdr-referencias.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T05:23:12.846Z"
+  at: "2026-12-07T07:11:09.277Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T05:23:12.846Z"
+    at: "2026-12-07T07:11:09.277Z"
 ---
 
 # Modelo de 51 nutrientes y referencias oficiales DRI/OMS/EFSA
@@ -68,7 +68,7 @@ flowchart TB
 [`vdr-referencias-oficiales.json`](../../src/app/data/vdr-referencias-oficiales.json) y [`vdr-referencias.utils.ts`](../../src/app/utils/vdr-referencias.utils.ts) calculan 100 % offline metas diarias para **10 grupos etarios NASEM** × **2 sexos biológicos** (`masculino`, `femenino`):
 
 - **Energía (EER NASEM 2023):** `calcularEerNasem2023` aplica las ecuaciones de `< 3 años` (sin PAL, con depósito de crecimiento), pediátrico `3–18 años` y adultos `19+ años` usando peso (kg), talla (cm), edad y nivel de actividad física (`NIVELES_PAL_OFICIALES`: `inactivo`, `poco_activo`, `activo`, `muy_activo`).
-- **Macronutrientes, aminoácidos, micronutrientes y no esenciales:** `generarRecomendacionVdrOficial` escala proteína y aminoácidos por peso, aplica `Carbohidratos`/`Grasas` según edad, carga las vitaminas/minerales/agua/fibra/colina de NIH/NASEM/EFSA, fija límites OMS 2023 (`Grasas saturadas` <10 % kcal y `Grasas trans` <1 % kcal omitidos en `< 2 años`; `Azúcares añadidos` <10 % kcal o `0` en `< 2 años`), `Alcohol = 0` y `Cafeína` EFSA, además de `detectarExcesosUl` frente a los límites superiores conservadores (EFSA 2023–2024 / NASEM) y los 6 enlaces oficiales verificados en `FUENTES_OFICIALES_VDR`.
+- **Macronutrientes, aminoácidos, micronutrientes y no esenciales:** `generarRecomendacionVdrOficial` escala proteína y aminoácidos por peso, aplica `Carbohidratos`/`Grasas` según edad, carga las vitaminas/minerales/agua/fibra/colina de NIH/NASEM/EFSA, fija límites OMS 2023 (`Grasas saturadas` <10 % kcal y `Grasas trans` <1 % kcal omitidos en `< 2 años`; `Azúcares añadidos` <10 % kcal o `0` en `< 2 años`), `Alcohol = 0` y `Cafeína` EFSA, además de `detectarExcesosUl` frente a los límites superiores conservadores (EFSA 2023–2024 / NASEM) y los 8 enlaces oficiales verificados en `FUENTES_OFICIALES_VDR` filtrados por `esUrlFuenteVdrSegura` contra `VDR_OFFICIAL_ALLOWED_DOMAINS`.
 
 ## Enlaces relacionados
 

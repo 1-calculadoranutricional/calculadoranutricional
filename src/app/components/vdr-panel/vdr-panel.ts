@@ -15,13 +15,16 @@ import {
   NUTRIENTES_PLANOS,
   VDR_BASE,
 } from '../../data/nutrients.data';
+import { LEGAL_VDR_HEALTHY_POPULATION_NOTICE } from '../../data/legal-documents.data';
 import { EditableInput } from '../../directives/editable-input';
 import { NutrienteInfo } from '../../models/nutrition.model';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
+import { resolverFichaNutriente } from '../../utils/nutriwiki.utils';
 import {
   detectarExcesosUl,
   esGrupoEtarioValido,
+  esUrlFuenteVdrSegura,
   FUENTES_OFICIALES_VDR,
   generarRecomendacionVdrOficial,
   GrupoEtarioId,
@@ -87,7 +90,7 @@ function permiteDecimalesEnVdr(categoria: string, subCat?: string): boolean {
       aria-labelledby="titulo-vdr-panel"
       tabindex="-1"
       [attr.aria-hidden]="ui.activePanel() !== 'panel'"
-      [inert]="ui.activePanel() !== 'panel'"
+      [attr.inert]="(ui.activePanel() !== 'panel' || ui.legalModalAbierto()) ? '' : null"
       [class.abierto]="ui.activePanel() === 'panel'"
     >
       <div class="barra">
@@ -117,7 +120,7 @@ function permiteDecimalesEnVdr(categoria: string, subCat?: string): boolean {
                 <span class="material-symbols-outlined seccion-meal-icon" aria-hidden="true">
                   clinical_notes
                 </span>
-                <span>Referencias oficiales (DRI · OMS · EFSA)</span>
+                <span>Referencias poblacionales (DRI · OMS · EFSA)</span>
               </span>
               <span class="seccion-card-header-right">
                 <span class="seccion-card-count">
@@ -141,6 +144,23 @@ function permiteDecimalesEnVdr(categoria: string, subCat?: string): boolean {
                 <span class="vdr-ref-context-note">
                   Selector temporal (no modifica el perfil)
                 </span>
+              </div>
+
+              <div class="vdr-ref-disclaimer" role="note">
+                <span class="material-symbols-outlined vdr-ref-disclaimer-icon" aria-hidden="true">
+                  info
+                </span>
+                <div class="vdr-ref-disclaimer-content">
+                  <p class="vdr-ref-disclaimer-text">{{ avisoPoblacionSana }}</p>
+                  <button
+                    type="button"
+                    id="btn-vdr-ver-legal"
+                    class="vdr-ref-legal-link"
+                    (click)="abrirLegalVdr()"
+                  >
+                    Ver términos, alcance y fuentes
+                  </button>
+                </div>
               </div>
 
               <div class="vdr-ref-grid">
@@ -284,11 +304,11 @@ function permiteDecimalesEnVdr(categoria: string, subCat?: string): boolean {
                 type="button"
                 id="btn-cargar-vdr-oficial"
                 class="vdr-ref-apply-btn"
-                title="Cargar recomendación oficial por edad y sexo"
+                title="Cargar valores poblacionales orientativos por edad y sexo"
                 (click)="aplicarRecomendacionOficial()"
               >
                 <span class="material-symbols-outlined" aria-hidden="true">auto_fix_high</span>
-                <span>Cargar recomendación oficial</span>
+                <span>Cargar referencia poblacional</span>
               </button>
 
               @if (excesosUlLista().length > 0) {
@@ -307,17 +327,18 @@ function permiteDecimalesEnVdr(categoria: string, subCat?: string): boolean {
 
               <div class="vdr-ref-sources">
                 <div class="vdr-ref-sources-title">
-                  <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-                  <span>Fuentes oficiales consultables</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+                  <span>Fuentes científicas de referencia</span>
                 </div>
                 <div class="vdr-ref-sources-grid">
                   @for (fuente of fuentesOficiales; track fuente.id) {
-                    <a
-                      [href]="fuente.url"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="vdr-ref-source-link"
-                    >
+                    @if (urlFuenteSegura(fuente.url); as hrefSegura) {
+                      <a
+                        [href]="hrefSegura"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="vdr-ref-source-link"
+                      >
                       <span class="vdr-ref-source-text">
                         <span class="vdr-ref-source-name">{{ fuente.etiqueta }}</span>
                         <span class="vdr-ref-source-desc">{{ fuente.descripcion }}</span>
@@ -326,6 +347,7 @@ function permiteDecimalesEnVdr(categoria: string, subCat?: string): boolean {
                         open_in_new
                       </span>
                     </a>
+                    }
                   }
                 </div>
               </div>
@@ -407,7 +429,22 @@ function permiteDecimalesEnVdr(categoria: string, subCat?: string): boolean {
                           <tr
                             [class.hidden]="!!(sub.titulo && subColapsadas()[sec.categoria + ':' + sub.titulo])"
                           >
-                            <td>{{ n.nombre }}</td>
+                            <td class="vdr-nutriente-cell">
+                              <div class="vdr-nutriente-cell-wrap">
+                                <span class="vdr-nutriente-nombre">{{ n.nombre }}</span>
+                                @if (tieneFichaNutriente(n.nombre)) {
+                                  <button
+                                    type="button"
+                                    class="vdr-wiki-jump-btn"
+                                    title="Abrir ficha en Wiki de Nutrición"
+                                    [attr.aria-label]="'Abrir ficha de ' + n.nombre + ' en Wiki de Nutrición'"
+                                    (click)="abrirFichaNutriente(n.nombre)"
+                                  >
+                                    <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+                                  </button>
+                                }
+                              </div>
+                            </td>
                             <td (click)="enfocarCelda($event)">
                               <input
                                 type="text"
@@ -463,6 +500,7 @@ export class VdrPanel {
   readonly gruposEtarios = GRUPOS_ETARIOS_OFICIALES;
   readonly nivelesPal = NIVELES_PAL_OFICIALES;
   readonly fuentesOficiales = FUENTES_OFICIALES_VDR;
+  readonly avisoPoblacionSana = LEGAL_VDR_HEALTHY_POPULATION_NOTICE;
 
   readonly cardsColapsadas = signal<Record<string, boolean>>({});
   readonly subColapsadas = signal<Record<string, boolean>>({});
@@ -773,7 +811,7 @@ export class VdrPanel {
     }
 
     this.ui.mostrarToast(
-      `Referencia oficial (${rec.grupoEtiqueta}, ${rec.eerKcal.toLocaleString('en-US')} kcal/día) cargada. Tocá guardar para confirmar.`,
+      `Referencia poblacional (${rec.grupoEtiqueta}, ${rec.eerKcal.toLocaleString('en-US')} kcal/día) cargada. Tocá guardar para confirmar.`,
       3400,
       'info',
     );
@@ -851,6 +889,22 @@ export class VdrPanel {
       ...map,
       [key]: !map[key],
     }));
+  }
+
+  tieneFichaNutriente(nombre: string): boolean {
+    return resolverFichaNutriente(nombre) !== null;
+  }
+
+  abrirFichaNutriente(nombre: string): void {
+    this.ui.openNutriWiki(nombre, true);
+  }
+
+  abrirLegalVdr(): void {
+    this.ui.openLegal('terminos');
+  }
+
+  urlFuenteSegura(url: string): string | null {
+    return esUrlFuenteVdrSegura(url) ? url : null;
   }
 
   cerrarVDR(): void {

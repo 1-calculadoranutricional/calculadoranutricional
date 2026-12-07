@@ -15,10 +15,10 @@ sources:
     resource: "repo://src/styles.css"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T05:23:12.846Z"
+  at: "2026-12-07T07:11:09.277Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T05:23:12.846Z"
+    at: "2026-12-07T07:11:09.277Z"
 ---
 
 # Tematización claro/oscuro y renderizado en Chart.js
@@ -32,6 +32,8 @@ La interfaz visual de **Calculadora Nutricional** está diseñada sobre un siste
 1. Valores base claros seguidos de reglas `@media (prefers-color-scheme: dark)` para compatibilidad universal.
 2. Declaraciones modernas `light-dark(...)` cuando el navegador soporta `@supports (color: light-dark(white, black))`.
 3. Mapeo de tokens Material 3 (`--mat-sys-*` sobre `html`), `.cdk-overlay-container` y `.nutri-mat-datepicker-panel` sobre las variables semánticas anteriores, aislando `.mat-calendar-table` de las reglas globales de tablas (`table:not(.mat-calendar-table)`).
+4. Tokens cromáticos para grafos de Wiki de código (`--ow-*`) y Wiki de Nutrición (`--nw-curriculum`, `--nw-tabla`, `--nw-nutriente`, `--nw-bioactivo`, `--nw-sistema`, `--nw-ciclo`, `--nw-patologia`) junto con el marco uniforme `1px solid var(--border)` de `.nutri-clinical-summary` (sin franja lateral) en [`src/styles.css`](../../src/styles.css).
+4. Tokens cromáticos para grafos OpenWiki (`--ow-*`) y NutriWiki (`--nw-curriculum`, `--nw-tabla`, `--nw-nutriente`, `--nw-bioactivo`, `--nw-sistema`, `--nw-ciclo`, `--nw-patologia`) junto con el marco uniforme `1px solid var(--border)` de `.nutri-clinical-summary` (sin franja lateral) en [`src/styles.css`](../../src/styles.css).
 
 La tipografía principal `Google Sans Flex` y la fuente de iconografía `Material Symbols Outlined` están alojadas localmente en [`public/assets/fonts/`](../../public/assets/fonts/) y precargadas desde [`src/index.html`](../../src/index.html) para funcionamiento 100 % offline sin peticiones externas a la red.
 

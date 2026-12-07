@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ba280ba6b73524a7dd8014283e2b60501f7a093bb24dd4d2307e76b98e64ef8a",
+  "pageVersion": "sha256:2f801267b6daffe64862cdce05024c521f37276ff765b7c1ef54efea964ba3ba",
   "claims": [
     {
       "id": "meal-section-summary-card",
@@ -96,21 +96,21 @@
     },
     {
       "id": "nutrient-table-cards-and-limits",
-      "statement": "NutrientTable agrupa los 51 nutrientes evaluados por evaluarMetaOLimite (con banda dual AI-CDRR para Sodio) en 4 tarjetas colapsables (Peso Total, Macronutrientes, Micronutrientes, Nutrientes no esenciales) con cabecera Límite%/VDR%, hidden=\"until-found\" en el contenedor y .hidden en filas tr.",
+      "statement": "NutrientTable agrupa los 51 nutrientes evaluados por evaluarMetaOLimite (con banda dual AI-CDRR para Sodio) en 4 tarjetas colapsables (Peso Total, Macronutrientes, Micronutrientes, Nutrientes no esenciales) con cabecera Límite%/VDR%, hidden=\"until-found\" en el contenedor, .hidden en filas tr y botón contextual Abrir ficha en Wiki (.btn-abrir-ficha-wiki) dentro de .descripcion-nutriente-wrap para saltar a UiOverlay.openNutriWiki().",
       "evidence": [
         {
-          "resource": "repo://src/app/components/nutrient-table/nutrient-table.ts#L37-L120",
-          "version": "repo-lines-v1:bc70a6787a201ebae55e833fcf058877e199afafd5c69d40e65dfd24e24f0a3e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NTM3YWYwZTQ0MGIzMjVkNjc5NWU1YzdiNjJhNjE0MDJlZTRlZTQ1MzdmNzA0YWYxOWU2NTFjMDk5N2UyNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0Y2I3NjcwMGEwMGExOGE2ODU2N2YxNmI0Y2VkNjRmNDE3ZWFmZWRhMDQ3OTY2MmEzNGFhNDRjZjk5MTE3ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxYThiODc4YmNkYTRiYjI0NDM3NTgzNjdlZGMxY2EwYzNjYTMyYmZjNDdiNDMyNTk0NGJhM2Q5NDFjMDYzN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NTZkMDBmMDc0NjE4ZmZkYTU4YTQ2NDk1MmVmZTZiZThmMDY1YTZhMWMxNTRlN2YyM2JkN2Y3YWU2NDkwMWMifQ"
+          "resource": "repo://src/app/components/nutrient-table/nutrient-table.ts#L39-L176",
+          "version": "repo-lines-v1:ffb9d3880fdbf0513df06ec4bae147a28c04b176af3dad19d52297a76fccab03:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDUzN2FmMGU0NDBiMzI1ZDY3OTVlNWM3YjYyYTYxNDAyZWU0ZWU0NTM3ZjcwNGFmMTllNjUxYzA5OTdlMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMWE4Yjg3OGJjZGE0YmIyNDQzNzU4MzY3ZWRjMWNhMGMzY2EzMmJmYzQ3YjQzMjU5NDRiYTNkOTQxYzA2MzdiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZTAzODFkY2Y1YjYwZjJkNzQ0MzJjY2JmNzQzY2U0ZmE4Yzk0NjMyOTI2YWE5NmQzZjU2ODdiYTkyMWEyNjc3In0"
         },
         {
-          "resource": "repo://src/app/components/nutrient-table/nutrient-table.ts#L183-L349",
-          "version": "repo-lines-v1:359b036986ce78bb208e058dd1a51f52e48fbad6d7d2f3e436f2964919fb6487:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhZjBhODkzMjUyMWY3ZjVlMTRhMjRhYThmZGFkMTJmZWM4YjNkYmZjYzVmNTBjYzlhZTljMTU4YTZlNDYwYzA3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNTEzOGNjY2U5NWQyOGQ1NTNmYWM4ZjY4Mzk0M2YwY2RjY2UwNzllYjJlNTk4NmYzZjhmNjNkZTU4YWYyZGI4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/components/nutrient-table/nutrient-table.ts#L189-L375",
+          "version": "repo-lines-v1:296674a6ae27a95e3b98456ce36f45c104235c64cca8ae8eea59703fe1b45707:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1Yzk2YzRkN2Y3NTM2MWUzOTQ4NDcyNGNjMDNiODAxZTE2NWMxNGI4MzdjZTUyNGM2YzA2M2Y0NTAwZGUwYTUzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4MDAyNmFhNzBmNjAwYzRkNWUzYzdlODg4Mjg4MmI5M2Q5MmU1Njk2Zjg5ZDg1NTQ1NDgyNDMwZDZiNDAxMTM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T05:23:12.846Z"
+    "at": "2026-12-07T07:11:09.277Z"
   }
 }

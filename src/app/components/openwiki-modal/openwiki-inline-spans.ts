@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { isOfficialNutritionUrl } from '../../utils/nutriwiki.utils';
 import type { MarkdownInlineSpan } from './openwiki-markdown';
 
 @Component({
@@ -38,14 +39,18 @@ import type { MarkdownInlineSpan } from './openwiki-markdown';
           </button>
         }
         @case ('external-link') {
-          <a
-            class="ow-external-link"
-            [href]="span.href"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {{ span.text }}
-          </a>
+          @if (isExternalAllowed(span.href)) {
+            <a
+              class="ow-external-link"
+              [href]="span.href"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ span.text }}
+            </a>
+          } @else {
+            <span class="ow-blocked-link">{{ span.text }}</span>
+          }
         }
         @case ('repo-link') {
           <span class="ow-repo-ref" [title]="'Archivo fuente: ' + span.path">{{ span.text }}</span>
@@ -59,6 +64,13 @@ import type { MarkdownInlineSpan } from './openwiki-markdown';
 })
 export class OpenwikiInlineSpans {
   readonly spans = input.required<MarkdownInlineSpan[]>();
+  readonly allowedExternalDomains = input<readonly string[] | null>(null);
   readonly wikiNavigate = output<{ nodeId: string; anchor?: string }>();
   readonly anchorNavigate = output<string>();
+
+  isExternalAllowed(href: string): boolean {
+    const allowed = this.allowedExternalDomains();
+    if (!allowed) return true;
+    return isOfficialNutritionUrl(href, allowed);
+  }
 }

@@ -2,16 +2,16 @@
 name: openwiki-sync
 description: >-
   Mantiene sincronizada y verificada criptográficamente la base de conocimiento
-  OpenWiki (`openwiki/`), sus evidencias `.claims/`, los manifiestos OKF v0.2
+  Wiki de código (`openwiki/`), sus evidencias `.claims/`, los manifiestos OKF v0.2
   y el grafo compilado `public/assets/data/openwiki-graph.json` para Calculadora
-  Nutricional dentro de Google AI Studio sin depender de la CLI externa de OpenWiki.
+  Nutricional dentro de Google AI Studio.
 ---
 
-# OpenWiki Sync — Calculadora Nutricional (Google AI Studio)
+# Sincronización de Wiki de código — Calculadora Nutricional (Google AI Studio)
 
 Usa esta skill después de cambios significativos en la arquitectura, servicios, cálculos nutricionales, catálogo de alimentos, componentes UI, seguridad, persistencia o pruebas unitarias, o cuando el usuario solicite actualizar `openwiki/` y su grafo visualizador.
 
-> **Alcance de entorno (100 % Google AI Studio Build):** En este entorno **no** se usa Git local ni la CLI externa `openwiki`. Toda la detección de deriva por archivo sin Git, verificación de enlaces, diagramas Mermaid, índices deterministas, hashes `repo-lines-v1`, proyección de frontmatter OKF v0.2 y exportación de `public/assets/data/openwiki-graph.json` se ejecuta de forma autónoma con `scripts/sync-and-verify-openwiki.mjs` mediante `run_command`.
+> **Alcance de entorno (100 % Google AI Studio Build):** En este entorno **no** se usa Git local ni herramientas CLI externas. Toda la detección de deriva por archivo sin Git, verificación de enlaces, diagramas Mermaid, índices deterministas, hashes `repo-lines-v1`, proyección de frontmatter OKF v0.2 y exportación de `public/assets/data/openwiki-graph.json` se ejecuta de forma autónoma con `scripts/sync-and-verify-openwiki.mjs` mediante `run_command`.
 
 ## Convenciones del Wiki en Calculadora Nutricional
 
@@ -21,7 +21,7 @@ Usa esta skill después de cambios significativos en la arquitectura, servicios,
   2. `openwiki/concepts/` — Modelo de 70 nutrientes (`solidos_totales` derivado), catálogo + validación bioquímica de alimentos, conversiones/pH/VDR y tematización + Chart.js.
   3. `openwiki/workflows/` — Registro de comidas + editor manual, resumen total + compartido, panel VDR/distribución y drawers móviles/overlays.
   4. `openwiki/operations/` — Build/lint/entorno y persistencia `localStorage` + migración `v1 -> v2`.
-  5. `openwiki/integrations/` — Seguridad cliente (OWASP DOM, anti-prototipos), visualizador OpenWiki y ecosistema de skills/agentes.
+  5. `openwiki/integrations/` — Seguridad cliente (OWASP DOM, anti-prototipos), visualizador de Wiki de código y ecosistema de skills/agentes.
   6. `openwiki/testing/` — Pruebas unitarias Vitest (`app.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`) y contratos DOM críticos.
 - **Formato OKF v0.2:**
   - Solo `openwiki/index.md` lleva `okf_version: "0.2"`. Los índices de subdirectorio **no** la llevan.
@@ -46,7 +46,7 @@ node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff
 
 Este comando reporta sin depender de Git:
 1. Si cambió el `sourceFingerprint` global (`sourceFingerprintChanged`) respecto a `openwiki/.page-manifest.json`.
-2. La lista exacta de archivos creados (`addedSourceFiles`), modificados con sus páginas OpenWiki impactadas (`modifiedSourceFiles` → `impactedPages`) y eliminados (`removedSourceFiles`) desde la última sincronización usando el mapa `sourceFiles` guardado en `.page-manifest.json`.
+2. La lista exacta de archivos creados (`addedSourceFiles`), modificados con sus páginas de Wiki de código impactadas (`modifiedSourceFiles` → `impactedPages`) y eliminados (`removedSourceFiles`) desde la última sincronización usando el mapa `sourceFiles` guardado en `.page-manifest.json`.
 3. Archivos no vacíos bajo `src/` y `tests/` sin cobertura en ninguna evidencia `repo://...` de `openwiki/.claims/` (`uncoveredCodeAndTestFiles`).
 4. Qué páginas presentan `bodyHash` modificado o no coinciden con su `.claims/*.json` (`changedOrUncoveredPages`).
 5. Qué citas `repo://<archivo>#L<inicio>-L<fin>` quedaron desplazadas (`relocatedClaims`) o rotas (`staleOrBrokenClaims`).

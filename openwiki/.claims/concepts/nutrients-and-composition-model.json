@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6065888d1d647674c5d8e944d492d2c015ad9d3ac6f0e635fe62a868fee41b78",
+  "pageVersion": "sha256:50c63ec059e161bdc6a56781eac19988bb0ba475532a0cfb58b3e698f49a1e41",
   "claims": [
     {
       "id": "nutrients-json-51-entries",
@@ -24,15 +24,15 @@
     },
     {
       "id": "vdr-referencias-offline-engine",
-      "statement": "vdr-referencias-oficiales.json y vdr-referencias.utils.ts implementan 10 grupos etarios NASEM x 2 sexos biológicos, ecuaciones NASEM 2023 EER con PAL, límites OMS 2023/EFSA, alertas UL conservadoras (detectarExcesosUl) y fuentes oficiales HTTPS.",
+      "statement": "vdr-referencias-oficiales.json y vdr-referencias.utils.ts implementan 10 grupos etarios NASEM x 2 sexos biológicos, ecuaciones NASEM 2023 EER con PAL, límites OMS 2023/EFSA, alertas UL conservadoras (detectarExcesosUl) y fuentes oficiales HTTPS filtradas mediante esUrlFuenteVdrSegura y VDR_OFFICIAL_ALLOWED_DOMAINS.",
       "evidence": [
         {
           "resource": "repo://src/app/data/vdr-referencias-oficiales.json",
-          "version": "repo-file-v1:sha256:862e690eb8b75226df753b64d1b5e8b51f09d031d09a69c1035daf26ca0a901f"
+          "version": "repo-file-v1:sha256:1c8b1b9ee085b7b8465539977fbd9bf62a2b094c0d04e86bd3b58980199574d0"
         },
         {
-          "resource": "repo://src/app/utils/vdr-referencias.utils.ts#L109-L414",
-          "version": "repo-lines-v1:5bae6944b007bf75545e74e4336314e488187c95fc0213e898a512690e9699f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzYjY4NWY3M2NhNWU1NTNkZTEwMTQ1YTAzNDVhZTA1YmM1NGRmZGJjMmYzZDIwYmFhMmFmNDg0ODMyNTRhZWJiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/utils/vdr-referencias.utils.ts#L109-L439",
+          "version": "repo-lines-v1:56d30b55784b94fa9529d6ff601a8496773c42d0cd3184384b80121e12f3e1ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YWMxNTdiMzE2ZjY2MWQzNGNlZWFkMTZiOTUxMmFmNDdlOTNiMTI2Nzg2NDRlZjI4OWRjODI2NmJkMDkxNWI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -57,6 +57,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T05:23:12.846Z"
+    "at": "2026-12-07T07:11:09.277Z"
   }
 }

@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b7aa15363e2e44e3ace8569693e5bcd81fcaaffeaeee59cc04faa418fd063acf",
+  "pageVersion": "sha256:b50894958db1c2588544d48208810396766d9ee1f53993a1cca22a12351139d9",
   "claims": [
     {
       "id": "arch-app-root-coordinator",
       "statement": "El componente raíz App usa consultas viewChild para inicializar DrawerController con afterNextRender y delega Escape a UiOverlay.closeTopOverlay().",
       "evidence": [
         {
-          "resource": "repo://src/app/app.ts#L57-L105",
+          "resource": "repo://src/app/app.ts#L59-L107",
           "version": "repo-lines-v1:a01d45fd2f807d1cb2fb5f1f88bea79c315e8d3f132e57c7fe8956bd43cda5a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YzExZTRkOTk2NTZkMDVhZGQwODVkMTIyNGJlZGMwZTdmNDJjNzE0OGFjYjRmN2ZmYTUzMmIxOGU5YTE3MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MjM4M2JjMzU2Y2Y1NmNlYzZkNmJmY2QwOWQ5ZGEyN2MyNjY3NDVlNTM5MjY3NjE2YzFmMjdmZjg4NzQ5ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "arch-app-inert-body",
-      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra únicamente el título <h1>{{ store.tituloCalculadora() }}</h1> (nombre del perfil activo o Calculadora Nutricional en modo fantasma) en la cabecera sin botones ni disparadores de perfil, renderiza .historial-banner cuando store.esFechaHistorica() es verdadero, monta app-total-section cuando hay >= 2 comidas con alimentos y declara los hosts de los paneles modales.",
+      "statement": "La plantilla raíz aplica [inert]=\"ui.hasOpenOverlay()\" al contenedor principal, muestra únicamente el título <h1>{{ store.tituloCalculadora() }}</h1> (nombre del perfil activo o Calculadora Nutricional en modo fantasma) en la cabecera sin botones ni disparadores de perfil, renderiza .historial-banner cuando store.esFechaHistorica() es verdadero, monta app-total-section cuando hay >= 2 comidas con alimentos y declara los hosts de los paneles modales incluido app-legal-modal.",
       "evidence": [
         {
-          "resource": "repo://src/app/app.html#L40-L129",
-          "version": "repo-lines-v1:50ab52050e622eef616c330ca6fa4e26051e5703f8399b345620149b1ea268b3:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYTMzMzA2MDlmMDgxNDdlNDFlNzU1NTQxY2Y3ZDY3MDcyMzcxNDNlYzgzOGZjMTY0MTZlYzQ3YjgyMTVmNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMDNiNDVlMGFjNTAwMjNlZmUwZDUwYTU1NTM4MGNhOTA5YzlkNmNjOGQ3ODI1MzNlM2ExODNlMjcyYjA0NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NDgxZDlmODhhM2UxNmQ5ZmU2OWE3YzJiZTU1ZGJjZDcxNGE2OWY4OTQ1OWYxZWE1YTFjNjFhMmQ0NGNjMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/app.html#L1-L131",
+          "version": "repo-lines-v1:e1e06e88c8da6d8d4fb669e0168831394bf1d629904b975886591bbb47039b22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGFlN2NlM2M3ODIyNzBkNjYxMDhmZjkwNWIxMTdlMDM1NjE2Yzg0YzJjZTI3NDM4OTQzNDYwNjk2YmI5YzZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MzAzYjQ1ZTBhYzUwMDIzZWZlMGQ1MGE1NTUzODBjYTkwOWM5ZDZjYzhkNzgyNTMzZTNhMTgzZTI3MmIwNDQ5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/app/components/total-section/total-section.ts#L11-L148",
@@ -28,11 +28,11 @@
     },
     {
       "id": "arch-left-sidebar-navigation",
-      "statement": "LeftSidebar gestiona la sección superior Perfiles (#sidebar-lista-usuarios, título-botón discreto #btn-toggle-vista-perfiles sin botón de ojo lateral para ocultar otros perfiles y el botón crear centrando el perfil activo, creador/editor inline con BirthDatePicker y arrastre), accesos a las 4 comidas, Resumen total condicional, configuración y Mapa OpenWiki.",
+      "statement": "LeftSidebar gestiona la sección superior Perfiles (#sidebar-lista-usuarios, título-botón discreto #btn-toggle-vista-perfiles sin botón de ojo lateral para ocultar otros perfiles y el botón crear centrando el perfil activo, creador/editor inline con BirthDatePicker y arrastre), accesos a las 4 comidas, Resumen total condicional, configuración y la sección Documentación con Wiki de código (#btn-abrir-openwiki) y Wiki de Nutrición (#btn-abrir-nutriwiki).",
       "evidence": [
         {
-          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L336",
-          "version": "repo-lines-v1:a14b97cd569a03c3718c6b63755056025f6273a68ae69631c42b35a8229cbed9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3MjljZWUxNDhhY2U2NmNjMmM3MzFjMzlmZDQ2MmVlOThhMTEyYWMyM2U2MWZmZTAwNjExNGU0YTY4OTRlMjUwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NzVjYjA3NjQ5YTUzYzk0YTM1NDZlNTU3MzNkYmY3MGRkZmEyNmY0Y2MyYzFhNDBhYjNkZjRlMjU5NDdlNzI3In0"
+          "resource": "repo://src/app/components/left-sidebar/left-sidebar.ts#L1-L348",
+          "version": "repo-lines-v1:9a737cef117e65423189cce0e56eb453e035ab535e7ae579720fd1397167c455:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQ4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjVhYzE5OTc0ZDE0MGFlNzgxZTExODFhZmIzZWNkMGQ1Y2UxMjI2YmZlZDVjMTg2ODNlZjQyMWExYzdmMWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NDc5YWQwOTVlZGRjMGQ4OWUzNTZhYzVjNmY5ZDNhYzNiMDk2Nzc5MzY3NTk5M2EwOTBhOGI4YzM1YTMwNTRkIn0"
         }
       ]
     },
@@ -111,6 +111,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T05:23:12.846Z"
+    "at": "2026-12-07T07:11:09.277Z"
   }
 }

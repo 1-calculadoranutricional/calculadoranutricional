@@ -1518,7 +1518,7 @@ async function runWriteOrCheck(mode, { strict = false } = {}) {
   }
 
   if (errors.length > 0) {
-    console.error("Errores de validación OpenWiki:");
+    console.error("Errores de validación en Wiki de código:");
     for (const e of errors) console.error(` - ${e}`);
     process.exitCode = 1;
     return;
@@ -1552,7 +1552,7 @@ async function runWriteOrCheck(mode, { strict = false } = {}) {
     await fs.writeFile(GRAPH_OUTPUT_PATH, `${JSON.stringify(graphObj, null, 2)}\n`, "utf8");
 
     console.log(
-      `OpenWiki sincronizado OK (${graphObj.stats.pages} páginas, ${graphObj.stats.edges} enlaces, ${graphObj.stats.claims} claims).`,
+      `Wiki de código sincronizada OK (${graphObj.stats.pages} páginas, ${graphObj.stats.edges} enlaces, ${graphObj.stats.claims} claims).`,
     );
   } else {
     if (!existingLastUpdate || existingLastUpdate.status !== "complete") {
@@ -1567,7 +1567,7 @@ async function runWriteOrCheck(mode, { strict = false } = {}) {
       return;
     }
     console.log(
-      `OpenWiki verificado OK${strict ? " [strict]" : ""} (${pages.length} páginas, ${existingGraphCheck.stats?.claims ?? 0} claims, OKF v0.2 válido).`,
+      `Wiki de código verificado OK${strict ? " [strict]" : ""} (${pages.length} páginas, ${existingGraphCheck.stats?.claims ?? 0} claims, OKF v0.2 válido).`,
     );
   }
 }
