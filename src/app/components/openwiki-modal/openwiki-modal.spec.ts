@@ -1,9 +1,167 @@
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import foodsJson from '../../../../public/assets/data/foods.json';
 import { App } from '../../app';
+import { parseFoodsJson } from '../../data/foods.data';
+import { FoodsCatalog } from '../../services/foods-catalog';
+import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
 import type { OpenwikiGraphData } from './openwiki-modal';
+
+const ALIMENTOS = parseFoodsJson(foodsJson);
+
+const MOCK_NUTRIWIKI_GRAPH: OpenwikiGraphData = {
+  schemaVersion: 1,
+  wikiKind: 'nutrition',
+  okfVersion: 'nutriwiki-1.0',
+  generatedAt: '2026-12-05T00:00:00.000Z',
+  language: 'es',
+  stats: {
+    pages: 3,
+    edges: 2,
+    claims: 3,
+    domains: 7,
+    sources: 2,
+  },
+  domains: [
+    'fundamentos',
+    'macronutrientes',
+    'micronutrientes',
+    'bioactivos',
+    'sistemas',
+    'ciclos-vida',
+    'patologias',
+  ],
+  allowedDomains: ['www.who.int', 'nap.nationalacademies.org', 'diabetesjournals.org'],
+  sourcesRegistry: [
+    {
+      id: 'who-sodium-2012',
+      organism: 'OMS',
+      category: 'Electrolitos',
+      title: 'Sodium intake for adults and children',
+      year: 2012,
+      url: 'https://www.who.int/publications/i/item/9789241504836',
+    },
+    {
+      id: 'ada-standards-2025',
+      organism: 'ADA',
+      category: 'Diabetes',
+      title: 'Standards of Care in Diabetes 2025',
+      year: 2025,
+      url: 'https://diabetesjournals.org/care/issue/48/Supplement_1',
+    },
+  ],
+  nodes: [
+    {
+      id: 'fundamentos/guia-curricular-maestra',
+      path: 'nutriwiki/01-fundamentos/guia-curricular-maestra.md',
+      domain: 'fundamentos',
+      title: 'Guía Curricular Maestra',
+      type: 'Currículum',
+      description: 'Ruta secuencial de estudio en nutrición clínica.',
+      language: 'es',
+      tags: ['curriculum', 'vdr'],
+      updated: '2026-12-05',
+      sources: ['source://who-sodium-2012'],
+      verifiedAt: '2026-12-05T00:00:00.000Z',
+      claimsCount: 1,
+      order: 1,
+      levels: ['Estudiante', 'Básico'],
+      audience: 'Estudiantes y público general',
+      readingMinutes: 6,
+      objectives: ['Comprender el orden progresivo de macronutrientes a clínica.'],
+      prerequisites: [],
+      clinicalSummary: null,
+      sourceIds: ['who-sodium-2012'],
+      nutrientAnchors: [],
+      headings: [{ level: 1, text: 'Guía Curricular Maestra', id: 'guía-curricular-maestra' }],
+      links: ['micronutrientes/electrolitos-na-k-cl'],
+      related: [],
+      backlinks: ['patologias/diabetes-tipo-2'],
+      body: '# Guía Curricular Maestra\n\nExplora [Electrolitos](../03-micronutrientes/electrolitos-na-k-cl.md).',
+    },
+    {
+      id: 'micronutrientes/electrolitos-na-k-cl',
+      path: 'nutriwiki/03-micronutrientes/electrolitos-na-k-cl.md',
+      domain: 'micronutrientes',
+      title: 'Electrolitos: Sodio, Potasio y Cloruro',
+      type: 'Nutriente',
+      description: 'Balance osmótico, presión arterial y banda AI-CDRR.',
+      language: 'es',
+      tags: ['sodio', 'potasio'],
+      updated: '2026-12-05',
+      sources: ['source://who-sodium-2012'],
+      verifiedAt: '2026-12-05T00:00:00.000Z',
+      claimsCount: 1,
+      order: 2,
+      levels: ['Intermedio', 'Profesional'],
+      audience: 'Nutricionistas',
+      readingMinutes: 8,
+      objectives: ['Interpretar la banda saludable AI–CDRR de sodio.'],
+      prerequisites: ['fundamentos/guia-curricular-maestra'],
+      clinicalSummary: {
+        poblacionSana: 'Sodio AI 1,500 mg/día; Potasio AI 2,600–3,400 mg/día.',
+        limiteSuperior: 'Sodio CDRR 2,300 mg/día (OMS <= 2,000 mg/día).',
+        senalesAlerta: 'Hiponatremia sintomática, hiperpotasemia en ERC.',
+        ajusteCalculadora: 'En VDR% mantener Sodio bajo la banda CDRR.',
+      },
+      sourceIds: ['who-sodium-2012'],
+      nutrientAnchors: ['Sodio (Na)', 'Potasio (K)', 'Cloruro (Cl)'],
+      headings: [
+        { level: 1, text: 'Electrolitos: Sodio, Potasio y Cloruro', id: 'electrolitos-sodio-potasio-y-cloruro' },
+        { level: '2' as unknown as number, text: 'Potasio (K) y cociente sodio potasio', id: 'potasio-k-y-cociente-sodio-potasio' },
+      ],
+      links: ['patologias/diabetes-tipo-2'],
+      related: [],
+      backlinks: ['fundamentos/guia-curricular-maestra'],
+      body: [
+        '# Electrolitos: Sodio, Potasio y Cloruro',
+        '',
+        '## Potasio (K) y cociente sodio potasio',
+        '',
+        'Fuente [OMS Sodio](https://www.who.int/publications/i/item/9789241504836) y enlace externo no oficial [Bloqueado](https://evil.example.org/x).',
+      ].join('\n'),
+    },
+    {
+      id: 'patologias/diabetes-tipo-2',
+      path: 'nutriwiki/07-patologias/diabetes-tipo-2.md',
+      domain: 'patologias',
+      title: 'Diabetes Mellitus Tipo 2',
+      type: 'Patología',
+      description: 'Terapia médico-nutricional y riesgo cardiometabólico.',
+      language: 'es',
+      tags: ['diabetes', 'clinica'],
+      updated: '2026-12-05',
+      sources: ['source://ada-standards-2025'],
+      verifiedAt: '2026-12-05T00:00:00.000Z',
+      claimsCount: 1,
+      order: 3,
+      levels: ['Profesional', 'Clínico'],
+      audience: 'Equipo clínico',
+      readingMinutes: 10,
+      objectives: ['Aplicar metas de fibra, grasas saturadas y sodio en DM2.'],
+      prerequisites: ['micronutrientes/electrolitos-na-k-cl'],
+      clinicalSummary: {
+        poblacionSana: 'Fibra >= 14 g / 1,000 kcal.',
+        limiteSuperior: 'Azúcares añadidos 0–25 g/día; sodio <= 2,300 mg/día.',
+        senalesAlerta: 'Hipoglucemia con sulfonilureas o insulina.',
+        ajusteCalculadora: 'Limitar azúcares y grasas saturadas en VDR%.',
+      },
+      sourceIds: ['ada-standards-2025'],
+      nutrientAnchors: [],
+      headings: [{ level: 1, text: 'Diabetes Mellitus Tipo 2', id: 'diabetes-mellitus-tipo-2' }],
+      links: ['fundamentos/guia-curricular-maestra'],
+      related: [],
+      backlinks: ['micronutrientes/electrolitos-na-k-cl'],
+      body: '# Diabetes Mellitus Tipo 2\n\nRevisar [Guía Curricular Maestra](../01-fundamentos/guia-curricular-maestra.md).',
+    },
+  ],
+  edges: [
+    { source: 'fundamentos/guia-curricular-maestra', target: 'micronutrientes/electrolitos-na-k-cl', kind: 'link' },
+    { source: 'micronutrientes/electrolitos-na-k-cl', target: 'patologias/diabetes-tipo-2', kind: 'link' },
+  ],
+};
 
 const MOCK_GRAPH: OpenwikiGraphData = {
   schemaVersion: 1,
@@ -843,7 +1001,181 @@ describe('OpenwikiModal', () => {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
     }
   });
+
+  it('opens Wiki de Nutrición from sidebar, filters by level, renders clinical summary and official links, and switches cleanly back to Wiki de código', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      if (url.includes('nutriwiki-graph.json')) {
+        return new Response(JSON.stringify(MOCK_NUTRIWIKI_GRAPH), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (url.includes('openwiki-graph.json')) {
+        return new Response(JSON.stringify(MOCK_GRAPH), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('[]', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const fixture = TestBed.createComponent(App);
+    const ui = TestBed.inject(UiOverlay);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const nutriBtn = host.querySelector('#sidebar #btn-abrir-nutriwiki') as HTMLButtonElement;
+    expect(nutriBtn).toBeTruthy();
+
+    nutriBtn.click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+
+    expect(ui.activePanel()).toBe('openwiki');
+    expect(ui.wikiMode()).toBe('nutrition');
+    expect(fetchSpy).toHaveBeenCalledWith('/assets/data/nutriwiki-graph.json');
+
+    const modal = host.querySelector('#openwiki') as HTMLElement;
+    expect(modal.querySelector('#titulo-openwiki')?.textContent?.trim()).toBe('Wiki de Nutrición');
+    expect(modal.querySelector('.ow-header-summary')?.textContent).toContain('3 fichas · 2 fuentes oficiales');
+
+    // Zero-pill metadata & learning objectives on root guide
+    expect(modal.querySelector('.nw-curriculum-meta')?.textContent).toContain('Estudiante · Básico');
+    expect(modal.querySelectorAll('.ow-doc-tags .ow-tag-code').length).toBe(0);
+    expect(modal.querySelector('.nw-doc-tags')?.textContent).toContain('#curriculum');
+    expect(modal.querySelector('.nw-objectives-box')?.textContent).toContain('Objetivos de aprendizaje');
+
+    // Sequential curriculum navigation moves from Ficha 1 -> Ficha 2
+    expect(modal.querySelector('.nw-seq-progress')?.textContent).toContain('Ficha 1 de 3');
+    (modal.querySelector('.nw-seq-next') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(modal.querySelector('.ow-md-h1')?.textContent).toContain('Electrolitos');
+
+    // Clinical summary card + warning alert + official HTTPS allowlist enforcement
+    expect(modal.querySelector('.nutri-clinical-summary')?.textContent).toContain('Población sana');
+    expect(modal.querySelector('.nw-clinical-row-alert .nw-alert-icon')?.textContent?.trim()).toBe('warning');
+    expect(modal.querySelector('.nw-clinical-row-alert')?.textContent).toContain('Señales de alerta');
+
+    const officialLink = modal.querySelector('.ow-markdown-body a.ow-external-link') as HTMLAnchorElement;
+    expect(officialLink?.getAttribute('href')).toBe('https://www.who.int/publications/i/item/9789241504836');
+    const blockedExternal = modal.querySelector('.ow-markdown-body .ow-blocked-link') as HTMLElement;
+    expect(blockedExternal?.textContent?.trim()).toBe('Bloqueado');
+    expect(modal.querySelector('.nw-sources-grid .nw-source-link')?.getAttribute('href')).toBe(
+      'https://www.who.int/publications/i/item/9789241504836',
+    );
+
+    // Filter by Clínico level reduces list to patologias/diabetes-tipo-2
+    const clinicalFilterBtn = modal.querySelector('.nw-level-btn[data-level="clinico"]') as HTMLButtonElement;
+    clinicalFilterBtn.click();
+    fixture.detectChanges();
+    expect(modal.querySelectorAll('.ow-page-item').length).toBe(1);
+    expect(modal.querySelector('.ow-page-item-title')?.textContent).toContain('Diabetes Mellitus Tipo 2');
+
+    // Switch back to Wiki de código restores code mode cleanly
+    (modal.querySelector('.cerrar') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const codeWikiBtn = host.querySelector('#sidebar #btn-abrir-openwiki') as HTMLButtonElement;
+    expect(codeWikiBtn.textContent?.trim()).toContain('Wiki de código');
+    codeWikiBtn.click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+
+    const reopenedModal = host.querySelector('#openwiki') as HTMLElement;
+    expect(ui.wikiMode()).toBe('code');
+    expect(reopenedModal.querySelector('#titulo-openwiki')?.textContent?.trim()).toBe('Wiki de código');
+    expect(reopenedModal.querySelector('.nw-level-filters')).toBeNull();
+  });
+
+  it('jumps directly to a target nutrient fiche and anchor from NutrientTable and VdrPanel', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      if (url.includes('nutriwiki-graph.json')) {
+        return new Response(JSON.stringify(MOCK_NUTRIWIKI_GRAPH), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('[]', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const fixture = TestBed.createComponent(App);
+    TestBed.inject(FoodsCatalog).setAlimentos(ALIMENTOS);
+    const store = TestBed.inject(NutritionStore);
+    const ui = TestBed.inject(UiOverlay);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    // 1. Contextual jump from NutrientTable expanded description
+    const foodWithSodium = ALIMENTOS.find((a) => (a.composicion['sodio'] ?? 0) > 0) ?? ALIMENTOS[0];
+    store.agregarAlimento('Desayuno', foodWithSodium, 100);
+    (host.querySelector('#card-Desayuno') as HTMLElement).click();
+    fixture.detectChanges();
+
+    const sodiumRowBtn = Array.from(host.querySelectorAll('#meal-page .nombre-nutriente button')).find(
+      (b) => b.textContent?.trim() === 'Sodio (Na)',
+    ) as HTMLButtonElement;
+    expect(sodiumRowBtn).toBeTruthy();
+    sodiumRowBtn.click();
+    fixture.detectChanges();
+
+    const openFicheBtn = Array.from(
+      host.querySelectorAll('#meal-page .btn-abrir-ficha-wiki'),
+    ).find((b) => (b as HTMLElement).closest('tr.descripcion-nutriente:not(.hidden)')) as HTMLButtonElement;
+    expect(openFicheBtn).toBeTruthy();
+    openFicheBtn.click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 30));
+    fixture.detectChanges();
+
+    expect(ui.activePanel()).toBe('openwiki');
+    expect(ui.wikiMode()).toBe('nutrition');
+    expect(host.querySelector('#openwiki .ow-md-h1')?.textContent).toContain('Electrolitos');
+
+    // Close Wiki, return to home, and test jump from VdrPanel with anchor scroll on mobile
+    (host.querySelector('#openwiki .cerrar') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (host.querySelector('#meal-page .cerrar') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const originalWidth = window.innerWidth;
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    const scrollSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollSpy;
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+      ui.openPanel('panel');
+      fixture.detectChanges();
+
+      const potassiumJumpBtn = host.querySelector(
+        '#panel .vdr-wiki-jump-btn[aria-label*="Potasio (K)"]',
+      ) as HTMLButtonElement;
+      expect(potassiumJumpBtn).toBeTruthy();
+      potassiumJumpBtn.click();
+      fixture.detectChanges();
+      await new Promise((r) => setTimeout(r, 30));
+      fixture.detectChanges();
+
+      expect(ui.activePanel()).toBe('openwiki');
+      expect(ui.wikiMode()).toBe('nutrition');
+      expect(host.querySelector('#openwiki .ow-workspace')?.getAttribute('data-mobile-tab')).toBe('reader');
+      expect(scrollSpy).toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
+    }
+  });
 });
+
 
 
 

@@ -19,10 +19,10 @@ sources:
     resource: "repo://src/index.html"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T05:23:12.846Z"
+  at: "2026-12-07T07:11:09.277Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T05:23:12.846Z"
+    at: "2026-12-07T07:11:09.277Z"
 ---
 
 # Compilación, linting y restricciones de entorno
@@ -33,7 +33,7 @@ La aplicación utiliza el toolchain oficial de **Angular CLI 21** (`@angular/bui
 
 [`angular.json`](../../angular.json) define los siguientes parámetros clave en el objetivo `build`:
 
-- **Builder moderno:** `@angular/build:application` con `browser: "src/main.ts"`, `styles: ["src/styles.css"]`, publicación estática de `public/` (donde residen `assets/data/foods.json`, `assets/data/openwiki-graph.json` y las fuentes offline `assets/fonts/google-sans-flex-latin.woff2`, `google-sans-flex-latin-ext.woff2` y `material-symbols-outlined.woff2` precargadas desde [`src/index.html`](../../src/index.html)) y copia directa de `data.json` y `messages.json` de `node_modules/emojibase-data/es` hacia `/assets/emojibase/es` para mantener los datos de emojis fuera del bundle principal.
+- **Builder moderno:** `@angular/build:application` con `browser: "src/main.ts"`, `styles: ["src/styles.css"]`, publicación estática de `public/` (donde residen `assets/data/foods.json`, `assets/data/openwiki-graph.json`, `assets/data/nutriwiki-graph.json` y las fuentes offline `assets/fonts/google-sans-flex-latin.woff2`, `google-sans-flex-latin-ext.woff2` y `material-symbols-outlined.woff2` precargadas desde [`src/index.html`](../../src/index.html)) y copia directa de `data.json` y `messages.json` de `node_modules/emojibase-data/es` hacia `/assets/emojibase/es` para mantener los datos de emojis fuera del bundle principal.
 - **Presupuestos de tamaño en producción:**
   - Bundle `initial`: advertencia en `1MB`, error en `2MB`.
   - `anyComponentStyle`: advertencia en `4kB`, error en `8kB`. Por esta razón los estilos compartidos y extensos (incluyendo el selector de perfiles, tarjetas de carrusel y filas de emojis) se centralizan en [`src/styles.css`](../../src/styles.css) en lugar de inflar hojas por componente.
@@ -43,12 +43,12 @@ La aplicación utiliza el toolchain oficial de **Angular CLI 21** (`@angular/bui
 ## Linting estático y tipos estrictos
 
 - `npm run lint` invoca `ng lint` (respaldado por `eslint` + `typescript-eslint` + `angular-eslint`) seguido de `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --check --strict`, bloqueando `lint_applet` si quedan archivos en `src/` o `tests/` sin cobertura o deriva sin sincronizar.
-- `npm test -- --watch=false` ejecuta Vitest con entorno `jsdom` sobre los 8 archivos `*.spec.ts` (**60 specs**), mientras que `npx --yes tsx --test tests/*.test.ts` valida utilidades puras con `node:test` en los 7 archivos de `tests/` (**36 tests**).
+- `npm test -- --watch=false` ejecuta Vitest con entorno `jsdom` sobre los 8 archivos `*.spec.ts` (**62 specs**), mientras que `npx --yes tsx --test tests/*.test.ts` valida utilidades puras con `node:test` en los 9 archivos de `tests/` (**45 tests**), junto con `node scripts/build-and-verify-nutriwiki.mjs --check` para la base nutricional.
 - El documento [`metadata.json`](../../metadata.json) conserva el nombre oficial `"Calculadora Nutricional"` y la capacidad declarada `"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"`, sincronizados con `<title>` y metaetiquetas OpenGraph en [`src/index.html`](../../src/index.html).
 
-## Control de alcance en OpenWiki (`.openwikiignore`)
+## Control de alcance en Wiki de código (`.openwikiignore`)
 
-[`.openwikiignore`](../../.openwikiignore) excluye `node_modules/`, `dist/`, `.angular/`, `.vitest/`, `out-tsc/`, `coverage/`, `openwiki/`, `public/assets/data/openwiki-graph.json`, artefactos de sesión o captura (`.aistudio/`, `.playwright-cli/`), adjuntos pesados en `public/assets/aistudio/`, archivos `.env`/`.env.local` y las guías masivas externas en `.agents/skills/modern-web-guidance/guides/` para evitar auto-contaminación del `sourceFingerprint`.
+[`.openwikiignore`](../../.openwikiignore) excluye `node_modules/`, `dist/`, `.angular/`, `.vitest/`, `out-tsc/`, `coverage/`, `openwiki/`, `public/assets/data/openwiki-graph.json`, `nutriwiki/`, `public/assets/data/nutriwiki-graph.json`, artefactos de sesión o captura (`.aistudio/`, `.playwright-cli/`), adjuntos pesados en `public/assets/aistudio/`, archivos `.env`/`.env.local` y las guías masivas externas en `.agents/skills/modern-web-guidance/guides/` para evitar auto-contaminación del `sourceFingerprint`.
 
 ## Enlaces relacionados
 

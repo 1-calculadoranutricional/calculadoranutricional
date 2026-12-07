@@ -25,20 +25,20 @@ sources:
     resource: "repo://src/app/utils/vdr-referencias.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T05:23:12.846Z"
+  at: "2026-12-07T07:11:09.277Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T05:23:12.846Z"
+    at: "2026-12-07T07:11:09.277Z"
 ---
 
 # Seguridad cliente, sanitización DOM y prevención de prototipos
 
-Aunque la calculadora opera enteramente en el navegador sin exponer secretos de servidor ni base de datos remota, maneja entrada libre del usuario (nombres de perfiles, alimentos y comidas), persistencia en `localStorage`, JSON estático (`foods.json`, `vdr-referencias-oficiales.json` y `emojibase-data/es`), renderizado del selector de emojis y reader Markdown en OpenWiki, aplicando defensa en profundidad por capas.
+Aunque la calculadora opera enteramente en el navegador sin exponer secretos de servidor ni base de datos remota, maneja entrada libre del usuario (nombres de perfiles, alimentos y comidas), persistencia en `localStorage`, JSON estático (`foods.json`, `vdr-referencias-oficiales.json` y `emojibase-data/es`), renderizado del selector de emojis y lector Markdown en Wiki de código / Wiki de Nutrición, aplicando defensa en profundidad por capas.
 
 ## Eliminación de sinks DOM peligrosos (`innerHTML` prohibido)
 
 - Ningún componente de la aplicación utiliza `innerHTML`, `outerHTML`, `[innerHTML]` ni `bypassSecurityTrust*`; todo marcado se proyecta mediante interpolación declarativa de Angular (`@if`, `@for`) o construcción explícita de nodos seguros con `document.createElement`, `document.createTextNode`, `textContent` y `replaceChildren()` (como ocurre en `EmojiPicker`, `EmojiRain` y `ProfilesPanel`).
-- Para cualquier formato visual complejo (incluyendo el lector Markdown de OpenWiki en [`openwiki-markdown.ts`](../../src/app/components/openwiki-modal/openwiki-markdown.ts) que bloquea `javascript:`, `data:`, `vbscript:` y rutas absolutas de raíz `/`, la checklist de `AlertModal`, las listas de `Toast` y las tablas de nutrientes), se utilizan estructuras tipadas AST/arrays de componentes en lugar de cadenas HTML concatenadas.
+- Para cualquier formato visual complejo (incluyendo el lector Markdown de Wiki de código y Wiki de Nutrición en [`openwiki-markdown.ts`](../../src/app/components/openwiki-modal/openwiki-markdown.ts) que bloquea `javascript:`, `data:`, `vbscript:` y rutas absolutas de raíz `/`, la checklist de `AlertModal`, las listas de `Toast` y las tablas de nutrientes), se utilizan estructuras tipadas AST/arrays de componentes en lugar de cadenas HTML concatenadas.
 - Los enlaces hacia documentación científica oficial en [`VdrPanel`](../../src/app/components/vdr-panel/vdr-panel.ts) provienen del catálogo estático `FUENTES_OFICIALES_VDR` con esquema `https://` y apertura segura declarativa (`target="_blank" rel="noopener noreferrer"`), sin emplear `window.open`.
 
 ## Prevención de contaminación de prototipos y JSON malicioso

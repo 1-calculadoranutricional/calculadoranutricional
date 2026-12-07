@@ -9,6 +9,14 @@ import {
   PanelId,
   ToastTipo,
 } from '../models/nutrition.model';
+import {
+  NUTRIWIKI_ROOT_NODE_ID,
+  NutriwikiTarget,
+  resolverFichaNutriente,
+} from '../utils/nutriwiki.utils';
+import { LegalTabId } from '../data/legal-documents.data';
+
+export type WikiMode = 'code' | 'nutrition';
 
 interface ToastItem {
   mensaje: string;
@@ -27,7 +35,7 @@ const PANEL_TITLES: Record<PanelId, string> = {
   settings: 'Ajustes',
   'custom-food': 'Alimentos personalizados',
   'custom-meal': 'Crear comida',
-  openwiki: 'Mapa OpenWiki',
+  openwiki: 'Wiki de código',
 };
 
 @Injectable({
@@ -40,8 +48,13 @@ export class UiOverlay {
 
   readonly activePanel = signal<PanelId | null>(null);
   readonly activePage = signal<string | null>(null);
+  readonly legalModalAbierto = signal<boolean>(false);
+  readonly legalTab = signal<LegalTabId>('terminos');
+  readonly wikiMode = signal<WikiMode>('code');
+  readonly nutriwikiPendingTarget = signal<NutriwikiTarget | null>(null);
+  readonly nutriwikiPreferReaderMobile = signal<boolean>(false);
   readonly hasOpenOverlay = computed(
-    () => this.activePanel() !== null || this.activePage() !== null,
+    () => this.activePanel() !== null || this.activePage() !== null || this.legalModalAbierto(),
   );
 
   readonly totalFocusRequest = signal<number>(0);
@@ -70,6 +83,7 @@ export class UiOverlay {
   private toastStartedAt = 0;
   private toastRemainingMs = 0;
   private lastOverlayTrigger: HTMLElement | null = null;
+  private legalReturnFocusEl: HTMLElement | null = null;
   private prevHasOverlay = false;
   private subOverlayEscapeHandler: (() => boolean) | null = null;
 
@@ -77,8 +91,15 @@ export class UiOverlay {
     effect(() => {
       const panel = this.activePanel();
       const page = this.activePage();
+      const mode = this.wikiMode();
+      const legalOpen = this.legalModalAbierto();
 
-      if (panel) {
+      if (legalOpen) {
+        this.title.setTitle(`Legal, privacidad y fuentes | ${BASE_TITLE}`);
+      } else if (panel === 'openwiki') {
+        const wikiTitle = mode === 'nutrition' ? 'Wiki de Nutrición' : PANEL_TITLES.openwiki;
+        this.title.setTitle(`${wikiTitle} | ${BASE_TITLE}`);
+      } else if (panel) {
         this.title.setTitle(`${PANEL_TITLES[panel]} | ${BASE_TITLE}`);
       } else if (page === 'total') {
         this.title.setTitle(`Resumen total | ${BASE_TITLE}`);
@@ -164,15 +185,100 @@ export class UiOverlay {
   }
 
   openPanel(id: PanelId): void {
+    const wasOpen = this.hasOpenOverlay();
     this.activePanel.set(id);
     this.syncScroll();
+    if (wasOpen && isPlatformBrowser(this.platformId)) {
+      this.focusActiveOverlay();
+    }
+  }
+
+  openCodeWiki(): void {
+    this.wikiMode.set('code');
+    this.nutriwikiPendingTarget.set(null);
+    this.nutriwikiPreferReaderMobile.set(false);
+    this.openPanel('openwiki');
+  }
+
+  openNutriWiki(targetOrNutrient?: string | NutriwikiTarget, preferReaderMobile = false): void {
+    let resolved: NutriwikiTarget = { nodeId: NUTRIWIKI_ROOT_NODE_ID };
+    if (typeof targetOrNutrient === 'string') {
+      const byNutrient = resolverFichaNutriente(targetOrNutrient);
+      if (byNutrient) {
+        resolved = byNutrient;
+      } else if (targetOrNutrient.includes('/')) {
+        resolved = { nodeId: targetOrNutrient };
+      }
+    } else if (targetOrNutrient && typeof targetOrNutrient.nodeId === 'string') {
+      resolved = targetOrNutrient;
+    }
+    this.wikiMode.set('nutrition');
+    this.nutriwikiPendingTarget.set(resolved);
+    this.nutriwikiPreferReaderMobile.set(preferReaderMobile);
+    this.openPanel('openwiki');
+  }
+
+  consumeNutriwikiPendingTarget(): { target: NutriwikiTarget; preferReaderMobile: boolean } | null {
+    const target = this.nutriwikiPendingTarget();
+    if (!target) return null;
+    const preferReaderMobile = this.nutriwikiPreferReaderMobile();
+    this.nutriwikiPendingTarget.set(null);
+    this.nutriwikiPreferReaderMobile.set(false);
+    return { target, preferReaderMobile };
   }
 
   closePanel(id: PanelId): void {
+    if (this.legalModalAbierto()) {
+      this.legalModalAbierto.set(false);
+      this.legalReturnFocusEl = null;
+    }
     if (this.activePanel() === id) {
       this.activePanel.set(null);
     }
     this.syncScroll();
+  }
+
+  openLegal(tab: LegalTabId = 'terminos'): void {
+    if (isPlatformBrowser(this.platformId) && !this.legalModalAbierto()) {
+      const active = this.doc.activeElement;
+      this.legalReturnFocusEl = active instanceof HTMLElement ? active : null;
+    }
+    this.legalTab.set(tab);
+    this.legalModalAbierto.set(true);
+
+    if (isPlatformBrowser(this.platformId)) {
+      requestAnimationFrame(() => {
+        const legalEl = this.doc.getElementById('legal-modal');
+        if (!legalEl) return;
+        legalEl.scrollTop = 0;
+        if (!legalEl.contains(this.doc.activeElement)) {
+          legalEl.focus({ preventScroll: true });
+        }
+      });
+    }
+  }
+
+  setLegalTab(tab: LegalTabId): void {
+    this.legalTab.set(tab);
+  }
+
+  closeLegal(): void {
+    if (!this.legalModalAbierto()) return;
+    this.legalModalAbierto.set(false);
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const returnTarget = this.legalReturnFocusEl;
+    this.legalReturnFocusEl = null;
+    requestAnimationFrame(() => {
+      if (returnTarget && returnTarget.isConnected && !returnTarget.closest('[inert]')) {
+        returnTarget.focus({ preventScroll: true });
+        return;
+      }
+      const panelId = this.activePanel();
+      if (panelId) {
+        this.doc.getElementById(panelId)?.focus({ preventScroll: true });
+      }
+    });
   }
 
   registerSubOverlayEscape(handler: (() => boolean) | null): void {
@@ -182,6 +288,10 @@ export class UiOverlay {
   closeTopOverlay(): void {
     if (this.confirmacion().visible) {
       this.cancelarConfirmacion(true);
+      return;
+    }
+    if (this.legalModalAbierto()) {
+      this.closeLegal();
       return;
     }
     if (this.subOverlayEscapeHandler?.()) {

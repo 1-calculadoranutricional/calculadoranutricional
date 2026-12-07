@@ -321,7 +321,11 @@ import { EmojiPicker } from '../emoji-picker/emoji-picker';
         <div class="menu-section-title">Documentación</div>
         <button type="button" id="btn-abrir-openwiki" class="menu-item" (click)="abrirOpenWiki()">
           <span class="material-symbols-outlined" aria-hidden="true">hub</span>
-          <span>Mapa OpenWiki</span>
+          <span>Wiki de código</span>
+        </button>
+        <button type="button" id="btn-abrir-nutriwiki" class="menu-item" (click)="abrirNutriWiki()">
+          <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+          <span>Wiki de Nutrición</span>
         </button>
       </div>
     </div>
@@ -658,7 +662,12 @@ export class LeftSidebar {
 
   abrirOpenWiki(): void {
     this.drawer.closeAll();
-    this.ui.openPanel('openwiki');
+    this.ui.openCodeWiki();
+  }
+
+  abrirNutriWiki(): void {
+    this.drawer.closeAll();
+    this.ui.openNutriWiki(undefined, false);
   }
 
   private crearTrashBin(): void {

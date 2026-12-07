@@ -27,10 +27,10 @@ sources:
     resource: "repo://src/app/utils/profile-drag.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T05:23:12.846Z"
+  at: "2026-12-07T07:11:09.277Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T05:23:12.846Z"
+    at: "2026-12-07T07:11:09.277Z"
 ---
 
 # Drawers móviles GPU de 3 estados y capa de overlays
@@ -59,7 +59,7 @@ stateDiagram-v2
 
 1. Abrir un drawer cierra automáticamente el drawer opuesto, activa `#overlay` y sincroniza `aria-hidden`, `inert` y `drawer-scroll-locked` sobre `#sidebar` y `#rightSidebar`.
 2. Cualquier botón de navegación en `LeftSidebar` o `RightSidebar` llama a `drawer.closeAll()` antes de abrir un overlay modal para que el usuario nunca quede atrapado detrás de un backdrop móvil.
-3. Pulsar `Escape` con overlays apilados resuelve desde el enlace `host` de `App` (`'(document:keydown.escape)': 'ui.closeTopOverlay()'`) en orden LIFO (`confirmacion` → `subOverlayEscapeHandler`, como el modo pantalla completa de `OpenwikiModal` → `activePanel` → `activePage`), mientras que los drawers móviles se cierran tocando `#overlay`, deslizando hacia el borde o mediante `drawer.closeAll()`.
+3. Pulsar `Escape` con overlays apilados resuelve desde el enlace `host` de `App` (`'(document:keydown.escape)': 'ui.closeTopOverlay()'`) en orden LIFO (`confirmacion` → `legalModalAbierto` (`closeLegal()`) → `subOverlayEscapeHandler`, como el modo pantalla completa de `OpenwikiModal` → `activePanel` → `activePage`), mientras que los drawers móviles se cierran tocando `#overlay`, deslizando hacia el borde o mediante `drawer.closeAll()`.
 4. [`AlertModal`](../../src/app/components/alert-modal/alert-modal.ts) usa `<dialog id="alerta-modal">` con `closedby="any"` (más respaldo `pointerdown`/`pointerup` en navegadores sin soporte), renderiza `accionesOpciones` o `checkboxOpciones` y mueve el foco inicial según el modo; [`Toast`](../../src/app/components/toast/toast.ts) usa `#toast` con `popover="manual"`, pausa automática en `mouseenter`/`focusin`, `ariaNotify` (o región viva `polite`) y retorno de foco al cerrar manualmente.
 5. En vista móvil (`<= 767 px`), `#toast` aplica `inset: calc(60px + env(safe-area-inset-top, 0px)) 0 auto 0` para aparecer debajo de la cabecera de `52 px` sin superponerse con `#openSidebar`, `#openRightSidebar` ni los botones de `.barra`.
 

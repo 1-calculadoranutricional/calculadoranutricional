@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { LEGAL_METADATA, LegalTabId } from '../../data/legal-documents.data';
 import { NutritionStore } from '../../services/nutrition-store';
 import { UiOverlay } from '../../services/ui-overlay';
 
@@ -14,6 +15,7 @@ import { UiOverlay } from '../../services/ui-overlay';
         aria-modal="true"
         aria-labelledby="titulo-settings"
         tabindex="-1"
+        [attr.inert]="ui.legalModalAbierto() ? '' : null"
       >
         <div class="barra">
           <button type="button" class="icon-button cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
@@ -60,6 +62,49 @@ import { UiOverlay } from '../../services/ui-overlay';
               </button>
             </div>
           </section>
+
+          <section class="seccion-card meal-accent-multi" aria-label="Legal, privacidad y fuentes">
+            <div class="seccion-card-header">
+              <span class="seccion-card-title seccion-card-title-with-icon">
+                <span class="material-symbols-outlined seccion-meal-icon google-gradient" aria-hidden="true">policy</span>
+                <span>Legal, privacidad y fuentes</span>
+              </span>
+            </div>
+
+            <div class="settings-actions-list">
+              <button
+                type="button"
+                id="btn-legal-terminos"
+                class="menu-item"
+                (click)="abrirLegal('terminos')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">description</span>
+                <span>Términos y Condiciones</span>
+              </button>
+              <button
+                type="button"
+                id="btn-legal-privacidad"
+                class="menu-item"
+                (click)="abrirLegal('privacidad')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">privacy_tip</span>
+                <span>Política de Privacidad</span>
+              </button>
+              <button
+                type="button"
+                id="btn-legal-fuentes"
+                class="menu-item"
+                (click)="abrirLegal('fuentes')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+                <span>Fuentes científicas y licencias</span>
+              </button>
+            </div>
+
+            <p class="settings-legal-meta">
+              {{ legalMetadata.titular }} · {{ legalMetadata.ciudad }}, {{ legalMetadata.pais }} · Uso gratuito y almacenamiento local
+            </p>
+          </section>
         </div>
       </div>
     }
@@ -68,6 +113,7 @@ import { UiOverlay } from '../../services/ui-overlay';
 export class SettingsModal {
   readonly ui = inject(UiOverlay);
   readonly store = inject(NutritionStore);
+  readonly legalMetadata = LEGAL_METADATA;
 
   cerrar(): void {
     this.ui.closePanel('settings');
@@ -79,6 +125,10 @@ export class SettingsModal {
 
   abrirDistribucion(): void {
     this.ui.openPanel('panel2');
+  }
+
+  abrirLegal(tab: LegalTabId): void {
+    this.ui.openLegal(tab);
   }
 
   confirmarRestaurarMetas(): void {

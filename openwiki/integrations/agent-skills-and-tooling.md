@@ -1,9 +1,9 @@
 ---
 type: "Integration"
-title: "Ecosistema de skills para agentes y mantenimiento OpenWiki"
-description: "Guía de las workspace skills en .agents/skills/, reglas de AGENTS.md y flujo determinista de openwiki-sync en Google AI Studio."
+title: "Ecosistema de skills para agentes y mantenimiento de Wiki de código"
+description: "Guía de las workspace skills en .agents/skills/, reglas de AGENTS.md y flujo determinista de sincronización de Wiki de código en Google AI Studio."
 language: "es"
-tags: ["agent-skills", "openwiki-sync", "food-research", "performance-bolt", "security-sentinel"]
+tags: ["agent-skills", "wiki-sync", "food-research", "performance-bolt", "security-sentinel"]
 updated: "2026-12-05"
 related: ["security-and-sanitization.md", "../operations/build-lint-and-environment.md", "../quickstart.md"]
 sources:
@@ -15,6 +15,8 @@ sources:
     resource: "repo://.agents/skills/openwiki-sync/SKILL.md"
   - id: "openwiki-source-8037e2358a2c4f9b2c722a11"
     resource: "repo://AGENTS.md"
+  - id: "openwiki-source-3a91c058d6a782388cda68b9"
+    resource: "repo://scripts/build-and-verify-nutriwiki.mjs"
   - id: "openwiki-source-530d2ca94136e1189731dc28"
     resource: "repo://src/app/components/openwiki-modal/openwiki-graph-fit.ts"
   - id: "openwiki-source-3503f53380e0b3f2862c0766"
@@ -25,15 +27,17 @@ sources:
     resource: "repo://src/app/components/openwiki-modal/openwiki-modal.ts"
   - id: "openwiki-source-79d058cbee0c6a888af718cb"
     resource: "repo://src/app/services/ui-overlay.ts"
+  - id: "openwiki-source-e70aef3dde796b7dad7dfb22"
+    resource: "repo://src/app/utils/nutriwiki.utils.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T05:23:12.846Z"
+  at: "2026-12-07T07:11:09.277Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T05:23:12.846Z"
+    at: "2026-12-07T07:11:09.277Z"
 ---
 
-# Ecosistema de skills para agentes y mantenimiento OpenWiki
+# Ecosistema de skills para agentes y mantenimiento de Wiki de código
 
 El repositorio integra un conjunto modular de **Workspace Skills** bajo [`.agents/skills/`](../../.agents/skills/openwiki-sync/SKILL.md) coordinadas desde [`AGENTS.md`](../../AGENTS.md) para que cualquier cambio futuro en código, composición de alimentos, rendimiento, seguridad o documentación siga las invariantes exactas del proyecto.
 
@@ -53,11 +57,11 @@ Para mantener al día las workspace skills, [`AGENTS.md`](../../AGENTS.md) y [`D
 
 - **Umbral de disparo (100% necesario):** Solo se actualiza un contrato ante deriva verificada de hechos o baselines (`nutrients.json`, `localStorage`, comandos, pruebas o disparadores de skills), cambios reales de tokens/capas/componentes en `src/styles.css` o plantillas (`DESIGN.md`), fallos o falsos positivos en herramientas/checklists, o nuevos invariantes/flujos recurrentes sin cobertura.
 - **Ubicación quirúrgica y economía de tokens:** En skills propias (`food-composition-research`, `performance-bolt`, `security-sentinel`, `openwiki-sync`), los hallazgos durables pasan primero a `references/` (`journal.md`, checklists, `foods-provenance.md`), reservando `SKILL.md` y `scripts/*.mjs` para disparadores o validaciones (podando reglas obsoletas). Los wrappers externos (`modern-web-guidance`) delegan políticas locales a `AGENTS.md` §3–§4, y tanto `AGENTS.md` como `DESIGN.md` mantienen únicamente reglas esenciales orientadas al 100 % a **Google AI Studio Build** y coherentes con el código fuente.
-- **Compuerta de verificación y cascada:** Toda actualización exige validar scripts modificados, ejecutar `npx --yes tsx --test tests/*.test.ts` (7 archivos, **36 tests**), `npm test -- --watch=false` (8 archivos, **60 specs**), resincronizar `openwiki/` con `openwiki-sync` (`--diff` → `--write` → `--check --strict`) y co-ejecutar `compile_applet` y `lint_applet` (que valida automáticamente `--check --strict`).
+- **Compuerta de verificación y cascada:** Toda actualización exige validar scripts modificados, ejecutar `npx --yes tsx --test tests/*.test.ts` (10 archivos, **50 tests**), `npm test -- --watch=false` (9 archivos, **64 specs**), `node scripts/build-and-verify-nutriwiki.mjs --check`, resincronizar `openwiki/` con `openwiki-sync` (`--diff` → `--write` → `--check --strict`) y co-ejecutar `compile_applet` y `lint_applet` (que valida automáticamente `--check --strict`).
 
-## Pipeline de sincronización OpenWiki en Google AI Studio Build (`openwiki-sync`)
+## Pipeline de sincronización de Wiki de código en Google AI Studio Build
 
-Dado que todo el desarrollo se realiza exclusivamente en **Google AI Studio Build** sin Git local ni la CLI externa de OpenWiki, [`sync-and-verify-openwiki.mjs`](../../.agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs) implementa localmente con módulos nativos de Node.js todo el ciclo OKF v0.2:
+Todo el desarrollo y mantenimiento documental se realiza exclusivamente en **Google AI Studio Build** de forma autónoma y sin depender de Git local: [`sync-and-verify-openwiki.mjs`](../../.agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs) implementa localmente con módulos nativos de Node.js el ciclo completo OKF v0.2:
 
 ```mermaid
 flowchart LR
@@ -75,14 +79,15 @@ flowchart LR
    - Actualiza `.page-manifest.json` (incluyendo `sourceFingerprint` y `sourceFiles`), `.last-update.json` (`status: "complete"`, sin campos de Git) y exporta `public/assets/data/openwiki-graph.json`.
 3. **`--check` y `--check --strict`:** En modo solo lectura valida enlaces relativos, anclas Unicode, diagramas Mermaid seguros y correspondencia exacta entre SHA-256 de páginas y sidecars; con `--strict` (`evaluateStrictDriftErrors`, ejecutado automáticamente por `npm run lint` y `lint_applet`) bloquea el cierre si hay archivos no vacíos bajo `src/` o `tests/` sin cobertura o deriva de archivos sin sincronizar tras el último `--write`.
 
-## Visualizador integrado en el panel lateral izquierdo (`OpenwikiModal`)
+## Visualizador dual Wiki de código y Wiki de Nutrición (`OpenwikiModal`)
 
-Desde la sección **Documentación → Mapa OpenWiki** de [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts), el usuario abre [`OpenwikiModal`](../../src/app/components/openwiki-modal/openwiki-modal.ts) (`#openwiki`):
+Desde la sección **Documentación** de [`LeftSidebar`](../../src/app/components/left-sidebar/left-sidebar.ts) (`Wiki de código` `#btn-abrir-openwiki` o `Wiki de Nutrición` `#btn-abrir-nutriwiki`), o desde saltos contextuales por nutriente en `NutrientTable` y `VdrPanel`, el usuario abre el visor modal (`#openwiki`):
 
-- **Carga perezosa de datos:** Descarga `/assets/data/openwiki-graph.json` únicamente al abrir el panel por primera vez.
-- **Grafo force-directed en vivo, centrado exacto y pantalla completa:** Posiciona el núcleo central (`quickstart` / `index`) con radio mayor (`22 px`) y masa ponderada (`getSimulationNodeMass`), agrupa los 6 dominios en sectores radiales con física `requestAnimationFrame` en vivo (`5600` de repulsión y distancias mínimas ampliadas), aristas curvas Bezier con partículas direccionales, halos luminosos por tipo, arrastre individual de nodos y retención temporal tras soltar (`releaseHoldNodeId` durante 36 frames + gravedad activa `simGravityX` / `simGravityY`) para que los nodos conectados acompañen suavemente el movimiento del núcleo en lugar de quedar congelados. [`openwiki-graph-fit.ts`](../../src/app/components/openwiki-modal/openwiki-graph-fit.ts) (`computeGraphFitView`) calcula el zoom mínimo (`0.22`–`3.5`) y desplazamiento desde la caja delimitadora real de los nodos para que el botón `center_focus_strong` (`resetearVista`) centre el grafo completo incluso en móvil o tras mover el núcleo, y `toggleGraphFullscreen` activa el modo pantalla completa (`.is-graph-fullscreen` + API nativa `requestFullscreen` cuando está disponible, registrando `UiOverlay.registerSubOverlayEscape` para salir prioritariamente con `Escape`). Incluye `viewBox` dinámico mediante `ResizeObserver`, etiquetas contextuales sin solapamientos y zoom/paneo táctil multi-touch o por rueda.
-- **Carrusel horizontal de dominios y lista de páginas sin solapamientos:** Los filtros de dominio (`Todos`, `Arquitectura`, `Concepto`, etc.) se mantienen en una única fila desplazable (`.ow-domain-carousel`) con botones `.ow-carousel-prev` / `.ow-carousel-next` (`scrollDomainCarousel`), soporte de rueda (`onDomainCarouselWheel`) y centrado automático (`scrollIntoView`). Debajo, cada fila `.ow-page-item` conserva `flex: 0 0 auto` y altura automática para que títulos largos con salto de línea no solapen los metadatos (`Dominio · N claims`).
-- **Lector AST sin `innerHTML`, scroll limpio al inicio y tablas responsivas:** [`openwiki-markdown.ts`](../../src/app/components/openwiki-modal/openwiki-markdown.ts) y [`OpenwikiInlineSpans`](../../src/app/components/openwiki-modal/openwiki-inline-spans.ts) parsean encabezados con anclas, tablas (preservando barras escapadas `\|` en `parseTableCells`), código, bloques Mermaid interactivos y navegación interna `.md` bloqueando esquemas inseguros (`javascript:`, `data:`, `vbscript:`). Un `afterRenderEffect` dedicado (combinado con `overflow-anchor: none` en `.ow-reader-pane`) reinicia el scroll lector a `0` tras el renderizado y al activarse la pestaña móvil `Documento`, preservando saltos `#ancla`. Además, `tableHeaderLabel` expone `data-label` por celda sobre contenedores `.ow-table-wrap` con `@container (width < 500px)` en [`src/styles.css`](../../src/styles.css) para transformar tablas anchas en tarjetas apiladas legibles en móvil.
+- **Aislamiento de grafos y carga perezosa:** Según `UiOverlay.wikiMode()`, descarga bajo demanda `/assets/data/openwiki-graph.json` (`'code'`) o `/assets/data/nutriwiki-graph.json` (`'nutrition'`), generado este último por [`build-and-verify-nutriwiki.mjs`](../../scripts/build-and-verify-nutriwiki.mjs) desde los 44 documentos Markdown curriculares bajo `/nutriwiki/` (verificando enlaces relativos, alcanzabilidad BFS sin huérfanos, cobertura de los 51 nutrientes de [`NUTRIENTE_A_FICHA`](../../src/app/utils/nutriwiki.utils.ts) y vigencia frente a `--check`).
+- **Curriculum, resumen clínico y navegación secuencial en `NutriWiki`:** En modo `'nutrition'`, incorpora filtros de nivel (`.nw-level-filters`: `Todos`, `Estudiante / Básico`, `Intermedio`, `Profesional`, `Clínico`), metadatos de curriculum/etiquetas sin chips pill (`.nw-curriculum-meta`, `.nw-doc-tags`), caja `.nw-objectives-box`, ficha clínica rápida `.nutri-clinical-summary` con marco uniforme `1px solid var(--border)` y aviso con icono `warning` + `Señales de alerta`, citas oficiales HTTPS filtradas contra la lista cerrada de 26 dominios (`OFFICIAL_NUTRITION_ALLOWED_DOMAINS` en [`nutriwiki.utils.ts`](../../src/app/utils/nutriwiki.utils.ts) y `nutriwiki/sources-registry.json`) y navegación curricular `Anterior / Siguiente` (`.nw-seq-nav`, `obtenerVecinosSecuenciales`).
+- **Grafo force-directed en vivo, centrado exacto y pantalla completa:** Posiciona el núcleo central (`quickstart` / `00-curriculum/plan-curricular`) con radio mayor (`22 px`) y masa ponderada (`getSimulationNodeMass`), agrupa dominios en sectores radiales con física `requestAnimationFrame` en vivo (`5600` de repulsión y distancias mínimas ampliadas), aristas curvas Bezier con partículas direccionales, halos luminosos por tipo, arrastre individual de nodos y retención temporal tras soltar (`releaseHoldNodeId` durante 36 frames + gravedad activa `simGravityX` / `simGravityY`) para que los nodos conectados acompañen suavemente el movimiento del núcleo en lugar de quedar congelados. [`openwiki-graph-fit.ts`](../../src/app/components/openwiki-modal/openwiki-graph-fit.ts) (`computeGraphFitView`) calcula el zoom mínimo (`0.22`–`3.5`) y desplazamiento desde la caja delimitadora real de los nodos para que el botón `center_focus_strong` (`resetearVista`) centre el grafo completo incluso en móvil o tras mover el núcleo, y `toggleGraphFullscreen` activa el modo pantalla completa (`.is-graph-fullscreen` + API nativa `requestFullscreen` cuando está disponible, registrando `UiOverlay.registerSubOverlayEscape` para salir prioritariamente con `Escape`). Incluye `viewBox` dinámico mediante `ResizeObserver`, etiquetas contextuales sin solapamientos y zoom/paneo táctil multi-touch o por rueda.
+- **Carrusel horizontal de dominios y lista de páginas sin solapamientos:** Los filtros de dominio (`Todos`, `Arquitectura`, `Concepto`, etc., o `Curriculum`, `Tabla`, `Nutriente`, `Bioactivo`, `Sistema`, `CicloVital`, `Patologia`) se mantienen en una única fila desplazable (`.ow-domain-carousel`) con botones `.ow-carousel-prev` / `.ow-carousel-next` (`scrollDomainCarousel`), soporte de rueda (`onDomainCarouselWheel`) y centrado automático (`scrollIntoView`). Debajo, cada fila `.ow-page-item` conserva `flex: 0 0 auto` y altura automática para que títulos largos con salto de línea no solapen los metadatos.
+- **Lector AST sin `innerHTML`, scroll limpio al inicio y tablas responsivas:** [`openwiki-markdown.ts`](../../src/app/components/openwiki-modal/openwiki-markdown.ts) y [`OpenwikiInlineSpans`](../../src/app/components/openwiki-modal/openwiki-inline-spans.ts) parsean encabezados con anclas, tablas (preservando barras escapadas `\|` en `parseTableCells`), código, bloques Mermaid interactivos y navegación interna `.md`, validando enlaces externos contra `allowedExternalDomains` (en `NutriWiki` vía `isOfficialNutritionUrl`) y bloqueando esquemas inseguros (`javascript:`, `data:`, `vbscript:`). Un `afterRenderEffect` dedicado (combinado con `overflow-anchor: none` en `.ow-reader-pane`) reinicia el scroll lector a `0` tras el renderizado y al activarse la pestaña móvil `Documento`, preservando saltos `#ancla`. Además, `tableHeaderLabel` expone `data-label` por celda sobre contenedores `.ow-table-wrap` con `@container (width < 500px)` en [`src/styles.css`](../../src/styles.css) para transformar tablas anchas en tarjetas apiladas legibles en móvil.
 - **Diseño adaptable:** Tres columnas en escritorio (`>= 1100 px`) y selector segmentado (`Grafo` | `Documento` | `Páginas`) en tablet/móvil (`< 1100 px`) reutilizando la paleta `light-dark()` de [`src/styles.css`](../../src/styles.css).
 
 ## Enlaces relacionados

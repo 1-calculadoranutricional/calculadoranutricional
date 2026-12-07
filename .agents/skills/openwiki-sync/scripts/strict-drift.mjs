@@ -151,7 +151,7 @@ export function evaluateStrictDriftErrors(drift) {
         : "sourceFingerprint desactualizado respecto a openwiki/.page-manifest.json";
 
     errors.push(
-      `Deriva OpenWiki detectada (${summary}). Revisa ${reviewTargets.join(", ")} según AGENTS.md §5–§6, ejecuta \`node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff\` y \`--write\`, y vuelve a validar (ejecuta restart_dev_server si cambió openwiki-graph.json).`,
+      `Deriva en Wiki de código detectada (${summary}). Revisa ${reviewTargets.join(", ")} según AGENTS.md §5–§6, ejecuta \`node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff\` y \`--write\`, y vuelve a validar (ejecuta restart_dev_server si cambió openwiki-graph.json).`,
     );
   }
 

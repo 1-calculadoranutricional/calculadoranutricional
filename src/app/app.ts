@@ -13,6 +13,7 @@ import { CustomFoodModal } from './components/custom-food-modal/custom-food-moda
 import { CustomMealModal } from './components/custom-meal-modal/custom-meal-modal';
 import { DistributionPanel } from './components/distribution-panel/distribution-panel';
 import { LeftSidebar } from './components/left-sidebar/left-sidebar';
+import { LegalModal } from './components/legal-modal/legal-modal';
 import { MealPage } from './components/meal-page/meal-page';
 import { MealSection } from './components/meal-section/meal-section';
 import { OpenwikiModal } from './components/openwiki-modal/openwiki-modal';
@@ -40,6 +41,7 @@ import { UiOverlay } from './services/ui-overlay';
     VdrPanel,
     DistributionPanel,
     SettingsModal,
+    LegalModal,
     CustomFoodModal,
     CustomMealModal,
     MealSection,

@@ -48,7 +48,7 @@ test('evaluateStrictDriftErrors flags missing sourceFiles manifest map', () => {
 
   const errors = evaluateStrictDriftErrors(drift);
   assert.ok(errors.some((e) => e.includes('sourceFiles')));
-  assert.ok(errors.some((e) => e.includes('Deriva OpenWiki')));
+  assert.ok(errors.some((e) => e.includes('Deriva en Wiki de código')));
 });
 
 test('evaluateStrictDriftErrors blocks uncovered new src/ or tests/ files while ignoring 0-byte files', () => {
@@ -84,7 +84,7 @@ test('evaluateStrictDriftErrors blocks uncovered new src/ or tests/ files while 
   assert.ok(errors[1].includes('creados: src/app/services/google-auth.ts, tests/google-auth.test.ts'));
 });
 
-test('evaluateStrictDriftErrors lists impacted OpenWiki pages and conditional DESIGN/AGENTS reminders on modified files', () => {
+test('evaluateStrictDriftErrors lists impacted Wiki de código pages and conditional DESIGN/AGENTS reminders on modified files', () => {
   const drift = analyzeSourceDrift({
     files: ['src/styles.css', 'src/app/services/nutrition-store.ts'],
     fileHashes: new Map([

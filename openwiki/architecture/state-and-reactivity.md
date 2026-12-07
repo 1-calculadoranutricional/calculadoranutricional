@@ -23,10 +23,10 @@ sources:
     resource: "repo://src/app/services/ui-overlay.ts"
 generated:
   by: "openwiki/ai-studio-sync"
-  at: "2026-12-06T05:23:12.846Z"
+  at: "2026-12-07T07:11:09.277Z"
 verified:
   - by: "openwiki/ai-studio-sync"
-    at: "2026-12-06T05:23:12.846Z"
+    at: "2026-12-07T07:11:09.277Z"
 ---
 
 # Estado y reactividad con Signals
@@ -94,8 +94,9 @@ flowchart LR
 
 [`UiOverlay`](../../src/app/services/ui-overlay.ts) coordina pila de visibilidad, foco y notificaciones efímeras:
 
-- **Pila LIFO de cierre (`closeTopOverlay()`):** Al pulsar `Escape`, cierra en estricto orden descendente: `confirmacion` → `subOverlayEscapeHandler` (manejador opcional registrado vía `registerSubOverlayEscape()`, usado por `OpenwikiModal` para salir de pantalla completa) → `activePanel` → `activePage`.
-- **Foco, título y estado abierto (`hasOpenOverlay`, `requestTotalView`):** Un `effect` actualiza `<title>` según la capa activa (`panel1: 'Perfiles'`, `custom-food: 'Crear alimento'`, `custom-meal: 'Crear comida'`, etc.), `requestTotalView()` incrementa `totalFocusRequest` y abre `'total'`, y otro `effect` guarda `document.activeElement` antes de abrir un overlay, reinicia `#lista-usuarios.scrollLeft = 0` al abrir `'panel1'` y devuelve el foco al cerrarse.
+- **Pila LIFO de cierre (`closeTopOverlay()`):** Al pulsar `Escape`, cierra en estricto orden descendente: `confirmacion` → `legalModalAbierto` (`closeLegal()`) → `subOverlayEscapeHandler` (manejador opcional registrado vía `registerSubOverlayEscape()`, usado por `OpenwikiModal` para salir de pantalla completa) → `activePanel` → `activePage`.
+- **Modo dual de Wiki (`wikiMode`, `openCodeWiki()`, `openNutriWiki()`) y modal legal (`openLegal()`, `setLegalTab()`):** Administra `wikiMode` (`'code' | 'nutrition'`), `nutriwikiPendingTarget`, `nutriwikiPreferReaderMobile` y la capa superpuesta `legalModalAbierto` / `legalTab` (`'terminos' | 'privacidad' | 'fuentes'`) restaurando el foco sobre `legalReturnFocusEl` al cerrar.
+- **Foco, título y estado abierto (`hasOpenOverlay`, `requestTotalView`):** Un `effect` actualiza `<title>` según `legalModalAbierto()`, la capa activa y `wikiMode()` (`Legal, privacidad y fuentes`, `openwiki: 'Wiki de Nutrición' | 'Wiki de código'`, `panel1: 'Perfiles'`, `custom-food: 'Crear alimento'`, `custom-meal: 'Crear comida'`, etc.), `requestTotalView()` incrementa `totalFocusRequest` y abre `'total'`, y otro `effect` guarda `document.activeElement` antes de abrir un overlay, reinicia `#lista-usuarios.scrollLeft = 0` al abrir `'panel1'` y devuelve el foco al cerrarse (preservando la restauración al saltar de panel a panel).
 - **Confirmaciones con checklist, opciones de elección y Toast pausable:** `AlertModal` soporta `checkboxOpciones` + `toggleConfirmCheckbox(value)` + `onAceptarSeleccion` para compartir comidas entre perfiles y `accionesOpciones` + `seleccionarOpcionConfirmacion(opcion)` para elegir destino (`Crear comida` o `Crear alimento`), mientras `Toast` soporta `toastItems` y control por hover (`pausarToastTimer`, `reanudarToastTimer`, `cerrarToastActual`).
 
 ## Enlaces relacionados

@@ -4,10 +4,10 @@ Angular 21 client SPA (Zoneless, Signals, `OnPush`, Tailwind CSS v4, `@angular/m
 
 ## 1. Google AI Studio Build Verification & Tools
 - **Build & Lint:** Co-execute `compile_applet` and `lint_applet` before finishing code changes (`npm run lint` enforces both `ng lint` and `sync-and-verify-openwiki.mjs --check --strict`, blocking completion on undocumented `src/`/`tests/` files or un-synced source drift).
-- **Vitest Suite (`jsdom`):** Run `npm test -- --watch=false` via `run_command` (baseline: 60 passing specs across 8 files: `app.spec.ts`, `meal-calendar.spec.ts`, `openwiki-modal.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`, `meals-catalog.spec.ts`, `emoji-rain.spec.ts`, `profile-logic.spec.ts`).
-- **Pure Logic Tests (`node:test`):** Run `npx --yes tsx --test tests/*.test.ts` via `run_command` (baseline: 42 passing tests across 8 files: `birth-date-utils.test.ts`, `custom-meals.test.ts`, `date-history-utils.test.ts`, `nutrition-utils.test.ts`, `openwiki-graph-fit.test.ts`, `openwiki-sync.test.ts`, `profile-drag.test.ts`, `vdr-referencias.test.ts`).
-- **OpenWiki Sync & Verification:** Run `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff`, `--write`, and `--check --strict` via `run_command` whenever architecture, components, docs, claims, or tracked contracts change.
-- **Live Preview:** Run `restart_dev_server` after behavioral, OpenWiki graph, or UI runtime changes.
+- **Vitest Suite (`jsdom`):** Run `npm test -- --watch=false` via `run_command` (baseline: 64 passing specs across 9 files: `app.spec.ts`, `meal-calendar.spec.ts`, `openwiki-modal.spec.ts`, `legal-modal.spec.ts`, `nutrients.data.spec.ts`, `foods-catalog.spec.ts`, `meals-catalog.spec.ts`, `emoji-rain.spec.ts`, `profile-logic.spec.ts`).
+- **Pure Logic Tests (`node:test`):** Run `npx --yes tsx --test tests/*.test.ts` via `run_command` (baseline: 50 passing tests across 10 files: `birth-date-utils.test.ts`, `custom-meals.test.ts`, `date-history-utils.test.ts`, `legal-documents.test.ts`, `nutrition-utils.test.ts`, `nutriwiki.test.ts`, `openwiki-graph-fit.test.ts`, `openwiki-sync.test.ts`, `profile-drag.test.ts`, `vdr-referencias.test.ts`).
+- **Wiki de código & NutriWiki Verification:** Run `node .agents/skills/openwiki-sync/scripts/sync-and-verify-openwiki.mjs --diff`, `--write`, and `--check --strict` whenever codebase docs/claims change; run `node scripts/build-and-verify-nutriwiki.mjs --check` (or `--write` then `--check`) whenever `/nutriwiki/` or nutrition curriculum metadata changes.
+- **Live Preview:** Run `restart_dev_server` after behavioral, Wiki graph, or UI runtime changes.
 
 ## 2. Workspace Skills (`/.agents/skills/`) — Read Before Acting
 Google AI Studio Build preloads built-in system skills automatically, **not** workspace skills under `/.agents/skills/`. Read the matching `SKILL.md` with `view_file` **before** editing:
@@ -21,7 +21,7 @@ Google AI Studio Build preloads built-in system skills automatically, **not** wo
 - **Security & Data Integrity → `/.agents/skills/security-sentinel/SKILL.md`**
   - *Trigger:* Client security audits, `localStorage`/JSON deserialization, DOM sinks, input bounds, or running a **Sentinel** pass. Read `/.agents/skills/security-sentinel/references/journal.md` first.
   - *Complementing Built-in `securecoder-persona`:* Defer secrets (`process.env`), `/api/*` proxies, DB queries, SSRF, path traversal, and auth to `securecoder-persona`; apply `security-sentinel` for Angular 21 client, DOM, prototype-pollution, and `localStorage` surfaces.
-- **OpenWiki Knowledge & Graph Sync → `/.agents/skills/openwiki-sync/SKILL.md`**
+- **Wiki de código Knowledge & Graph Sync → `/.agents/skills/openwiki-sync/SKILL.md`**
   - *Trigger:* Updating `openwiki/`, `.claims/`, `.page-manifest.json`, `.last-update.json`, or `public/assets/data/openwiki-graph.json` after architecture, model, component, doc, security, or test changes.
 
 ## 3. Non-Obvious Project Invariants
@@ -32,16 +32,17 @@ Google AI Studio Build preloads built-in system skills automatically, **not** wo
 - **Numeric & Biochemical Guards:** Enforce `MAX_PESO_ALIMENTO_G = 1_000_000`, `MAX_NUTRIENTE_TOTAL = 9_999_999` (7 integer digits checked per meal, daily total, and cross-profile sharing), `MAX_ITEMS_POR_COMIDA = 500`, `MAX_EMOJIS_LLUVIA = 20` (`EmojiRain`), and `construirAlimentoPersonalizado` composition/subfraction bounds.
 - **Tables, `hidden="until-found"` & Material Isolation (`src/styles.css`):**
   - Never apply `hidden="until-found"` (`content-visibility: hidden`) to `<tr>` rows (keep `.hidden` on `<tr>`); use `hidden="until-found"` + `(beforematch)` only on block `<div>` containers.
-  - Keep `table:not(.mat-calendar-table)` and `table:not(.ow-md-table):not(.mat-calendar-table)` scoping intact so OpenWiki Markdown tables and Angular Material multi-year calendars are never distorted by fixed nutrition-table widths.
+  - Keep `table:not(.mat-calendar-table)` and `table:not(.ow-md-table):not(.mat-calendar-table)` scoping intact so Wiki Markdown tables and Angular Material multi-year calendars are never distorted by fixed nutrition-table widths.
   - Keep `.cdk-overlay-container` at `z-index: 1750` (above `1600` panels / `1700` `.tone-picker`, below `2000` `dialog#alerta-modal` and `2050` `#toast`).
 - **Canvas2D & `light-dark()`:** `Chart.js` cannot parse raw `light-dark(...)` strings; `DonutChart` resolves CSS variables through a connected DOM probe cached per color scheme (`prefers-color-scheme`).
 - **Drawer & Synchronous DOM Contracts:**
   - `DrawerController` animates `#rightSidebar`, `#sidebar`, `#envoltorio`, edge shadows, and `.right-summary-row strong` strictly via GPU `translateX()`/`opacity` (never resize `width`).
   - `VdrPanel` (`#panel`), `DistributionPanel` (`#panel2`), and `ProfilesPanel` (`#panel1`) remain mounted in `src/app/app.html` so `src/app/app.spec.ts` can query `#panel .btn-guardar-icono` and `#panel2 .btn-guardar-icono` synchronously on initial render.
   - `header .header-content > h1` renders `store.tituloCalculadora()` (active profile name, or `"Calculadora Nutricional"` in ghost mode) as plain centered text with no buttons, emojis, or profile badges; profile creation, switching, reordering, and `BirthDatePicker` live in `LeftSidebar` (`#sidebar-lista-usuarios`) and `#panel1`. `MealCalendar` lives in `RightSidebar` (`#rightSidebar`) and manages client-side meal history.
+- **NutriWiki & Official Source Allowlist:** Standalone nutrition knowledge base in `/nutriwiki/` (44 fichas across 7 domains) compiles via `scripts/build-and-verify-nutriwiki.mjs` to `public/assets/data/nutriwiki-graph.json`, stays strictly separated from codebase `openwiki/`, maps all 51 nutrients via `NUTRIENTE_A_FICHA` (`src/app/utils/nutriwiki.utils.ts`) alongside excluded methodology (`fundamentos/colesterol-dietetico`) and pathologies (`07-patologias/`), restricts external links to the 26 official HTTPS domains in `nutriwiki/sources-registry.json` & `OFFICIAL_NUTRITION_ALLOWED_DOMAINS`, never adds Dietary Cholesterol to `src/app/data/nutrients.json` or disease presets to `VdrPanel`, and renders `.nutri-clinical-summary` with a uniform `1px solid var(--border)` frame (no left accent stripe) plus `warning` icon + `Señales de alerta`.
 
 ## 4. Boundaries
-- **Always:** Follow Angular 21 Zoneless patterns (Signals, `OnPush`, Reactive Forms or direct signal/DOM bindings, `@if`/`@for`, `class`/`style` bindings), ESLint prefixes (`app` camelCase attributes, `app` kebab-case components), Material Symbols Outlined `<span class="material-symbols-outlined">` icons (`@angular/material` is used specifically for `MatDatepickerModule` + `SpanishBirthDateAdapter` in `BirthDatePicker`), and `DESIGN.md` design tokens. Run `npx --yes tsx --test tests/*.test.ts`, `npm test -- --watch=false`, `compile_applet`, and `lint_applet` after code changes.
+- **Always:** Follow Angular 21 Zoneless patterns (Signals, `OnPush`, Reactive Forms or direct signal/DOM bindings, `@if`/`@for`, `class`/`style` bindings), ESLint prefixes (`app` camelCase attributes, `app` kebab-case components), Material Symbols Outlined `<span class="material-symbols-outlined">` icons (`@angular/material` is used specifically for `MatDatepickerModule` + `SpanishBirthDateAdapter` in `BirthDatePicker`), and `DESIGN.md` design tokens. Run `npx --yes tsx --test tests/*.test.ts`, `npm test -- --watch=false`, `node scripts/build-and-verify-nutriwiki.mjs --check`, `compile_applet`, and `lint_applet` after code changes.
 - **Ask First:** Installing new npm dependencies (`install_applet_package`), changing persisted `localStorage` schemas, or adding backend API routes/external integrations.
 - **Never:** Import `zone.js`, `FormsModule`/`ngModel`, `@angular/animations`, `@HostBinding`/`@HostListener`, or `bypassSecurityTrust*`; or modify `package.json`/`tsconfig.json` unasked.
 
@@ -60,7 +61,7 @@ Skills, `AGENTS.md`, and `DESIGN.md` are living engineering contracts—**update
 - **Verification & Cascade Sync:** Validate any modified skill scripts, run `npx --yes tsx --test tests/*.test.ts`, `npm test -- --watch=false`, synchronize `openwiki/` via `openwiki-sync` (`--diff` → `--write` → `--check --strict`), and co-execute `compile_applet` and `lint_applet` (which enforces `--check --strict`).
 
 <!-- OPENWIKI:START -->
-## 6. Protocolo OpenWiki-First
+## 6. Protocolo Wiki-First
 Antes de explorar o editar código a ciegas, fundamenta tu contexto en `/openwiki/` siguiendo tres pasos:
 
 1. **Enrutamiento con `view_file`:** Abre `/openwiki/quickstart.md` o el índice `/openwiki/index.md` (que organiza los 6 dominios: `architecture/`, `concepts/`, `workflows/`, `operations/`, `integrations/` y `testing/`) para localizar la única subpágina aplicable sin saturar tu contexto.

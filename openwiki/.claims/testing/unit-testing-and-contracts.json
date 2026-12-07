@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:957b7578212b96b9425083cd69bb7d479387b8ff6fb7b9ac86094c077e546ee1",
+  "pageVersion": "sha256:f1661d144407a20c70e6d80ac1c19cd6f9da315d8ace4f9fa5f936658f481b3f",
   "claims": [
     {
       "id": "test-app-spec-integration",
@@ -25,8 +25,8 @@
           "version": "repo-lines-v1:7cbc19f602290c30aea1d6a6f4b8ee86ed5cd1c5508454d050124f877c8d9992:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://tests/vdr-referencias.test.ts#L1-L170",
-          "version": "repo-lines-v1:c846331047273cbc0952aec0844b9d0daef2ac679fca0101f3f795733b299434:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/vdr-referencias.test.ts#L1-L182",
+          "version": "repo-lines-v1:fc718bfb85cc06e894e71a4a6feb5891b14ef643d5aa35e14acc06a3be391d3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/birth-date-utils.test.ts#L1-L42",
@@ -84,15 +84,19 @@
     },
     {
       "id": "test-openwiki-modal-spec",
-      "statement": "openwiki-modal.spec.ts y tests/openwiki-graph-fit.test.ts validan apertura desde LeftSidebar, carga de openwiki-graph.json, radio mayor y seguimiento de satélites tras soltar el núcleo, centrado/ajuste móvil con center_focus_strong, pantalla completa con Escape, carrusel horizontal de dominios, reinicio de scroll al inicio al cambiar de página en escritorio y móvil preservando anclas, celdas con data-label y escape \\|, pinch-to-zoom táctil, Mermaid y bloqueo XSS.",
+      "statement": "openwiki-modal.spec.ts, tests/openwiki-graph-fit.test.ts y tests/nutriwiki.test.ts validan apertura desde #btn-abrir-openwiki y #btn-abrir-nutriwiki, carga de openwiki-graph.json y nutriwiki-graph.json, filtros curriculares por nivel, tarjeta .nutri-clinical-summary, enlaces HTTPS en lista blanca, navegación secuencial, saltos contextuales desde NutrientTable y VdrPanel, radio mayor y seguimiento de satélites tras soltar el núcleo, centrado móvil, Escape, carrusel, reinicio de scroll, data-label con escape \\|, pinch-to-zoom, Mermaid, XSS y compilador build-and-verify-nutriwiki.mjs.",
       "evidence": [
         {
-          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.spec.ts#L96-L845",
-          "version": "repo-lines-v1:3cbc61bb7787a9ddbb81be281c7af462a77b4f6f0b7113726598c70440128164:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmVjZGJiNzZiNjlmNjFkMzkzNWQ1MGQyMDE1MTFkYjRkM2JhOGYwNTgxZjE1NmI5MTNiM2EzNGFlZTYwYTM1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOTQ2OTY2NWY5MWI4NDdhOGM2ZTVlNDA0ODVjYjRiYjE5ZGJjYTAyYmJlOGVhN2FiY2UwMmIzMjFmODA5YjMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhMTg0ZmMwYTBhYzJlYjQ0MGY2YWE5YTBiODA4NzUzOWJhOGRkODQwMmI2OGZlZDRjYjQ1ZmFiMzFjNGFhMDJhIn0"
+          "resource": "repo://src/app/components/openwiki-modal/openwiki-modal.spec.ts#L254-L1177",
+          "version": "repo-lines-v1:b9e5bcc3f1134ae2e39e28a3c0befd6714ecb55a248ff1128c625e8bb92ed4de:eyJzZWxlY3RlZExpbmVDb3VudCI6OTI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmVjZGJiNzZiNjlmNjFkMzkzNWQ1MGQyMDE1MTFkYjRkM2JhOGYwNTgxZjE1NmI5MTNiM2EzNGFlZTYwYTM1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOTQ2OTY2NWY5MWI4NDdhOGM2ZTVlNDA0ODVjYjRiYjE5ZGJjYTAyYmJlOGVhN2FiY2UwMmIzMjFmODA5YjMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YTNjZjUxOTIzNTRmNzE2MTVhYzUxMDM0YjNlOTdjMjBlZGE5OTY0M2ZjYWY1YmJlNmQ0MWFkNTliZDEyMTY3In0"
         },
         {
           "resource": "repo://tests/openwiki-graph-fit.test.ts#L1-L64",
           "version": "repo-lines-v1:8920565d90f25622696bf8dc1e8f5c0223001a3b077d06a0c9c3edc2de4dacdc:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/nutriwiki.test.ts#L1-L111",
+          "version": "repo-lines-v1:81a1cb57ec01b51b8babc92fa8d4d8b66c73e62beb49a2b7aa71205f110b0ed4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -118,17 +122,31 @@
     },
     {
       "id": "test-openwiki-sync-test",
-      "statement": "tests/openwiki-sync.test.ts verifica analyzeSourceDrift y evaluateStrictDriftErrors ante ausencia de mapa sourceFiles, archivos nuevos sin cobertura bajo src/ o tests/ (ignorando archivos vacíos) y archivos modificados con impacto en páginas OpenWiki, DESIGN.md y AGENTS.md.",
+      "statement": "tests/openwiki-sync.test.ts verifica analyzeSourceDrift y evaluateStrictDriftErrors ante ausencia de mapa sourceFiles, archivos nuevos sin cobertura bajo src/ o tests/ (ignorando archivos vacíos) y archivos modificados con impacto en páginas de Wiki de código, DESIGN.md y AGENTS.md.",
       "evidence": [
         {
           "resource": "repo://tests/openwiki-sync.test.ts#L1-L115",
-          "version": "repo-lines-v1:8d40ab6ede7cd32ee262f43a70f7108e3e35b99cc2e650c57506087890ac88fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:ef4375a72499f2c6c65348ec39e4c26be8aaaae57b566153d4f1759d3c0e9b17:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2I2MWUxN2UwMTI1NTVjOTg0NTYzOGRjOTAzMzU1YTRjMzJiODFkNThmZjUzM2VmNmRkMjAxMjU5YTdjNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "test-legal-modal-and-documents",
+      "statement": "tests/legal-documents.test.ts y legal-modal.spec.ts verifican los metadatos legales, Ley 25.326/AAIP, Ley 24.240, las 5 claves localStorage, isSafeLegalUrl(), la tarjeta legal en SettingsModal, el cierre LIFO por Escape y el aviso de población general sana en VdrPanel.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/components/legal-modal/legal-modal.spec.ts#L1-L130",
+          "version": "repo-lines-v1:db130b39ec05e3a5570e3c00ec6bd032b6e9dabd138c82585f1e21c12170e4e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWUxYWI2M2RjZDkwZTIyN2E2OTZmMjczNzEyYTRiMTNmOGNlOGY1NWVjMjgwOGQ4MTA5NWY5OTkwNTBjN2I0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/legal-documents.test.ts#L1-L88",
+          "version": "repo-lines-v1:6f91467cc08a8e908a6f3f423bd6c57648b6c0adcb64c9257e43147e6382ca2b:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiZWM5YzI3MjZkNDYzMTdhMjE1NmUzMWExOTI2Njg5NDJhNzQ3NmYzMDUxZTgxNzIxNjJmYzdiZGIxZWQ1NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMjhjMGIyZjE0YzlhZjAwZTI1NThlYmVjOTNmNzM3NTRlNWVhMjYxYjUwM2E1YmFmYmEwNmIyZTIzMjUxMDYifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T05:23:12.846Z"
+    "at": "2026-12-07T07:11:09.277Z"
   }
 }

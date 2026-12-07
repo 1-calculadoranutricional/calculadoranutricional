@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d505e99a0ee21e3fcd2c8e1fc868591fd6344f17a6dd10279231e00d11a53384",
+  "pageVersion": "sha256:418d0a620ec4cb3a58c8c3bc9a20396c622af535753f58079506678613339d45",
   "claims": [
     {
       "id": "state-nutrition-store-cache",
@@ -58,14 +58,14 @@
     },
     {
       "id": "state-ui-overlay-lifo-focus",
-      "statement": "UiOverlay implementa closeTopOverlay() en orden LIFO (confirmación, subOverlayEscapeHandler registrado por OpenwikiModal, panel, página), reinicia #lista-usuarios.scrollLeft al abrir panel1, restaura el foco, gestiona pausado de toast y despacha accionesOpciones mediante seleccionarOpcionConfirmacion().",
+      "statement": "UiOverlay implementa closeTopOverlay() en orden LIFO (confirmación, legalModalAbierto, subOverlayEscapeHandler registrado por OpenwikiModal, panel, página), coordina legalModalAbierto/legalTab y wikiMode ('code' | 'nutrition') junto a openLegal(), closeLegal(), openCodeWiki(), openNutriWiki() y consumeNutriwikiPendingTarget(), reinicia #lista-usuarios.scrollLeft al abrir panel1, restaura el foco entre paneles, gestiona pausado de toast y despacha accionesOpciones mediante seleccionarOpcionConfirmacion().",
       "evidence": [
         {
-          "resource": "repo://src/app/services/ui-overlay.ts#L92-L220",
-          "version": "repo-lines-v1:97c6668b04939bd9307c57409696ef51ee663829df382724808f8735a9834138:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlM2QwOTM0N2FmZWE1YmFjZGE0MjU1YmExNjA2OWMyMTZkZmZlNTMyZTlmNjU3ZDQ2ZTY0NDBhOWYyMzczYjEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWYwMDc2M2JlOWZmMDdlN2MxYzU3ZGEzZjE4NGU4Y2ZiM2EzYzIwZGNiYWZjOWEyNzI3NTViMWRjNmFlOTUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OWVmNWJlMDY0MTFjY2VhMzVjODIxNWFlMmJjZGNjMTFlODdkZTYzYmM1NDBmMzk1MDE1NzU5OWI5OWUwNGM4In0"
+          "resource": "repo://src/app/services/ui-overlay.ts#L85-L309",
+          "version": "repo-lines-v1:dad080bd794e3895d2933b844dbd980f77a697a0a1bf9bcbcec60425280d6fba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjI1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjY2YyY2YzZjA3MmJjNDRjZjAwZWVkZDg3NmVkZDZlODJkODA1NTk4MjIwM2JkN2ExMzJjNDkzMTYzMmU4YjcyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0MDA0ODI5ZjlhZGVlMWJlNDUxZmM5NGE3MzViOTRmMWQ4MmQ4YmExY2U3ZTlmNjc3Mjk5ZjQ2ZGVlMjg3OTBmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZjg5YWMyZjQzODIxNjRmZmNjZmIzMDU5MDFjOTQ2ZWVjYjE1ODI4NTMxMDg3MjMyNWQyOWY3ZTUxYzZmMTUxIn0"
         },
         {
-          "resource": "repo://src/app/services/ui-overlay.ts#L324-L388",
+          "resource": "repo://src/app/services/ui-overlay.ts#L434-L498",
           "version": "repo-lines-v1:1cbaf28734904084aa38dc004d1441f149271ae0fd60113e0bda4ac33577c63c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkNmQxMjY5NjMzYzdmYWY3ODUyYmQ3Yjc4NTNkYzVlZWFhMDRmNjIxMjk1NmI2OGFiMDIyNTM1NTNlNDVjNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTJiNjExODk0M2UzMGMwMDY4MzNlNzgxNjMwYTUzYjMyZjQxN2VmNWY5Nzk1YzNmMTJmMzMwODAyNGM1ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzNzZhNDRlNmQ1NDNkZTM1MTdjYWYxOTc2YTEwYmRmNzg2NGJmYzllMDk0M2RmYWQyYWQ5MjQxMWJlYjA0NTUifQ"
         }
       ]
@@ -83,6 +83,6 @@
   ],
   "verification": {
     "by": "openwiki/ai-studio-sync",
-    "at": "2026-12-06T05:23:12.846Z"
+    "at": "2026-12-07T07:11:09.277Z"
   }
 }

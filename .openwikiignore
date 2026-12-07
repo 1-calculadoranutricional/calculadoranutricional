@@ -12,6 +12,8 @@ tmp/
 # Salidas del wiki y artefacto compilado del grafo visualizador
 openwiki/
 public/assets/data/openwiki-graph.json
+nutriwiki/
+public/assets/data/nutriwiki-graph.json
 
 # Referencias externas pesadas, artefactos de sesión o adjuntos que no son código fuente
 .aistudio/

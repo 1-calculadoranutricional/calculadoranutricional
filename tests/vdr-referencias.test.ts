@@ -4,6 +4,7 @@ import { NUTRIENTES_PLANOS } from '../src/app/data/nutrients.data';
 import {
   calcularEerNasem2023,
   detectarExcesosUl,
+  esUrlFuenteVdrSegura,
   FUENTES_OFICIALES_VDR,
   generarRecomendacionVdrOficial,
   GRUPOS_ETARIOS_OFICIALES,
@@ -18,10 +19,21 @@ import {
 test('vdr-referencias covers all 10 NASEM life stages x 2 sexes and maps 1:1 to 50 editable nutrients', () => {
   assert.equal(GRUPOS_ETARIOS_OFICIALES.length, 10);
   assert.equal(NIVELES_PAL_OFICIALES.length, 4);
-  assert.ok(FUENTES_OFICIALES_VDR.length >= 6);
+  assert.ok(FUENTES_OFICIALES_VDR.length >= 8);
+  const fuentesById = new Map(FUENTES_OFICIALES_VDR.map((f) => [f.id, f]));
   for (const fuente of FUENTES_OFICIALES_VDR) {
-    assert.ok(fuente.url.startsWith('https://'));
+    assert.equal(
+      esUrlFuenteVdrSegura(fuente.url),
+      true,
+      `Fuente no permitida: ${fuente.id} -> ${fuente.url}`,
+    );
+    assert.equal(fuente.url.includes('Health_Information'), false);
   }
+  assert.equal(esUrlFuenteVdrSegura('https://example.com/fake-dri'), false);
+  assert.equal(esUrlFuenteVdrSegura('https://user@www.who.int/'), false);
+  assert.match(fuentesById.get('efsa-drv-finder')?.url ?? '', /\/drvs\/index\.htm$/);
+  assert.match(fuentesById.get('who-2023-carbs')?.url ?? '', /9789240073593$/);
+  assert.match(fuentesById.get('who-2023-fats')?.url ?? '', /9789240073630$/);
 
   const editables = NUTRIENTES_PLANOS.filter((n) => n.nombre !== 'Sólidos totales');
   assert.equal(editables.length, 50);
